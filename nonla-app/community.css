@@ -325,7 +325,7 @@
   transition: transform .18s cubic-bezier(.2, .8, .2, 1), filter .18s;
 }
 .pc-open:active { transform: scale(.974); filter: brightness(.94); }
-.pc-open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc-open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0E2B24; display: block; }
 .pc-g { position: absolute; inset: auto 0 0 0; height: 66%; background: linear-gradient(to top, rgba(8, 32, 27, .86), rgba(8, 32, 27, 0)); }
 .pc-t { position: absolute; left: 13px; right: 38px; bottom: 12px; display: grid; gap: 3px; }
 .pc-t b {
@@ -419,10 +419,11 @@
 .sheet:has(.pcard) .inner { padding: 0 0 calc(28px + var(--safe)); }
 
 .pcard-hero {
-  margin: 8px var(--pad-x) 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; background: #E4DDC9;
+  margin: 8px var(--pad-x) 0; border-radius: 22px; overflow: hidden; background: #EDE6D3;
   box-shadow: 0 0 0 1.5px var(--vien-dam), 0 16px 30px -16px rgba(14, 43, 36, .55);
 }
-.pcard-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Hiện trọn ảnh như Facebook: không cắt, phần thừa là nền giấy trung tính. */
+.pcard-hero img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; display: block; margin: 0 auto; background: #EDE6D3; }
 .pcard-body { padding: 16px calc(var(--pad-x) + 2px) 4px; }
 .pcard-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .pcard-tag {
@@ -458,7 +459,7 @@
 .pcard-body .ccomments { margin-top: 14px; }
 .pcard-body .creport { margin-top: 10px; }
 
-.csample { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; margin: 4px 0 10px; display: block; }
+.csample { width: 100%; max-height: 420px; object-fit: contain; background: #EDE6D3; border-radius: 14px; margin: 4px 0 10px; display: block; }
 
 /* ═══ HOẠ TIẾT TỪ BỘ MỚI (assets/motifs/) ════════════════════════════
    Bộ này dựng với ChatGPT từ ảnh tham chiếu thật (trống Đông Sơn, trống Ngọc Lũ,
