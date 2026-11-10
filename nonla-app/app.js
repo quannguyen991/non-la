@@ -5082,15 +5082,11 @@ async function kiemDuyetBai(draft) {
   }
   const q = quyetDinh(luat, ai && ["ok", "cho", "chan"].includes(ai.verdict)
     ? { verdict: ai.verdict, reasons: Array.isArray(ai.reasons) ? ai.reasons : [] } : null);
-  if (q.status === "ok") return null;
-  const key = `${draft.body}|${draft.photo?.name || ""}|${draft.photo?.size || 0}`;
-  if (q.status === "cho" && S.kdCho === key) return null;
-  S.kdCho = q.status === "cho" ? key : null;
-  return q.messages.join(" ") + (q.status === "cho" ? " Tap Post again to send it anyway." : "");
+  return q.status === "ok" ? [] : q.reasons;
 }
 
 async function submitPost() {
-  const draft = readDraft();
+  let draft = readDraft();
   const v = validatePost(draft);
   if (!v.ok) { const e = $("#cfErr"); e.hidden = false; e.textContent = v.errors.join(" · "); return; }
   if (draft.locWanted && draft.lat == null) {
@@ -5098,10 +5094,11 @@ async function submitPost() {
     e.textContent = "No location is available for this post. Allow location access, or turn off “Show where I took this”.";
     return;
   }
-  busy(true, "Checking…");
-  const giu = await kiemDuyetBai(draft);
-  busy(false);
-  if (giu) { const e = $("#cfErr"); e.hidden = false; e.textContent = giu; return; }
+  /* Kiểm duyệt KHÔNG chặn bài: bài đi lên ngay, còn lý do do lớp luật/AI tìm
+     ra được ghi kèm (cột posts.review) để người duyệt xem lại sau. */
+  busy(true, "Posting…");
+  const review = await kiemDuyetBai(draft).catch(() => []);
+  draft = { ...draft, review: review.length ? review.join(",") : null };
 
   /* Chưa có máy chủ thì bài KHÔNG rơi vào hư không. Trước đây nhánh này đi
      thẳng vào needAuth() → prompt("Email…") → lời gọi đăng nhập → ném "chưa
@@ -5133,7 +5130,7 @@ async function submitPost() {
     }
     const place = S.places.find((p) => p.id === draft.placeId);
     const far = farFrom(place, coords || S.me);
-    await Cloud.createPost({ ...draft, photo: null }, { photoPath, photoHash, far });
+    await Cloud.createPost({ ...draft, photo: null }, { photoPath, photoHash, far, review: draft.review });
     closeSheet();
     toast(T("Posted — thank you"));
     renderCommunity();

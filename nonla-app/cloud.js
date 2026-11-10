@@ -181,7 +181,7 @@ export const reportComment = (commentId, reason) =>
   rest("comment_reports", { method: "POST", body: [{ comment_id: commentId, reporter: Auth.user()?.id, reason }] })
     .then(() => undefined);
 
-export async function createPost(draft, { photoPath = null, photoHash = null, far = false } = {}) {
+export async function createPost(draft, { photoPath = null, photoHash = null, far = false, review = null } = {}) {
   const rows = await rest("posts", {
     method: "POST",
     prefer: "return=representation",
@@ -192,6 +192,8 @@ export async function createPost(draft, { photoPath = null, photoHash = null, fa
       body: draft.body || null,
       // Cờ gợi ý chỉ gửi khi bật, để máy chủ chưa có cột này vẫn nhận bài thường.
       ...(draft.recommend === true ? { recommend: true } : {}),
+      // Lý do kiểm duyệt (chỉ gửi khi có): người duyệt lọc theo cột này sau khi bài đã lên.
+      ...(review ? { review } : {}),
       photo_path: photoPath, photo_hash: photoHash, far,
       /* Ba cột bản đồ chỉ gửi khi CÓ giá trị: một máy chủ chưa chạy phần SQL
          "bản đồ ảnh" vẫn nhận được bài thường, thay vì từ chối cả bài vì một

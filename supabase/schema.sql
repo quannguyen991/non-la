@@ -36,11 +36,15 @@ alter table posts alter column place_id drop not null;
 create index if not exists posts_place_idx on posts (place_id, created_at desc);
 create index if not exists posts_zone_idx  on posts (zone,     created_at desc);
 
--- Phạm vi theo TỪNG tác giả: chặn một người đăng đi đăng lại cùng một ảnh.
--- Không chặn hai người khác nhau cùng đăng một ảnh lấy cắp — việc đó cần
--- perceptual hash và nằm ngoài v1.
-create unique index if not exists posts_hash_idx on posts (author, photo_hash)
+-- Không chặn đăng lại cùng một ảnh: người dùng được đăng lại ảnh đã đăng. Chỉ
+-- giữ chỉ mục thường để tra cứu theo ảnh. (Trước đây đây là chỉ mục UNIQUE và
+-- làm bài bị từ chối khi đăng lại — xem supabase/posts-open.sql.)
+create index if not exists posts_hash_idx on posts (author, photo_hash)
   where photo_hash is not null;
+
+-- Lý do kiểm duyệt tự động (vd "lien-he,quang-cao"), để người duyệt xem sau.
+-- Bài có lý do vẫn hiện bình thường; không có lý do thì để trống.
+alter table posts add column if not exists review text;
 
 create table if not exists reports (
   id         uuid primary key default gen_random_uuid(),
