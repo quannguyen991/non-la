@@ -178,9 +178,14 @@ export async function uploadPhoto(blob, userId, name) {
   const path = `${userId}/${name}.jpg`;
   const res = await fetch(`${cfg().url}/storage/v1/object/posts/${path}`, {
     method: "POST",
-    headers: headers({ "Content-Type": "image/jpeg", "x-upsert": "true" }),
+    // KHÔNG dùng x-upsert: upsert cần quyền UPDATE trên storage.objects, mà
+    // schema chỉ cấp INSERT. Lần đăng trước đã tải ảnh lên rồi thất bại ở bước
+    // tạo bài, nên lần thử lại báo lỗi 4xx ở đây và bài không bao giờ đăng được.
+    // Tên tệp là băm nội dung, nên 409 (đã có) nghĩa là đúng ảnh này: coi như xong.
+    headers: headers({ "Content-Type": "image/jpeg" }),
     body: blob,
   });
+  if (res.status === 409) return path;
   // Gắn .status giống hệt rest(): app.js cần phân biệt một lỗi 4xx CỐ ĐỊNH
   // (Storage từ chối tệp — thử lại y hệt sẽ hỏng y hệt) với mất mạng thật sự,
   // để không đẩy loại đầu vào hàng chờ rồi để nó hỏng lại mãi trong im lặng.
