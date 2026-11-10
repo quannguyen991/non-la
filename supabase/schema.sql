@@ -59,7 +59,15 @@ drop policy if exists profiles_update on profiles;
 
 create policy profiles_read   on profiles for select using (true);
 create policy profiles_insert on profiles for insert with check (auth.uid() = id);
-create policy profiles_update on profiles for update using      (auth.uid() = id);
+create policy profiles_update on profiles for update using      (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- Chỉ cho người dùng tự sửa TÊN và QUỐC GIA. `banned` và `is_local` do chủ dự án
+-- đặt trong bảng điều khiển; nếu không khoá cột thì chính người bị cấm có thể tự
+-- gỡ cấm (policy trên cho sửa mọi cột của hàng của mình).
+revoke update on profiles from authenticated, anon;
+-- `id` vẫn cần: ensureProfile() upsert (merge-duplicates) đặt cả cột id trong SET.
+grant  update (id, name, country) on profiles to authenticated;
 
 drop policy if exists posts_read   on posts;
 drop policy if exists posts_insert on posts;

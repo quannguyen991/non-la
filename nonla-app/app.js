@@ -4674,10 +4674,21 @@ function syncStaticText() {
 
 function renderTabs() {
   syncStaticText();
-  $("#tabbar").innerHTML = TABS.map((t) => t.id === "scan"
-    ? `<button class="scanbtn" id="scanBtn" aria-label="Scan"><img src="icon-192.png" alt="" width="68" height="68" decoding="async"></button>`
-    : `<button class="tab" data-tab="${t.id}"${S.tab === t.id ? ' aria-current="page"' : ""}>
-        <svg viewBox="0 0 20 20" aria-hidden="true">${t.icon}</svg><span>${esc(T(t.label))}</span></button>`).join("");
+  /* Chuyển tab KHÔNG được dựng lại cả thanh: mỗi lần dựng lại là một lượt
+     thay DOM + tải lại biểu tượng, và nó nằm ngay trên đường đi của mọi cú
+     chạm. Chỉ dựng khi nhãn đổi (đổi ngôn ngữ); còn lại chỉ đổi aria-current. */
+  const bar = $("#tabbar");
+  const khoa = TABS.map((t) => T(t.label)).join("|");
+  if (bar.dataset.khoa !== khoa) {
+    bar.innerHTML = TABS.map((t) => t.id === "scan"
+      ? `<button class="scanbtn" id="scanBtn" aria-label="Scan"><img src="icon-192.png" alt="" width="68" height="68" decoding="async"></button>`
+      : `<button class="tab" data-tab="${t.id}"><svg viewBox="0 0 20 20" aria-hidden="true">${t.icon}</svg><span>${esc(T(t.label))}</span></button>`).join("");
+    bar.dataset.khoa = khoa;
+  }
+  for (const b of bar.querySelectorAll("[data-tab]")) {
+    if (b.dataset.tab === S.tab) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
 }
 function renderCommunity() {
   Community.open({

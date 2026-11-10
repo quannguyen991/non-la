@@ -65,6 +65,8 @@ const M = {
   host: null, onDone: null,
   step: 0, dir: 1,
   email: "", sent: false, sending: false,
+  mode: "signin",                    // "signin" | "signup": chỉ tạo tài khoản mới hỏi tên
+  draft: {},                         // chữ đã gõ, giữ qua các lần vẽ lại màn tài khoản
   swipe: null,                       // huỷ đăng ký sự kiện vuốt lúc đóng
 };
 
@@ -235,35 +237,26 @@ const SLIDES = [
   {
     art: "assets/intro/chao.webp", alt: "A traveller by the Thu Bồn river in Hội An",
     title: "Travel without guessing",
-    text: "See what people nearby usually pay, find the eateries worth the walk, and carry "
-      + "the whole old town in your pocket.",
-    note: "All of it runs with the network off, and none of it needs an account.",
+    text: "Know what locals pay. Works offline.",
   },
   {
     /* Màn này không có tranh nền: cả khung là một cái điện thoại do CSS vẽ,
        và tranh nằm TRONG màn hình máy đó. Nên hideArt. */
     hideArt: true,
-    title: "Check prices before you order",
-    text: "Point the camera at a menu. Nón Lá reads it on your phone and compares every dish "
-      + "with what places nearby charge.",
-    note: "Six zeros on the banknotes? Scan the cash and the bill too.",
+    title: "Check the price before you order",
+    text: "Point the camera at a menu.",
     deco: decoPrice,
   },
   {
     art: "assets/maps/hoian-oldtown-osm.jpg", alt: "Illustrated map of Hội An old town, drawn from OpenStreetMap",
     title: "Find trusted local spots",
-    text: "Hand-drawn maps of Hội An, Đà Nẵng, Huế, Hà Nội and Sài Gòn — the streets, the "
-      + "walking routes, and 77 dishes worth trying.",
-    note: "Drawn from OpenStreetMap data. An orange pin means a price above the usual local range.",
+    text: "Maps of five Vietnamese cities.",
     deco: decoMap,
   },
   {
     art: "assets/intro/nguoi.webp", alt: "Travellers and Hội An locals together", fit: true,
     title: "Prices come from people",
-    text: "Every scan you share sharpens the next traveller's guess. Locals and visitors, "
-      + "reading the same map.",
-    note: "Nón Lá never calls anyone a cheat: it shows how a price compares, says how many "
-      + "scans that rests on, and stops there.",
+    text: "Each scan you share helps the next traveller.",
     deco: decoPeople,
   },
 ];
@@ -278,8 +271,8 @@ const SLIDES = [
 function brandHtml(crest) {
   return `
     <header class="wc-brand">
-      <img src="assets/motifs/chua-cau.webp" alt="" aria-hidden="true"
-           onerror="this.hidden=true">
+      <img src="icon-192.png" alt="" aria-hidden="true" width="26" height="26"
+           decoding="async" onerror="this.hidden=true">
       <b>${esc(T("Nón Lá · Việt Nam"))}</b>
       <span class="wc-crest" aria-hidden="true">${
         crest === "bell" ? SVG.bell
@@ -290,11 +283,10 @@ function brandHtml(crest) {
 function copyHtml(s) {
   return `
     <div class="wc-copy">
-      <h1 class="wc-title">${esc(s.title)}</h1>
+      <h1 class="wc-title">${esc(T(s.title))}</h1>
       <img class="wc-may" src="assets/motifs/may.webp" alt="" aria-hidden="true"
            onerror="this.hidden=true">
-      <p class="wc-text">${esc(s.text)}</p>
-      ${s.note ? `<p class="wc-note">${esc(s.note)}</p>` : ""}
+      <p class="wc-text">${esc(T(s.text))}</p>
     </div>`;
 }
 
@@ -322,7 +314,7 @@ function slideHtml(i) {
       </div>
       <footer class="wc-foot">
         ${dotsHtml(i)}
-        <button class="wc-cta" data-wc="next">${last ? "Get started" : "Next"}<i
+        <button class="wc-cta" data-wc="next">${last ? esc(T("Get started")) : esc(T("Next"))}<i
           aria-hidden="true">${SVG.arrow}</i></button>
         <button class="wc-skip" data-wc="skip">${esc(T("Skip"))}</button>
       </footer>
@@ -338,6 +330,10 @@ function accountHtml() {
      mời đặt tên. */
   const cloudOn = Auth.sanSangMatKhau();
   const who = Auth.profile()?.name || Local.name();
+  /* Đăng nhập tài khoản ĐÃ CÓ thì không hỏi tên: hồ sơ trên máy chủ đã có
+     tên. Tên chỉ được hỏi khi tạo tài khoản mới, hoặc ở chế độ không máy chủ
+     — nơi cái tên là danh tính duy nhất. */
+  const hoiTen = !cloudOn || M.mode === "signup" || M.localPick;
   return `
     <div class="wc-page">
       ${brandHtml("bell")}
@@ -346,17 +342,20 @@ function accountHtml() {
              onerror="this.closest('.wc-round').hidden=true">
       </div>
       <div class="wc-form">
-        <h1 class="wc-title">${esc(T("Ready to explore?"))}</h1>
+        <h1 class="wc-title">${esc(cloudOn && M.mode !== "signup" ? T("Welcome back") : T("Ready to explore?"))}</h1>
         <img class="wc-may" src="assets/motifs/may.webp" alt="" aria-hidden="true"
              onerror="this.hidden=true">
         <p class="wc-text">${cloudOn
-          ? T("Pick a name and you're in. Sign up with an email and password to join the community; the phone number is optional.")
-          : T("Pick a name and you're in. It goes on anything you write, and on this build it never leaves the phone — no password, no email, no waiting.")}</p>
+          ? esc(M.mode === "signup"
+              ? T("Pick a name. Others see it on your posts.")
+              : T("Sign in to sync across your devices."))
+          : esc(T("Pick a name. It stays on this phone."))}</p>
 
+        ${hoiTen ? `
         <label class="wc-fld"><span>${esc(T("Display name"))}</span>
           <input id="wcName" type="text" maxlength="32" autocomplete="nickname"
             required aria-required="true"
-            placeholder="e.g. Quân" value="${esc(who)}"></label>
+            placeholder="e.g. Quân" value="${esc(M.draft.name ?? who)}"></label>` : ""}
 
         ${cloudOn ? cloudFields() : localCard()}
 
@@ -381,21 +380,24 @@ function cloudFields() {
   return `
     <label class="wc-fld"><span>Email <small>to sync across devices</small></span>
       <input id="wcEmail" type="email" inputmode="email" autocomplete="username"
-        placeholder="you@example.com" value="${esc(M.email)}"></label>
+        placeholder="you@example.com" value="${esc(M.draft.email ?? M.email)}"></label>
     <label class="wc-fld"><span>Password <small>6 characters or more</small></span>
       <input id="wcPass" type="password" autocomplete="new-password"
         placeholder="••••••"></label>
-    <label class="wc-fld"><span>Phone <small>optional, saved to your profile</small></span>
+    ${M.mode === "signup" ? `
+    <label class="wc-fld"><span>Phone <small>optional</small></span>
       <input id="wcPhone" type="tel" inputmode="tel" autocomplete="tel"
-        placeholder="+84 …" value="${esc(M.phone || "")}"></label>`;
+        placeholder="+84 …" value="${esc(M.draft.phone ?? "")}"></label>` : ""}`;
 }
 
 function cloudActions() {
   const cho = M.sending ? " disabled" : "";
+  const dangKy = M.mode === "signup";
   return `
-    <button class="wc-cta" data-wc="signin"${cho}>${
-      M.sending ? "Working…" : "Sign in"}<i aria-hidden="true">${SVG.arrow}</i></button>
-    <button class="wc-sec" data-wc="signup"${cho}>${esc(T("Create an account"))}</button>
+    <button class="wc-cta" data-wc="${dangKy ? "signup" : "signin"}"${cho}>${
+      M.sending ? esc(T("Working…")) : esc(dangKy ? T("Create account") : T("Sign in"))}<i aria-hidden="true">${SVG.arrow}</i></button>
+    <button class="wc-sec" data-wc="${dangKy ? "showSignin" : "showSignup"}"${cho}>${
+      esc(dangKy ? T("I already have an account") : T("Create an account"))}</button>
     <button class="wc-sec" data-wc="local">${esc(T("Continue without an account"))}</button>`;
 }
 
@@ -423,6 +425,15 @@ function localCard() {
 
 function paint() {
   if (!M.host) return;
+  /* Vẽ lại màn tài khoản xoá sạch ô đang gõ. Giữ lại chữ đã nhập trước khi
+     thay HTML, nếu không "Tạo tài khoản" sẽ gửi đi một tên rỗng. */
+  if (M.step >= SLIDES.length) {
+    const cacO = { name: "#wcName", email: "#wcEmail", phone: "#wcPhone" };
+    for (const [k, sel] of Object.entries(cacO)) {
+      const el = M.host.querySelector(sel);
+      if (el) M.draft[k] = el.value;
+    }
+  }
   const inTour = M.step < SLIDES.length;
   M.host.className = `wc-anim${M.dir < 0 ? " back" : ""}`;
   M.host.innerHTML = inTour ? slideHtml(M.step) : accountHtml();
@@ -433,7 +444,7 @@ function paint() {
   if (!inTour) {
     const coarse = matchMedia("(pointer: coarse)").matches;
     if (M.sent) $("#wcCode", M.host)?.focus();
-    else if (!coarse) $("#wcName", M.host)?.focus();
+    else if (!coarse) $(M.mode === "signup" || !Auth.sanSangMatKhau() ? "#wcName" : "#wcEmail", M.host)?.focus();
   }
 }
 
@@ -480,8 +491,10 @@ function bindSwipe(host) {
    cửa nào. Bỏ sót markSeen() ở một nhánh là màn hình này hiện lại mỗi lần
    mở app — lỗi nhỏ, hậu quả là người ta gỡ app. */
 function finish() {
-  const n = $("#wcName", M.host)?.value;
-  if (n != null) Local.setName(n);
+  /* Ô tên chỉ có khi đang hỏi tên. Đăng nhập tài khoản cũ thì ô không có mặt
+     và tên trên máy chủ giữ nguyên — không ghi đè bằng chuỗi rỗng. */
+  const n = $("#wcName", M.host)?.value?.trim();
+  if (n) Local.setName(n);
 
   /* Đi ra khỏi đây thì phải để lại một danh tính, nếu không lần mở app
      sau identified() trả false và màn này bật lên lại — một vòng lặp mà
@@ -517,7 +530,7 @@ export const ACCOUNT_STEP = SLIDES.length;
 
 export function open({ host, onDone, step = 0 }) {
   M.host = host; M.onDone = onDone; M.step = step; M.dir = 1;
-  M.email = ""; M.sent = false; M.sending = false;
+  M.email = ""; M.sent = false; M.sending = false; M.mode = "signin"; M.draft = {}; M.localPick = false;
   M.swipe?.();
   M.swipe = bindSwipe(host);
   host.hidden = false;
@@ -538,13 +551,34 @@ export async function handleClick(target) {
     go(i, i < M.step ? -1 : 1);
     return true;
   }
-  if (k === "local") { finish(); return true; }
+  if (k === "local") {
+    /* Đi không tài khoản mà chưa có tên thì phải hỏi tên trước: màn đăng
+       nhập đang ẩn ô tên. Hỏi lại một lần ở đây, không bỏ qua. */
+    if (!identified() && !$("#wcName", M.host)) {
+      M.localPick = true; paint();
+      $("#wcName", M.host)?.focus();
+      return true;
+    }
+    finish();
+    return true;
+  }
+
+  /* Đổi qua lại đăng nhập / tạo tài khoản: giữ lại những gì đã gõ. */
+  if (k === "showSignup" || k === "showSignin") {
+    M.email = ($("#wcEmail", M.host)?.value || "").trim() || M.email;
+    M.mode = k === "showSignup" ? "signup" : "signin";
+    paint();
+    return true;
+  }
 
   if (k === "signin" || k === "signup") {
     const email = ($("#wcEmail", M.host)?.value || "").trim();
     const pass = $("#wcPass", M.host)?.value || "";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err("That email doesn't look right"), true;
     if (pass.length < 6) return err("Password needs 6 characters or more"), true;
+    if (k === "signup" && !$("#wcName", M.host)?.value?.trim()) {
+      return err("Add a name so your notes have an author"), $("#wcName", M.host)?.focus(), true;
+    }
     M.email = email; M.sending = true; paint();
     try {
       if (k === "signup") {
