@@ -155,7 +155,7 @@
 // v28 và v29 — mọi module MỚI phải vào danh sách này, không có ngoại lệ.
 // v75: i18n-trang.js — chuỗi các trang web còn lại. i18n.js import nó, nên
 // thiếu trong SHELL là máy offline chết ở dòng import, y như v30.
-const CACHE = "nonla-v98";
+const CACHE = "nonla-v99";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
