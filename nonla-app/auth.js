@@ -183,10 +183,13 @@ export async function restore() {
     if (!rt || !isConfigured()) return null;
     adopt(await api("token?grant_type=refresh_token", { body: { refresh_token: rt } }));
     return S.user;
-  } catch {
-    // Refresh hỏng nghĩa là phiên hết hạn hoặc bị thu hồi: dọn token chết
-    // nhưng GIỮ hồ sơ hiển thị, để màn hình không trống trơn khi mất mạng.
-    write(TOK_KEY, "");
+  } catch (e) {
+    /* Chỉ dọn token khi MÁY CHỦ từ chối nó (400/401/403): phiên hết hạn hoặc
+       bị thu hồi. Mất mạng, máy chủ lỗi 5xx, hay đọc hỏng thì token VẪN CÒN —
+       nếu xoá luôn, mỗi lần mở app không có mạng là một lần bị đăng xuất hẳn,
+       và người dùng thấy "đăng nhập xong lại bị out". */
+    const bi_tu_choi = e?.status === 400 || e?.status === 401 || e?.status === 403;
+    if (bi_tu_choi) write(TOK_KEY, "");
     S.access = ""; S.user = null; S.status = "idle";
     emit();
     return null;
