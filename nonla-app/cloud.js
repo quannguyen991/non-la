@@ -53,6 +53,8 @@ const toPost = (r) => ({
   createdAt: r.created_at,
   authorName: r.profiles?.name || "Traveller",
   authorCountry: r.profiles?.country || "",
+  authorAvatar: r.profiles?.avatar_path || "",
+  authorFrame: r.profiles?.frame || "none",
   // PostgREST trả phép đếm nhúng dạng [{count: n}]; không nhúng thì null —
   // null nghĩa là "máy chủ chưa có bình luận", KHÁC với 0.
   commentCount: Array.isArray(r.comments) ? (r.comments[0]?.count ?? 0) : null,
@@ -67,6 +69,12 @@ let coBinhLuan = null;                   // null = chưa biết, true/false = đ
 export const commentsOn = () => coBinhLuan === true;
 const loiThieuBang = (e) => /comments|relationship|schema cache|PGRST20/i.test(`${e?.message} ${e?.code}`);
 
+/* Ảnh đại diện và khung nằm ở hai cột mới của `profiles` (supabase/profile.sql).
+   Chưa chạy SQL đó thì PostgREST trả lỗi 42703 — lúc ấy quay về bộ cột cũ, để
+   feed vẫn hiện bài như trước. Giống cách xử lý bảng bình luận bên dưới. */
+let coAnh = null;                        // null = chưa biết, false = cột chưa có
+const cotHoSo = () => (coAnh === false ? "name,country" : "name,country,avatar_path,frame");
+
 export async function listPosts({ zone, placeId, limit = 20, before } = {}) {
   const q = new URLSearchParams();
   q.set("order", "created_at.desc");
@@ -74,18 +82,65 @@ export async function listPosts({ zone, placeId, limit = 20, before } = {}) {
   if (zone)    q.set("zone", `eq.${zone}`);
   if (placeId) q.set("place_id", `eq.${placeId}`);
   if (before)  q.set("created_at", `lt.${before}`);
-  if (coBinhLuan !== false) {
-    q.set("select", "*,profiles(name,country),comments(count)");
+  for (;;) {
+    const kemBinhLuan = coBinhLuan !== false;
+    q.set("select", `*,profiles(${cotHoSo()})${kemBinhLuan ? ",comments(count)" : ""}`);
     try {
       const rows = (await rest(`posts?${q}`) || []).map(toPost);
-      coBinhLuan = true;
+      if (kemBinhLuan) coBinhLuan = true;
       return rows;
     } catch (e) {
-      if (!loiThieuBang(e)) throw e;
-      coBinhLuan = false;
+      if (coAnh !== false && e?.code === "42703") { coAnh = false; continue; }
+      if (kemBinhLuan && loiThieuBang(e)) { coBinhLuan = false; continue; }
+      throw e;
     }
   }
-  q.set("select", "*,profiles(name,country)");
+}
+
+/* ── hồ sơ, ảnh đại diện, bài của tôi ─────────────────────────── */
+
+/** Đường dẫn công khai của ảnh đại diện trong kho `avatars` (kho công khai để đọc). */
+export const avatarUrl = (path) =>
+  path ? `${cfg().url}/storage/v1/object/public/avatars/${path}` : "";
+
+/** Tải ảnh đại diện lên thư mục của chính người dùng; trả về đường dẫn trong kho.
+    Tên tệp có thời gian nên không cần ghi đè (không dùng upsert: xem uploadPhoto). */
+export async function uploadAvatar(blob, userId) {
+  if (!ready()) throw new Error("Community is not configured");
+  const path = `${userId}/${Date.now()}.jpg`;
+  const res = await fetch(`${cfg().url}/storage/v1/object/avatars/${path}`, {
+    method: "POST",
+    headers: headers({ "Content-Type": "image/jpeg" }),
+    body: blob,
+  });
+  if (!res.ok) throw Object.assign(new Error(`Avatar upload failed (${res.status})`), { status: res.status });
+  return path;
+}
+
+/** Hồ sơ của một người (tên, quốc gia, ảnh, khung). Trả null nếu không có. */
+export async function getProfile(userId) {
+  const rows = await rest(`profiles?id=eq.${encodeURIComponent(userId)}&select=${cotHoSo()}`);
+  const r = (rows || [])[0];
+  if (!r) return null;
+  return { name: r.name || "", country: r.country || "", avatarPath: r.avatar_path || "", frame: r.frame || "none" };
+}
+
+/** Cập nhật hồ sơ của chính mình. Chỉ các cột đã được cấp quyền trong profile.sql. */
+export const updateMyProfile = (fields) => {
+  const body = {};
+  if (fields.name != null) body.name = fields.name;
+  if (fields.country !== undefined) body.country = fields.country;
+  if (fields.avatarPath !== undefined) body.avatar_path = fields.avatarPath;
+  if (fields.frame !== undefined) body.frame = fields.frame;
+  return rest(`profiles?id=eq.${encodeURIComponent(Auth.user()?.id)}`, {
+    method: "PATCH", body, prefer: "return=minimal",
+  }).then(() => undefined);
+};
+
+/** Bài do chính người dùng đăng, mới nhất trước. */
+export async function listMyPosts(userId, { limit = 50 } = {}) {
+  const q = new URLSearchParams({ author: `eq.${userId}`, order: "created_at.desc", limit: String(limit) });
+  q.set("select", `*,profiles(${cotHoSo()})`);
   return (await rest(`posts?${q}`) || []).map(toPost);
 }
 

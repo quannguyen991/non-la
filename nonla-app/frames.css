@@ -1,0 +1,65 @@
+/* ═══════════════════════════════════════════════════════════════
+   frames.css — ảnh đại diện (.av) và các khung Việt Nam (frames.js).
+   Mọi khung là box-shadow hoặc một lớp ::before, không cần ảnh ngoài.
+   ═══════════════════════════════════════════════════════════════ */
+
+.av {
+  position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #12483A; color: #D9BB55; font-weight: 600; font-size: 17px; line-height: 1;
+  overflow: visible;
+}
+.av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.av-ch { user-select: none; }
+
+/* Hoa sen: vành cánh sen vàng đều, mép trắng ngà. */
+.frm-lotus { box-shadow: 0 0 0 3px #F6EFD9, 0 0 0 4px #C9A24A; }
+.frm-lotus::before {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(#D9A441 0 9deg, transparent 9deg 18deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+
+/* Trống đồng: vành đồng với các vòng đồng tâm. */
+.frm-drum { box-shadow: 0 0 0 2px #C29A5B; }
+.frm-drum::before {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, transparent 62%, #6B4421 63% 65%, transparent 66% 72%, #6B4421 73% 74%, transparent 75%);
+}
+
+/* Đèn lồng: vành đỏ với quầng sáng ấm. */
+.frm-lantern {
+  box-shadow: 0 0 0 3px #C0421C, 0 0 0 5px #F0C98A, 0 0 14px 2px rgba(192, 66, 28, .45);
+}
+
+/* Tre: vành xanh lá với đốt tre. */
+.frm-bamboo { box-shadow: 0 0 0 3px #5E8C3A, 0 0 0 4px #F6EFD9, 0 0 0 6px #7FA858; }
+
+/* Thuỷ mặc: vành mực đen với viền giấy xám. */
+.frm-ink { box-shadow: 0 0 0 3px #1F1F1F, 0 0 0 4px #F6EFD9, 0 0 0 5px #8A8A8A; }
+
+/* Ảnh đại diện trên trang You: lớn hơn, khung đứng giữa huy chương. */
+.you-av { width: 104px; height: 104px; font-size: 44px; margin: 6px auto 0; }
+.you-av.frm-lotus::before, .you-av.frm-drum::before { inset: -10px; }
+
+/* Nút đổi ảnh và các chip chọn khung. */
+.you-avtools { display: flex; justify-content: center; margin: 12px 0 0; }
+.you-frames { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 16px 0; }
+.you-chip {
+  border: 1px solid var(--vien-dam, #D9CFB4); background: #FBF7EC; color: #12483A;
+  border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.you-chip.on, .you-chip[aria-pressed="true"] { background: #12483A; color: #F6EFD9; border-color: #12483A; }
+
+/* Bài của tôi trên trang You. */
+.you-posts { margin: 8px 16px 0; }
+.you-post { background: #FBF7EC; border: 1px solid var(--vien-dam, #E4DCC4); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
+.you-post-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.you-post-top b { color: #12483A; font-weight: 600; }
+.you-post-top small { color: #7A7566; font-size: 12px; }
+.you-post p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #3A3A34; }
+
+/* Ảnh đại diện nhỏ trong đầu bài viết. */
+.av-sm { width: 28px; height: 28px; font-size: 12px; margin-right: 2px; }
+.av-sm.frm-lotus::before, .av-sm.frm-drum::before { inset: -5px; }

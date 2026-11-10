@@ -10,7 +10,8 @@
    chắc chắn nhất để không ai xem cả.
    ═══════════════════════════════════════════════════════════════ */
 
-import { listPosts, listComments, listPhotoPins, photoUrl, ready, commentsOn } from "./cloud.js";
+import { listPosts, listComments, listPhotoPins, photoUrl, ready, commentsOn, avatarUrl } from "./cloud.js";
+import { avatarHtml } from "./frames.js";
 import { pending, drop, MAX_TRIES } from "./outbox.js";
 import * as Local from "./localdb.js";
 import { CATEGORIES, CATEGORY_COLOR, categoryLabel, diemAnh, diemDiaDiem, rankRecommended } from "./posts.js";
@@ -147,6 +148,8 @@ function postHtml(p) {
        onerror="this.remove()">` : ""}
     <div class="cbody">
       <div class="cwho">
+        ${p.authorAvatar || p.authorFrame ? avatarHtml({ name: p.authorName,
+          url: p.authorAvatar ? avatarUrl(p.authorAvatar) : "", frame: p.authorFrame, cls: "av av-sm" }) : ""}
         <span>${esc(p.authorName)}</span>
         ${p.authorCountry ? `<span>· ${esc(p.authorCountry)}</span>` : ""}
         <span>· ${esc(ago(p.createdAt))}</span>

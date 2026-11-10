@@ -2384,7 +2384,7 @@ console.log("\n── đọc câu trả lời của mô hình ──────
 
   const cl = readFileSync("./cloud.js", "utf8");
   eq("feed tự lùi về truy vấn cũ khi máy chủ chưa có bảng bình luận",
-    cl.includes("comments(count)") && cl.includes("coBinhLuan = false") && cl.includes('q.set("select", "*,profiles(name,country)")'), true);
+    cl.includes("comments(count)") && cl.includes("coBinhLuan = false") && cl.includes('coAnh = false'), true);
 
   const cj = JSON.parse(readFileSync("./data/community.json", "utf8"));
   const baiMau = Object.values(cj.posts).flat();

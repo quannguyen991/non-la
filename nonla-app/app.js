@@ -21,6 +21,7 @@ import { validate as validatePost, farFrom, summarise, priceBand, quanGanToaDo, 
 import { luatBaiDang, quyetDinh, diemKiemDuyet } from "./kiemduyet.js";
 import { layDanhGia, nhan as nhanDanhGia } from "./danhgia.js";
 import { compress, readExifGps } from "./photo.js";
+import { FRAMES, avatarHtml, frameOk } from "./frames.js";
 import * as AnhUI from "./anhmapui.js";
 import { mapsLinks, socialLinks, shareTargets, shareText } from "./links.js";
 import * as Local from "./localdb.js";
@@ -4094,7 +4095,80 @@ const youRow = ({ icon, label, sub = "", value = "", act = "", tag = "button", e
     <span class="val">${value ? `<span>${value}</span>` : ""}${chev ? I.chevron : ""}</span>
     ${extra}</${tag}>`;
 
+/* ── hồ sơ: khung, ảnh đại diện, bài của tôi ─────────────────────
+   Khung chọn ở máy này luôn được nhớ trong localStorage; khi đã đăng nhập thì
+   khung và ảnh nằm trên máy chủ (profiles.frame, profiles.avatar_path) và là
+   thứ được hiển thị ở mọi nơi có tên người dùng. */
+const KHUNG_MAY = "nl.frame";
+function khungMay() {
+  try { return frameOk(localStorage.getItem(KHUNG_MAY) || "none"); } catch { return "none"; }
+}
+function youFrame() {
+  return Auth.signedIn() && S.hoSo ? frameOk(S.hoSo.frame) : khungMay();
+}
+
+async function setFrame(id) {
+  const k = frameOk(id);
+  try { localStorage.setItem(KHUNG_MAY, k); } catch { /* riêng tư */ }
+  if (S.hoSo) S.hoSo.frame = k;
+  renderMe();
+  if (Auth.signedIn()) {
+    try { await Cloud.updateMyProfile({ frame: k }); }
+    catch { toast(T("Could not save the frame — check your connection")); }
+  }
+}
+
+async function doiAnhDaiDien(file, input) {
+  if (input) input.value = "";
+  if (!file || !Auth.signedIn()) return;
+  busy(true, "Saving…");
+  try {
+    const c = await compress(file, 512, 0.85);     // bỏ EXIF: canvas không mang theo nó
+    const path = await Cloud.uploadAvatar(c.blob, Auth.user().id);
+    await Cloud.updateMyProfile({ avatarPath: path });
+    if (S.hoSo) S.hoSo.avatarPath = path;
+    toast(T("Photo updated"));
+    renderMe();
+  } catch {
+    toast(T("Could not change the photo — try again"));
+  } finally { busy(false); }
+}
+
+/** Kéo hồ sơ và bài của chính mình về rồi vẽ lại chỗ cần thiết. Không chặn gì. */
+async function loadHoSo() {
+  if (!Auth.signedIn() || !Cloud.ready()) return;
+  try {
+    const uid = Auth.user().id;
+    const hs = await Cloud.getProfile(uid);
+    if (hs && JSON.stringify(hs) !== JSON.stringify(S.hoSo)) {
+      S.hoSo = hs;
+      return renderMe();                   // vẽ lại một lần; lần này hs không đổi nên không lặp
+    }
+    const bai = await Cloud.listMyPosts(uid, { limit: 30 });
+    const box = $("#myPosts");
+    if (box) box.innerHTML = myPostsHTML(bai);
+  } catch { /* offline: vẫn hiện như cũ */ }
+}
+
+function myPostsHTML(bai) {
+  if (!bai.length) {
+    return `<p class="you-note"><span>${esc(T("No posts yet. Your posts show up here."))}</span></p>`;
+  }
+  return `<div class="sect-row"><span class="spark" aria-hidden="true">${I.spark}</span>
+      <h2>${esc(T("Your posts"))}</h2><span class="rule" aria-hidden="true"></span>
+      <span class="act">${bai.length}</span></div>`
+    + bai.map((p) => `
+      <article class="you-post">
+        <div class="you-post-top">
+          <b>${p.paidVnd ? fmtVND(p.paidVnd) : esc(T("No price"))}</b>
+          <small>${esc(new Date(p.createdAt).toLocaleDateString("vi-VN"))}</small>
+        </div>
+        ${p.body ? `<p>${esc(p.body.slice(0, 160))}</p>` : ""}
+      </article>`).join("");
+}
+
 function renderMe() {
+  loadHoSo();
   const st = meStats();
   const p = Auth.profile();
   const nm = (p?.name || Local.name() || "").trim();
@@ -4118,13 +4192,21 @@ function renderMe() {
 
     <header class="you-hero">
       <div class="you-medal">
-        ${/* Chưa có tên thì đặt nón lá vào giữa huy chương. Một hình người
-             xám mặc định hay một khung ảnh vỡ là hai cách tệ hơn để nói
-             cùng một điều: chỗ này chưa có gì. */""}
-        ${nm ? `<span class="ini" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`
-             : `<img src="assets/motifs/non-la.webp" alt="" aria-hidden="true" onerror="this.hidden=true">`}
+        ${/* Chưa có tên và chưa có ảnh thì đặt nón lá vào giữa huy chương. */""}
+        ${!nm && !S.hoSo?.avatarPath
+          ? `<img src="assets/motifs/non-la.webp" alt="" aria-hidden="true" onerror="this.hidden=true">`
+          : avatarHtml({ name: nm, url: S.hoSo?.avatarPath ? Cloud.avatarUrl(S.hoSo.avatarPath) : "",
+              frame: youFrame(), cls: "you-av" })}
         <button class="you-edit" data-act="editName"
           aria-label="${nm ? "Change your display name" : "Add a display name"}">${I.pencil}</button>
+      </div>
+      <div class="you-avtools">
+        <button class="you-chip" data-act="avatar">${esc(T("Change photo"))}</button>
+        <input type="file" id="avatarFile" accept="image/*" hidden>
+      </div>
+      <div class="you-frames" role="group" aria-label="${esc(T("Frame"))}">
+        ${FRAMES.map(([id, label]) => `<button class="you-chip${youFrame() === id ? " on" : ""}"
+          data-act="frame" data-frame="${id}" aria-pressed="${youFrame() === id}">${esc(T(label))}</button>`).join("")}
       </div>
       <h1 class="you-name">${nm ? esc(nm) : "You"}</h1>
       <p class="you-where">${I.pinSm}${esc(zoneEn())}</p>
@@ -4150,6 +4232,8 @@ function renderMe() {
       <span class="act">${earned}/${BADGES.length}</span>
     </div>
     <div class="you-badges">${BADGES.map((b) => badgeHTML(b, st)).join("")}</div>
+
+    <div id="myPosts" class="you-posts"></div>
 
     ${/* Bưu thiếp nằm NGAY DƯỚI phần huy hiệu, trên mục Cài đặt: cả hai
          khối này nói về cùng một thứ — chuyến đi đã đi tới đâu — còn Cài
@@ -5184,6 +5268,7 @@ document.addEventListener("keydown", (ev) => { SurveyUI.handleKey(ev); });
    hai. Nên nghe ở cấp document, đúng lối của mọi sự kiện khác trong tệp
    này. */
 document.addEventListener("change", (ev) => {
+  if (ev.target?.id === "avatarFile") return doiAnhDaiDien(ev.target.files?.[0], ev.target);
   if (ev.target?.id !== "mFile") return;
   const f = ev.target.files?.[0];
   ev.target.value = "";        // chọn lại đúng tấm ảnh vừa chọn vẫn phải chạy
@@ -5456,6 +5541,13 @@ document.addEventListener("click", async (ev) => {
     inp.select?.();
     return;
   }
+  // Ảnh đại diện và khung: chỉ đổi được khi đã có tài khoản (ảnh nằm trên máy chủ).
+  if (el("[data-act='avatar']")) {
+    if (!Auth.signedIn()) return toast(T("Sign in to change your photo"));
+    return $("#avatarFile")?.click();
+  }
+  const kh = el("[data-act='frame']");
+  if (kh) return setFrame(kh.dataset.frame);
   if (el("[data-act='replayIntro']")) {
     // Mở lại từ màn ĐẦU: người bấm vào đây muốn xem lại phần giới thiệu,
     // không phải nhảy thẳng tới ô nhập tên.

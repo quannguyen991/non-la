@@ -40,6 +40,22 @@ const ROWS = {
   "Get started": ["Bắt đầu", "시작하기", "开始", "はじめる", "Начать", "Commencer", "เริ่มเลย", "Mula", "Loslegen"],
   "Next": ["Tiếp", "다음", "下一步", "次へ", "Далее", "Suivant", "ถัดไป", "Seterusnya", "Weiter"],
   "Sign in": ["Đăng nhập", "로그인", "登录", "サインイン", "Войти", "Se connecter", "เข้าสู่ระบบ", "Log masuk", "Anmelden"],
+  /* Hồ sơ, ảnh đại diện, khung (app.js, frames.js). */
+  "Change photo": ["Đổi ảnh", "사진 바꾸기", "更换照片", "写真を変更", "Сменить фото", "Changer de photo", "เปลี่ยนรูป", "Tukar foto", "Foto ändern"],
+  "Frame": ["Khung", "테두리", "边框", "フレーム", "Рамка", "Cadre", "กรอบ", "Bingkai", "Rahmen"],
+  "Your posts": ["Bài của bạn", "내 게시물", "我的帖子", "あなたの投稿", "Ваши публикации", "Vos publications", "โพสต์ของคุณ", "Siaran anda", "Deine Beiträge"],
+  "No posts yet. Your posts show up here.": ["Chưa có bài nào. Bài của bạn sẽ hiện ở đây.", "아직 게시물이 없습니다. 게시물이 여기에 표시됩니다.", "还没有帖子。你的帖子会显示在这里。", "まだ投稿がありません。投稿はここに表示されます。", "Публикаций пока нет. Ваши публикации появятся здесь.", "Aucune publication pour l'instant. Vos publications apparaîtront ici.", "ยังไม่มีโพสต์ โพสต์ของคุณจะแสดงที่นี่", "Belum ada siaran. Siaran anda akan muncul di sini.", "Noch keine Beiträge. Deine Beiträge erscheinen hier."],
+  "No price": ["Không ghi giá", "가격 없음", "未记价格", "価格なし", "Без цены", "Sans prix", "ไม่มีราคา", "Tiada harga", "Kein Preis"],
+  "Sign in to change your photo": ["Đăng nhập để đổi ảnh đại diện", "사진을 바꾸려면 로그인하세요", "登录后可更换头像", "写真を変更するにはサインインしてください", "Войдите, чтобы сменить фото", "Connectez-vous pour changer de photo", "เข้าสู่ระบบเพื่อเปลี่ยนรูป", "Log masuk untuk tukar foto", "Melde dich an, um dein Foto zu ändern"],
+  "Photo updated": ["Đã cập nhật ảnh", "사진이 업데이트되었습니다", "照片已更新", "写真を更新しました", "Фото обновлено", "Photo mise à jour", "อัปเดตรูปแล้ว", "Foto dikemas kini", "Foto aktualisiert"],
+  "Could not change the photo — try again": ["Không đổi được ảnh, thử lại nhé", "사진을 바꿀 수 없어요. 다시 시도하세요", "无法更换照片，请重试", "写真を変更できませんでした。もう一度お試しください", "Не удалось сменить фото, попробуйте ещё раз", "Impossible de changer la photo, réessayez", "เปลี่ยนรูปไม่ได้ ลองอีกครั้ง", "Tidak dapat menukar foto, cuba lagi", "Foto konnte nicht geändert werden – erneut versuchen"],
+  "Could not save the frame — check your connection": ["Không lưu được khung, kiểm tra mạng nhé", "프레임을 저장할 수 없어요. 연결을 확인하세요", "无法保存边框，请检查网络", "フレームを保存できませんでした。接続を確認してください", "Не удалось сохранить рамку, проверьте сеть", "Impossible d'enregistrer le cadre, vérifiez la connexion", "บันทึกกรอบไม่ได้ ตรวจสอบการเชื่อมต่อ", "Tidak dapat simpan bingkai, semak sambungan", "Rahmen konnte nicht gespeichert werden – Verbindung prüfen"],
+  "No frame": ["Không khung", "테두리 없음", "无边框", "フレームなし", "Без рамки", "Sans cadre", "ไม่มีกรอบ", "Tiada bingkai", "Kein Rahmen"],
+  "Lotus": ["Hoa sen", "연꽃", "荷花", "蓮", "Лотос", "Lotus", "ดอกบัว", "Teratai", "Lotus"],
+  "Bronze drum": ["Trống đồng", "청동북", "铜鼓", "銅鼓", "Бронзовый барабан", "Tambour de bronze", "กลองสำริด", "Gendang gangsa", "Bronzetrommel"],
+  "Lantern": ["Đèn lồng", "등불", "灯笼", "提灯", "Фонарь", "Lanterne", "โคมไฟ", "Tanglung", "Laterne"],
+  "Bamboo": ["Tre", "대나무", "竹子", "竹", "Бамбук", "Bambou", "ไม้ไผ่", "Buluh", "Bambus"],
+  "Ink wash": ["Thuỷ mặc", "수묵", "水墨", "水墨", "Тушь", "Encre de Chine", "หมึกจีน", "Dakwat air", "Tuschemalerei"],
 };
 
 const LANGS = ["vi", "ko", "zh", "ja", "ru", "fr", "th", "ms", "de"];
