@@ -29,6 +29,10 @@ create table if not exists posts (
   created_at   timestamptz not null default now()
 );
 
+-- Bài không gắn quán là hợp lệ: place_id được phép rỗng (cần chạy lại file này
+-- nếu bảng posts đã được tạo với NOT NULL ở cột place_id).
+alter table posts alter column place_id drop not null;
+
 create index if not exists posts_place_idx on posts (place_id, created_at desc);
 create index if not exists posts_zone_idx  on posts (zone,     created_at desc);
 

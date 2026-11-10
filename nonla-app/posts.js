@@ -249,10 +249,8 @@ export function gomCum(pins, cell) {
 export function validate(draft) {
   const errors = [];
   const d = draft || {};
-  // Bài "điểm chụp" không gắn quán: chấp nhận khi người dùng đồng ý đặt ghim
-  // bằng toạ độ của chính ảnh, kèm một loại địa điểm.
-  const diem = d.lat != null && d.lng != null && hopLe(Number(d.lat), Number(d.lng)) && !!d.category;
-  if (!d.placeId && !diem) errors.push("Pick a place");
+  // Quán KHÔNG bắt buộc. Bài không gắn quán vẫn đăng được: nó đứng trên bản
+  // đồ theo toạ độ ảnh nếu có, còn không thì chỉ là một bài trong feed.
   if (d.category != null && d.category !== "" && !CATEGORY_IDS.includes(d.category))
     errors.push("Pick a category from the list");
   if (d.stars != null && !(Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5))

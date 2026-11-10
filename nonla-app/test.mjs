@@ -891,8 +891,9 @@ console.log("\n── posts: kiểm tra bài ───────────�
 const draft = { placeId: "ba-be", zone: "hoian-oldtown", dishId: "cao-lau",
                 paidVnd: 50000, stars: 4, worthReturn: true, body: "Good", photo: null, coords: null };
 eq("bài hợp lệ", validate(draft), { ok: true, errors: [] });
-eq("thiếu quán", validate({ ...draft, placeId: "" }),
-   { ok: false, errors: ["Pick a place"] });
+// Quán KHÔNG bắt buộc: người dùng không tìm được quán thì vẫn đăng được.
+eq("không chọn quán vẫn đăng được", validate({ ...draft, placeId: "" }),
+   { ok: true, errors: [] });
 eq("sao ngoài khoảng", validate({ ...draft, stars: 6 }),
    { ok: false, errors: ["Rating must be 1 to 5 stars"] });
 eq("giá âm", validate({ ...draft, paidVnd: -1 }),
@@ -910,7 +911,7 @@ eq("chỉ có ảnh là đủ",
               body: null, photo: {} }),
    { ok: true, errors: [] });
 eq("gộp nhiều lỗi", validate({ ...draft, placeId: "", stars: 9 }),
-   { ok: false, errors: ["Pick a place", "Rating must be 1 to 5 stars"] });
+   { ok: false, errors: ["Rating must be 1 to 5 stars"] });
 
 console.log("\n── posts: xa quán ──────────────────────────");
 const baBe = { at: [15.87755, 108.3278] };
@@ -3205,7 +3206,7 @@ console.log("\n── bản đồ ảnh: loại địa điểm, làm tròn, ghim
   eq("cell 0 vẫn gom ghim trùng toạ độ", same.map((c) => c.n), [2]);
 
   ok("bài điểm chụp hợp lệ khi có toạ độ và loại", validate({ lat: 21.1, lng: 105.8, category: "viewpoint", body: "x" }).ok);
-  ok("điểm chụp thiếu loại thì lỗi", !validate({ lat: 21.1, lng: 105.8, body: "x" }).ok);
+  ok("điểm chụp thiếu loại vẫn đăng được (loại là tuỳ chọn)", validate({ lat: 21.1, lng: 105.8, body: "x" }).ok);
   ok("loại lạ bị từ chối", validate({ placeId: "q", category: "nope", body: "x" }).errors.includes("Pick a category from the list"));
   ok("bài có quán, loại hợp lệ vẫn qua", validate({ placeId: "q", category: "street-food", body: "x" }).ok);
 }

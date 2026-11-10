@@ -132,7 +132,7 @@ export async function createPost(draft, { photoPath = null, photoHash = null, fa
     prefer: "return=representation",
     body: [{
       author: Auth.user()?.id,
-      zone: draft.zone, place_id: draft.placeId, dish_id: draft.dishId,
+      zone: draft.zone, place_id: draft.placeId || null, dish_id: draft.dishId,
       paid_vnd: draft.paidVnd, stars: draft.stars, worth_return: draft.worthReturn,
       body: draft.body || null,
       // Cờ gợi ý chỉ gửi khi bật, để máy chủ chưa có cột này vẫn nhận bài thường.

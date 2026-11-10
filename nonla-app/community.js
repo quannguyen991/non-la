@@ -564,10 +564,10 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
       <details class="fbtool">
         <summary aria-label="Place" title="Place">${ic.place}</summary>
         <div class="fbtray">
-          <label class="fld"><span>Place <small>or leave empty and share the photo's location below</small></span>
+          <label class="fld"><span>Place <small>optional</small></span>
             <input id="cfPlaceQ" type="search" autocomplete="off" placeholder="Search a name or a street">
             <select id="cfPlace">${placeOptions(places, "", place || "")}</select></label>
-          <label class="fld"><span>Type of place <small>optional with a place, needed without one</small></span>
+          <label class="fld"><span>Type of place <small>optional</small></span>
             <select id="cfCat"><option value="">—</option>
               ${CATEGORIES.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("")}
             </select></label>
