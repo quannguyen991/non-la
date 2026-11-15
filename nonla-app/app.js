@@ -4129,8 +4129,9 @@ async function doiAnhDaiDien(file, input) {
     if (S.hoSo) S.hoSo.avatarPath = path;
     toast(T("Photo updated"));
     renderMe();
-  } catch {
-    toast(T("Could not change the photo — try again"));
+  } catch (e) {
+    // Kèm lý do máy chủ trả về để biết đúng chỗ hỏng (kho ảnh, quyền, phiên…).
+    toast(`${T("Could not change the photo — try again")} (${e.message || e.status || "?"})`);
   } finally { busy(false); }
 }
 

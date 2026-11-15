@@ -15,20 +15,22 @@ import * as Auth from "./auth.js";
 const cfg = () => Auth.config();
 export const ready = () => !!(cfg().url && cfg().anon);
 
-const headers = (extra = {}) => {
+// tok: token ĐÃ làm mới (xem Auth.tokenHopLe); thiếu thì dùng token hiện có.
+const headers = (extra = {}, tok) => {
   const { anon } = cfg();
-  const tok = Auth.accessToken?.() || "";
-  return { apikey: anon, Authorization: `Bearer ${tok || anon}`, ...extra };
+  const t = tok ?? Auth.accessToken?.() ?? "";
+  return { apikey: anon, Authorization: `Bearer ${t || anon}`, ...extra };
 };
 
 async function rest(path, { method = "GET", body, prefer } = {}) {
   if (!ready()) throw Object.assign(new Error("Community is not configured"), { code: "no-config" });
+  const tok = await Auth.tokenHopLe();
   const res = await fetch(`${cfg().url}/rest/v1/${path}`, {
     method,
     headers: headers({
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {}),
-    }),
+    }, tok),
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
@@ -111,9 +113,10 @@ export const avatarUrl = (path) =>
 export async function uploadAvatar(blob, userId) {
   if (!ready()) throw new Error("Community is not configured");
   const path = `${userId}/${Date.now()}.jpg`;
+  const tok = await Auth.tokenHopLe();
   const res = await fetch(`${cfg().url}/storage/v1/object/avatars/${path}`, {
     method: "POST",
-    headers: headers({ "Content-Type": "image/jpeg" }),
+    headers: headers({ "Content-Type": "image/jpeg" }, tok),
     body: blob,
   });
   if (!res.ok) throw Object.assign(new Error(`Avatar upload failed (${res.status})`), { status: res.status });
@@ -238,13 +241,14 @@ export async function listPhotoPins({ zone, category, limit = 300 } = {}) {
 export async function uploadPhoto(blob, userId, name) {
   if (!ready()) throw new Error("Community is not configured");
   const path = `${userId}/${name}.jpg`;
+  const tok = await Auth.tokenHopLe();
   const res = await fetch(`${cfg().url}/storage/v1/object/posts/${path}`, {
     method: "POST",
     // KHÔNG dùng x-upsert: upsert cần quyền UPDATE trên storage.objects, mà
     // schema chỉ cấp INSERT. Lần đăng trước đã tải ảnh lên rồi thất bại ở bước
     // tạo bài, nên lần thử lại báo lỗi 4xx ở đây và bài không bao giờ đăng được.
     // Tên tệp là băm nội dung, nên 409 (đã có) nghĩa là đúng ảnh này: coi như xong.
-    headers: headers({ "Content-Type": "image/jpeg" }),
+    headers: headers({ "Content-Type": "image/jpeg" }, tok),
     body: blob,
   });
   if (res.status === 409) return path;

@@ -63,6 +63,36 @@ export const signedIn = () => !!S.user;
    và vẫn chỉ sống trong bộ nhớ như trước. */
 export const accessToken = () => S.access;
 
+/* Access token của Supabase sống khoảng MỘT giờ. Mở app rồi để đó quá giờ thì
+   mọi lời gọi (đăng bài, đổi ảnh) bị 401 "JWT expired" — người dùng thấy "fail"
+   dù đã đăng nhập. Trước mỗi lời gọi: token còn dưới 60 giây thì đổi lấy token
+   mới bằng refresh token. Gọi đồng thời thì chia chung một lần đổi. */
+const hetHanLuc = (tok) => {
+  try {
+    const p = JSON.parse(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return p.exp ? p.exp * 1000 : 0;
+  } catch { return 0; }
+};
+let dangDoi = null;
+export async function tokenHopLe() {
+  if (!S.access) return "";
+  if (hetHanLuc(S.access) - Date.now() > 60_000) return S.access;
+  const rt = read(TOK_KEY);
+  if (!rt) return S.access;
+  dangDoi ||= api("token?grant_type=refresh_token", { body: { refresh_token: rt } })
+    .then((s) => { adopt(s); return S.access; })
+    .catch((e) => {
+      // Máy chủ từ chối refresh token: phiên thật sự đã hết — đăng xuất sạch.
+      // Mất mạng thì giữ phiên, lời gọi sau sẽ thử lại.
+      if (e?.status === 400 || e?.status === 401 || e?.status === 403) {
+        write(TOK_KEY, ""); S.access = ""; S.user = null; S.status = "idle"; emit();
+      }
+      return S.access;
+    })
+    .finally(() => { dangDoi = null; });
+  return dangDoi;
+}
+
 async function api(path, { method = "POST", body, auth = false } = {}) {
   if (!isConfigured()) throw Object.assign(new Error("chưa cấu hình dịch vụ"), { code: "no-config" });
   const res = await fetch(`${S.url}/auth/v1/${path}`, {
