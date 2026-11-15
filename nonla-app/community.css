@@ -594,3 +594,17 @@
 .cact.on { color: var(--son); }
 .cact:focus-visible { outline: 2px solid var(--dong); outline-offset: 2px; border-radius: 6px; }
 .crepost { font-size: 12px; font-style: italic; color: var(--muc-nhat); margin: 4px 0 2px; }
+
+/* Bài nhiều ảnh: bộ ảnh chiếm cả hàng, chữ nằm dưới (không kẹp vào cột 96px). */
+.cpost:has(> .cgal) { grid-template-columns: 1fr; }
+.cpost > .cgal { grid-column: 1 / -1; border-radius: 12px; overflow: hidden; }
+
+/* Màn hình rộng: bảng tin thành lưới nhiều cột, mỗi bài là một thẻ đứng. */
+@media (min-width:768px){
+  .cfeed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .cpost { grid-template-columns: 1fr; }
+  .cpost > img { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+}
+@media (min-width:1100px){
+  .cfeed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

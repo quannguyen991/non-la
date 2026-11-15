@@ -39,7 +39,7 @@
   position:fixed;inset:0;z-index:80;
   /* Cùng khung với #app: trên máy rộng, màn mở đầu tràn hết bề ngang
      trong khi app thu về 520px sẽ lộ ra là hai giao diện khác nhau. */
-  max-width:520px;margin:0 auto;
+  max-width:var(--col,520px);margin:0 auto;
   overflow:hidden;
   /* Giấy ngà ấm hơn --giay một chút, và có một quầng sáng lệch về góc trên
      phải để trang không phẳng lì như một khối màu tô đặc. */

@@ -54,9 +54,12 @@ body{
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select{font:inherit}
 
+/* Bề ngang cột app: 520px trên điện thoại, rộng ra ở màn hình lớn (xem cuối file). */
+:root{--col:520px}
+
 #app{
   position:fixed;inset:0;display:flex;flex-direction:column;
-  background:var(--ngoc-nhat);max-width:520px;margin:0 auto;
+  background:var(--ngoc-nhat);max-width:var(--col);margin:0 auto;
   box-shadow:0 0 60px rgba(0,0,0,.5);overflow:hidden;
 }
 
@@ -1603,7 +1606,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
    thấy tab bên dưới chỉ mời người ta bấm ra giữa chừng. */
 #v-survey{position:fixed;inset:0;z-index:70;overflow-y:auto;
   -webkit-overflow-scrolling:touch;background:var(--ngoc-nhat);
-  max-width:520px;margin:0 auto;padding:0 var(--pad-x) calc(28px + var(--safe))}
+  max-width:var(--col);margin:0 auto;padding:0 var(--pad-x) calc(28px + var(--safe))}
 #v-survey[hidden]{display:none}
 
 .sv-head{display:flex;align-items:center;gap:12px;padding:14px 0 6px;
@@ -2306,4 +2309,15 @@ details.compass summary small{opacity:.7}
 @media (prefers-reduced-motion: reduce) {
   .tlpanel.tl-open, .tlpanel.tl-closing, .tlpanel .tlhead, .tlhero, .tlhero img,
   .tlmsg, .tlthink i, .tlfab { animation: none; }
+}
+
+/* ── màn hình rộng: máy tính và máy tính bảng ──────────────
+   Điện thoại giữ một cột 520px để ngón tay với tới. Từ 768px cột rộng ra
+   để không bỏ trống hai bên; thanh tab nổi căn giữa, không kéo dài hết màn. */
+@media (min-width:768px){
+  :root{--col:720px}
+  .tabbar{left:50%;right:auto;width:min(calc(100% - 32px),560px);transform:translateX(-50%)}
+}
+@media (min-width:1100px){
+  :root{--col:960px}
 }
