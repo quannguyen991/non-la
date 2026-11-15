@@ -4953,6 +4953,7 @@ async function sendCommentReport(id, reason) {
 }
 
 function openComposer(placeId = "") {
+  CF_FILES = [];                                // soạn bài mới: chưa có ảnh nào
   const cho = S.places.filter((p) => p.zone === S.zone || p.id === placeId);
   openSheet(Community.composer({
     // Hàng trăm quán thật mỗi vùng: chỉ liệt kê vùng đang mở (và quán đang chọn).
@@ -5000,13 +5001,14 @@ function openComposer(placeId = "") {
   };
   if (ph && near) {
     ph.onchange = async () => {
+      await nhoAnhChon(ph);
       veAnhChon();
-      const f = ph.files?.[0];
+      const f = CF_FILES[0];
       if (!f) { near.innerHTML = ""; S.cfGeo = null; return; }
       let origin = await readExifGps(f), nguon = origin ? "photo" : null;
       S.cfGeo = origin || null;
       if (!origin && S.me) { origin = S.me; nguon = "device"; }
-      if (ph.files?.[0] !== f) return;           // người dùng đã chọn ảnh khác trong lúc chờ
+      if (CF_FILES[0] !== f) return;             // người dùng đã chọn ảnh khác trong lúc chờ
       near.innerHTML = Community.photoNearHtml(quanGanToaDo(S.places, origin), nguon, fmtDistance, project, origin);
     };
     near.onclick = (e) => {
@@ -5027,11 +5029,25 @@ function openComposer(placeId = "") {
 
 /* Xem trước ảnh THẬT đã chọn (thay cho tên tệp): mỗi ảnh một ô, và nút bỏ hết.
    Object URL được thu hồi mỗi lần vẽ lại để không rò bộ nhớ. */
+/* Ảnh đang soạn. Tệp chọn từ thư viện trên điện thoại có thể mất quyền đọc khi
+   trang làm mới hoặc đổi tab — lúc đó nén ảnh báo "không đọc được". Nên chép ảnh
+   vào bộ nhớ ngay khi chọn, và mọi chỗ đọc ảnh dùng bản chép này. */
+let CF_FILES = [];
+async function nhoAnhChon(ph) {
+  const goc = [...(ph.files || [])];
+  try {
+    CF_FILES = await Promise.all(goc.map(async (f) =>
+      new File([await f.arrayBuffer()], f.name, { type: f.type || "image/jpeg" })));
+  } catch {
+    CF_FILES = goc;                       // không chép được thì dùng tệp gốc
+  }
+}
+
 function veAnhChon() {
   const box = $("#cfPreview"), ph = $("#cfPhoto");
   if (!box || !ph) return;
   for (const u of (box._urls || [])) URL.revokeObjectURL(u);
-  const fs = [...(ph.files || [])];
+  const fs = CF_FILES;
   const boCuc = $("#cfLayout")?.value || "grid";           // giữ bố cục đã chọn khi thêm/bớt ảnh
   box._urls = fs.map((f) => URL.createObjectURL(f));
   box.hidden = !fs.length;
@@ -5061,8 +5077,8 @@ function readDraft() {
     stars: num("#cfStars"),
     worthReturn: $("#cfReturn")?.checked || null,
     body: $("#cfBody")?.value?.trim() || null,
-    photo: $("#cfPhoto")?.files?.[0] || null,
-    photos: [...($("#cfPhoto")?.files || [])],
+    photo: CF_FILES[0] || null,
+    photos: [...CF_FILES],
     layout: $("#cfLayout")?.value || "grid",
     coords: null,
     category: $("#cfCat")?.value || null,
