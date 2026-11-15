@@ -261,10 +261,14 @@ export async function uploadPhoto(blob, userId, name) {
     body: blob,
   });
   if (res.status === 409) return path;
-  // Gắn .status giống hệt rest(): app.js cần phân biệt một lỗi 4xx CỐ ĐỊNH
-  // (Storage từ chối tệp — thử lại y hệt sẽ hỏng y hệt) với mất mạng thật sự,
-  // để không đẩy loại đầu vào hàng chờ rồi để nó hỏng lại mãi trong im lặng.
-  if (!res.ok) throw await loiTaiLen(res, "Upload failed");
+  if (!res.ok) {
+    // Storage có khi trả 400 "The resource already exists" thay vì 409 khi tệp đã có
+    // (lần đăng trước tải ảnh lên rồi mới thất bại ở bước tạo bài). Tên tệp là băm
+    // nội dung nên đó đúng ảnh này: coi như xong.
+    const err = await loiTaiLen(res, "Upload failed");
+    if (/already exists|duplicate/i.test(err.message)) return path;
+    throw err;
+  }
   return path;
 }
 
