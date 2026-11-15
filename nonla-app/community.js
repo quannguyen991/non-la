@@ -130,6 +130,13 @@ function hanhDong(p) {
   </div>`;
 }
 
+/** Các ảnh của một bài nhiều ảnh, xếp theo bố cục (grid, feature, row, stack). */
+function galleryHtml(p) {
+  const lay = ["grid", "feature", "row", "stack"].includes(p.layout) ? p.layout : "grid";
+  return `<div class="cgal cgal-${lay}">${p.photoPaths.map((x) =>
+    `<img src="${esc(photoUrl(x))}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>`;
+}
+
 function postHtml(p) {
   const place = M.places.find((x) => x.id === p.placeId);
   /* Ảnh của bài trên máy chủ là một đường dẫn; ảnh của bài trên máy là một
@@ -143,8 +150,10 @@ function postHtml(p) {
     : p.local ? Local.photoUrl(p)
     : (p.photoPath ? photoUrl(p.photoPath) : "");
   const goiY = p.recommend ? `<span class="cgoi">${esc(T("Recommended by a traveller"))}</span>` : "";
+  // Bài nhiều ảnh (trên máy chủ): xếp theo bố cục người đăng đã chọn.
+  const nhieu = !p.seed && !p.local && (p.photoPaths || []).length > 1;
   return `<article class="cpost${p.seed ? " cseed" : ""}">
-    ${img ? `<img src="${esc(img)}" alt="" loading="lazy"
+    ${nhieu ? galleryHtml(p) : img ? `<img src="${esc(img)}" alt="" loading="lazy"
        onerror="this.remove()">` : ""}
     <div class="cbody">
       <div class="cwho">

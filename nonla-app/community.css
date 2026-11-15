@@ -179,6 +179,18 @@
 .cpreview { margin: 10px 0 4px; }
 .cpv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
 .cpv-grid img { width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 10px; background: #EDE6D3; display: block; }
+/* Bài nhiều ảnh: bố cục do người đăng chọn. */
+.cgal { display: grid; gap: 4px; }
+.cgal img { width: 100%; height: auto; display: block; object-fit: cover; background: #EDE6D3; }
+.cgal-grid { grid-template-columns: 1fr 1fr; }
+.cgal-grid img { aspect-ratio: 1; }
+.cgal-feature { grid-template-columns: 2fr 1fr; }
+.cgal-feature img { aspect-ratio: 1; }
+.cgal-feature img:first-child { grid-row: span 2; height: 100%; aspect-ratio: auto; min-height: 260px; }
+.cgal-stack { grid-template-columns: 1fr; }
+.cgal-row { grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; }
+.cgal-row img { scroll-snap-align: start; aspect-ratio: 4 / 3; }
+.cpv-lay { margin-top: 8px; }
 .cpv-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; color: #7A7566; }
 .cnear-map { width: 100%; max-width: 280px; display: block; margin: 8px auto; }
 .cnear-ring { fill: var(--kem); stroke: var(--line); stroke-dasharray: 3 4; }

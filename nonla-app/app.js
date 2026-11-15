@@ -5031,12 +5031,20 @@ function veAnhChon() {
   if (!box || !ph) return;
   for (const u of (box._urls || [])) URL.revokeObjectURL(u);
   const fs = [...(ph.files || [])];
+  const boCuc = $("#cfLayout")?.value || "grid";           // giữ bố cục đã chọn khi thêm/bớt ảnh
   box._urls = fs.map((f) => URL.createObjectURL(f));
   box.hidden = !fs.length;
   box.innerHTML = fs.length
     ? `<div class="cpv-grid">${box._urls.map((u) => `<img src="${u}" alt="">`).join("")}</div>
-       <p class="cpv-bar"><span>${fs.length} photo${fs.length > 1 ? "s" : ""} · each becomes its own post</span>
-       <button type="button" class="btn sec" id="cfPvClear">Remove photos</button></p>`
+       <p class="cpv-bar"><span>${fs.length} photo${fs.length > 1 ? "s" : ""}, one post</span>
+       <button type="button" class="btn sec" id="cfPvClear">Remove photos</button></p>
+       ${fs.length > 1 ? `<label class="fld cpv-lay"><span>Layout</span>
+         <select id="cfLayout">
+           <option value="grid"${boCuc === "grid" ? " selected" : ""}>Grid</option>
+           <option value="feature"${boCuc === "feature" ? " selected" : ""}>One big, rest small</option>
+           <option value="row"${boCuc === "row" ? " selected" : ""}>Swipe row</option>
+           <option value="stack"${boCuc === "stack" ? " selected" : ""}>Stacked</option>
+         </select></label>` : ""}`
     : "";
   const b = $("#cfPvClear");
   if (b) b.onclick = () => { ph.value = ""; ph.dispatchEvent(new Event("change")); };
@@ -5054,6 +5062,7 @@ function readDraft() {
     body: $("#cfBody")?.value?.trim() || null,
     photo: $("#cfPhoto")?.files?.[0] || null,
     photos: [...($("#cfPhoto")?.files || [])],
+    layout: $("#cfLayout")?.value || "grid",
     coords: null,
     category: $("#cfCat")?.value || null,
     recommend: !!$("#cfRcm")?.checked,
@@ -5191,38 +5200,32 @@ async function dangNhieuAnh(draft, fotos) {
     return;
   }
   if (!(await needAuth())) return;
-  let xong = 0;
   busy(true, "Posting…");
   try {
+    // Nén mọi ảnh, rồi tải lên song song; kiểm duyệt dùng ảnh đầu. Tất cả thành MỘT bài.
+    const anh = [];
     for (let i = 0; i < fotos.length; i++) {
-      const f = fotos[i];
-      let c;
-      try { c = await compress(f); }
-      catch { toast(`Photo ${i + 1} could not be read — skipped`); continue; }
-      try {
-        const [review, photoPath] = await Promise.all([
-          kiemDuyetBai({ ...draft, photo: f }, c).catch(() => []),
-          Cloud.uploadPhoto(c.blob, Auth.user().id, c.hash.slice(0, 24)),
-        ]);
-        const place = S.places.find((p) => p.id === draft.placeId);
-        const far = farFrom(place, c.coords || S.me);
-        await Cloud.createPost({ ...draft, photo: null, photos: null },
-          { photoPath, photoHash: c.hash, far, review: review.length ? review.join(",") : null });
-        xong++;
-      } catch (e) {
-        if (e.status === 403 && e.code === "42501") {
-          toast(`Posted ${xong} — you've reached the 5-posts-per-hour limit. Try again later.`);
-          break;
-        }
-        toast(`Photo ${i + 1} not posted: ${e.message || e.status}`);
-      }
+      try { anh.push(await compress(fotos[i])); }
+      catch { toast(`Photo ${i + 1} could not be read — left out`); }
     }
-  } finally { busy(false); }
-  if (xong) {
+    if (!anh.length) return;
+    const [review, ...paths] = await Promise.all([
+      kiemDuyetBai({ ...draft, photo: fotos[0] }, anh[0]).catch(() => []),
+      ...anh.map((c) => Cloud.uploadPhoto(c.blob, Auth.user().id, c.hash.slice(0, 24))),
+    ]);
+    const place = S.places.find((p) => p.id === draft.placeId);
+    const far = farFrom(place, anh[0].coords || S.me);
+    await Cloud.createPost({ ...draft, photo: null, photos: null }, {
+      photoPath: paths[0], photoPaths: paths, layout: draft.layout,
+      photoHash: anh[0].hash, far, review: review.length ? review.join(",") : null,
+    });
     closeSheet();
-    toast(`Posted ${xong} photo${xong > 1 ? "s" : ""} — thank you`);
+    toast(`Posted ${paths.length} photos — thank you`);
     renderCommunity();
-  }
+  } catch (e) {
+    // Giữ nguyên form để người dùng sửa và bấm lại; không đưa nhiều ảnh vào hàng chờ.
+    toast(`Could not post: ${e.message || e.status || "try again"}`);
+  } finally { busy(false); }
 }
 
 /* Đường đi khi không có máy chủ: nén ảnh, xoá EXIF, ghi xuống IndexedDB.

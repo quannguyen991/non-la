@@ -48,6 +48,9 @@ const toPost = (r) => ({
   placeId: r.place_id, dishId: r.dish_id,
   paidVnd: r.paid_vnd, stars: r.stars, worthReturn: r.worth_return,
   body: r.body, photoPath: r.photo_path, far: r.far,
+  // Nhiều ảnh: photo_paths (theo thứ tự). Bài cũ chỉ có photo_path thì thành danh sách một ảnh.
+  photoPaths: Array.isArray(r.photo_paths) && r.photo_paths.length ? r.photo_paths : (r.photo_path ? [r.photo_path] : []),
+  layout: r.layout || "grid",
   lat: r.lat ?? null, lng: r.lng ?? null, category: r.category || "",
   recommend: r.recommend === true,
   createdAt: r.created_at,
@@ -181,7 +184,7 @@ export const reportComment = (commentId, reason) =>
   rest("comment_reports", { method: "POST", body: [{ comment_id: commentId, reporter: Auth.user()?.id, reason }] })
     .then(() => undefined);
 
-export async function createPost(draft, { photoPath = null, photoHash = null, far = false, review = null } = {}) {
+export async function createPost(draft, { photoPath = null, photoPaths = null, layout = null, photoHash = null, far = false, review = null } = {}) {
   const rows = await rest("posts", {
     method: "POST",
     prefer: "return=representation",
@@ -194,6 +197,8 @@ export async function createPost(draft, { photoPath = null, photoHash = null, fa
       ...(draft.recommend === true ? { recommend: true } : {}),
       // Lý do kiểm duyệt (chỉ gửi khi có): người duyệt lọc theo cột này sau khi bài đã lên.
       ...(review ? { review } : {}),
+      // Chỉ gửi khi có nhiều ảnh, để máy chủ chưa chạy posts-many.sql vẫn nhận bài một ảnh.
+      ...(photoPaths && photoPaths.length > 1 ? { photo_paths: photoPaths, layout: layout || "grid" } : {}),
       photo_path: photoPath, photo_hash: photoHash, far,
       /* Ba cột bản đồ chỉ gửi khi CÓ giá trị: một máy chủ chưa chạy phần SQL
          "bản đồ ảnh" vẫn nhận được bài thường, thay vì từ chối cả bài vì một

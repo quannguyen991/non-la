@@ -46,6 +46,11 @@ create index if not exists posts_hash_idx on posts (author, photo_hash)
 -- Bài có lý do vẫn hiện bình thường; không có lý do thì để trống.
 alter table posts add column if not exists review text;
 
+-- Nhiều ảnh trong MỘT bài: photo_paths giữ đủ ảnh theo thứ tự, photo_path là ảnh đầu
+-- (ghim bản đồ vẫn dùng nó). layout: cách sắp xếp ảnh khi xem.
+alter table posts add column if not exists photo_paths text[];
+alter table posts add column if not exists layout text not null default 'grid';
+
 create table if not exists reports (
   id         uuid primary key default gen_random_uuid(),
   post_id    uuid not null references posts    on delete cascade,
@@ -90,9 +95,6 @@ create policy posts_read on posts for select
 create policy posts_insert on posts for insert with check (
   auth.uid() = author
   and not coalesce((select banned from profiles where id = auth.uid()), true)
-  and (select count(*) from posts p
-       where p.author = auth.uid()
-         and p.created_at > now() - interval '1 hour') < 5
 );
 
 -- Xoá được, KHÔNG sửa được: sửa giá sau khi người khác đã dựa vào nó
