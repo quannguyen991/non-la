@@ -5056,17 +5056,18 @@ function viTriBai() {
    - "chan" thì dừng hẳn; "cho" dừng MỘT lần: bấm Post lại với đúng nội dung
      đó là người dùng xác nhận và bài đi tiếp (AI có thể đoán sai).
    - AI không trả lời được (mạng, hạn mức, chưa bật) thì chỉ còn lớp luật. */
-async function kiemDuyetBai(draft) {
+async function kiemDuyetBai(draft, c = null) {
   const luat = luatBaiDang(draft);
   let ai = null;
   if (!luat.length || draft.photo) {
     try {
       let image = null;
       if (draft.photo) {
-        const c = await compress(draft.photo);
+        // c = ảnh đã nén sẵn từ submitPost (không nén lại); thiếu thì nén ở đây.
+        const blob = c ? c.blob : (await compress(draft.photo)).blob;
         const url = await new Promise((ok, no) => {
           const r = new FileReader();
-          r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(c.blob);
+          r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(blob);
         });
         if (url.length <= 700_000) image = url;
       }
@@ -5074,7 +5075,7 @@ async function kiemDuyetBai(draft) {
         const r = await fetch(diemKiemDuyet(), {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ body: draft.body || "", image }),
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(8000),
         });
         if (r.ok) ai = await r.json();
       }
@@ -5086,7 +5087,7 @@ async function kiemDuyetBai(draft) {
 }
 
 async function submitPost() {
-  let draft = readDraft();
+  const draft = readDraft();
   const v = validatePost(draft);
   if (!v.ok) { const e = $("#cfErr"); e.hidden = false; e.textContent = v.errors.join(" · "); return; }
   if (draft.locWanted && draft.lat == null) {
@@ -5096,23 +5097,20 @@ async function submitPost() {
   }
   /* Kiểm duyệt KHÔNG chặn bài: bài đi lên ngay, còn lý do do lớp luật/AI tìm
      ra được ghi kèm (cột posts.review) để người duyệt xem lại sau. */
-  busy(true, "Posting…");
-  const review = await kiemDuyetBai(draft).catch(() => []);
-  draft = { ...draft, review: review.length ? review.join(",") : null };
-
-  /* Chưa có máy chủ thì bài KHÔNG rơi vào hư không. Trước đây nhánh này đi
-     thẳng vào needAuth() → prompt("Email…") → lời gọi đăng nhập → ném "chưa
-     cấu hình dịch vụ", và người dùng vừa gõ xong nhận xét thì mất trắng.
-     Nhận dữ liệu của ai đó rồi vứt đi là lỗi tệ nhất một form có thể mắc. */
-  if (!Cloud.ready()) return submitPostLocally(draft);
+  /* Chưa có máy chủ thì bài KHÔNG rơi vào hư không (xem submitPostLocally). */
+  if (!Cloud.ready()) {
+    const review = await kiemDuyetBai(draft).catch(() => []);
+    return submitPostLocally({ ...draft, review: review.length ? review.join(",") : null });
+  }
 
   if (!(await needAuth())) return;
 
   busy(true, "Posting…");
+  let draftCuoi = { ...draft, review: null };
   try {
-    let photoPath = null, photoHash = null, coords = null;
+    // Nén ảnh MỘT lần. Kiểm duyệt AI và upload ảnh chạy SONG SONG, không xếp hàng.
+    let c = null;
     if (draft.photo) {
-      let c;
       try {
         c = await compress(draft.photo);
       } catch {
@@ -5124,13 +5122,17 @@ async function submitPost() {
         toast(T("That photo could not be read"));
         return;
       }
-      coords = c.coords;
-      photoHash = c.hash;
-      photoPath = await Cloud.uploadPhoto(c.blob, Auth.user().id, c.hash.slice(0, 24));
     }
+    const [review, photoPath] = await Promise.all([
+      kiemDuyetBai(draft, c).catch(() => []),
+      c ? Cloud.uploadPhoto(c.blob, Auth.user().id, c.hash.slice(0, 24)) : Promise.resolve(null),
+    ]);
+    draftCuoi = { ...draft, review: review.length ? review.join(",") : null };
+    const coords = c ? c.coords : null;
+    const photoHash = c ? c.hash : null;
     const place = S.places.find((p) => p.id === draft.placeId);
     const far = farFrom(place, coords || S.me);
-    await Cloud.createPost({ ...draft, photo: null }, { photoPath, photoHash, far, review: draft.review });
+    await Cloud.createPost({ ...draft, photo: null }, { photoPath, photoHash, far, review: draftCuoi.review });
     closeSheet();
     toast(T("Posted — thank you"));
     renderCommunity();
@@ -5145,11 +5147,12 @@ async function submitPost() {
       // 4xx còn lại là lỗi CỐ ĐỊNH của chính yêu cầu (Storage từ chối tệp,
       // token hỏng…) — thử lại y hệt trong hàng chờ sẽ hỏng y hệt. Nói thẳng,
       // đừng chôn nó vào hàng chờ chỉ để nó âm thầm hỏng lần nữa.
-      toast(T("Could not post that — please try again."));
+      // Kèm lý do máy chủ trả về, để biết đúng chỗ hỏng thay vì đoán.
+      toast(`${T("Could not post that — please try again.")} (${e.message || e.status})`);
     } else {
       // Còn lại mới thật sự là "có thể tự khỏi": mất mạng, hoặc máy chủ lỗi
       // tạm thời (5xx). Chỉ nhóm này đáng để hàng chờ thử lại giúp.
-      await Outbox.queue({ ...draft });
+      await Outbox.queue({ ...draftCuoi });
       toast(T("No connection — saved to send later"));
       closeSheet();
       renderCommunity();
