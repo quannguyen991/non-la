@@ -5189,7 +5189,9 @@ async function submitPost() {
     // .status (xem cloud.js), và một lỗi 403 từ Storage không liên quan gì tới
     // giới hạn đăng bài — gộp chung sẽ báo sai lý do.
     if (e.status === 403 && e.code === "42501") {
-      toast(T("You've posted 5 times this hour. Try again later."));
+      // Máy chủ từ chối bài (chính sách RLS). Nói đúng lý do máy chủ trả về,
+      // không đoán là giới hạn giờ nữa.
+      toast(`Could not post: ${e.message || "not allowed by the server"}`);
     } else if (e.status != null && e.status >= 400 && e.status < 500) {
       // 4xx còn lại là lỗi CỐ ĐỊNH của chính yêu cầu (Storage từ chối tệp,
       // token hỏng…) — thử lại y hệt trong hàng chờ sẽ hỏng y hệt. Nói thẳng,

@@ -409,7 +409,7 @@ export async function refresh() {
        hiển-thị-với-ai khác hẳn nhau, và một danh sách trộn lẫn sẽ khiến
        người dùng đọc cả hai như thể chúng cùng loại. */
     M.posts = ready()
-      ? await listPosts({ zone: M.zone, limit: 20 })
+      ? await listPosts({ limit: 20 })          // mọi vùng: ai mở app cũng thấy bài của mọi người
       : await Local.listPosts({ zone: M.zone, limit: 20 });
     // Bài trong sổ tay: đếm bình luận trên máy bằng MỘT lượt đọc cho cả feed.
     if (!ready() && M.posts.length) {
