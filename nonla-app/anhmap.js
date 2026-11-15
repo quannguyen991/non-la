@@ -138,6 +138,7 @@ export async function mount(el, opts) {
      chỉ bắn khi MỌI tile đầu tiên đã về — ở mạng chậm là nhiều giây bản đồ trống).
      Các lớp trong style thì cần style tải xong: "style.load" bắn sớm hơn "load". */
   map.once("style.load", () => { kieuApple(); nhanTiengViet(); doiTenBienDong(); addIslands(); addDots(); });
+  map.on("styledata", () => ganBienGioi());          // style tải thêm lớp sau thì ẩn luôn
   map.on("moveend", () => { again(); S?.onMove?.(); });
   map.once("idle", () => S?.onIdle?.());
   again();
@@ -175,9 +176,7 @@ function kieuApple() {
      biên nét đứt từ Việt Nam qua biển tới các nước khác, và trên bản đồ này nó
      nối Hoàng Sa, Trường Sa với những nước đó như một đường đi. Không hiện đường
      biên thì chỉ còn các đảo, đúng vị trí của chúng. */
-  for (const l of map?.getStyle?.()?.layers || []) {
-    if (/boundary/i.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none");
-  }
+  ganBienGioi();
   P("background", "background-color", "#F4EFE2");
   P("water", "fill-color", "#A9CFE6");
   for (const id of ["waterway-river", "waterway-other", "waterway-stream-canal"]) P(id, "line-color", "#A9CFE6");
@@ -194,6 +193,18 @@ function kieuApple() {
   for (const id of ["highway-motorway-casing", "highway-motorway-link-casing", "bridge-motorway-casing", "bridge-motorway-link-casing"]) P(id, "line-color", "#E2A850");
   for (const id of ["highway-minor-casing", "bridge-minor-casing"]) P(id, "line-color", "#E3DDD1");
   for (const id of ["highway-path", "bridge-path"]) P(id, "line-color", "#D9CFBF");
+}
+
+/* Ẩn mọi lớp biên giới của nền vector: biên quốc gia, biên hải phận, biên "tranh
+   chấp" (nét đứt). Gọi lại mỗi khi style tải lại, vì lớp mới có thể đến sau. Lớp
+   nhận ra theo id HOẶC theo source-layer "boundary" để không bỏ sót tên khác. */
+function ganBienGioi() {
+  const layers = map?.getStyle?.()?.layers || [];
+  for (const l of layers) {
+    if (/boundary|admin|disput|maritime/i.test(l.id) || l["source-layer"] === "boundary") {
+      if (map.getLayer(l.id)) map.setLayoutProperty(l.id, "visibility", "none");
+    }
+  }
 }
 
 /* ── NHÃN TIẾNG VIỆT ──────────────────────────────────────────
