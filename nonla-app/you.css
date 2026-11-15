@@ -70,6 +70,8 @@
              0 12px 28px -16px rgba(14,43,36,.65);
 }
 .you-medal img{width:64%;height:64%;object-fit:contain;opacity:.92}
+/* Ảnh đại diện thật: lấp kín huy chương, cắt tròn, không thu nhỏ như nón lá. */
+.you-medal .you-av img{width:100%;height:100%;object-fit:cover;opacity:1;border-radius:50%}
 /* Không có ảnh đại diện thì chữ cái đầu của tên là dấu riêng — một
    khung ảnh vỡ hay một hình người xám là hai cách tệ hơn. */
 .you-medal .ini{font-family:var(--disp);font-size:clamp(38px,11vw,46px);font-weight:600;
@@ -216,3 +218,12 @@
    dùng hiếm khi muốn — nó phải tìm thấy được, không phải mời gọi. */
 .btn.sec.danger{border-color:rgba(142,28,23,.45);color:var(--son-dam)}
 .btn.sec.danger:active{background:var(--hong)}
+
+/* Thống kê hồ sơ, lời nhắc mở khung, và nút chia sẻ. */
+.you-stats { margin: 14px 16px 0; }
+.you-stat { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 13px; color: #5C5A4E; }
+.you-stat b { color: #12483A; font-size: 17px; font-family: var(--disp); font-weight: 600; margin-right: 3px; }
+.you-next { margin: 8px 0 0; text-align: center; font-size: 13px; color: #7A7566; }
+.you-shareRow { display: flex; justify-content: center; margin: 12px 0 0; }
+.you-chip.khoa { opacity: .6; }
+.you-chip.khoa small { font-size: 11px; color: #7A7566; }

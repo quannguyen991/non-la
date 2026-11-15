@@ -9,7 +9,9 @@
   background: #12483A; color: #D9BB55; font-weight: 600; font-size: 17px; line-height: 1;
   overflow: visible;
 }
-.av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; position: relative; z-index: 0; }
+/* Vòng hoạ tiết (mai, song, may): đặt đè quanh ảnh, lớn hơn ảnh 16% mỗi phía. */
+.av-ring { position: absolute; inset: -16%; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; z-index: 2; }
 .av-ch { user-select: none; }
 
 /* Hoa sen: vành cánh sen vàng đều, mép trắng ngà. */

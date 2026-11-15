@@ -21,7 +21,7 @@ import { validate as validatePost, farFrom, summarise, priceBand, quanGanToaDo, 
 import { luatBaiDang, quyetDinh, diemKiemDuyet } from "./kiemduyet.js";
 import { layDanhGia, nhan as nhanDanhGia } from "./danhgia.js";
 import { compress, readExifGps } from "./photo.js";
-import { FRAMES, avatarHtml, frameOk } from "./frames.js";
+import { FRAMES, MO_KHOA, avatarHtml, frameOk, moKhoa } from "./frames.js";
 import * as AnhUI from "./anhmapui.js";
 import { mapsLinks, socialLinks, shareTargets, shareText } from "./links.js";
 import * as Local from "./localdb.js";
@@ -4109,6 +4109,10 @@ function youFrame() {
 
 async function setFrame(id) {
   const k = frameOk(id);
+  // Khung chưa mở khoá: nói còn thiếu bao nhiêu bài, không đổi gì.
+  if (!moKhoa(k, S.soBai)) {
+    return toast(`Post ${MO_KHOA[k] - S.soBai} more to unlock this frame`);
+  }
   try { localStorage.setItem(KHUNG_MAY, k); } catch { /* riêng tư */ }
   if (S.hoSo) S.hoSo.frame = k;
   renderMe();
@@ -4145,10 +4149,65 @@ async function loadHoSo() {
       S.hoSo = hs;
       return renderMe();                   // vẽ lại một lần; lần này hs không đổi nên không lặp
     }
-    const bai = await Cloud.listMyPosts(uid, { limit: 30 });
+    const bai = await Cloud.listMyPosts(uid, { limit: 200 });
+    S.soBai = bai.length;                  // mở khoá khung theo số bài đã đăng
+    S.thongKe = thongKeCua(bai);
     const box = $("#myPosts");
     if (box) box.innerHTML = myPostsHTML(bai);
+    capNhatHoSo();
   } catch { /* offline: vẫn hiện như cũ */ }
+}
+
+/* Thống kê của chính người dùng, tính từ bài họ đã đăng — mỗi lần đăng thêm là
+   số tự tăng ở đây, không cần thao tác nào. */
+function thongKeCua(bai) {
+  const anh = bai.reduce((n, p) => n + ((p.photoPaths || []).length || (p.photoPath ? 1 : 0)), 0);
+  const quan = new Set(bai.map((p) => p.placeId).filter(Boolean)).size;
+  return { bai: bai.length, anh, quan };
+}
+
+function thongKeHTML() {
+  const t = S.thongKe;
+  if (!t) return "";
+  // Khung kế tiếp cần thêm bao nhiêu bài: đó là lý do để đăng thêm.
+  const ke = Object.entries(MO_KHOA)
+    .filter(([id, min]) => min > t.bai && FRAMES.some(([k]) => k === id))
+    .sort((a, b) => a[1] - b[1])[0];
+  const ten = ke && FRAMES.find(([k]) => k === ke[0])[1];
+  return `<div class="you-stat">
+      <span><b>${t.bai}</b> posts</span><span><b>${t.anh}</b> photos</span><span><b>${t.quan}</b> places</span>
+    </div>`
+    + (ke ? `<p class="you-next">Post ${ke[1] - t.bai} more to unlock “${esc(ten)}”.</p>` : `<p class="you-next">Every frame is unlocked.</p>`);
+}
+
+function khungHTML() {
+  return FRAMES.map(([id, label]) => {
+    const on = youFrame() === id, khoa = !moKhoa(id, S.soBai);
+    return `<button class="you-chip${on ? " on" : ""}${khoa ? " khoa" : ""}" data-act="frame" data-frame="${id}" aria-pressed="${on}">${esc(T(label))}${khoa ? ` <small>· ${MO_KHOA[id]} posts</small>` : ""}</button>`;
+  }).join("");
+}
+
+/* Vẽ lại phần thống kê và các khung sau khi số bài đổi (không vẽ lại cả trang). */
+function capNhatHoSo() {
+  const f = $("#youFrames"), s = $("#youStats");
+  if (f) f.innerHTML = khungHTML();
+  if (s) s.innerHTML = thongKeHTML();
+}
+
+/* Chia sẻ hồ sơ: dùng bảng chia sẻ của máy nếu có, không thì chép vào bộ nhớ tạm. */
+async function shareHoSo() {
+  const n = S.thongKe?.bai || 0;
+  const text = n
+    ? `I've shared ${n} place${n === 1 ? "" : "s"} on Nón Lá. What did you eat, and what did you pay?`
+    : "Travel Vietnam without guessing — what locals pay on Nón Lá.";
+  const url = location.origin + location.pathname;
+  try {
+    if (navigator.share) return await navigator.share({ title: "Nón Lá", text, url });
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    toast("Copied — paste it anywhere to share");
+  } catch (e) {
+    if (e?.name !== "AbortError") toast("Could not share right now");
+  }
 }
 
 function myPostsHTML(bai) {
@@ -4205,10 +4264,9 @@ function renderMe() {
         <button class="you-chip" data-act="avatar">${esc(T("Change photo"))}</button>
         <input type="file" id="avatarFile" accept="image/*" hidden>
       </div>
-      <div class="you-frames" role="group" aria-label="${esc(T("Frame"))}">
-        ${FRAMES.map(([id, label]) => `<button class="you-chip${youFrame() === id ? " on" : ""}"
-          data-act="frame" data-frame="${id}" aria-pressed="${youFrame() === id}">${esc(T(label))}</button>`).join("")}
-      </div>
+      <div class="you-frames" id="youFrames" role="group" aria-label="${esc(T("Frame"))}">${khungHTML()}</div>
+      <div class="you-stats" id="youStats">${thongKeHTML()}</div>
+      <div class="you-shareRow"><button class="you-chip" data-act="shareProfile">Share my profile</button></div>
       <h1 class="you-name">${nm ? esc(nm) : "You"}</h1>
       <p class="you-where">${I.pinSm}${esc(zoneEn())}</p>
       <p class="you-lede">${esc(T("Your trip, counted on your own phone. Every scan you add makes the next price easier to read."))}</p>
@@ -5183,6 +5241,7 @@ async function submitPost() {
     closeSheet();
     toast(T("Posted — thank you"));
     renderCommunity();
+    loadHoSo();                          // số bài, ảnh, quán và khung mở khoá cập nhật ngay
   } catch (e) {
     // Vượt rate limit là lỗi RLS, không phải lỗi mạng — nói đúng chuyện. Khớp
     // CẢ status lẫn code Postgres, không chỉ status: uploadPhoto giờ cũng gắn
@@ -5241,6 +5300,7 @@ async function dangNhieuAnh(draft, fotos) {
     closeSheet();
     toast(`Posted ${paths.length} photos — thank you`);
     renderCommunity();
+    loadHoSo();
   } catch (e) {
     // Giữ nguyên form để người dùng sửa và bấm lại; không đưa nhiều ảnh vào hàng chờ.
     toast(`Could not post: ${e.message || e.status || "try again"}`);
@@ -5635,6 +5695,7 @@ document.addEventListener("click", async (ev) => {
   }
   const kh = el("[data-act='frame']");
   if (kh) return setFrame(kh.dataset.frame);
+  if (el("[data-act='shareProfile']")) return shareHoSo();
   if (el("[data-act='replayIntro']")) {
     // Mở lại từ màn ĐẦU: người bấm vào đây muốn xem lại phần giới thiệu,
     // không phải nhảy thẳng tới ô nhập tên.
