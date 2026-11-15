@@ -553,6 +553,8 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
     <textarea id="cfBody" class="fbtext" maxlength="600" rows="4"
       placeholder="What did you eat here, and what did you pay?"></textarea>
 
+    <div id="cfPreview" class="cpreview" hidden></div>
+
     <div id="cfNear" class="cnear" aria-live="polite"></div>
 
     <div class="fbadd" role="group" aria-label="Add to your post">
@@ -561,7 +563,7 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
         <summary aria-label="Photo" title="Photo">${ic.photo}</summary>
         <div class="fbtray">
           <label class="fld"><span>Photo <small>optional</small></span>
-            <input id="cfPhoto" type="file" accept="image/*"></label>
+            <input id="cfPhoto" type="file" accept="image/*" multiple></label>
         </div>
       </details>
       <details class="fbtool">

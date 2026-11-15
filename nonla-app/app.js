@@ -4999,6 +4999,7 @@ function openComposer(placeId = "") {
   };
   if (ph && near) {
     ph.onchange = async () => {
+      veAnhChon();
       const f = ph.files?.[0];
       if (!f) { near.innerHTML = ""; S.cfGeo = null; return; }
       let origin = await readExifGps(f), nguon = origin ? "photo" : null;
@@ -5023,6 +5024,24 @@ function openComposer(placeId = "") {
   }
 }
 
+/* Xem trước ảnh THẬT đã chọn (thay cho tên tệp): mỗi ảnh một ô, và nút bỏ hết.
+   Object URL được thu hồi mỗi lần vẽ lại để không rò bộ nhớ. */
+function veAnhChon() {
+  const box = $("#cfPreview"), ph = $("#cfPhoto");
+  if (!box || !ph) return;
+  for (const u of (box._urls || [])) URL.revokeObjectURL(u);
+  const fs = [...(ph.files || [])];
+  box._urls = fs.map((f) => URL.createObjectURL(f));
+  box.hidden = !fs.length;
+  box.innerHTML = fs.length
+    ? `<div class="cpv-grid">${box._urls.map((u) => `<img src="${u}" alt="">`).join("")}</div>
+       <p class="cpv-bar"><span>${fs.length} photo${fs.length > 1 ? "s" : ""} · each becomes its own post</span>
+       <button type="button" class="btn sec" id="cfPvClear">Remove photos</button></p>`
+    : "";
+  const b = $("#cfPvClear");
+  if (b) b.onclick = () => { ph.value = ""; ph.dispatchEvent(new Event("change")); };
+}
+
 function readDraft() {
   const num = (id) => { const v = $(id)?.value?.trim(); return v ? Number(v) : null; };
   return {
@@ -5034,6 +5053,7 @@ function readDraft() {
     worthReturn: $("#cfReturn")?.checked || null,
     body: $("#cfBody")?.value?.trim() || null,
     photo: $("#cfPhoto")?.files?.[0] || null,
+    photos: [...($("#cfPhoto")?.files || [])],
     coords: null,
     category: $("#cfCat")?.value || null,
     recommend: !!$("#cfRcm")?.checked,
@@ -5095,6 +5115,7 @@ async function submitPost() {
     e.textContent = "No location is available for this post. Allow location access, or turn off “Show where I took this”.";
     return;
   }
+  if ((draft.photos || []).length > 1) return dangNhieuAnh(draft, draft.photos);
   /* Kiểm duyệt KHÔNG chặn bài: bài đi lên ngay, còn lý do do lớp luật/AI tìm
      ra được ghi kèm (cột posts.review) để người duyệt xem lại sau. */
   /* Chưa có máy chủ thì bài KHÔNG rơi vào hư không (xem submitPostLocally). */
@@ -5158,6 +5179,50 @@ async function submitPost() {
       renderCommunity();
     }
   } finally { busy(false); }
+}
+
+/* Nhiều ảnh trong MỘT lần đăng: mỗi ảnh thành một bài riêng, dùng chung chữ,
+   quán, món và giá. Đi tuần tự để không dồn cùng lúc; một ảnh lỗi thì bỏ qua
+   ảnh đó, còn lại vẫn đăng. Chạm giới hạn 5 bài/giờ thì dừng và báo đã đăng
+   được bao nhiêu. Không có máy chủ thì lưu từng ảnh xuống máy. */
+async function dangNhieuAnh(draft, fotos) {
+  if (!Cloud.ready()) {
+    for (const f of fotos) await submitPostLocally({ ...draft, photo: f, photos: null, review: null });
+    return;
+  }
+  if (!(await needAuth())) return;
+  let xong = 0;
+  busy(true, "Posting…");
+  try {
+    for (let i = 0; i < fotos.length; i++) {
+      const f = fotos[i];
+      let c;
+      try { c = await compress(f); }
+      catch { toast(`Photo ${i + 1} could not be read — skipped`); continue; }
+      try {
+        const [review, photoPath] = await Promise.all([
+          kiemDuyetBai({ ...draft, photo: f }, c).catch(() => []),
+          Cloud.uploadPhoto(c.blob, Auth.user().id, c.hash.slice(0, 24)),
+        ]);
+        const place = S.places.find((p) => p.id === draft.placeId);
+        const far = farFrom(place, c.coords || S.me);
+        await Cloud.createPost({ ...draft, photo: null, photos: null },
+          { photoPath, photoHash: c.hash, far, review: review.length ? review.join(",") : null });
+        xong++;
+      } catch (e) {
+        if (e.status === 403 && e.code === "42501") {
+          toast(`Posted ${xong} — you've reached the 5-posts-per-hour limit. Try again later.`);
+          break;
+        }
+        toast(`Photo ${i + 1} not posted: ${e.message || e.status}`);
+      }
+    }
+  } finally { busy(false); }
+  if (xong) {
+    closeSheet();
+    toast(`Posted ${xong} photo${xong > 1 ? "s" : ""} — thank you`);
+    renderCommunity();
+  }
 }
 
 /* Đường đi khi không có máy chủ: nén ảnh, xoá EXIF, ghi xuống IndexedDB.
