@@ -108,6 +108,15 @@ export async function listPosts({ zone, placeId, limit = 20, before } = {}) {
 export const avatarUrl = (path) =>
   path ? `${cfg().url}/storage/v1/object/public/avatars/${path}` : "";
 
+/* Lỗi tải tệp lên Storage: kèm lý do máy chủ nói (dung lượng, định dạng, quyền…)
+   thay vì chỉ mã số — để biết đúng chỗ cần chỉnh trong bảng điều khiển. */
+async function loiTaiLen(res, nhan) {
+  const text = await res.text().catch(() => "");
+  let why = "";
+  try { const j = JSON.parse(text); why = j.message || j.error || ""; } catch { why = text.slice(0, 160); }
+  return Object.assign(new Error(`${nhan} (${res.status})${why ? ": " + why : ""}`), { status: res.status });
+}
+
 /** Tải ảnh đại diện lên thư mục của chính người dùng; trả về đường dẫn trong kho.
     Tên tệp có thời gian nên không cần ghi đè (không dùng upsert: xem uploadPhoto). */
 export async function uploadAvatar(blob, userId) {
@@ -119,7 +128,7 @@ export async function uploadAvatar(blob, userId) {
     headers: headers({ "Content-Type": "image/jpeg" }, tok),
     body: blob,
   });
-  if (!res.ok) throw Object.assign(new Error(`Avatar upload failed (${res.status})`), { status: res.status });
+  if (!res.ok) throw await loiTaiLen(res, "Avatar upload failed");
   return path;
 }
 
@@ -255,7 +264,7 @@ export async function uploadPhoto(blob, userId, name) {
   // Gắn .status giống hệt rest(): app.js cần phân biệt một lỗi 4xx CỐ ĐỊNH
   // (Storage từ chối tệp — thử lại y hệt sẽ hỏng y hệt) với mất mạng thật sự,
   // để không đẩy loại đầu vào hàng chờ rồi để nó hỏng lại mãi trong im lặng.
-  if (!res.ok) throw Object.assign(new Error(`Upload failed (${res.status})`), { status: res.status });
+  if (!res.ok) throw await loiTaiLen(res, "Upload failed");
   return path;
 }
 
