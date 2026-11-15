@@ -5036,7 +5036,7 @@ function veAnhChon() {
   box._urls = fs.map((f) => URL.createObjectURL(f));
   box.hidden = !fs.length;
   box.innerHTML = fs.length
-    ? `<div class="cpv-grid">${box._urls.map((u) => `<img src="${u}" alt="">`).join("")}</div>
+    ? `<div class="cpv-grid${fs.length === 1 ? " one" : ""}">${box._urls.map((u) => `<img src="${u}" alt="">`).join("")}</div>
        <p class="cpv-bar"><span>${fs.length} photo${fs.length > 1 ? "s" : ""}, one post</span>
        <button type="button" class="btn sec" id="cfPvClear">Remove photos</button></p>
        ${fs.length > 1 ? `<label class="fld cpv-lay"><span>Layout</span>

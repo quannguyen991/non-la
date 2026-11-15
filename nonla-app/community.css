@@ -178,7 +178,11 @@
 /* Xem trước ảnh đã chọn trong composer: ảnh thật, giữ nguyên tỉ lệ, không cắt. */
 .cpreview { margin: 10px 0 4px; }
 .cpv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
-.cpv-grid img { width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 10px; background: #EDE6D3; display: block; }
+.cpv-grid img { width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 12px; background: #EDE6D3; display: block; }
+/* Một ảnh: hiện to, gần như toàn chiều rộng khung soạn bài. */
+.cpv-grid.one { grid-template-columns: 1fr; }
+.cpv-grid.one img { max-height: 62vh; }
+.cpv-bar button { min-height: 36px; padding: 6px 12px; font-size: 13px; width: auto; }
 /* Bài nhiều ảnh: bố cục do người đăng chọn. */
 .cgal { display: grid; gap: 4px; }
 .cgal img { width: 100%; height: auto; display: block; object-fit: cover; background: #EDE6D3; }
@@ -572,10 +576,15 @@
 .fbtext { width: 100%; min-height: 96px; resize: vertical; border: 0; outline: 0; background: transparent;
   font: 400 16px/1.45 var(--body); color: var(--then); padding: 6px 2px; }
 .fbtext::placeholder { color: var(--muc-nhat); }
-.fbadd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px;
-  padding: 8px 10px; border: 1px solid var(--vien-in); border-radius: 14px; background: var(--giay); }
-.fbadd-t { flex: 1 1 100%; font-size: 13px; font-weight: 600; color: var(--muc-nhat); }
-.fbtool { position: relative; }
+/* Hàng công cụ: lưới cố định 6 ô đều nhau. Mở một ô thì ô đó chiếm cả hàng và
+   phần chọn hiện ngay bên dưới, các ô khác không bị đẩy đi (trước đây là flex nên
+   nhảy và lệch dòng). */
+.fbadd { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: start;
+  margin: 10px 0 6px; padding: 10px; border: 1px solid var(--vien-in); border-radius: 14px; background: var(--giay); }
+.fbadd-t { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muc-nhat); }
+.fbtool { position: relative; min-width: 0; justify-self: center; }
+.fbtool[open] { grid-column: 1 / -1; justify-self: stretch; }
+.fbtool[open] > summary { margin-bottom: 6px; }
 .fbtool > summary { list-style: none; cursor: pointer; width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center; color: var(--ngoc-sau); background: rgba(14,74,60,.06); }
 .fbtool > summary::-webkit-details-marker { display: none; }
@@ -583,7 +592,8 @@
 .fbtool > summary:hover { background: rgba(14,74,60,.12); }
 .fbtool > summary:focus-visible { outline: 2px solid var(--dong); outline-offset: 2px; }
 .fbtool[open] > summary { background: var(--then); color: var(--dong); }
-.fbtray { margin: 8px 0 4px; padding: 10px; border-radius: 12px; background: #FDFAF1; border: 1px solid var(--line); }
+.fbtray { margin: 0 0 4px; padding: 12px; border-radius: 12px; background: #FDFAF1; border: 1px solid var(--line); }
+.fbtray .fld:first-child { margin-top: 0; }
 .fbpost { width: 100%; margin-top: 4px; }
 
 /* ═══ Thích, đăng lại, theo dõi ═══ */
