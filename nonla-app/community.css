@@ -618,3 +618,9 @@
 @media (min-width:1100px){
   .cfeed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Ảnh bài trong bảng tin: to, đủ chiều rộng thẻ, giữ nguyên tỉ lệ, không cắt.
+   Ghi đè thumbnail vuông 96px/72px ở trên (khối này đặt cuối file nên thắng). */
+.cpost { grid-template-columns: 1fr; }
+.cpost > img { width: 100%; height: auto; max-height: 72vh; aspect-ratio: auto; object-fit: contain;
+  background: #EDE6D3; border-radius: 12px; border: 1px solid var(--vien-in); }
