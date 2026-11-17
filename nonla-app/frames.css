@@ -68,3 +68,15 @@
 /* Ảnh đại diện nhỏ trong đầu bài viết. */
 .av-sm { width: 28px; height: 28px; font-size: 12px; margin-right: 2px; }
 .av-sm.frm-lotus::before, .av-sm.frm-drum::before { inset: -5px; }
+
+/* Sửa bố cục đầu trang hồ sơ.
+   · Hàng khung nằm giữa cột và bị căn giữa theo nội dung, nên chip đầu tràn mép
+     trái và không cuộn tới được. Cho nó kéo hết bề ngang, căn từ trái.
+   · Huy chương có ảnh thật: bỏ nền và viền của huy chương, để ảnh lấp kín vòng tròn
+     thay vì nằm trong một khung vuông có viền tối. */
+.you-hero > .you-frames, .you-hero > #youStats, .you-hero > .you-shareRow, .you-hero > .you-avtools {
+  align-self: stretch;
+}
+.you-frames { justify-content: flex-start; margin: 12px 14px 0; padding: 2px 14px 6px; }
+.you-medal:has(.you-av) { background: none; border: 0; }
+.you-medal .you-av { width: 100%; height: 100%; margin: 0; }
