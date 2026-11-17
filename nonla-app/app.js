@@ -830,7 +830,7 @@ function whyHTML(dishId) {
       <div><dt>${esc(T("Dear end"))}</dt><dd>${fmtVND(st.p75)}</dd></div>
       <div><dt>${esc(T("Called high above"))}</dt><dd>${fmtVND(st.p95)}</dd></div>
     </dl>
-    <p class="wfoot">${esc(T("A price is called fair up to the dear end, and high once it passes the last figure. Those two lines are the whole verdict."))}</p>` : ""}
+    ` : ""}
     <button class="btn sec" data-act="surveyOpen">${esc(T("Record what you paid"))}</button>
   </details>`;
 }
@@ -963,7 +963,7 @@ const lichHTML = anToan(function (khiNao = new Date()) {
    chú lịch (đêm lồng đèn, mùa lễ) không liên quan. */
 const chayLineHTML = anToan(function (khiNao = new Date()) {
   if (!Lich.daNap() || !Lich.ngayChay(khiNao)) return "";
-  return `<p class="chayline">${esc(T("Many places serve vegetarian food today — it is the first day or the full moon of the lunar month."))}</p>`;
+  return "";
 });
 
 /* Khối "sắp tới" trong tab You. Khác hẳn dải trên thẻ kết quả: dải kia
@@ -1309,8 +1309,7 @@ async function openPostcard() {
   const s = Postcard.tripSummary(journal.all(), { zoneNames: zoneNames() });
   if (s.empty) {
     return openSheet(`<h3>${esc(T("Nothing to put on it yet"))}</h3>
-      <p class="src">${esc(T("The postcard is built from prices you have read. Scan one menu and it has something to say."))}</p>
-      <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
+            <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
   }
 
   openSheet(`
@@ -1352,8 +1351,7 @@ function openTrip() {
   const trip = tripHienTai();
   if (trip.rong) {
     return openSheet(`<h3>${esc(T("Nothing to tell yet"))}</h3>
-      <p class="src">${esc(T("The page is built from prices you have read. Scan one menu and it has something to say."))}</p>
-      <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
+            <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
   }
 
   openSheet(`
@@ -1375,8 +1373,7 @@ function openTrip() {
     ${trip.ngay.length > 3 ? `<p class="src">${esc(T("and"))} ${trip.ngay.length - 3} ${
       esc(T("more days on the page"))}</p>` : ""}
     <button class="btn pri" data-act="tripSave">${I.share}${esc(T("Save the page"))}</button>
-    <p class="seedwarn">${esc(T("Everything on the page comes from your own price checks on this phone. There is no line telling you how much you saved — nobody knows what you would have paid otherwise."))}</p>
-    <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
+        <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
 
 async function saveTrip() {
@@ -1680,8 +1677,7 @@ function showBillResult(rows) {
     <button class="btn sec" data-act="chOpen">${esc(T("Check my change"))}</button>
     ${extra.length ? sayBlock("Cho tôi xem lại hoá đơn", "chaw toy sem lai hwa dun") : ""}
     <button class="btn sec" data-act="show">${esc(T("Say it in Vietnamese"))}</button>
-    <p class="muted" style="margin-top:10px">${esc(T("Ask politely first. Most extra lines are honest mistakes, and they come off the bill when you point at them."))}</p>
-    <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
+        <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
 
 /* Lớp phiên âm tên là `sayph`, KHÔNG phải `ph`.
@@ -2818,7 +2814,7 @@ function renderMap() {
           và chuyến đi trong ngày trước, bảng quán cao cấp là thứ tra cứu khi cần. */""}
     ${premiumSectionHTML()}
 
-    <p class="seedwarn">${esc(T("Nón Lá never calls a business dishonest. It reports how a price compares with others nearby, shows the sample size, and gives owners a way to contest it."))}</p>`;
+    `;
 
   const geo = S.maps[S.zone];
   if (geo) {
@@ -3328,7 +3324,7 @@ function iconStudioHTML() {
         (CORS, firewall or offline). Using the built-in hand-drawn icons — everything still works.</p>`
     : ready
       ? `<p class="src" role="status">${c.done}/${c.total} drawn${c.fail ? ` · ${c.fail} failed` : ""}${c.run ? ` · ${c.run} in queue` : ""}</p>`
-      : `<p class="src">${esc(T("No key yet — the map uses the built-in hand-drawn icons. Everything works without this."))}</p>`;
+      : ``;
 
   const cell = (it) => {
     const url = Img.iconOf(it.key);
@@ -3412,8 +3408,7 @@ function accountHTML() {
        gắn lên bài trong sổ tay riêng. Bỏ ô đó đi thì mọi bài ký tên "You"
        và người dùng không có cách nào sửa. */
     return `<div class="card" id="acct">
-      <p class="src">${esc(T("Accounts are off. Everything else on this screen works without one — scans, map and journal all live on this device."))}</p>
-      <div class="manual" style="grid-template-columns:1fr">
+            <div class="manual" style="grid-template-columns:1fr">
         <input id="localName" maxlength="32" placeholder="Display name"
           value="${esc(Local.name())}">
       </div>
@@ -3426,8 +3421,7 @@ function accountHTML() {
           placeholder="anon public key" style="margin-top:8px">
       </div>
       <button class="btn sec" data-act="authCfg">${esc(T("Connect a Supabase project"))}</button>
-      <p class="src">${esc(T("Project URL and anon key are public values — they ship in every web build. Security comes from Row Level Security on the server, not from hiding them."))}</p>
-    </div>`;
+          </div>`;
   }
 
   if (Auth.signedIn() || p) {
@@ -3462,8 +3456,7 @@ function accountHTML() {
        ĐÚNG chỗ nghẽn thay vì hiện một form bấm vào là hỏng. */
     const c = Auth.mayChu();
     return `<div class="card" id="acct">
-      <p class="src">${esc(T("Sign-in is not available on this build yet. Scans, map and journal all work without it — they live on this device."))}</p>
-      <div class="warnbox infobox">${I.clock}<span>${
+            <div class="warnbox infobox">${I.clock}<span>${
         !c ? "Could not reach the project server."
            : c.canXacNhan ? "The project asks for email confirmation, and its mail service cannot send to addresses outside the project team yet."
            : !c.dangKyMo ? "New sign-ups are closed on this project."
@@ -3767,8 +3760,7 @@ function openAddPlace() {
       <option value="restaurant">${esc(T("Restaurant"))}</option>
       <option value="cafe">${esc(T("Cafe"))}</option>
       <option value="street">${esc(T("Street stall"))}</option></select>
-    <p class="seedwarn">${esc(T("A place you add never gets a Fair Price badge. That only comes from real menu scans."))}</p>
-    <p id="apMsg" class="gk-warn" role="alert"></p>
+        <p id="apMsg" class="gk-warn" role="alert"></p>
     <button class="btn pri" data-act="addPlaceSave"${mine ? "" : " disabled"}>${esc(T("Add here"))}</button>
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
@@ -4033,8 +4025,7 @@ function dataHTML() {
     <button class="btn sec" data-act="gkOpen" style="margin-top:12px">${esc(T("Record a deal"))}</button>
     <button class="btn sec" data-act="addPlaceOpen" style="margin-top:12px">${esc(T("Add a place that is missing"))}</button>
     ${contribHTML()}
-    <p class="src" style="margin-top:6px">${esc(T("Every reference price in this build is an estimate, not a field survey. This is how you replace them with real ones."))}</p>
-
+    
     ${/* Phần đè giá phải HIỆN RA ở đây, kèm đường hoàn nguyên. Người dùng
           vừa được trao quyền thay số tiền mà app nói ra — một thay đổi vô
           hình và không rút lại được thì không phải một quyền, nó là một
@@ -4313,8 +4304,7 @@ function renderMe() {
       <div class="you-shareRow"><button class="you-chip" data-act="shareProfile">Share my profile</button></div>
       <h1 class="you-name">${nm ? esc(nm) : "You"}</h1>
       <p class="you-where">${I.pinSm}${esc(zoneEn())}</p>
-      <p class="you-lede">${esc(T("Your trip, counted on your own phone. Every scan you add makes the next price easier to read."))}</p>
-    </header>
+          </header>
 
     <div class="you-stats">
       <div class="you-stat"><span class="ic" data-t="a" aria-hidden="true">${I.camera}</span>
@@ -4764,8 +4754,7 @@ function compassHTML(p) {
   return `<details class="compass"><summary><b>${esc(T(nh.en))}</b>
       <small>${esc(T("inferred, not measured"))}</small></summary>
     <ul class="ux-list">${lyDo.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-    <p class="src">${esc(T("Worked out from opening hours, distance to major sights and the name. It says who tends to come, not how good or fairly priced the place is."))}</p>
-  </details>`;
+      </details>`;
 }
 
 function showMark(lm, metres = null) {

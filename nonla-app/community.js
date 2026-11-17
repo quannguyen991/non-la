@@ -232,8 +232,7 @@ function rcmPane() {
   if (!top.length) return "";
   return `<div class="cseed-head">
       <h2>${esc(T("Recommended by travellers"))}</h2>
-      <p>${esc(T("How many travellers recommended each place. This counts their recommendations — Nón Lá does not score places."))}</p>
-    </div>
+          </div>
     <ol class="crcm">${top.map((r, i) => {
       const pl = M.places.find((x) => x.id === r.placeId);
       return `<li><span class="crcm-n">${i + 1}</span>
@@ -271,8 +270,7 @@ function feedPane() {
     ${M.seed.length ? `
       <div class="cseed-head">
         <h2>${esc(T("What this looks like in use"))}</h2>
-        <p>${esc(T("Written by us and shipped with the app, not posted by travellers — so the screen has something to read before anyone has written anything. Every price below comes from the app's own seed data."))}</p>
-      </div>
+              </div>
       <div class="cfeed">${M.seed.map(postHtml).join("")}</div>` : ""}`;
 }
 
