@@ -583,13 +583,8 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
 
     <div class="fbadd" role="group" aria-label="Add to your post">
       <span class="fbadd-t">${esc(T("Add to your post"))}</span>
-      <details class="fbtool">
-        <summary aria-label="Photo" title="Photo">${ic.photo}</summary>
-        <div class="fbtray">
-          <label class="fld"><span>Photo <small>optional</small></span>
-            <input id="cfPhoto" type="file" accept="image/*" multiple></label>
-        </div>
-      </details>
+      <label class="fbtool fbtool-ph" title="Photo" aria-label="Photo">${ic.photo}
+        <input id="cfPhoto" type="file" accept="image/*" multiple hidden></label>
       <details class="fbtool">
         <summary aria-label="Place" title="Place">${ic.place}</summary>
         <div class="fbtray">

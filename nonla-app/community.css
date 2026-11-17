@@ -670,3 +670,10 @@
 .phead .kicker { margin: 0; }
 .phead .title { margin: 8px 0 0; }
 .phead-sub { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muc-nhat); }
+
+/* Nút ảnh trong khung soạn bài: bấm là mở chọn ảnh luôn, không cần bấm thêm. */
+.fbtool-ph { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--ngoc-sau); background: rgba(14, 74, 60, .06); cursor: pointer; }
+.fbtool-ph:hover { background: rgba(14, 74, 60, .12); }
+.fbtool-ph svg { width: 22px; height: 22px; }
+.fbtool-ph:focus-within { outline: 2px solid var(--dong); outline-offset: 2px; }
