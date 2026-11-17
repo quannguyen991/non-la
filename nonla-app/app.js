@@ -52,6 +52,8 @@ import * as Tien from "./tien.js";
 import * as HoChieuUI from "./hochieuui.js";
 import { bachPhanVi } from "./pricesrc.js";
 import { inferDishes } from "./eaterydish.js";
+import { mergeCrawled, zoneFor } from "./quan-data.js";
+import { publishedPrices, publishedForDish } from "./gia-cong-bo.js";
 import * as Hints from "./hints.js";
 import * as Fresh from "./freshness.js";
 import * as Lich from "./lich.js";
@@ -2039,6 +2041,28 @@ function priceCheckHTML(place, dishId) {
   </section>`;
 }
 
+// Prices quoted by third-party articles. These are not field measurements,
+// a venue's current menu, or inputs to price verdicts.
+function giaCongBoHTML(rows, expanded = false) {
+  if (!rows.length) return "";
+  const vi = curLang() === "vi";
+  const title = vi ? "Giá được nguồn bên ngoài nhắc tới" : "Prices reported by external sources";
+  const warning = vi
+    ? "Giá trích từ bài viết, chưa được Nón Lá kiểm chứng. Khẩu phần và thời điểm có thể khác; hãy hỏi giá trước khi gọi."
+    : "Quoted from published articles, not verified by Nón Lá. Portions and dates vary; ask the seller before ordering.";
+  return `<details class="card" ${expanded ? "open" : ""}><summary>${esc(title)} (${rows.length})</summary>
+    <p class="src">${esc(warning)}</p>
+    ${rows.map(r => {
+      const max = Number.isFinite(r.price_max_vnd) && r.price_max_vnd >= r.price_vnd ? r.price_max_vnd : null;
+      const price = max && max !== r.price_vnd ? `${fmtVND(r.price_vnd)}–${fmtVND(max)}` : fmtVND(r.price_vnd);
+      const site = new URL(r.source_url).hostname.replace(/^www\./, "");
+      return `<div class="row"><span><span class="nm">${esc(r.dish)}</span>
+        <span class="note">${esc([r.shop, r.unit].filter(Boolean).join(" · "))}</span>
+        <span class="note">${r.source_date ? `${vi ? "Ngày ghi trong dữ liệu" : "Date in dataset"}: ${esc(r.source_date)} · ` : ""}<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(site)} ↗</a></span></span>
+        <span class="amt">${esc(price)}</span></div>`;
+    }).join("")}</details>`;
+}
+
 function renderEat(filter = "") {
   const z = zone();
   const f = featured();
@@ -2051,9 +2075,9 @@ function renderEat(filter = "") {
     ? (S.famous || []).filter((fm) => {
         const text = norm(`${fm.name} ${fm.street || ""} ${fm.note || ""} ${fm.source || ""}`);
         return text.includes(nq);
-      })
+      }).sort((a, b) => Number(b.zone === S.zone) - Number(a.zone === S.zone))
     : [];
-  const matchedDishIds = new Set(matchFamous.map((fm) => fm.dish));
+  const matchedDishIds = new Set(matchFamous.map((fm) => fm.dish).filter(Boolean));
 
   // Món khác trong vùng: bỏ những món đã nằm ở hàng Signature phía trên
   const shown = new Set(f ? f.place.known : []);
@@ -2161,7 +2185,7 @@ function renderEat(filter = "") {
         ${matchFamous.slice(0, 6).map((fm) => {
           const d = dishById(fm.dish);
           const starBadge = fm.rating ? `⭐ ${fm.rating} (${Number(fm.reviews || 0).toLocaleString()} ${curLang() === "vi" ? "đánh giá" : "reviews"})` : "";
-          return `<button class="row" ${fm.at ? `data-goto="${esc(fm.at.join(","))}" data-goname="${esc(fm.name)}"` : ""}>
+          return `<button class="row" ${S.places.some(p => p.id === fm.id) ? `data-place="${esc(fm.id)}"` : fm.at ? `data-goto="${esc(fm.at.join(","))}" data-goname="${esc(fm.name)}"` : ""}>
             <span class="dot" data-l="unknown"></span>
             <span>
               <span class="nm">${esc(fm.name)}</span>
@@ -2177,10 +2201,12 @@ function renderEat(filter = "") {
       </div>
     ` : ""}
 
+    ${giaCongBoHTML(publishedPrices(S.publishedPrices, S.zone, filter), !!q)}
+
     <div class="dish-list">
       ${rest.length
         ? rest.map((d) => dishCardHTML(d.id)).join("")
-        : (!matchFamous.length ? `<p class="muted">Nothing matches “${esc(filter)}”.</p>` : "")}
+        : (!matchFamous.length && !publishedPrices(S.publishedPrices, S.zone, filter).length ? `<p class="muted">Nothing matches “${esc(filter)}”.</p>` : "")}
     </div>
 
     <p class="seedwarn">${esc(T("Prices shown are the local typical range, not what any one place charges. Scan a menu to check a real one."))}</p>`;
@@ -2251,6 +2277,7 @@ function showDish(id) {
     ${(() => { const h = Hints.hintFor(id, curLang());
       return h ? `<div class="card"><p class="kicker">${esc(T("Before you order"))}</p>
         <p>${esc(h.text)}</p>${h.source ? `<p class="src">Source: ${esc(h.source)}</p>` : ""}</div>` : ""; })()}
+    ${giaCongBoHTML(publishedForDish(S.publishedPrices, S.zone, d))}
     ${storyHTML(d)}
     ${whyHTML(id)}
     ${whereToEat(id)}
@@ -2306,13 +2333,13 @@ function whereToEat(dishId) {
     .replace(/đ/gi, "d").toLowerCase();
   const needles = [d?.vi, d?.en, ...(d?.aliases || [])].filter(Boolean).map(bare);
   const osm = (S.eateries || [])
-    .filter((e) => needles.some((n) => n.length > 3 && bare(e.name).includes(n)))
+    .filter((e) => e.zone === S.zone && needles.some((n) => n.length > 3 && bare(e.name).includes(n)))
     .filter((e) => !tracked.some((p) => p.at && distance(e.at, p.at) < 40))
     /* Gần nhất trước, ba quán là đủ: spec "quán gần bạn" không phải danh sách. */
     .sort((a, b) => (S.me ? distance(S.me, a.at) - distance(S.me, b.at) : 0))
     .slice(0, 3);
 
-  const fam0 = (S.famous || []).filter((f) => f.dish === dishId);
+  const fam0 = (S.famous || []).filter((f) => f.zone === S.zone && f.dish === dishId);
   if (!tracked.length && !osm.length && !fam0.length) return "";
 
   const row = (name, sub, at, level, right) => `<button class="row"
@@ -2335,9 +2362,9 @@ function whereToEat(dishId) {
       /* Nhóm "báo chí nhắc tới": tách hẳn khỏi hai nhóm kia và LUÔN kèm
          nguồn. Đây là ghi nhận của người khác, không phải phán quyết của
          Nón Lá — không có nguồn thì nó chỉ là tin đồn có giao diện đẹp. */
-      const fam = (S.famous || []).filter((f) => f.dish === dishId);
+      const fam = (S.famous || []).filter((f) => f.zone === S.zone && f.dish === dishId);
       if (!fam.length) return "";
-      return `<p class="src" style="margin-top:10px">Written up in the travel press.
+      return `<p class="src" style="margin-top:10px">Listed by external sources.
         Nón Lá has not scanned these — no price verdict, and this is someone else's
         recommendation, not ours:</p>
         ${fam.map((f) => `<button class="row"
@@ -3028,6 +3055,17 @@ function chiTietOSM(p) {
     <p class="seedwarn">${esc(T("Source: OpenStreetMap."))}</p>`;
 }
 
+function chiTietGoogle(p) {
+  if (!p.googleSource) return "";
+  const phone = String(p.googlePhone || "").split(/[;,]/)[0].trim();
+  const web = webAnToan(p.googleWebsite);
+  const rows = [];
+  if (p.googleCategory) rows.push(["Category", esc(p.googleCategory)]);
+  if (phone) rows.push(["Phone", `<a href="tel:${esc(phone.replace(/[^\d+]/g, ""))}">${esc(phone)}</a>`]);
+  if (web) rows.push(["Website", `<a href="${esc(web.href)}" target="_blank" rel="noopener noreferrer">${esc(web.hostname)}</a>`]);
+  return `${rows.length ? `<dl class="osminfo">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}<p class="src">Source: Google Maps · listing captured in November 2026; details may have changed.</p>`;
+}
+
 /* GIÁ THƯỜNG GẶP TRONG VÙNG cho quán chưa suy ra được món. Đây là dải giá của
    VÙNG theo loại quán (quán cà phê → đồ uống), lấy từ prices.json — KHÔNG phải
    thực đơn của quán này, và thẻ nói đúng như thế. Thiếu khối này thì 1.800 quán
@@ -3073,7 +3111,8 @@ function showPlace(id, metres = null) {
     <div style="margin-top:9px">${pill}</div>
     <div id="gRate" hidden></div>
     ${compassHTML(p)}
-    ${chiTietOSM(p)}
+    ${p.src === "google" ? "" : chiTietOSM(p)}
+    ${chiTietGoogle(p)}
     ${wave()}
     ${dg.muc === "high" ? `<div class="warnbox">${I.alert}<span>${esc(T("Worth checking a few items against the menu before you order — and this says nothing about the food."))}</span></div>` : ""}
     ${dg.muc === null ? `<div class="warnbox infobox">${I.clock}<span>${
@@ -3083,7 +3122,7 @@ function showPlace(id, metres = null) {
       esc(T("Price conditions this place declared"))}</button>
     ${priceBreakdown(p)}
     ${whatToDo(p)}
-    ${p.known.length ? `<h2 class="sect">${esc(T("Known for"))}</h2>` : giaVungHTML(p)}
+    ${p.known.length ? `<h2 class="sect">${esc(T("Known for"))}</h2>${p.src === "google" ? `<p class="src">Inferred from the place name, not a verified menu.</p>` : ""}` : giaVungHTML(p)}
     ${p.known.map((k) => {
       const d = dishById(k), st = stat(k);
       return `<button class="row" data-dish="${esc(k)}">
@@ -3243,8 +3282,11 @@ function renderJournal() {
 
   $("#journalBody").innerHTML = `
     ${crest(wrap(birdStanding(GOLD, THEN), "-16 -10 200 165"), 112, -4, -14)}
-    <p class="kicker">${esc(T("Your trip"))}</p>
-    <h1 class="title">${esc(T("Journal"))}</h1>
+    <div class="phead">
+      <p class="kicker">${esc(T("Your trip"))}</p>
+      <h1 class="title">${esc(T("Journal"))}</h1>
+      <p class="phead-sub">Every scan you make, in one place.</p>
+    </div>
     ${all.length === 0
       ? `<p class="muted" style="margin-top:14px">${esc(T("Nothing yet. Every scan you make writes itself in here — dishes, prices, places — and you can export it when you get home."))}</p>`
       : `<div class="jstat">
@@ -4623,8 +4665,9 @@ const likelyDishesHTML = anToan(function (e) {
 /* Khối đánh giá Google của một quán. Lấy lúc mở thẻ, không lưu (điều khoản Google
    chỉ cho giữ place_id lâu dài). Lỗi hay chưa bật khoá thì khối đơn giản không hiện. */
 async function ratingBlock(e) {
-  const r = await layDanhGia(e);
   const el = $("#gRate");
+  const r = await layDanhGia(e, globalThis.fetch, S.places);
+  if (!el?.isConnected) return;
   if (!r || r.sao == null || !el) return;
   const tag = nhanDanhGia(r);
   el.hidden = false;
@@ -6117,7 +6160,7 @@ async function boot() {
   // eateries.json là lớp "quanh đây có gì" lấy từ OpenStreetMap, KHÔNG phải
   // dữ liệu giá. Thiếu nó thì bản đồ vẫn chạy đủ — nên .catch về rỗng chứ
   // không để Promise.all đánh sập cả lượt khởi động vì một lớp phụ.
-  const [d, p, pl, mp, ea, ax, fm, tr, mr, pv, lc] = await Promise.all([
+  const [d, p, pl, mp, ea, ax, fm, tr, mr, pv, lc, crawl, giaCongBo] = await Promise.all([
     load("data/dishes.json"), load("data/prices.json"), load("data/places.json"),
     load("data/maps.json"),
     load("data/eateries.json").catch(() => ({ eateries: [] })),
@@ -6139,9 +6182,12 @@ async function boot() {
     // Lịch Việt. Lớp phụ theo đúng nghĩa: thiếu nó thì app im về ngày âm,
     // và im là hành vi ĐÚNG của khối này ba trăm ngày trong năm.
     load("data/lich.json").catch(() => null),
+    load("data/_crawl/quan-an-google-maps.json").catch(() => []),
+    load("data/_crawl/gia-mien-trung.json").catch(() => []),
   ]);
   S.assets = { icons: new Set(ax.icons || []), photos: new Set(ax.photos || []) };
-  S.famous = fm.places || [];
+  S.famous = (fm.places || []).filter(x => !String(x.id).startsWith("gmaps-"));
+  S.publishedPrices = giaCongBo;
   S.maps = mp.zones;
   S.dishes = d.dishes;
   /* Giá khảo sát của chính người dùng chồng lên bảng ship kèm, NGAY ở
@@ -6151,7 +6197,17 @@ async function boot() {
   S.localPrices = LocalPrices.load();
   S.prices = LocalPrices.merge(p.zones, S.localPrices);
   S.shipped = p.zones;              // bản gốc, để hoàn nguyên được
-  S.places = pl.places;
+  S.places = mergeCrawled(pl.places, crawl, mp.zones).map(x => x.src === "google"
+    ? { ...x, known: inferDishes({ ...x, cuisine: "" }, d.dishes).filter(h => h.via === "name" && h.confidence >= 0.9).map(h => h.id) }
+    : x);
+  S.famous = S.famous.map(x => ({ ...x, zone: zoneFor(x.at, mp.zones) }));
+  S.famous.push(...S.places.filter(x => x.googleSource).map(x => ({ ...x, source: "Google Maps" })));
+  // Results outside supported map areas remain searchable, but are not assigned a false zone.
+  S.famous.push(...crawl.filter(x => !zoneFor([x.latitude, x.longitude], mp.zones)).map(x => ({
+    id: `gmaps-${x.place_id}`, name: x.name, at: [x.latitude, x.longitude],
+    street: x.address || "", zone: null, source: "Google Maps", rating: x.rating,
+    reviews: x.reviews, phone: x.phone || ""
+  })));
   S.fx = p._fx || null;
   S.menuRef = MenuRef.index(mr.items || []);
   S.menuRefAt = mr._lookupAt || "";

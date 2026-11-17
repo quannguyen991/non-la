@@ -195,8 +195,11 @@ async function paint() {
   const stuck = all.filter((q) => q.tries >= MAX_TRIES);
   const waiting = all.length - stuck.length;
   M.host.innerHTML = `
-    <p class="kicker">${esc(T("Travellers"))}</p>
-    <h1 class="title">${esc(T("Community"))}</h1>
+    <div class="phead">
+      <p class="kicker">${esc(T("Travellers"))}</p>
+      <h1 class="title">${esc(T("Community"))}</h1>
+      <p class="phead-sub">Post what you ate and what you paid, and see what other travellers found.</p>
+    </div>
     ${waiting ? `<div class="coutbox">
       <span>${waiting} post${waiting > 1 ? "s" : ""} waiting to send</span>
       <button class="btn sec" data-cact="flush">${esc(T("Send now"))}</button></div>` : ""}
