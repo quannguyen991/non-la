@@ -624,3 +624,40 @@
 .cpost { grid-template-columns: 1fr; }
 .cpost > img { width: 100%; height: auto; max-height: 72vh; aspect-ratio: auto; object-fit: contain;
   background: #EDE6D3; border-radius: 12px; border: 1px solid var(--vien-in); }
+
+/* ═══ Thảo luận bài viết: danh sách dễ đọc, ô nhập luôn ở đáy ═══ */
+.cthd-top { display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.cthd-top h3 { margin: 0; font: 600 16px/1.2 var(--disp); color: var(--then); }
+.cthd-n { font-size: 12px; font-weight: 700; color: #fff; background: var(--ngoc-sau);
+  border-radius: 999px; padding: 2px 8px; }
+.cthd-post { margin-bottom: 8px; }
+.cthd-empty { text-align: center; font-size: 13px; color: var(--muc-nhat); margin: 14px 0; }
+.cthd-close { margin-top: 10px; }
+
+.ccomment { display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 12px 0;
+  border-bottom: 1px solid #EFE9D8; }
+.cc-av { width: 36px; height: 36px; border-radius: 50%; background: var(--then); color: var(--dong);
+  display: grid; place-items: center; font: 600 15px/1 var(--disp); }
+.cc-main { min-width: 0; display: grid; gap: 4px; }
+.cc-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: 13px; }
+.cc-top b { color: var(--then); font-weight: 700; }
+.cc-top small { color: var(--muc-nhat); font-size: 12px; }
+.cc-text { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muc); overflow-wrap: anywhere; white-space: pre-line; }
+.cc-acts { display: flex; gap: 14px; align-items: center; margin-top: 2px; }
+.cc-like, .cc-more { appearance: none; border: 0; background: none; padding: 4px 0; cursor: pointer;
+  font: 600 12px/1 var(--body); color: var(--muc-nhat); }
+.cc-like.on { color: var(--son); }
+.cc-more:hover, .cc-like:hover { color: var(--then); }
+
+/* Ô nhập: pill bo tròn, nút Post chỉ sáng khi có chữ, dính đáy khi cuộn. */
+.ccomposer { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: flex-end; gap: 8px;
+  padding: 10px 0 calc(10px + var(--safe, 0px)); margin-top: 8px; background: var(--giay, #FBF7EC);
+  border-top: 1px solid var(--line); }
+.ccomposer textarea { flex: 1; min-width: 0; min-height: 40px; max-height: 120px; resize: none;
+  border: 1px solid var(--line); border-radius: 22px; padding: 10px 14px; font: 15px/1.4 var(--body);
+  background: #F1F3F2; color: var(--muc); outline: 0; }
+.ccomposer textarea:focus { border-color: var(--ngoc-sau); background: #fff; }
+.ccsend { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 10px 16px; min-height: 40px;
+  background: var(--ngoc-sau); color: #fff; font: 600 14px/1 var(--body); cursor: pointer; }
+.ccsend:disabled { opacity: .35; cursor: default; }

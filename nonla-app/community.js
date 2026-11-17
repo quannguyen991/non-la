@@ -461,20 +461,28 @@ export async function loadThread(post) {
   }
 }
 
+/* Một bình luận: ô tròn chữ cái đầu bên trái, tên và giờ trên một dòng, nội dung
+   bên dưới, các nút nhỏ thẳng hàng ở cuối. Đọc lướt được như mạng xã hội. */
 function commentHtml(c) {
   const liked = Social.daThichBinhLuan(c.id);
+  const chu = (String(c.authorName || "?").trim()[0] || "?").toUpperCase();
   return `<div class="ccomment${c.seed ? " cseed" : ""}">
-    <div class="cwho">
-      <span>${esc(c.authorName)}</span>
-      ${c.authorCountry ? `<span>· ${esc(c.authorCountry)}</span>` : ""}
-      <span>· ${esc(ago(c.createdAt))}</span>
-      ${c.seed ? `<span class="ctag">sample</span>` : ""}
+    <span class="cc-av" aria-hidden="true">${esc(chu)}</span>
+    <div class="cc-main">
+      <div class="cc-top">
+        <b>${esc(c.authorName)}</b>
+        ${c.authorCountry ? `<small>${esc(c.authorCountry)}</small>` : ""}
+        <small>${esc(ago(c.createdAt))}</small>
+        ${c.seed ? `<span class="ctag">sample</span>` : ""}
+      </div>
+      <p class="cc-text">${esc(c.body)}</p>
+      <div class="cc-acts">
+        ${c.seed ? "" : `<button class="cc-like${liked ? " on" : ""}" data-clikec="${esc(String(c.id))}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${Social.soThichBinhLuan(c) || ""}</button>`}
+        ${c.seed ? ""
+          : c.mine ? `<button class="cc-more" data-ccdel="${esc(String(c.id))}" data-local="${c.local ? 1 : 0}">${esc(T("Delete"))}</button>`
+          : `<button class="cc-more" data-ccreport="${esc(String(c.id))}">${esc(T("Report"))}</button>`}
+      </div>
     </div>
-    <p class="cnote">${esc(c.body)}</p>
-    ${c.seed ? "" : `<button class="cact${liked ? " on" : ""}" data-clikec="${esc(String(c.id))}" aria-pressed="${liked}">${liked ? "♥" : "♡"} <span>${Social.soThichBinhLuan(c)}</span></button>`}
-    ${c.seed ? ""
-      : c.mine ? `<button class="creport" data-ccdel="${esc(String(c.id))}" data-local="${c.local ? 1 : 0}">${esc(T("Delete"))}</button>`
-      : `<button class="creport" data-ccreport="${esc(String(c.id))}">${esc(T("Report"))}</button>`}
   </div>`;
 }
 
@@ -488,18 +496,22 @@ export function threadHtml(post, t) {
   }[t.mode];
   const viet = t.mode === "cloud" || t.mode === "local";
   return `
-    <h3>${esc(T("Discussion"))}</h3>
-    <div class="cthread-post">${postHtml(post).replace(/<button class="ccomments"[\s\S]*?<\/button>/, "")}</div>
-    <h2 class="sect">${n ? `${n} comment${n === 1 ? "" : "s"}` : "No comments yet"}</h2>
-    <div class="cthread">${Social.dayBinhLuanLen(t.comments).map(commentHtml).join("")}</div>
-    ${ghiChu ? `<p class="seedwarn">${esc(ghiChu)}</p>` : ""}
-    ${viet ? `
-      <label class="fld"><span>Add a comment <small>500 max</small></span>
-        <textarea id="ccBody" maxlength="500" rows="3"
-          placeholder="Ask about prices, opening hours, what to order…"></textarea></label>
+    <div class="cthd">
+      <div class="cthd-top"><h3>Comments</h3><span class="cthd-n">${n}</span></div>
+      <div class="cthd-post">${postHtml(post).replace(/<button class="ccomments"[\s\S]*?<\/button>/, "")}</div>
+      ${n ? "" : `<p class="cthd-empty">No comments yet. Ask about prices, opening hours, or what to order.</p>`}
+      <div class="cthread">${Social.dayBinhLuanLen(t.comments).map(commentHtml).join("")}</div>
+      ${ghiChu ? `<p class="seedwarn">${esc(ghiChu)}</p>` : ""}
       <p class="cerr" id="ccErr" hidden></p>
-      <button class="btn" data-cact="csend" data-post="${esc(String(post.id))}">${esc(T("Post comment"))}</button>` : ""}
-    <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`;
+    </div>
+    ${viet ? `
+      <form class="ccomposer" onsubmit="return false">
+        <textarea id="ccBody" maxlength="500" rows="1" aria-label="Write a comment"
+          placeholder="Write a comment…"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';this.form.querySelector('.ccsend').disabled=!this.value.trim()"></textarea>
+        <button type="button" class="ccsend" disabled data-cact="csend" data-post="${esc(String(post.id))}">Post</button>
+      </form>` : ""}
+    <button class="btn sec cthd-close" data-act="close">${esc(T("Close"))}</button>`;
 }
 
 /* ── chọn quán trong form đăng bài ────────────────────────────
