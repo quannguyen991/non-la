@@ -4216,8 +4216,10 @@ function thongKeHTML() {
     .filter(([id, min]) => min > t.bai && FRAMES.some(([k]) => k === id))
     .sort((a, b) => a[1] - b[1])[0];
   const ten = ke && FRAMES.find(([k]) => k === ke[0])[1];
-  return `<div class="you-stat">
-      <span><b>${t.bai}</b> posts</span><span><b>${t.anh}</b> photos</span><span><b>${t.quan}</b> places</span>
+  return `<div class="hs-stats">
+      <div class="hs-stat"><b>${t.bai}</b><span>Posts</span></div>
+      <div class="hs-stat"><b>${t.anh}</b><span>Photos</span></div>
+      <div class="hs-stat"><b>${t.quan}</b><span>Places</span></div>
     </div>`
     + (ke ? `<p class="you-next">Post ${ke[1] - t.bai} more to unlock “${esc(ten)}”.</p>` : `<p class="you-next">Every frame is unlocked.</p>`);
 }
@@ -4307,7 +4309,7 @@ function renderMe() {
         <input type="file" id="avatarFile" accept="image/*" hidden>
       </div>
       <div class="you-frames" id="youFrames" role="group" aria-label="${esc(T("Frame"))}">${khungHTML()}</div>
-      <div class="you-stats" id="youStats">${thongKeHTML()}</div>
+      <div id="youStats">${thongKeHTML()}</div>
       <div class="you-shareRow"><button class="you-chip" data-act="shareProfile">Share my profile</button></div>
       <h1 class="you-name">${nm ? esc(nm) : "You"}</h1>
       <p class="you-where">${I.pinSm}${esc(zoneEn())}</p>

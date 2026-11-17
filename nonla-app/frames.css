@@ -47,7 +47,10 @@
 
 /* Nút đổi ảnh và các chip chọn khung. */
 .you-avtools { display: flex; justify-content: center; margin: 12px 0 0; }
-.you-frames { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 16px 0; }
+/* Khung: một hàng cuộn ngang, chạm vào là đổi, không xuống dòng lộn xộn. */
+.you-frames { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 12px 14px 0; padding: 2px 2px 6px; scrollbar-width: none; }
+.you-frames::-webkit-scrollbar { display: none; }
+.you-frames .you-chip { flex: 0 0 auto; }
 .you-chip {
   border: 1px solid var(--vien-dam, #D9CFB4); background: #FBF7EC; color: #12483A;
   border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer;

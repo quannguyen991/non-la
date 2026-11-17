@@ -220,10 +220,13 @@
 .btn.sec.danger:active{background:var(--hong)}
 
 /* Thống kê hồ sơ, lời nhắc mở khung, và nút chia sẻ. */
-.you-stats { margin: 14px 16px 0; }
-.you-stat { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 13px; color: #5C5A4E; }
-.you-stat b { color: #12483A; font-size: 17px; font-family: var(--disp); font-weight: 600; margin-right: 3px; }
-.you-next { margin: 8px 0 0; text-align: center; font-size: 13px; color: #7A7566; }
+/* Thống kê hồ sơ: ba ô số (bài, ảnh, quán). Tên riêng hs- để không đụng .you-stat
+   của thẻ thống kê quét ở trên. */
+.hs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 14px 0; }
+.hs-stat { background: var(--giay); border: 1px solid var(--vien-in); border-radius: 16px; padding: 12px 6px; text-align: center; }
+.hs-stat b { display: block; font-family: var(--disp); font-size: 24px; font-weight: 600; color: var(--then); line-height: 1; }
+.hs-stat span { display: block; margin-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muc-nhat); }
+.you-next { margin: 10px 14px 0; text-align: center; font-size: 13px; color: #7A7566; }
 .you-shareRow { display: flex; justify-content: center; margin: 12px 0 0; }
 .you-chip.khoa { opacity: .6; }
 .you-chip.khoa small { font-size: 11px; color: #7A7566; }
