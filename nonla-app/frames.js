@@ -17,15 +17,13 @@ export const FRAMES = [
   ["lantern", "Lantern"],
   ["bamboo", "Bamboo"],
   ["ink", "Ink wash"],
-  ["mai", "Apricot blossom"],
-  ["song", "Sea waves"],
-  ["may", "Cloud scroll"],
 ];
+/* Tạm gỡ khỏi bản deploy: mai, song, may (vòng SVG). Mã vẽ vẫn còn trong SVG bên
+   dưới, thêm lại vào FRAMES và MO_KHOA là có khung. */
 
 /** Số bài tối thiểu để mở khung. Khung không có ở đây thì mở sẵn. */
 export const MO_KHOA = {
   none: 0, lotus: 0, drum: 1, lantern: 3, bamboo: 5, ink: 10,
-  mai: 2, song: 4, may: 7,
 };
 
 /* ── hoạ tiết SVG ─────────────────────────────────────────────── */
