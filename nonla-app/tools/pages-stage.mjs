@@ -1,7 +1,8 @@
 // Dựng thư mục triển khai cho Cloudflare Pages: chép app, api/, functions/,
 // assets/, data/ (trừ tệp nháp) và _headers. Bỏ những gì .vercelignore đã loại.
 // Chạy: node tools/pages-stage.mjs  → tạo .pages-build/ (không commit).
-import { cpSync, rmSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { cpSync, rmSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,3 +35,21 @@ function walk(dir) {
 }
 walk(root);
 console.log(`staged ${n} files into ${out}`);
+
+/* Rút gọn khoảng trắng và cú pháp các tệp JS ở thư mục gốc để giảm dung lượng tải
+   (app.js ~114 KB nén gzip → ~60 KB). Không đổi tên biến và không gộp module, nên
+   import/export và thứ tự chạy giữ nguyên. Bỏ qua: bộ dịch i18n (đã lớn hơn khi
+   rút gọn), sw.js (Service Worker dùng tên cache), và thư mục api/functions (chạy
+   trên server). Lỗi rút gọn của tệp nào thì giữ bản gốc của tệp đó. */
+const JS_RUT = readdirSync(out).filter((f) => f.endsWith(".js")
+  && !/^i18n/.test(f) && f !== "sw.js" && f !== "preflight.js");
+let rut = 0;
+for (const f of JS_RUT) {
+  const r = spawnSync(`npx --yes esbuild@0.24.2 "${join(out, f)}" --minify-whitespace --minify-syntax --target=es2020 --log-level=error`,
+    { shell: true, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (r.status === 0 && r.stdout && r.stdout.length > 0) {
+    writeFileSync(join(out, f), r.stdout);
+    rut++;
+  }
+}
+console.log(`minified ${rut}/${JS_RUT.length} JS modules`);
