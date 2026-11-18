@@ -80,3 +80,10 @@
 .you-frames { justify-content: flex-start; margin: 12px 14px 0; padding: 2px 14px 6px; }
 .you-medal:has(.you-av) { background: none; border: 0; }
 .you-medal .you-av { width: 100%; height: 100%; margin: 0; }
+
+/* Ảnh đại diện trên trang hồ sơ: lấp đúng vòng tròn của huy chương, không co kéo.
+   Ảnh được định vị tuyệt đối theo huy chương (có position: relative) nên tỉ lệ luôn
+   vuông; trước đây khung tự co theo lưới nên ảnh bị kéo thành hình bầu dục. */
+.you-medal:has(.you-av) { box-shadow: none; }
+.you-medal .you-av { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
+.you-medal .you-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
