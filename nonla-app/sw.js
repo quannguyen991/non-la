@@ -40,6 +40,8 @@
 // v67: nút trợ lý tự né nút nhỏ bên dưới (đè nút chỉ đường của bản đồ xem trước).
 // v66: trợ lý hỏi giá trong app (trolychat.js) và trên web gọi hàm máy chủ api/tro-ly;
 //      tro-ly.js ghép ngữ cảnh vùng phía máy chủ.
+// v133: docanh.js — model thị giác đọc menu/hoá đơn/tiền; app.js import nó nên thiếu trong
+// SHELL là máy offline chết ở dòng import. Cũng vì vậy phải bump cache.
 // v65: nhan-mon.js (lời nhắc nhận diện món dùng chung) vào SHELL — imgsvc.js import nó,
 //      thiếu là app offline hỏng import. Bình luận dưới bài đăng; quét món không cần khoá riêng.
 // v64: tranh nền xem trước DỰNG TỪ DỮ LIỆU OSM (tools/tranh-ban-do.mjs) thay tranh vẽ theo
@@ -155,7 +157,10 @@
 // v28 và v29 — mọi module MỚI phải vào danh sách này, không có ngoại lệ.
 // v75: i18n-trang.js — chuỗi các trang web còn lại. i18n.js import nó, nên
 // thiếu trong SHELL là máy offline chết ở dòng import, y như v30.
-const CACHE = "nonla-v129";
+// v132: nút "Chọn ảnh" trên màn Quét (index.html, app.css, app.js).
+// v131: danh sách quán Google tải sau khi vẽ xong (napQuanGoogle) — app.js đổi.
+// v130: cài đặt dùng cache:"no-cache" (304 cho tệp không đổi) thay vì "reload".
+const CACHE = "nonla-v133";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
@@ -167,7 +172,7 @@ const VERSIONLESS_CACHES = [IMG_CACHE, "nonla-icons-v1"];
 
 const SHELL = [
   "./", "./index.html", "./app.css", "./app.js", "./match.js", "./motifs.js", "./sights.js", "./auth.js", "./foodmap.js", "./foodmap.css", "./community.css", "./welcome.css", "./you.css",
-  "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js",
+  "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./docanh.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js",
   "./cloud.js", "./config.js", "./posts.js", "./kiemduyet.js", "./danhgia.js", "./social.js", "./anhmap.js", "./anhmapui.js", "./photo.js", "./outbox.js", "./community.js",
   "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js",
   "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
@@ -193,7 +198,10 @@ self.addEventListener("install", (e) => {
     const failed = [];
     await Promise.all(SHELL.map(async (u) => {
       try {
-        const res = await fetch(new Request(u, { cache: "reload" }));
+        /* "no-cache" thay cho "reload": vẫn kiểm lại với máy chủ nên không bao
+           giờ lấy bản cũ, nhưng tệp nào KHÔNG đổi thì máy chủ trả 304 — không
+           tải lại cả ~4MB mỗi lần đẩy bản mới. */
+        const res = await fetch(new Request(u, { cache: "no-cache" }));
         if (!res.ok) throw new Error("HTTP " + res.status);
         await c.put(u, res);
       } catch (err) { failed.push(u + " → " + err.message); }

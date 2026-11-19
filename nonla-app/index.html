@@ -41,6 +41,9 @@
            model nào đủ nhỏ để chạy trên máy. Ba chế độ kia chạy offline. -->
       <button class="mode" data-mode="dish"  aria-pressed="false">Dish</button>
     </div>
+    <!-- Chọn ảnh có sẵn từ máy rồi đọc ngay tại chỗ — cùng đường với ảnh camera. -->
+    <button class="scanpick" data-act="scanpick"><span>Choose a photo</span></button>
+    <input id="scanFile" type="file" accept="image/*" hidden>
 
     <div class="offline" id="offlineBadge"><i></i>OFFLINE READY</div>
     <div class="reticle" id="reticle" aria-hidden="true"></div>

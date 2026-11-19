@@ -567,3 +567,18 @@ export const DICH_WEB = {
     "No dish matches the chosen taste.": "Kein Gericht passt zu deiner Auswahl.",
   },
 };
+
+// Source label for the combined map dataset.
+const QUAN_HAI_NGUON = {
+  vi: "{n} quán từ OpenStreetMap và Google Maps ở {zone}.",
+  ko: "{zone}의 OpenStreetMap 및 Google 지도 음식점 {n}곳.",
+  zh: "{zone}有 {n} 家来自 OpenStreetMap 和 Google 地图的餐馆。",
+  ja: "{zone}のOpenStreetMapとGoogleマップ掲載店 {n}件。",
+  ru: "{n} заведений из OpenStreetMap и Google Maps в районе {zone}.",
+  fr: "{n} établissements issus d’OpenStreetMap et de Google Maps à {zone}.",
+  th: "ร้านอาหาร {n} แห่งจาก OpenStreetMap และ Google Maps ใน {zone}",
+  ms: "{n} tempat makan daripada OpenStreetMap dan Google Maps di {zone}.",
+  de: "{n} Lokale aus OpenStreetMap und Google Maps in {zone}.",
+};
+for (const [lang, value] of Object.entries(QUAN_HAI_NGUON))
+  DICH_WEB[lang]["{n} eateries from OpenStreetMap and Google Maps in {zone}."] = value;

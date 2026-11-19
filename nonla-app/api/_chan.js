@@ -10,10 +10,25 @@
 /** Chỉ các tên miền của app: Vercel (cố định và bản xem trước), GitHub Pages, máy dựng. */
 export const NGUON = /^(https:\/\/(nonla-etm.pages.dev|[a-z0-9-]+\.nonla-etm.pages.dev|nonla-app\.vercel\.app|nonla-[a-z0-9-]+-siu6\.vercel\.app|quannguyen991\.github\.io)|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
+const jsonEnv = (ten) => { try { return JSON.parse(process.env[ten] || "{}") || {}; } catch { return {}; } };
+
+/* `extra` là phần thân yêu cầu riêng của từng cổng, đặt qua biến môi trường để
+   không phải sửa mã khi đổi cổng. Ví dụ cổng Qwen cần {"enable_thinking":false},
+   nếu không model "nghĩ" thầm và tốn token ra gấp vài lần (đo trên ai-box).
+   Cổng DỰ PHÒNG (DU_PHONG_KEY/BASE/MODEL/EXTRA) là một NHÀ CUNG CẤP khác: cổng
+   chính chết hẳn (đã xảy ra: khoá codex bị 403 cả nhóm) thì lượt thử lại vẫn có
+   chỗ để đi, thay vì gửi lại y hệt vào chỗ đã chết. */
 export const cauHinh = (model = "NHAN_MON_MODEL") => ({
   key: process.env.NHAN_MON_KEY || "",
   base: (process.env.NHAN_MON_BASE || "").replace(/\/+$/, ""),
   model: process.env[model] || process.env.NHAN_MON_MODEL || "",
+  extra: jsonEnv("NHAN_MON_EXTRA"),
+  duPhong: process.env.DU_PHONG_KEY && process.env.DU_PHONG_BASE && process.env.DU_PHONG_MODEL ? {
+    key: process.env.DU_PHONG_KEY,
+    base: process.env.DU_PHONG_BASE.replace(/\/+$/, ""),
+    model: process.env.DU_PHONG_MODEL,
+    extra: jsonEnv("DU_PHONG_EXTRA"),
+  } : null,
 });
 
 /** Gắn CORS cho nguồn hợp lệ; trả true nếu là yêu cầu OPTIONS đã xử lý xong. */
@@ -52,7 +67,7 @@ async function mot(cfg, model, messages, henMs, maxTokens) {
       method: "POST",
       signal: ctl.signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.key}` },
-      body: JSON.stringify({ model, max_tokens: maxTokens, messages }),
+      body: JSON.stringify({ model, max_tokens: maxTokens, ...(cfg.extra || {}), messages }),
     });
     if (!r.ok) throw Object.assign(new Error("model"), { status: r.status });
     const j = await r.json();
@@ -76,6 +91,7 @@ export async function goiModel(cfg, messages, { maxTokens = 700 } = {}) {
   } catch (e) {
     const thuLai = e.name === "AbortError" || (e.status >= 500) || e.status == null;
     if (!thuLai) throw e;
+    if (cfg.duPhong) return mot(cfg.duPhong, cfg.duPhong.model, messages, 30_000, maxTokens);
     return mot(cfg, process.env.MODEL_DU_PHONG || cfg.model, messages, 30_000, maxTokens);
   }
 }

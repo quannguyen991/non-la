@@ -3293,10 +3293,9 @@ console.log("\n── bản đồ ảnh: lớp quán và mốc, hai quần đả
   eq("trả về gọn", [got.placeId, got.sao, got.luot], ["p9", 4.4, 210]);
   const coSan = await layDanhGia({ name: "Quán Đã Cào", at: [21, 105], rating: 4.8, reviews: 1250, id: "gmaps-123" });
   eq("quán có sẵn điểm cào → trả ngay không cần mạng", [coSan.sao, coSan.luot, coSan.placeId], [4.8, 1250, "gmaps-123"]);
-  globalThis.S = { famous: [{ id: "fam-1", name: "Phở Gia Truyền", at: [21.03, 105.85], rating: 4.7, reviews: 8900 }] };
-  const fallbackFam = await layDanhGia({ name: "Phở Gia Truyền", at: [21.03, 105.85] }, async () => ({ ok: false }));
+  const famousOffline = [{ id: "fam-1", name: "Phở Gia Truyền", at: [21.03, 105.85], rating: 4.7, reviews: 8900 }];
+  const fallbackFam = await layDanhGia({ name: "Phở Gia Truyền", at: [21.03, 105.85] }, async () => ({ ok: false }), famousOffline);
   eq("máy chủ tắt nhưng có trong famous → tự lấy điểm cào", [fallbackFam.sao, fallbackFam.luot], [4.7, 8900]);
-  delete globalThis.S;
 }
 
 /* ── gợi ý của người dùng ── */
@@ -3331,6 +3330,79 @@ console.log("\n── bản đồ ảnh: lớp quán và mốc, hai quần đả
     { id: "b", authorName: "Minh", createdAt: "2026-10-02T00:00:00Z" },
   ];
   eq("không theo dõi ai thì giữ nguyên thứ tự", uuTienTheoDoi(bai).map((p) => p.id), ["a", "b"]);
+}
+
+// Quán cào: chỉ gộp đúng tên ở gần và không gán thành phố ở xa.
+{
+  const { mergeCrawled, zoneFor } = await import("./quan-data.js");
+  const zones = { z: { bbox: [[21.1, 105.8], [21, 105.9]], center: [21.05, 105.85] } };
+  const osm = [{ id: "osm-1", name: "Quán An", zone: "z", at: [21.05, 105.85], known: [] }];
+  const raw = [
+    { place_id: "g1", name: "Quan An", latitude: 21.05, longitude: 105.85, rating: 4.5 },
+    { place_id: "g2", name: "Quan An", latitude: 21.08, longitude: 105.85 },
+    { place_id: "far", name: "Far", latitude: 16, longitude: 108 }
+  ];
+  const merged = mergeCrawled(osm, raw, zones);
+  eq("gộp đúng tên cùng vị trí, giữ quán cùng tên ở xa", merged.map(x => x.id), ["osm-1", "gmaps-g2"]);
+  eq("giữ nguồn và điểm của quán đã gộp", [merged[0].googlePlaceId, merged[0].rating], ["g1", 4.5]);
+  eq("quán ngoài các vùng không bị gán bừa", zoneFor([16, 108], zones), null);
+}
+
+// Giá bài viết giữ nguyên nguồn, không gộp nhầm món hay vùng.
+{
+  const { publishedPrices, publishedForDish } = await import("./gia-cong-bo.js");
+  const rows = [
+    { zone: "hoian", dish: "Cao lầu", price_vnd: 35000, unit: "tô", source_url: "https://example.com/a" },
+    { zone: "hoian", dish: "Cao lầu và nước", price_vnd: 45000, unit: "suất", source_url: "https://example.com/a" },
+    { zone: "hue", dish: "Cao lầu", price_vnd: 50000, source_url: "https://example.com/a" },
+    { zone: "hoian", dish: "Cao lầu", price_vnd: 20000, source_url: "javascript:alert(1)" }
+  ];
+  eq("giá bài viết lọc vùng và nguồn an toàn", publishedPrices(rows, "hoian").length, 2);
+  eq("tìm giá bài viết bỏ dấu", publishedPrices(rows, "hoian", "cao lau").length, 2);
+  eq("chi tiết món không gán giá suất kết hợp", publishedForDish(rows, "hoian", { vi: "Cao lầu" }).map(x => x.price_vnd), [35000]);
+}
+
+// Model thị giác đọc menu/hoá đơn/tiền: model chỉ ĐỌC, mã tính và kiểm (docanh.js).
+{
+  const D = await import("./docanh.js");
+  const { readNotes, parseMenu } = await import("./match.js");
+  const U = await import("./units.js");
+
+  const cash = D.docKetQua("cash", '```json {"to":[{"menhgia":500000,"sl":2},{"menhgia":300000,"sl":1},{"menhgia":20000,"sl":1},{"menhgia":20000,"sl":2},{"menhgia":"50.000","sl":1}]} ```');
+  eq("tiền: gạt mệnh giá không có thật (300.000), cộng dồn tờ trùng", cash.to, [
+    { menhgia: 500000, sl: 2 }, { menhgia: 50000, sl: 1 }, { menhgia: 20000, sl: 3 }]);
+  eq("tiền: tổng do mã cộng", cash.tong, 1_110_000);
+  eq("tiền: văn bản đi qua readNotes cũ ra đúng từng tờ",
+    readNotes(D.sangVanBan(cash)).sort((a, b) => b - a), [500000, 500000, 50000, 20000, 20000, 20000]);
+  eq("tiền: số tờ vô lý bị cắt", D.docKetQua("cash", '{"to":[{"menhgia":1000,"sl":9999}]}').to[0].sl <= 60, true);
+
+  const menu = D.docKetQua("menu", '{"dong":[{"ten":"Cá song hấp","gia":"100.000","donvi":"lang"},{"ten":"Phở bò","gia":45000,"donvi":"bay-ra"},{"ten":"Rác","gia":5},{"ten":"","gia":50000}]}');
+  eq("menu: giá chuỗi 100.000 đọc thành số; giá 5đ và dòng không tên bị gạt/để null", menu.dong.map((d) => [d.ten, d.gia, d.donvi]),
+    [["Cá song hấp", 100000, "lang"], ["Phở bò", 45000, null], ["Rác", null, null]]);
+  const vb = D.sangVanBan(menu);
+  eq("menu: parseMenu đọc lại đúng tên và giá (đuôi /100g nằm lại trong tên như với OCR)", parseMenu(vb).map((r) => [r.name.replace(/\s*\/100g$/, ""), r.price]).slice(0, 2), [["Cá song hấp", 100000], ["Phở bò", 45000]]);
+  eq("menu: hậu tố /100g giữ nguyên để bẫy đơn vị còn bắt được", U.scanTraps(vb.split("\n")).traps.length, 1);
+
+  const khop = D.docKetQua("bill", '{"dong":[{"ten":"Phở","sl":2,"dongia":45000,"tien":null},{"ten":"Bia","sl":3,"tien":60000}],"tamtinh":150000,"phuthu":[{"kind":"vat","pct":8,"tien":12000}],"tong":162000}');
+  eq("hoá đơn: thiếu thành tiền thì tính từ sl × đơn giá, và đánh dấu là suy ra", khop.dong.map((d) => [d.tien, d.suy]), [[90000, true], [60000, false]]);
+  eq("hoá đơn: dòng + phụ thu = tổng in → khớp", khop.doiChieu.viec, "khop");
+  const lech = D.docKetQua("bill", '{"dong":[{"ten":"Phở","sl":1,"tien":45000},{"ten":"Bia","sl":1,"tien":20000}],"tong":650000}');
+  eq("hoá đơn: không khớp tổng in → báo lệch, KHÔNG sửa số", [lech.doiChieu.viec, lech.dong.map((d) => d.tien)], ["lech", [45000, 20000]]);
+  eq("hoá đơn: không in tổng → không đủ số để so, không phán", D.docKetQua("bill", '{"dong":[{"ten":"Phở","sl":1,"tien":45000}]}').doiChieu.viec, "khongSo");
+  eq("hoá đơn: làm tròn tới 1.000₫ vẫn khớp", D.docKetQua("bill", '{"dong":[{"ten":"A","sl":1,"tien":99500}],"tong":100000}').doiChieu.viec, "khop");
+
+  let loiRa = false; try { D.docKetQua("menu", "xin lỗi, tôi không đọc được"); } catch { loiRa = true; }
+  eq("phản hồi không phải JSON thì ném lỗi, không bịa kết quả", loiRa, true);
+  ok("lời nhắc cố định theo loại, không có chỗ chèn chữ của người dùng", D.LOAI.every((l) => typeof D.loiNhac(l) === "string" && D.loiNhac(l).length > 200));
+
+  const phanHoi = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
+  const goi = (status, body) => async (u, o) => (o?.method === "POST" ? phanHoi(status, body) : phanHoi(200, { on: true }));
+  const ANH = "data:image/jpeg;base64,AA";
+  eq("docAnh: máy chủ trả cấu trúc đúng loại → nhận", (await D.docAnh("cash", ANH, goi(200, { loai: "cash", to: [], tong: 0, thay: "" })))?.loai, "cash");
+  eq("docAnh: trả nhầm loại → null (rơi về OCR)", await D.docAnh("menu", ANH, goi(200, { loai: "cash" })), null);
+  eq("docAnh: quá hạn mức → mã riêng để app nói thật", (await D.docAnh("menu", ANH, goi(429, {})))?.loi, "rate");
+  eq("docAnh: lỗi máy chủ → null", await D.docAnh("bill", ANH, goi(502, {})), null);
+  eq("docAnh: loại lạ → null, không gọi mạng", await D.docAnh("xxx", "x", async () => { throw new Error("không được gọi"); }), null);
 }
 
 console.log("\n════════════════════════════════════════════");

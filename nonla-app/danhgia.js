@@ -81,7 +81,7 @@ export function diemDanhGia(loc = globalThis.location) {
 }
 
 /** Hỏi đánh giá quán: ưu tiên dữ liệu cào/sẵn có, rơi về hàm máy chủ (không phụ thuộc khoá). */
-export async function layDanhGia(e, fetcher = globalThis.fetch) {
+export async function layDanhGia(e, fetcher = globalThis.fetch, places = []) {
   if (!e?.name || !Array.isArray(e.at)) return null;
 
   // 1. Quán đã mang sẵn đánh giá (từ famous.json hoặc trường rating/reviews)
@@ -89,7 +89,7 @@ export async function layDanhGia(e, fetcher = globalThis.fetch) {
   const coSanLuot = Number(e.reviews ?? e.luot ?? 0);
   if (Number.isFinite(coSanSao) && coSanSao >= 1 && coSanSao <= 5) {
     return {
-      placeId: e.place_id || e.id || "",
+      placeId: e.googlePlaceId || e.place_id || e.id || "",
       sao: Math.round(coSanSao * 10) / 10,
       luot: Number.isFinite(coSanLuot) && coSanLuot >= 0 ? Math.floor(coSanLuot) : 0,
       uri: e.mapsUrl || e.maps_url || (e.place_id ? `https://www.google.com/maps/place/?q=place_id:${e.place_id}` : null),
@@ -97,8 +97,8 @@ export async function layDanhGia(e, fetcher = globalThis.fetch) {
   }
 
   // 2. Tra cứu trong danh sách quán nổi tiếng / đã cào nếu có sẵn trong bộ nhớ client
-  if (typeof globalThis !== "undefined" && Array.isArray(globalThis.S?.famous)) {
-    const fam = timQuanTrongDanhSach(e, globalThis.S.famous);
+  if (Array.isArray(places)) {
+    const fam = timQuanTrongDanhSach(e, places);
     if (fam && (fam.rating != null || fam.sao != null)) {
       const sao = Number(fam.rating ?? fam.sao);
       const luot = Number(fam.reviews ?? fam.luot ?? 0);

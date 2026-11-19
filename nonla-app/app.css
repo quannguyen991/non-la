@@ -233,6 +233,14 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .scanbtn:active{transform:translateY(-24px) scale(.97)}
 .scanbtn:focus-visible{outline:2px solid var(--dong);outline-offset:8px}
 
+/* Nút chọn ảnh có sẵn trên màn Quét: viên thuốc nhỏ, không tranh chỗ với nút chụp. */
+.scanpick{
+  position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:3;
+  padding:7px 16px;border-radius:999px;
+  border:1px solid rgba(217,187,85,.6);background:rgba(18,72,58,.88);color:#F6EFD9;
+  font:inherit;font-size:13px;cursor:pointer}
+.scanpick:focus-visible{outline:2px solid var(--dong);outline-offset:3px}
+
 @media (prefers-reduced-motion:reduce){
   .tab,.scanbtn,.nb-range{transition:none}
   .scanbtn:active{transform:translateY(-24px)}
@@ -318,6 +326,8 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .dot[data-l="warn"]{background:var(--ho-phach)}
 .dot[data-l="high"]{background:var(--son);box-shadow:0 0 0 3px rgba(192,57,43,.16)}
 .dot[data-l="unknown"]{background:#BDC5B9}
+.row:has(.fthumb){grid-template-columns:48px 1fr auto}
+.row .fthumb{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--giay)}
 .row .nm{display:block;font-size:13.5px;font-weight:500;line-height:1.3}
 .row .note{display:block;font-size:10.5px;color:var(--muc-nhat);font-weight:300;margin-top:2px}
 .row .amt{font-family:var(--mono);font-size:13px;font-weight:600;text-align:right;white-space:nowrap}

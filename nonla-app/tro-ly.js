@@ -27,12 +27,12 @@ export function nguCanhTroLy(zid, { prices, places, dishes, maps }) {
      giá vào — chưa quán nào có lượt quét, và một nhãn bịa đi qua mô hình ngôn
      ngữ thì ra một câu trôi chảy, kiểu sai khó bắt nhất. */
   const placeLines = places.places.filter((p) => p.zone === zid)
-    .sort((a, b) => ((b.known || []).length - (a.known || []).length) || (!!b.hours - !!a.hours))
+    .sort((a, b) => (Number(!!b.googleSource) - Number(!!a.googleSource)) || ((b.known || []).length - (a.known || []).length) || (!!b.hours - !!a.hours))
     .slice(0, 60)
     .map((p) => {
       const dc = p.street || (p.ganPho ? `near ${p.ganPho}` : "");
       const mon = (p.known || []).map((x) => dishOf(x)?.vi || x).join(", ");
-      return `${p.name}${dc ? ` — ${dc}` : ""} (${p.tier})${mon ? `, serves ${mon}` : ""}${p.hours ? `, hours ${p.hours}` : ""}${p.veg ? ", vegetarian options" : ""}`;
+      return `${p.name}${dc ? ` — ${dc}` : ""} (${p.tier}; ${p.googleSource ? "Google Maps snapshot, November 2026" : "OpenStreetMap"})${mon ? `, serves ${mon}` : ""}${p.hours ? `, hours ${p.hours}` : ""}${p.veg ? ", vegetarian options" : ""}`;
     }).join("\n");
 
   const sightLines = (maps.zones[zid]?.landmarks || []).filter((l) => l.note && !l.an)
@@ -48,7 +48,7 @@ HOW TO ANSWER
   do not have a range for it in this area rather than guessing.
 - The ranges are reference data, not a completed field survey. When asked whether a price is
   fair, compare it with the range and say so plainly.
-- The places below are real businesses from OpenStreetMap. Nón Lá has NO price data about any
+- The places below come from OpenStreetMap or a Google Maps snapshot as labelled; details may be outdated. Nón Lá has NO price data about any
   single place — never say a specific place is cheap, fair or overpriced. Never invent a place,
   an address or opening hours; only repeat what is listed.
 - You cannot book, order, call or hold anything. Say so in one line if asked.
@@ -57,7 +57,7 @@ HOW TO ANSWER
 PRICE RANGES IN THIS AREA (VND, k = thousand)
 ${priceLines}
 
-SOME PLACES IN THIS AREA (OpenStreetMap)
+SOME PLACES IN THIS AREA (sources labelled)
 ${placeLines || "(none recorded)"}
 
 SIGHTS IN THIS AREA

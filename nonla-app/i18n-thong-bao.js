@@ -11,6 +11,7 @@
 
 export const DICH_THONG_BAO = {
   vi: {
+    "Too many AI reads in a few minutes — reading on this device instead": "Đã đọc bằng AI quá nhiều lần trong vài phút — chuyển sang đọc trên máy này",
     "Accounts are off in this build — it saved to this phone instead": "Bản này chưa bật tài khoản — đã lưu vào máy này",
     "Add a key first": "Nhập khoá trước đã",
     "Audio guide arrives with the community layer": "Hướng dẫn bằng âm thanh sẽ có cùng lớp cộng đồng",
@@ -91,6 +92,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "Đã tải prices.json",
   },
   ko: {
+    "Too many AI reads in a few minutes — reading on this device instead": "몇 분 안에 AI 판독이 너무 많았어요 — 이 기기에서 읽겠습니다",
     "Accounts are off in this build — it saved to this phone instead": "이 버전은 계정 기능이 꺼져 있어 이 휴대폰에 저장했어요",
     "Add a key first": "먼저 키를 입력하세요",
     "Audio guide arrives with the community layer": "오디오 가이드는 커뮤니티 기능과 함께 제공됩니다",
@@ -171,6 +173,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "prices.json을 다운로드했어요",
   },
   zh: {
+    "Too many AI reads in a few minutes — reading on this device instead": "几分钟内 AI 读取次数过多 — 改为在本设备上读取",
     "Accounts are off in this build — it saved to this phone instead": "此版本未开启账户功能,已改为保存到此手机",
     "Add a key first": "请先添加密钥",
     "Audio guide arrives with the community layer": "语音导览将随社区功能一起推出",
@@ -251,6 +254,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "已下载 prices.json",
   },
   ja: {
+    "Too many AI reads in a few minutes — reading on this device instead": "数分間に AI 読み取りが多すぎました — この端末で読み取ります",
     "Accounts are off in this build — it saved to this phone instead": "このビルドではアカウント機能が無効です。代わりにこの端末に保存しました",
     "Add a key first": "先にキーを入力してください",
     "Audio guide arrives with the community layer": "音声ガイドはコミュニティ機能と一緒に提供されます",
@@ -331,6 +335,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "prices.json をダウンロードしました",
   },
   ru: {
+    "Too many AI reads in a few minutes — reading on this device instead": "Слишком много чтений ИИ за несколько минут — читаю на этом устройстве",
     "Accounts are off in this build — it saved to this phone instead": "Аккаунты в этой сборке отключены — сохранено на этом телефоне",
     "Add a key first": "Сначала добавьте ключ",
     "Audio guide arrives with the community layer": "Аудиогид появится вместе с функциями сообщества",
@@ -411,6 +416,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "prices.json загружен",
   },
   fr: {
+    "Too many AI reads in a few minutes — reading on this device instead": "Trop de lectures IA en quelques minutes — lecture sur cet appareil à la place",
     "Accounts are off in this build — it saved to this phone instead": "Les comptes sont désactivés dans cette version — enregistré sur ce téléphone",
     "Add a key first": "Ajoutez d'abord une clé",
     "Audio guide arrives with the community layer": "Le guide audio arrive avec la couche communautaire",
@@ -491,6 +497,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "prices.json téléchargé",
   },
   th: {
+    "Too many AI reads in a few minutes — reading on this device instead": "ใช้ AI อ่านบ่อยเกินไปในไม่กี่นาที — เปลี่ยนไปอ่านบนอุปกรณ์นี้",
     "Accounts are off in this build — it saved to this phone instead": "บิลด์นี้ปิดระบบบัญชีอยู่ จึงบันทึกไว้ในโทรศัพท์เครื่องนี้แทน",
     "Add a key first": "เพิ่มคีย์ก่อน",
     "Audio guide arrives with the community layer": "ไกด์เสียงจะมาพร้อมฟีเจอร์ชุมชน",
@@ -571,6 +578,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "ดาวน์โหลด prices.json แล้ว",
   },
   ms: {
+    "Too many AI reads in a few minutes — reading on this device instead": "Terlalu banyak bacaan AI dalam beberapa minit — membaca pada peranti ini sebaliknya",
     "Accounts are off in this build — it saved to this phone instead": "Akaun dimatikan dalam versi ini — disimpan pada telefon ini",
     "Add a key first": "Tambah kunci dahulu",
     "Audio guide arrives with the community layer": "Panduan audio akan hadir bersama lapisan komuniti",
@@ -651,6 +659,7 @@ export const DICH_THONG_BAO = {
     "prices.json downloaded": "prices.json dimuat turun",
   },
   de: {
+    "Too many AI reads in a few minutes — reading on this device instead": "Zu viele KI-Lesevorgänge in wenigen Minuten — es wird stattdessen auf diesem Gerät gelesen",
     "Accounts are off in this build — it saved to this phone instead": "Konten sind in dieser Version deaktiviert – stattdessen auf diesem Handy gespeichert",
     "Add a key first": "Bitte zuerst einen Schlüssel hinzufügen",
     "Audio guide arrives with the community layer": "Der Audioguide kommt mit der Community-Funktion",

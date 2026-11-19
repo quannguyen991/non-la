@@ -21,6 +21,7 @@
 import { chrome, paintZoneName, load, I, esc, money, km, distance, photo,
          placePhoto, dishPhoto, verdictPill, signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
+import { mergeCrawled } from "../quan-data.js";
 
 chrome("place.html");
 dichTrang();
@@ -30,6 +31,9 @@ const id = new URLSearchParams(location.search).get("id");
 const [places, prices, dishes, maps, famous] = await Promise.all([
   load("places"), load("prices"), load("dishes"), load("maps"),
   load("famous").catch(() => ({ places: [] }))]);
+const crawled = await fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []);
+places.places = mergeCrawled(places.places, crawled, maps.zones);
+famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 
 const fam = (famous.places || []).find((x) => x.id === id);
 let p = places.places.find((x) => x.id === id);

@@ -22,7 +22,9 @@ import pricesDoc from "../data/prices.json";
 import placesDoc from "../data/places.json";
 import dishesDoc from "../data/dishes.json";
 import mapsDoc from "../data/maps.json";
-const DATA = { prices: pricesDoc, places: placesDoc, dishes: dishesDoc, maps: mapsDoc };
+import crawlDoc from "../data/_crawl/quan-an-google-maps.json";
+import { mergeCrawled } from "../quan-data.js";
+const DATA = { prices: pricesDoc, places: { places: mergeCrawled(placesDoc.places, crawlDoc, mapsDoc.zones) }, dishes: dishesDoc, maps: mapsDoc };
 const NGU_CANH = new Map();                  // zid -> chuỗi ngữ cảnh, dựng một lần mỗi phiên chạy
 
 export default async function handler(req, res) {

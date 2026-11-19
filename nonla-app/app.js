@@ -49,6 +49,7 @@ import * as CoSo from "./coso.js";
 import * as PhieuUI from "./phieuui.js";
 import * as TT from "./thoathuan.js";
 import * as Tien from "./tien.js";
+import * as DocAnh from "./docanh.js";
 import * as HoChieuUI from "./hochieuui.js";
 import { bachPhanVi } from "./pricesrc.js";
 import { inferDishes } from "./eaterydish.js";
@@ -243,6 +244,9 @@ const photo = (src, alt, ratio = "4/3") => {
    Nạp bản 1024×640 nặng 200KB vào đó là ba cái sai cùng lúc: tải thừa
    ~10 lần, giải mã 2,6 triệu điểm ảnh cho một ô 54px, và ảnh ngang bị
    object-fit cắt mất hai đầu. Bản thumb 256×256 nặng 20KB.            */
+/* Ảnh thật theo mã quán. Dựng từ famous.json GỐC (kể cả mã gmaps-…, vốn bị lọc
+   khỏi S.famous rồi dựng lại từ bản crawl không có ảnh). */
+const photoOfId = (id) => (S.photoById && S.photoById.get(id)) || "";
 const placePhoto = (p, ratio = "16/10") => {
   const gen = Img.iconOf(`place:${p.id}`);
   if (gen) {
@@ -250,6 +254,19 @@ const placePhoto = (p, ratio = "16/10") => {
          <img src="${esc(gen)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
          <figcaption>${esc(p.name)}</figcaption>
        </figure>`;
+  }
+  /* Ảnh thật của quán (trường `photo` trong famous.json, lấy từ trang Google
+     Maps của chính quán đó). Gắn nguồn ngay trên ảnh; nạp hỏng (offline, link
+     hết hạn) thì tự rơi về tranh minh hoạ bên dưới thay vì để khung vỡ. */
+  const real = p.photo || photoOfId(p.id);
+  if (real) {
+    const loai0 = ["cafe", "street", "restaurant"].includes(p.tier) ? p.tier : "restaurant";
+    const sq = String(ratio).replace(/\s/g, "") === "1/1";
+    return `<figure class="ph" style="aspect-ratio:${ratio}">
+      <img src="${esc(real)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+        onerror="this.onerror=null;this.src='assets/illus/quan-${loai0}.jpg';this.closest('.ph').classList.add('minhhoa')">
+      ${sq ? "" : `<figcaption>${esc(p.name)} · Photo: Google Maps</figcaption>`}
+    </figure>`;
   }
   /* Quán thật OSM KHÔNG có ảnh chụp, và ảnh sinh ra mang tên một quán có thật
      là bịa. Nên dùng TRANH MINH HOẠ theo LOẠI quán (cà phê / hàng rong / nhà
@@ -1650,6 +1667,16 @@ const doiChieuPhieuHTML = anToan(function (rows) {
         ? ` — that still leaves ${fmtVND(Math.abs(kq.conLai))} unexplained.` : "."}</p>` : ""}`;
 });
 
+/* Hoá đơn do model đọc có TỰ KHỚP với chính nó không (docanh.js doiChieuHoaDon).
+   Không sửa số nào: lệch thì chỉ báo, để người dùng nhìn lại tờ giấy. */
+const doiChieuAIHTML = anToan(function () {
+  const d = S.doiChieuAI;
+  if (!d || (d.viec !== "khop" && d.viec !== "lech")) return "";
+  if (d.viec === "khop") return `<div class="warnbox okbox">${esc(T("The lines add up to the total printed on the bill."))}</div>`;
+  return `<div class="warnbox">${esc(T("The lines do not add up to the printed total, so one number may have been misread. Check the paper."))}
+    <br>${fmtVND(d.tinhRa)} read · ${fmtVND(d.tong)} printed</div>`;
+});
+
 function showBillResult(rows) {
   // Giữ lại để nút "Split this bill" dựng được màn chia mà không phải quét lại.
   S.billRows = rows;
@@ -1673,6 +1700,7 @@ function showBillResult(rows) {
         ? `${extra.length} line${extra.length===1?"":"s"} you didn't order. Expected ${fmtVND(expected)}.`
         : `Every line matches what you ordered.`}</div>` : ""}
     ${doiChieuPhieuHTML(rows)}
+    ${doiChieuAIHTML()}
     ${rows.length > 1 ? `<button class="btn pri" data-act="splitOpen">${I.coins}${esc(T("Split this bill"))}</button>` : ""}
     <button class="btn sec" data-act="chOpen">${esc(T("Check my change"))}</button>
     ${extra.length ? sayBlock("Cho tôi xem lại hoá đơn", "chaw toy sem lai hwa dun") : ""}
@@ -1694,7 +1722,7 @@ const sayBlock = (vi, ph) => `<button class="say" data-say="${esc(vi)}">
 const manualBlock = (kind = "menu") => `
   <h2 class="sect">${esc(T("Use a photo you already have"))}</h2>
   <p class="muted">${kind === "cash" ? "Pick a photo of the notes." : "Pick a photo of the menu."}
-    It is read on this device and never uploaded.</p>
+    ${esc(T("An AI reader reads it when you're online and the photo is not stored. Offline, it is read on this device."))}</p>
   <button class="btn sec" data-act="pickfile">${esc(T("Choose a photo"))}</button>
   <input id="mFile" type="file" accept="image/*" hidden>
 
@@ -1710,6 +1738,9 @@ const manualBlock = (kind = "menu") => `
 async function doScan() {
   if (!S.ready) return toast(T("Still loading local prices — one moment"));
   if (S.mode === "dish") return doDishScan();
+  /* Model thị giác đọc ảnh MÀU nguyên bản tốt hơn ảnh đã xám hoá cho OCR, nên
+     lấy bản màu ra chuỗi trước — grabFrame() dưới đây vẽ đè lên cùng một canvas. */
+  S.anhMau = anhChoAI(grabFrame({ colour: true }));
   const c = grabFrame();
   /* Giữ một bản MÀU của khung vừa chụp: chụp nhầm vào đĩa bánh xèo ở chế độ
      Menu thì OCR không ra dòng giá nào, và màn kết quả mời nhận diện món trên
@@ -1746,8 +1777,47 @@ async function doKhung(c) {
     const t = await Tien.doc(c).catch(() => null);
     if (t) return showCashResult(String(t.menhGia), { tuHinh: t });
   }
+  /* Model thị giác đọc TRƯỚC, OCR trên máy là đường lui. Model đọc được thực
+     đơn viết tay, hoá đơn nhiệt mờ, nắm tiền thối; OCR thì không. Nhưng model
+     cần mạng và cần máy chủ bật — thiếu một trong hai là null và đi tiếp bằng
+     OCR như cũ, không ca nào dừng ở đây. */
+  S.doiChieuAI = null;
+  const ai = S.aiDoc !== false ? await docBangModel(S.mode) : null;
+  if (ai && ai.loi === "rate") toast(T("Too many AI reads in a few minutes — reading on this device instead"));
+  else if (ai) {
+    const text = DocAnh.sangVanBan(ai);
+    if (text.trim()) {
+      S.doiChieuAI = ai.loai === "bill" ? { ...ai.doiChieu, tong: ai.tong } : null;
+      return handleText(text, null);
+    }
+  }
   const { text, conf } = await ocr(c);
   handleText(text, conf);
+}
+
+/* Ảnh màu của khung vừa chụp, nén JPEG để gửi đi. Quá lớn thì thu nhỏ rồi nén
+   mạnh hơn — hàm máy chủ nhận tối đa ~1,5 MB sau khi mã hoá. Trả null khi
+   không có khung. */
+function anhChoAI(c) {
+  if (!c || !c.width) return null;
+  let url = c.toDataURL("image/jpeg", 0.82);
+  if (url.length > 1_400_000) {
+    const k = 1200 / Math.max(c.width, c.height), t = document.createElement("canvas");
+    t.width = Math.round(c.width * k); t.height = Math.round(c.height * k);
+    t.getContext("2d").drawImage(c, 0, 0, t.width, t.height);
+    url = t.toDataURL("image/jpeg", 0.7);
+  }
+  return url.length <= 1_450_000 ? url : null;
+}
+
+async function docBangModel(loai) {
+  if (!S.anhMau) return null;
+  const busy = $("#busy"), txt = $("#busyTxt"), pct = $("#busyPct");
+  busy.classList.add("on");
+  txt.textContent = loai === "cash" ? "Counting the notes…" : "Reading the photo…";
+  pct.textContent = "sending one photo";
+  try { return await DocAnh.docAnh(loai, S.anhMau); }
+  finally { busy.classList.remove("on"); }
 }
 
 /* ── ẢNH CHỌN TỪ MÁY ──────────────────────────────────────────
@@ -1767,6 +1837,7 @@ async function quetTepAnh(file) {
   busy.classList.add("on");
   try {
     const bm = await createImageBitmap(file);
+    S.anhMau = anhChoAI(veVaoKhung(bm, { colour: true }));   // bản màu cho model đọc ảnh
     const c = veVaoKhung(bm, { colour: S.mode === "dish" });
     S.khungMau = S.mode === "menu" ? veVaoKhung(bm, { colour: true }) : null;
     bm.close?.();
@@ -2338,9 +2409,12 @@ function whereToEat(dishId) {
   const fam0 = (S.famous || []).filter((f) => f.zone === S.zone && f.dish === dishId);
   if (!tracked.length && !osm.length && !fam0.length) return "";
 
-  const row = (name, sub, at, level, right) => `<button class="row"
+  const thumbOf = (src, level) => src
+    ? `<img class="fthumb" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;dot&quot; data-l=&quot;${level}&quot;></span>'">`
+    : `<span class="dot" data-l="${level}"></span>`;
+  const row = (name, sub, at, level, right, id) => `<button class="row"
     ${at ? `data-goto="${esc(at.join(","))}" data-goname="${esc(name)}"` : ""}>
-    <span class="dot" data-l="${level}"></span>
+    ${thumbOf(id ? photoOfId(id) : "", level)}
     <span><span class="nm">${esc(name)}</span><span class="note">${esc(sub)}</span></span>
     <span class="amt">${right}</span></button>`;
 
@@ -2352,6 +2426,7 @@ function whereToEat(dishId) {
       p.at,
       CoSo.nhan(dgOf(p)).lvl,
       daQuetTai(p.id, dishId) ? money(daQuetTai(p.id, dishId).gia) : "—",
+      p.id,
     )).join("") : ""}
 
     ${(() => {
@@ -2365,7 +2440,8 @@ function whereToEat(dishId) {
         recommendation, not ours:</p>
         ${fam.map((f) => `<button class="row"
           ${f.at ? `data-goto="${esc(f.at.join(","))}" data-goname="${esc(f.name)}"` : ""}>
-          <span class="dot" data-l="unknown"></span>
+          ${f.photo ? `<img class="fthumb" src="${esc(f.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;dot&quot; data-l=&quot;unknown&quot;></span>'">`
+            : `<span class="dot" data-l="unknown"></span>`}
           <span><span class="nm">${esc(f.name)}</span>
             <span class="note">${esc(f.street || "")} · ${esc(f.note || "")}</span>
             <span class="note" style="opacity:.75">Source: ${esc(f.source || "")}</span></span>
@@ -2377,7 +2453,7 @@ function whereToEat(dishId) {
       ${osm.map((e) => row(
         e.name,
         [e.no, e.street].filter(Boolean).join(" ") || "OpenStreetMap",
-        e.at, "unknown", "—",
+        e.at, "unknown", "—", e.id,
       )).join("")}` : ""}
 
     ${S.me ? `<p class="src">${esc(T("Tap a row for walking directions from where you are."))}</p>`
@@ -4847,6 +4923,8 @@ const TABS = [
 function syncStaticText() {
   const b = $(".sayhere");
   if (b) b.textContent = T("Say it in Vietnamese");
+  const sp = $(".scanpick span");
+  if (sp) sp.textContent = T("Choose a photo");
 }
 
 function renderTabs() {
@@ -5450,7 +5528,8 @@ document.addEventListener("keydown", (ev) => { SurveyUI.handleKey(ev); });
    này. */
 document.addEventListener("change", (ev) => {
   if (ev.target?.id === "avatarFile") return doiAnhDaiDien(ev.target.files?.[0], ev.target);
-  if (ev.target?.id !== "mFile") return;
+  // mFile (trong sheet) và scanFile (màn Quét) dùng chung một đường đọc ảnh.
+  if (ev.target?.id !== "mFile" && ev.target?.id !== "scanFile") return;
   const f = ev.target.files?.[0];
   ev.target.value = "";        // chọn lại đúng tấm ảnh vừa chọn vẫn phải chạy
   quetTepAnh(f);
@@ -5934,6 +6013,7 @@ document.addEventListener("click", async (ev) => {
      manualBlock() được chèn ở nhiều chỗ, và hai id trùng nhau thì nhãn
      luôn mở ô ĐẦU TIÊN trong trang — tức là ô của tấm sheet đã đóng. */
   if (el("[data-act='pickfile']")) { $("#mFile")?.click(); return; }
+  if (el("[data-act='scanpick']")) { $("#scanFile")?.click(); return; }
 
   const mn = el("[data-act='manual']");
   if (mn) {
@@ -6151,7 +6231,7 @@ async function boot() {
   // eateries.json là lớp "quanh đây có gì" lấy từ OpenStreetMap, KHÔNG phải
   // dữ liệu giá. Thiếu nó thì bản đồ vẫn chạy đủ — nên .catch về rỗng chứ
   // không để Promise.all đánh sập cả lượt khởi động vì một lớp phụ.
-  const [d, p, pl, mp, ea, ax, fm, tr, mr, pv, lc, crawl, giaCongBo] = await Promise.all([
+  const [d, p, pl, mp, ea, ax, fm, tr, mr, pv, lc, giaCongBo] = await Promise.all([
     load("data/dishes.json"), load("data/prices.json"), load("data/places.json"),
     load("data/maps.json"),
     load("data/eateries.json").catch(() => ({ eateries: [] })),
@@ -6173,10 +6253,12 @@ async function boot() {
     // Lịch Việt. Lớp phụ theo đúng nghĩa: thiếu nó thì app im về ngày âm,
     // và im là hành vi ĐÚNG của khối này ba trăm ngày trong năm.
     load("data/lich.json").catch(() => null),
-    load("data/_crawl/quan-an-google-maps.json").catch(() => []),
+    // Danh sách quán Google (~950 KB) KHÔNG tải ở đây: nó không cần cho màn
+    // đầu tiên. Xem napQuanGoogle() — tải sau khi app đã vẽ xong.
     load("data/_crawl/gia-mien-trung.json").catch(() => []),
   ]);
   S.assets = { icons: new Set(ax.icons || []), photos: new Set(ax.photos || []) };
+  S.photoById = new Map((fm.places || []).filter(x => x.photo).map(x => [x.id, x.photo]));
   S.famous = (fm.places || []).filter(x => !String(x.id).startsWith("gmaps-"));
   S.publishedPrices = giaCongBo;
   S.maps = mp.zones;
@@ -6188,17 +6270,9 @@ async function boot() {
   S.localPrices = LocalPrices.load();
   S.prices = LocalPrices.merge(p.zones, S.localPrices);
   S.shipped = p.zones;              // bản gốc, để hoàn nguyên được
-  S.places = mergeCrawled(pl.places, crawl, mp.zones).map(x => x.src === "google"
-    ? { ...x, known: inferDishes({ ...x, cuisine: "" }, d.dishes).filter(h => h.via === "name" && h.confidence >= 0.9).map(h => h.id) }
-    : x);
+  S.placesOsm = pl.places || [];
+  S.places = S.placesOsm.map(x => ({ ...x }));
   S.famous = S.famous.map(x => ({ ...x, zone: zoneFor(x.at, mp.zones) }));
-  S.famous.push(...S.places.filter(x => x.googleSource).map(x => ({ ...x, source: "Google Maps" })));
-  // Results outside supported map areas remain searchable, but are not assigned a false zone.
-  S.famous.push(...crawl.filter(x => !zoneFor([x.latitude, x.longitude], mp.zones)).map(x => ({
-    id: `gmaps-${x.place_id}`, name: x.name, at: [x.latitude, x.longitude],
-    street: x.address || "", zone: null, source: "Google Maps", rating: x.rating,
-    reviews: x.reviews, phone: x.phone || ""
-  })));
   S.fx = p._fx || null;
   S.menuRef = MenuRef.index(mr.items || []);
   S.menuRefAt = mr._lookupAt || "";
@@ -6324,6 +6398,45 @@ async function boot() {
     go("scan");
   }
   window.addEventListener("offline", () => toast(T("Offline — everything still works")));
+  // Sau khi màn đầu đã vẽ: kéo danh sách quán Google về ở nền.
+  setTimeout(napQuanGoogle, 0);
+}
+
+/* Vẽ lại đúng màn đang mở. Dùng khi dữ liệu nền vừa đến (danh sách quán
+   Google) hoặc khi đổi ngôn ngữ — mọi màn đều dựng HTML từ đầu. */
+function veLaiManHienTai() {
+  const again = { map: renderMap, eat: renderEat, journal: renderJournal,
+    me: renderMe, community: renderCommunity };
+  again[S.tab]?.();
+  renderTabs();
+}
+
+/* Danh sách quán Google (data/_crawl/quan-an-google-maps.json, 866 quán) do
+   bước thu thập tạo ra. Gộp vào S.places (ghim, cộng đồng, thẻ quán) và
+   S.famous (danh sách Nearby, tìm kiếm). Chỉ gộp một lần; lỗi mạng thì để
+   lần sau thử lại. Quán không khớp khu vực nào vẫn được tìm, không gán vùng. */
+async function napQuanGoogle() {
+  if (S.googleLoaded) return;
+  S.googleLoaded = true;
+  let crawl = [];
+  try {
+    crawl = await fetch("data/_crawl/quan-an-google-maps.json", { cache: "no-cache" }).then((r) => r.json());
+  } catch {
+    S.googleLoaded = false;
+    return;
+  }
+  for (const x of crawl) if (x.photo && x.place_id && !(S.photoById ||= new Map()).has(`gmaps-${x.place_id}`)) S.photoById.set(`gmaps-${x.place_id}`, x.photo);
+  S.places = mergeCrawled(S.placesOsm, crawl, S.maps).map(x => x.src === "google"
+    ? { ...x, known: inferDishes({ ...x, cuisine: "" }, S.dishes).filter(h => h.via === "name" && h.confidence >= 0.9).map(h => h.id) }
+    : x);
+  S.famous.push(...S.places.filter(x => x.googleSource).map(x => ({ ...x, source: "Google Maps" })));
+  // Kết quả ngoài vùng bản đồ hỗ trợ vẫn tìm được, nhưng không gán vùng giả.
+  S.famous.push(...crawl.filter(x => !zoneFor([x.latitude, x.longitude], S.maps)).map(x => ({
+    id: `gmaps-${x.place_id}`, name: x.name, at: [x.latitude, x.longitude],
+    street: x.address || "", zone: null, source: "Google Maps", rating: x.rating,
+    reviews: x.reviews, phone: x.phone || ""
+  })));
+  veLaiManHienTai();
 }
 
 /* Icon sinh xong thì vẽ lại chỗ đang hiện nó. Chỉ vẽ lại tab You khi tab
@@ -6342,12 +6455,7 @@ Img.onChange(() => {
    sẽ mất kết quả quét đang hiện, mất vị trí cuộn, và mất cả phiên chia
    hoá đơn đang dở. Mọi màn đều dựng HTML từ đầu mỗi lần vẽ nên chỉ cần
    gọi lại đúng hàm vẽ của tab hiện tại. */
-onLang(() => {
-  const again = { map: renderMap, eat: renderEat, journal: renderJournal,
-    me: renderMe, community: renderCommunity };
-  again[S.tab]?.();
-  renderTabs();
-});
+onLang(() => veLaiManHienTai());
 
 window.__nonla = { S, handleText, judgeRows, go, showDish, showPlace, ocr, doScan, Img,
   checkNearby, toggleWatch,

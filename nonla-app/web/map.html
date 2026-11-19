@@ -50,6 +50,7 @@
 import { chrome, paintZoneName, zonePicker, load, zoneId, I, esc, money, photo,
          placePhoto, verdictPill, artTransform, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
+import { mergeCrawled } from "../quan-data.js";
 let dishName = (k) => k;
 
 chrome("map.html");
@@ -61,6 +62,9 @@ const zid = zoneId();
 const [places, maps, prices, dishData, famous] = await Promise.all([
   load("places"), load("maps"), load("prices"), load("dishes"),
   load("famous").catch(() => ({ places: [] }))]);
+const crawled = await fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []);
+places.places = mergeCrawled(places.places, crawled, maps.zones);
+famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 dishName = (k) => dishData.dishes.find((d) => d.id === k)?.vi || k;
 const geo = maps.zones[zid];
 const zone = prices.zones[zid];
@@ -100,7 +104,7 @@ const newFam = famSpots.filter((f) => !osmIds.has(f.id));
 const mine = [...newFam, ...mergedOsm];
 
 document.getElementById("mapLede").textContent =
-  `${tf("{n} eateries from OpenStreetMap in {zone}.", { n: mine.length, zone: (zone.en || zone.name).replace(" · ", ", ") })} `
+  `${tf("{n} eateries from OpenStreetMap and Google Maps in {zone}.", { n: mine.length, zone: (zone.en || zone.name).replace(" · ", ", ") })} `
   + T("This page shows where they are and what they are known for — not a verdict on their prices.");
 
 /* Chú giải phải khớp với số màu ghim THẬT SỰ vẽ ra. Bản trước liệt kê ba
