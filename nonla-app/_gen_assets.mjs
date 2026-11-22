@@ -224,11 +224,13 @@ const icons = readdirSync("assets/icons").filter((f) => f.endsWith(".webp"))
   .map((f) => f.replace(/\.webp$/, "")).sort();
 const photos = readdirSync("assets/places").filter((f) => /\.(jpg|png|webp)$/.test(f))
   .map((f) => f.replace(/\.\w+$/, "")).sort();
+const food = readdirSync("assets/food").filter((f) => f.endsWith(".webp"))   // ảnh món thật, làm bằng tools/cut-food-sheet.py
+  .map((f) => f.replace(/\.webp$/, "")).sort();
 writeFileSync("assets/index.json",
   JSON.stringify({
     _note: "Ảnh minh hoạ sinh sẵn bằng API ảnh rồi ship kèm app, để người dùng "
       + "không cần khoá và app chạy đủ hình khi offline. Sinh lại: node _gen_assets.mjs",
-    icons, photos,
+    icons, photos, food,
   }, null, 2) + "\n", "utf8");
 
 console.log(`\nxong: ${done} sinh mới · ${skipped} bỏ qua (đã có) · ${failed} hỏng`);
