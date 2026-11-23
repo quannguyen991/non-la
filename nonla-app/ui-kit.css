@@ -739,3 +739,31 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .pc-open{background-image:none}
 .pc-mono{position:absolute;inset:0;display:grid;place-items:start center;padding-top:22%;font:800 64px/1 var(--disp,var(--body));
   color:hsla(var(--h),55%,92%,.9);background:linear-gradient(160deg,hsl(var(--h),42%,34%),hsl(calc(var(--h) + 30),45%,20%))}
+
+/* ═══ MÁY TÍNH BẢNG + MÁY TÍNH (22/11) ═══
+   Trước đây ≥768px chỉ nới cột ra rồi để nguyên bố cục điện thoại: ô món 2 cột khổng lồ,
+   hai bên là mảng tối trống. Giờ: nền trời liền cả màn, cột rộng hơn, lưới món 3–4 cột,
+   thanh tab nằm đúng giữa cột, chữ và khoảng thở nới nhẹ. Điện thoại giữ nguyên. */
+@media (min-width:768px){
+  :root{--col:780px}
+  body{background:radial-gradient(1200px 700px at 50% -10%,#CFE6FF 0%,#9CC8F5 45%,#6AA6E4 100%) fixed}
+  #app{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 30px 80px -30px rgba(8,38,78,.45)}
+  .dish-list{grid-template-columns:repeat(3,1fr);gap:16px}
+  .dish-rail{grid-auto-columns:min(32%,260px)}
+  .dish-card .nm{font-size:18px}
+  .tabbar{width:min(calc(100% - 48px),440px)}
+  .eat-cat{min-width:88px}
+}
+@media (min-width:1100px){
+  :root{--col:1120px}
+  .dish-list{grid-template-columns:repeat(4,1fr);gap:18px}
+  .dish-rail{grid-auto-columns:min(24%,260px)}
+  .tabbar{width:min(calc(100% - 64px),480px);height:72px;padding:0 14px}
+  .tab{width:56px;height:56px}
+  .scanbtn{width:62px;height:62px}
+}
+@media (min-width:1500px){
+  :root{--col:1240px}
+  .dish-list{grid-template-columns:repeat(5,1fr)}
+}
+

@@ -227,3 +227,15 @@
   .stv,.stv-prog i.c::after{animation:none}
   .stv-prog i.c::after{width:100%}
 }
+
+/* Community: bài đăng xếp cột (kiểu lưới ảnh) thay vì một thẻ khổng lồ rộng hết cột */
+@media (min-width:768px){
+  .fb-feed{display:block;column-count:2;column-gap:16px}
+  .fb-post{break-inside:avoid;margin:0 0 16px}
+  .fb-rl{width:170px;height:280px}
+  .fb-sc{width:118px;height:184px}
+}
+@media (min-width:1100px){
+  .fb-feed{column-count:3}
+  .fb-rl{width:190px;height:310px}
+}
