@@ -767,3 +767,30 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .dish-list{grid-template-columns:repeat(5,1fr)}
 }
 
+
+/* ═══ KHUNG MÁY TÍNH (≥1100px) — thanh tab thành dải dọc bên trái, thẻ chi tiết thành hộp thoại ═══
+   Thanh tab nổi ở đáy là cử chỉ của ngón cái; trên màn lớn nó nằm lạc giữa trang. Dải dọc
+   bên trái là chỗ người dùng máy tính tìm điều hướng, và trả lại toàn bộ chiều cao cho nội dung. */
+@media (min-width:768px){
+  .sheet{left:calc(50% - min(350px,(100% - 40px) / 2));right:auto;width:min(700px,calc(100% - 40px));
+    bottom:20px;border-radius:32px;max-height:86%}
+  .sheet .grab{display:none}
+}
+@media (min-width:1100px){
+  .tabbar{left:22px!important;right:auto!important;top:50%;bottom:auto;transform:translateY(-50%)!important;
+    width:76px;height:auto;max-width:none;padding:14px 0;gap:12px;
+    flex-direction:column;justify-content:center;border-radius:40px}
+  .tab,.tab[aria-current="page"]{width:54px;height:54px}
+  .scanbtn{order:0;margin:2px 0}
+  .view{padding-left:112px}
+  .view:not(.noscroll){padding-bottom:60px}
+  .pad{padding-bottom:40px}
+  .tlfab{bottom:28px}
+  #toast{left:calc(50% + 56px)}
+  /* nút trợ lý nổi không đè lên lưới món */
+  .view:not(.noscroll){padding-right:8px}
+}
+@media (min-width:768px){
+  /* ảnh đầu thẻ chi tiết: thấp hơn để thấy giá mà không phải cuộn */
+  .sheet .inner > .ph:first-child,.sheet .dd > .ph:first-child{aspect-ratio:2.4/1!important;max-height:240px}
+}
