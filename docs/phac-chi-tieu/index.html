@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nón Lá — 3 bản phác Chuyến đi &amp; Chi tiêu</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --A:../../nonla-app/assets;
+  --navy:#0B2A4A; --ink:#0B2236; --mut:#4A6178; --sea:#2F7DE1; --line:#DCE8F5;
+  --card:#fff; --sh:0 12px 30px -14px rgba(25,90,160,.35);
+  --food-bg:#FFE6D0; --food:#C2631A;
+  --move-bg:#D8ECFF; --move:#2A62B8;
+  --tick-bg:#E9DEFF; --tick:#6B45C8;
+  --stay-bg:#D5F3E4; --stay:#17805A;
+  --shop-bg:#FFDCE6; --shop:#C23A66;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#E9EEF4;color:var(--ink);padding:32px 24px 70px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.lede{font-size:15px;color:var(--mut);margin:6px 0 30px;max-width:760px;line-height:1.5}
+.variant{margin-bottom:54px}
+.vh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.vh b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.vh span{font-size:15px;color:var(--mut)}
+.where{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;background:#fff;border-radius:999px;padding:8px 14px;margin:6px 0 18px;box-shadow:var(--sh)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.notes{max-width:420px;font-size:15px;line-height:1.55;color:var(--mut)}
+.notes b{color:var(--ink)}
+.notes li{margin:0 0 7px 18px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:#fff;color:var(--navy);margin-right:4px}
+.sample{font-size:13px;color:var(--mut);margin-top:30px}
+
+/* ───── khung điện thoại: 390×844 ───── */
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;border:9px solid #0c0f0e;box-sizing:content-box;box-shadow:0 30px 60px -22px rgba(0,0,0,.4);isolation:isolate;flex:none}
+.scr{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(120% 50% at 20% -5%,rgba(255,255,255,.7) 0,transparent 60%),
+  linear-gradient(180deg,#7DBEFF 0,#B9DCFF 280px,#EAF4FF 620px,#fff 100%)}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:8px 30px 0;font-size:15px;font-weight:700;z-index:30;color:var(--ink)}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:20px;z-index:31}
+.body{position:absolute;inset:0;padding:54px 18px 0;overflow:hidden}
+img{display:block}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:18px;height:18px}
+svg.i.l{width:28px;height:28px}
+
+/* dock icon-only */
+.dock{position:absolute;left:14px;right:14px;bottom:16px;height:72px;border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 40px -14px rgba(10,50,100,.45);z-index:20}
+.dock .t{width:54px;height:54px;border-radius:999px;display:grid;place-items:center;color:#4F6A82}
+.dock .t svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dock .t.on{background:var(--navy);color:#fff;box-shadow:0 8px 16px -8px rgba(11,42,74,.8)}
+.dock .scan{width:68px;height:68px;border-radius:50%;background:#fff;margin-top:-30px;box-shadow:0 0 0 5px rgba(255,255,255,.85),0 16px 28px -8px rgba(10,50,100,.55);overflow:hidden}
+.dock .scan img{width:100%;height:100%;border:3px solid #fff;border-radius:50%}
+
+/* chung */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.88);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;box-shadow:var(--sh);color:var(--navy)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#1F9A74}
+.circ{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--sh);color:var(--navy);flex:none}
+h2.t{font-size:36px;line-height:1.02;font-weight:800;letter-spacing:-.035em;color:var(--navy)}
+.chips{display:flex;gap:8px;overflow:hidden;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.85);font-size:14px;font-weight:700;color:var(--navy);flex:none}
+.chip.on{background:var(--navy);color:#fff;box-shadow:0 8px 16px -8px rgba(11,42,74,.7)}
+.chip.sea{background:var(--sea);color:#fff}
+.card{background:#fff;border-radius:28px;box-shadow:var(--sh)}
+.tile{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;flex:none}
+.tile.food{background:var(--food-bg);color:var(--food)}
+.tile.move{background:var(--move-bg);color:var(--move)}
+.tile.tick{background:var(--tick-bg);color:var(--tick)}
+.tile.stay{background:var(--stay-bg);color:var(--stay)}
+.tile.shop{background:var(--shop-bg);color:var(--shop)}
+.tile.ai{background:#E4F0FF;color:var(--sea)}
+.fab{position:absolute;right:18px;z-index:19;display:grid;place-items:center;border-radius:50%;box-shadow:0 16px 28px -10px rgba(10,50,100,.55)}
+.fab.dark{width:60px;height:60px;background:var(--navy);color:#fff}
+.fab.light{width:50px;height:50px;background:#fff;color:var(--sea)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:999px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;box-shadow:0 12px 24px -10px rgba(11,42,74,.7)}
+.amt{font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.muted{color:var(--mut)}
+.est{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8A5A00;background:#FFF1CC;border-radius:999px;padding:4px 10px}
+.dim{position:absolute;inset:0;background:rgba(7,28,51,.42);z-index:25}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:34px 34px 0 0;z-index:26;box-shadow:0 -20px 50px -20px rgba(10,50,100,.5);padding:10px 18px 24px}
+.grab{width:44px;height:5px;border-radius:9px;background:#C9D9EA;margin:0 auto 14px}
+
+/* ═════ A · Chuyến đi ═════ */
+.hero{position:relative;height:190px;border-radius:30px;overflow:hidden;margin:14px 0 12px;box-shadow:var(--sh)}
+.hero>img{width:100%;height:100%;object-fit:cover}
+.hero .glass{position:absolute;left:10px;right:10px;bottom:10px;border-radius:22px;padding:12px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);display:flex;align-items:center;gap:12px}
+.hero .glass .l{flex:1;min-width:0}
+.hero .glass small{font-size:14px;color:var(--mut);font-weight:600;display:block}
+.hero .glass .amt{font-size:26px;line-height:1.1}
+.ring{width:64px;height:64px;position:relative;flex:none}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--navy)}
+.days{display:flex;gap:8px;margin:2px 0 12px}
+.day{flex:1;border-radius:20px;background:rgba(255,255,255,.85);padding:8px 0;text-align:center;font-size:14px;font-weight:700;color:var(--mut)}
+.day b{display:block;font-size:20px;font-weight:800;color:var(--navy)}
+.day.on{background:var(--navy)}.day.on,.day.on b{color:#fff}
+.tl{display:flex;flex-direction:column}
+.stop{display:flex;align-items:center;gap:12px;background:#fff;border-radius:24px;padding:10px;box-shadow:var(--sh)}
+.stop .ph{width:58px;height:58px;border-radius:18px;object-fit:cover;flex:none}
+.stop .n{flex:1;min-width:0;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.stop .n small{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-top:2px}
+.stop .c{font-size:15px;font-weight:800;color:var(--navy);background:#EAF2FB;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.stop .c.tick{background:var(--tick-bg);color:var(--tick)}
+.stop .c.food{background:var(--food-bg);color:var(--food)}
+.walk{display:flex;align-items:center;gap:8px;margin:5px 0 5px 31px;font-size:14px;font-weight:700;color:var(--mut)}
+.walk i{display:block;width:3px;height:16px;background:repeating-linear-gradient(180deg,#8CB6E0 0 3px,transparent 3px 6px);border-radius:3px}
+.field{display:flex;align-items:center;gap:14px;background:#F2F8FF;border-radius:24px;padding:12px 16px}
+.field .amt{font-size:30px}
+.field small{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.step{display:flex;gap:8px;margin:12px 0}
+.step .chip{background:#F2F8FF}
+.chip.on2{background:#E4F0FF;color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}
+.res{margin-top:14px;border-radius:26px;background:#F7FBFF;border:1px solid var(--line);padding:14px 14px 10px}
+.res .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.res .h b{font-size:20px;font-weight:800}
+.res .big{font-size:22px}
+.brow{display:flex;align-items:center;gap:12px;padding:7px 0}
+.brow .ico{width:44px;height:44px;border-radius:14px;background:var(--food-bg);padding:3px;flex:none}
+.brow .ico img{width:100%;height:100%;object-fit:contain}
+.brow .m{flex:1;min-width:0}
+.brow .m b{font-size:15px;font-weight:800}
+.bar{position:relative;height:8px;border-radius:9px;background:#DDEBF8;margin-top:7px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#7DBEFF,#2F7DE1)}
+.bar u{position:absolute;top:-3px;width:4px;height:14px;border-radius:3px;background:var(--navy);text-decoration:none}
+.brow .r{font-size:14px;font-weight:800;color:var(--navy);white-space:nowrap;text-align:right;min-width:62px}
+.foot{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600}
+
+/* ═════ B · Chi tiêu ═════ */
+.total{padding:16px 16px 14px;display:flex;gap:10px;align-items:center;margin-top:12px}
+.total .l{flex:1;min-width:0}
+.total small{font-size:14px;font-weight:600;color:var(--mut)}
+.total .amt{font-size:34px;line-height:1.05;margin:4px 0 2px}
+.donut{position:relative;width:118px;height:118px;flex:none}
+.donut svg{width:118px;height:118px;transform:rotate(-90deg)}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;color:var(--navy)}
+.bud{height:9px;border-radius:9px;background:#DDEBF8;margin-top:10px;overflow:hidden}
+.bud i{display:block;height:100%;width:62%;border-radius:9px;background:linear-gradient(90deg,#7DBEFF,#2F7DE1)}
+.cats{display:flex;gap:8px;margin:12px 0}
+.cat{flex:1;background:#fff;border-radius:22px;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--sh)}
+.cat .tile{width:42px;height:42px;border-radius:15px}
+.cat b{font-size:14px;font-weight:800}
+.cat.zero b{color:#9DB2C6}
+.cat.zero .tile{opacity:.5}
+.bars{padding:14px 16px 12px;display:flex;align-items:flex-end;gap:14px;height:150px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bars .bb{width:100%;border-radius:14px;background:#CFE4FA}
+.bars .col.on .bb{background:linear-gradient(180deg,#5EA8F5,#2F7DE1)}
+.bars span{font-size:14px;font-weight:700;color:var(--mut)}
+.bars .col.on span{color:var(--navy)}
+.bars em{font-style:normal;font-size:13px;font-weight:800;color:var(--navy)}
+.lh{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.lh b{font-size:18px;font-weight:800}
+.ent{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:9px 12px 9px 9px;box-shadow:var(--sh);margin-bottom:8px}
+.ent .ph{width:46px;height:46px;border-radius:15px;object-fit:cover;flex:none}
+.ent .n{flex:1;font-size:15px;font-weight:800;line-height:1.2}
+.ent .n small{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.ent .a{font-size:16px;font-weight:800;color:var(--navy)}
+.big-in{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:2px 2px 6px}
+.big-in .amt{font-size:46px;line-height:1}
+.cur{display:flex;background:#EAF2FB;border-radius:999px;padding:4px}
+.cur span{padding:8px 14px;border-radius:999px;font-size:15px;font-weight:800;color:var(--mut)}
+.cur span.on{background:var(--navy);color:#fff}
+.cgrid{display:flex;gap:8px;margin:12px 0}
+.cg{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:20px}
+.cg.on{background:#F2F8FF;box-shadow:inset 0 0 0 2px var(--sea)}
+.cg b{font-size:13px;font-weight:700;color:var(--mut)}
+.scans{display:flex;gap:8px;margin-bottom:10px}
+.sc{display:flex;align-items:center;gap:8px;background:#F2F8FF;border-radius:999px;padding:5px 14px 5px 5px;font-size:14px;font-weight:800;white-space:nowrap}
+.sc img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.sc.cam{padding:5px 14px 5px 5px;background:var(--navy);color:#fff}
+.sc.cam span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+.keys span{height:58px;border-radius:18px;background:#F2F8FF;display:grid;place-items:center;font-size:22px;font-weight:700}
+
+/* ═════ C · Lộ trình trên bản đồ ═════ */
+.mapfull{position:absolute;left:0;right:0;top:0;height:500px;overflow:hidden;background:#dfeaf3}
+.mapfull img.m{position:absolute;width:900px;height:600px;max-width:none;filter:saturate(1.15) brightness(1.04)}
+.mapfull svg.route{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;width:54px;height:54px;border-radius:19px;border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,.32);overflow:hidden;transform:translate(-50%,-50%)}
+.pin img{width:100%;height:100%;object-fit:cover}
+.nb{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;transform:translate(14px,-34px)}
+.ov{position:absolute;top:52px;left:18px;right:18px;display:flex;gap:10px;align-items:center;z-index:5}
+.ov .chips{flex:1}
+.ov .chip{background:rgba(255,255,255,.9);box-shadow:var(--sh)}
+.ov .chip.on{background:var(--navy)}
+.sheetC{position:absolute;left:0;right:0;top:440px;bottom:0;background:#fff;border-radius:34px 34px 0 0;z-index:10;padding:10px 0 0;box-shadow:0 -20px 50px -20px rgba(10,50,100,.5)}
+.sheetC .hd{display:flex;align-items:center;justify-content:space-between;padding:0 18px;margin-bottom:10px}
+.sheetC .hd h3{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.meta{display:flex;gap:8px;padding:0 18px;margin-bottom:12px}
+.mchip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:#EAF2FB;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;color:var(--navy)}
+.hs{display:flex;gap:12px;padding:0 18px;overflow:hidden}
+.sc2{width:168px;flex:none;border-radius:24px;background:#fff;box-shadow:var(--sh);overflow:hidden}
+.sc2 .ph{position:relative;height:80px}
+.sc2 .ph img{width:100%;height:100%;object-fit:cover}
+.sc2 .ph em{position:absolute;left:8px;top:8px;font-style:normal;background:rgba(255,255,255,.92);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800;display:flex;gap:5px;align-items:center}
+.sc2 .ph .no{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.sc2 b{display:block;font-size:15px;font-weight:800;padding:8px 12px 10px;line-height:1.2}
+.eat{display:flex;align-items:center;gap:10px;padding:10px 18px 0}
+.eat .bub{display:flex;align-items:center;gap:8px;background:var(--food-bg);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:800;color:#8A4410;white-space:nowrap}
+.eat .bub img{width:36px;height:36px;border-radius:50%;background:#fff;padding:2px;object-fit:contain}
+.cover{position:relative;height:104px;border-radius:30px;overflow:hidden;margin:10px 0 10px;box-shadow:var(--sh)}
+.cover>img{width:100%;height:100%;object-fit:cover}
+.cover .glass{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px}
+.cover .mchip{background:rgba(255,255,255,.88)}
+.vt{position:relative}
+.node{display:flex;align-items:center;gap:12px;margin-bottom:0}
+.node .ph{width:50px;height:50px;border-radius:20px;object-fit:cover;box-shadow:var(--sh);flex:none}
+.node .n{flex:1;font-size:16px;font-weight:800;line-height:1.2}
+.node .n small{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+.node.meal .ph{object-fit:contain;background:var(--food-bg);padding:6px;box-shadow:none}
+.node .c{font-size:14px;font-weight:800;color:#8A4410;background:var(--food-bg);border-radius:999px;padding:6px 11px;white-space:nowrap}
+.link{display:flex;align-items:center;gap:12px;height:20px;margin:2px 0;padding-left:24px;font-size:14px;font-weight:700;color:var(--mut)}
+.link i{width:3px;height:100%;background:repeating-linear-gradient(180deg,#8CB6E0 0 3px,transparent 3px 6px)}
+.exp{display:flex;gap:10px;margin-top:10px}
+.exp .btn{flex:1}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="t-map" viewBox="0 0 20 20"><path d="M8 2 2 4v12l6-2 6 2 6-2V2l-6 2Z"/><path d="M8 2v12M14 4v12"/></symbol>
+<symbol id="t-eat" viewBox="0 0 20 20"><path d="M2.5 9.5h13a6.5 6.5 0 0 1-13 0Z"/><path d="M5.8 7c0-1.1.9-1.1.9-2.2M9 6.6c0-1.1.9-1.1.9-2.2"/><path d="M12.4 8.4 18.6 3M13.6 9.4 19.4 4.6"/></symbol>
+<symbol id="t-com" viewBox="0 0 20 20"><circle cx="7" cy="7" r="2.8"/><circle cx="14" cy="6" r="2.2"/><path d="M2.5 16a4.5 4.5 0 0 1 9 0"/><path d="M12.5 16a4 4 0 0 1 5-3.6"/></symbol>
+<symbol id="t-me" viewBox="0 0 20 20"><circle cx="10" cy="6.5" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0"/></symbol>
+<symbol id="t-trip" viewBox="0 0 20 20"><path d="M3 7h14v10H3Z"/><path d="M7.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 12.5 5v2"/><path d="M3 11.5h14"/></symbol>
+<symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 21v-4M16 21v-4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4Z"/><path d="M14.5 7v2M14.5 11v2M14.5 15v2"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M10.5 4l1.8 5.2L17.5 11l-5.2 1.8L10.5 18l-1.8-5.2L3.5 11l5.2-1.8Z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7Z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3.5 7.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M3.5 7.5 6 4.5h10"/><path d="M16 13.5h2.5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+<symbol id="i-recv" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9.5 8h5M9.5 12h5"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4Z"/><path d="M16 10h1.5a2 2 0 0 1 0 4H16"/><path d="M8 3.5v2.5M12 3.5v2.5"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13.5" cy="4.5" r="1.7"/><path d="m10 21 2.2-6-2.7-2.6.9-4 3.2 1.4 2.4 2.8M8 12 6.5 9"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 9 5-9 5-9-5Z"/><path d="m3 14 9 5 9-5"/></symbol>
+<symbol id="i-lantern" viewBox="0 0 24 24"><path d="M9 4h6M12 4V2.5"/><path d="M7 7.5C7 6 9 5 12 5s5 1 5 2.5V15c0 1.5-2 2.5-5 2.5S7 16.5 7 15Z"/><path d="M12 5v12.5M9.5 20h5"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></symbol>
+</defs>
+</svg>
+
+<h1>Chuyến đi &amp; Chi tiêu — 3 bản phác</h1>
+<p class="lede">Ba cách đặt mục mới vào Nón Lá. Cùng bộ Trời Sông (nền xanh biển, thẻ trắng bo lớn, nút viên thuốc, chữ ≥ 14px, icon nét một màu trên ô pastel phẳng). Mỗi bản có <b>màn chính</b> và <b>một màn con</b>. Chọn một bản (hoặc ghép: ví dụ khung A + màn bản đồ của C) rồi tôi mới dựng.</p>
+
+<!-- ══════════════ A ══════════════ -->
+<section class="variant">
+  <div class="vh"><b>A · Tab “Trip”</b><span>chuyến đi là trung tâm, chi tiêu và lộ trình nằm trong chuyến</span></div>
+  <div class="where"><svg class="i s"><use href="#i-pin"/></svg>Chỗ đặt: tab riêng thay chỗ Community (Community chuyển vào You)</div>
+  <div class="row">
+
+    <div class="phone"><div class="scr">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="body">
+        <div class="top"><span class="pill"><span class="dot"></span>Hội An</span><span class="circ"><svg class="i"><use href="#i-share"/></svg></span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><h2 class="t">Hội An trip</h2><div style="display:flex;gap:8px"><span class="circ" style="color:var(--sea)"><svg class="i"><use href="#i-spark"/></svg></span><span class="circ" style="background:var(--navy);color:#fff"><svg class="i"><use href="#i-plus"/></svg></span></div></div>
+        <div class="chips" style="margin-top:10px"><span class="chip"><svg class="i s"><use href="#i-cal"/></svg>21–23 Nov</span><span class="chip">3 days</span></div>
+        <div class="hero">
+          <img alt="">
+          <div class="glass">
+            <div class="l"><small>Spent</small><div class="amt">1.240.000₫</div><small>≈ $47</small></div>
+            <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#DDEBF8" stroke-width="8"/><circle cx="32" cy="32" r="27" fill="none" stroke="#2F7DE1" stroke-width="8" stroke-linecap="round" stroke-dasharray="105.2 169.6"/></svg><b>62%</b></div>
+          </div>
+        </div>
+        <div class="days"><div class="day on">Day<b>1</b></div><div class="day">Day<b>2</b></div><div class="day">Day<b>3</b></div></div>
+        <div class="tl">
+          <div class="stop"><img class="ph" data-img="sights/chua-cau.jpg" alt=""><div class="n">Chùa Cầu<small>Japanese Covered Bridge</small></div><span class="tile tick" style="width:40px;height:40px;border-radius:14px"><svg class="i s"><use href="#i-ticket"/></svg></span></div>
+          <div class="walk"><i></i>3 min</div>
+          <div class="stop"><img class="ph" data-img="sights/nha-co-tan-ky.jpg" alt=""><div class="n">Nhà cổ Tấn Ký<small>Old house</small></div><span class="c tick">40.000₫</span></div>
+          <div class="walk"><i></i></div>
+          <div class="stop"><img class="ph" data-img="dishes/cao-lau.jpg" alt=""><div class="n">Cao lầu<small>Lunch</small></div><span class="c food">70.000₫</span></div>
+        </div>
+      </div>
+      <div class="dock"><span class="t"><svg><use href="#t-map"/></svg></span><span class="t"><svg><use href="#t-eat"/></svg></span><span class="t scan"><img src="../../nonla-app/icon-192.png" alt=""></span><span class="t on"><svg><use href="#t-trip"/></svg></span><span class="t"><svg><use href="#t-me"/></svg></span></div>
+    </div></div>
+
+    <div class="phone"><div class="scr">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="body" style="filter:blur(2px) brightness(.8)">
+        <div class="top"><span class="pill"><span class="dot"></span>Hội An</span><span class="circ"></span></div>
+        <h2 class="t">Hội An trip</h2>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet" style="top:70px;overflow:hidden">
+        <div class="grab"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="tile ai"><svg class="i"><use href="#i-spark"/></svg></span><b style="font-size:24px;font-weight:800;letter-spacing:-.03em">Plan with AI</b></div>
+        <div class="field"><span class="tile stay" style="background:#DDEBF8;color:var(--sea)"><svg class="i"><use href="#i-wallet"/></svg></span><div><small>Budget</small><div class="amt">2.000.000₫</div></div></div>
+        <div class="step"><span class="chip on2"><svg class="i s"><use href="#i-cal"/></svg>3 days</span><span class="chip on2"><svg class="i s"><use href="#i-pin"/></svg>Hội An</span></div>
+        <div class="step" style="margin-top:0"><span class="chip on2"><svg class="i s"><use href="#i-bowl"/></svg>Street food</span><span class="chip on2"><svg class="i s"><use href="#i-coffee"/></svg>Coffee</span></div>
+        <div class="btn"><svg class="i"><use href="#i-spark"/></svg>Make plan</div>
+        <div class="res">
+          <div class="h"><b>Day 1</b><span class="est">≈ estimate</span></div>
+          <div class="muted" style="font-size:14px;font-weight:600">Food &amp; drink · reference range</div>
+          <div class="amt big" style="margin:2px 0 6px">160–370k ₫</div>
+          <div class="brow"><div class="ico"><img data-img="icons/banh-mi.webp" alt=""></div><div class="m"><b>Bánh mì</b><div class="bar"><i style="left:25%;width:33%"></i><u style="left:41%"></u></div></div><div class="r">30–70k</div></div>
+          <div class="brow"><div class="ico"><img data-img="icons/ca-phe-sua-da.webp" alt=""></div><div class="m"><b>Cà phê sữa đá</b><div class="bar"><i style="left:17%;width:42%"></i><u style="left:25%"></u></div></div><div class="r">20–70k</div></div>
+          <div class="brow"><div class="ico"><img data-img="icons/cao-lau.webp" alt=""></div><div class="m"><b>Cao lầu</b><div class="bar"><i style="left:50%;width:50%"></i><u style="left:58%"></u></div></div><div class="r">60–120k</div></div>
+          <div class="brow"><div class="ico"><img data-img="icons/com-ga-hoi-an.webp" alt=""></div><div class="m"><b>Cơm gà</b><div class="bar"><i style="left:42%;width:50%"></i><u style="left:50%"></u></div></div><div class="r">50–110k</div></div>
+          <div class="foot"><svg class="i s"><use href="#i-spark"/></svg>From Nón Lá price ranges</div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="notes">
+      <p><span class="tag">Chọn nếu</span> muốn tính năng nổi nhất, giám khảo thấy ngay.</p>
+      <ul style="margin-top:12px">
+        <li><b>Một chuyến = một nơi</b> chứa chi tiêu, ngân sách, lộ trình theo ngày, bản xuất.</li>
+        <li>Nút <b>+</b> ghi khoản; nút <b>✦</b> mở AI lập plan.</li>
+        <li>Thanh dưới vẫn 5 mục, icon-only. <b>Cái giá:</b> Community phải dọn vào You.</li>
+        <li>Chạm Chùa Cầu → mở bản đồ lộ trình của bản C.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ B ══════════════ -->
+<section class="variant">
+  <div class="vh"><b>B · Ví chi tiêu</b><span>chi tiêu là trung tâm, kế hoạch và lộ trình là phần đi kèm</span></div>
+  <div class="where"><svg class="i s"><use href="#i-pin"/></svg>Chỗ đặt: thẻ lớn đầu tab You (không đổi thanh dưới)</div>
+  <div class="row">
+
+    <div class="phone"><div class="scr">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="body">
+        <div class="top"><span class="circ"><svg class="i"><use href="#i-back"/></svg></span><span class="pill"><svg class="i s"><use href="#i-wallet"/></svg>Hội An trip</span><span class="circ" style="background:var(--navy);color:#fff"><svg class="i"><use href="#i-plus"/></svg></span></div>
+        <div class="chips"><span class="chip">Today</span><span class="chip on">Trip</span><span class="chip">All</span><span class="chip sea"><svg class="i s"><use href="#i-spark"/></svg>Plan</span></div>
+        <div class="card total">
+          <div class="l"><small>Spent</small><div class="amt">1.240.000₫</div><small>≈ $47 · of 2.000.000₫</small><div class="bud"><i></i></div></div>
+          <div class="donut"><svg viewBox="0 0 118 118"><g fill="none" stroke-width="16"><circle cx="59" cy="59" r="44" stroke="#EAF2FB"/>
+            <circle cx="59" cy="59" r="44" stroke="#F4A261" stroke-dasharray="142.7 133.8" stroke-dashoffset="0"/>
+            <circle cx="59" cy="59" r="44" stroke="#5EA8F5" stroke-dasharray="46.8 229.7" stroke-dashoffset="-142.7"/>
+            <circle cx="59" cy="59" r="44" stroke="#9B7BE8" stroke-dasharray="40.1 236.4" stroke-dashoffset="-189.5"/>
+            <circle cx="59" cy="59" r="44" stroke="#EE7FA2" stroke-dasharray="46.8 229.7" stroke-dashoffset="-229.6"/></g></svg>
+            <div class="c"><svg class="i l"><use href="#i-wallet"/></svg></div></div>
+        </div>
+        <div class="cats">
+          <div class="cat"><span class="tile food"><svg class="i"><use href="#i-bowl"/></svg></span><b>640k</b></div>
+          <div class="cat"><span class="tile move"><svg class="i"><use href="#i-bus"/></svg></span><b>210k</b></div>
+          <div class="cat"><span class="tile tick"><svg class="i"><use href="#i-ticket"/></svg></span><b>180k</b></div>
+          <div class="cat zero"><span class="tile stay"><svg class="i"><use href="#i-bed"/></svg></span><b>—</b></div>
+          <div class="cat"><span class="tile shop"><svg class="i"><use href="#i-bag"/></svg></span><b>210k</b></div>
+        </div>
+        <div class="card bars">
+          <div class="col on"><em>520k</em><div class="bb" style="height:78px"></div><span>D1</span></div>
+          <div class="col"><em>480k</em><div class="bb" style="height:72px"></div><span>D2</span></div>
+          <div class="col"><em>240k</em><div class="bb" style="height:36px"></div><span>D3</span></div>
+        </div>
+        <div class="lh"><b>Latest</b><span class="muted" style="font-size:14px;font-weight:700">All</span></div>
+        <div class="ent"><img class="ph" data-img="dishes/cao-lau.jpg" alt=""><div class="n">Cao lầu<small><svg class="i s"><use href="#i-recv"/></svg>from scan</small></div><span class="a">70.000₫</span></div>
+        <div class="ent"><span class="tile move" style="width:46px;height:46px"><svg class="i"><use href="#i-bus"/></svg></span><div class="n">Taxi<small>Day 1</small></div><span class="a">45.000₫</span></div>
+      </div>
+      <div class="dock"><span class="t"><svg><use href="#t-map"/></svg></span><span class="t"><svg><use href="#t-eat"/></svg></span><span class="t scan"><img src="../../nonla-app/icon-192.png" alt=""></span><span class="t"><svg><use href="#t-com"/></svg></span><span class="t on"><svg><use href="#t-me"/></svg></span></div>
+    </div></div>
+
+    <div class="phone"><div class="scr">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="body" style="filter:blur(2px) brightness(.8)"><div class="top"><span class="circ"></span></div></div>
+      <div class="dim"></div>
+      <div class="sheet" style="top:80px">
+        <div class="grab"></div>
+        <div class="big-in"><div class="amt">70.000</div><div class="cur"><span class="on">₫</span><span>$</span></div></div>
+        <div class="muted" style="font-size:14px;font-weight:600;margin:0 2px 10px">≈ $2.68 · reference rate</div>
+        <div class="chips"><span class="chip"><svg class="i s"><use href="#i-cal"/></svg>Today</span><span class="chip"><svg class="i s"><use href="#i-wallet"/></svg>Hội An trip</span></div>
+        <div class="cgrid">
+          <div class="cg on"><span class="tile food"><svg class="i"><use href="#i-bowl"/></svg></span><b>Food</b></div>
+          <div class="cg"><span class="tile move"><svg class="i"><use href="#i-bus"/></svg></span><b>Move</b></div>
+          <div class="cg"><span class="tile tick"><svg class="i"><use href="#i-ticket"/></svg></span><b>Ticket</b></div>
+          <div class="cg"><span class="tile stay"><svg class="i"><use href="#i-bed"/></svg></span><b>Stay</b></div>
+          <div class="cg"><span class="tile shop"><svg class="i"><use href="#i-bag"/></svg></span><b>Shop</b></div>
+        </div>
+        <div class="scans"><span class="sc cam"><span><svg class="i s"><use href="#i-recv"/></svg></span>Scan bill</span><span class="sc"><img data-img="dishes/cao-lau.jpg" alt="">70k</span><span class="sc"><img data-img="dishes/banh-mi.jpg" alt="">35k</span></div>
+        <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>000</span><span>0</span><span><svg class="i"><use href="#i-back"/></svg></span></div>
+        <div class="btn">Save</div>
+      </div>
+    </div></div>
+
+    <div class="notes">
+      <p><span class="tag">Chọn nếu</span> muốn an toàn nhất, đổi ít nhất.</p>
+      <ul style="margin-top:12px">
+        <li><b>Không đụng thanh dưới</b> và Community; mục mới là một thẻ ở You.</li>
+        <li>Số lớn + vòng tròn loại chi + cột 3 ngày. Không bảng, không chữ giải thích.</li>
+        <li>Ghi nhanh từ <b>lượt quét hoá đơn / thực đơn</b> đã có — chạm ảnh quét là điền sẵn.</li>
+        <li>AI plan là nút ✦ trên đầu, lộ trình nằm một tab con trong “Trip”.</li>
+        <li><b>Cái giá:</b> mục mới nằm sâu hơn một cú chạm, kém nổi.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ C ══════════════ -->
+<section class="variant">
+  <div class="vh"><b>C · Lộ trình trên bản đồ</b><span>bản đồ và ảnh làm chính, tiền chỉ là lớp mỏng</span></div>
+  <div class="where"><svg class="i s"><use href="#i-pin"/></svg>Chỗ đặt: chế độ “Trip” ngay trên tab Nearby (bản đồ) — không đổi thanh dưới</div>
+  <div class="row">
+
+    <div class="phone"><div class="scr">
+      <div class="notch"></div><div class="status" style="z-index:40;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0))"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="mapfull" id="mapC">
+        <img class="m" src="../../nonla-app/assets/maps/hoian-oldtown-osm.jpg" alt="">
+        <svg class="route" id="routeC"></svg>
+      </div>
+      <div class="ov"><span class="circ"><svg class="i"><use href="#i-back"/></svg></span><div class="chips"><span class="chip on">Day 1</span><span class="chip">Day 2</span><span class="chip">Day 3</span></div></div>
+      <div class="fab light" style="top:376px;right:18px;z-index:12"><svg class="i"><use href="#i-spark"/></svg></div>
+      <div class="sheetC">
+        <div class="grab" style="margin-bottom:12px"></div>
+        <div class="hd"><h3>Hội An · Day 1</h3><span class="chip" style="background:#EAF2FB"><svg class="i s"><use href="#i-wallet"/></svg>760k left</span></div>
+        <div class="meta"><span class="mchip"><svg class="i s"><use href="#i-route"/></svg>860 m</span><span class="mchip"><svg class="i s"><use href="#i-walk"/></svg>13 min</span><span class="mchip"><svg class="i s"><use href="#i-pin"/></svg>4 stops</span></div>
+        <div class="hs">
+          <div class="sc2"><div class="ph"><img data-img="sights/chua-cau.jpg" alt=""><span class="no">1</span></div><b>Chùa Cầu</b></div>
+          <div class="sc2"><div class="ph"><img data-img="sights/nha-co-tan-ky.jpg" alt=""><em><svg class="i s" style="width:15px;height:15px"><use href="#i-walk"/></svg>3 min</em><span class="no">2</span></div><b>Nhà cổ Tấn Ký</b></div>
+          <div class="sc2"><div class="ph"><img data-img="sights/hoi-quan-phuc-kien.jpg" alt=""><em><svg class="i s" style="width:15px;height:15px"><use href="#i-walk"/></svg>6 min</em><span class="no">3</span></div><b>Hội quán Phúc Kiến</b></div>
+        </div>
+        <div class="eat">
+          <span class="bub"><img data-img="icons/cao-lau.webp" alt="">60–120k</span>
+          <span class="bub"><img data-img="icons/ca-phe-sua-da.webp" alt="">20–70k</span>
+          <span class="bub" style="background:#EAF2FB;color:var(--navy)"><svg class="i s"><use href="#i-plus"/></svg></span>
+        </div>
+      </div>
+      <div class="dock"><span class="t on"><svg><use href="#t-map"/></svg></span><span class="t"><svg><use href="#t-eat"/></svg></span><span class="t scan"><img src="../../nonla-app/icon-192.png" alt=""></span><span class="t"><svg><use href="#t-com"/></svg></span><span class="t"><svg><use href="#t-me"/></svg></span></div>
+    </div></div>
+
+    <div class="phone"><div class="scr">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="body">
+        <div class="top"><span class="circ"><svg class="i"><use href="#i-back"/></svg></span><span class="pill"><span class="dot"></span>Day 1</span><span class="circ"><svg class="i"><use href="#i-share"/></svg></span></div>
+        <div class="cover"><img data-img="sights/chua-cau.jpg" alt=""><div class="glass"><span class="mchip"><svg class="i s"><use href="#i-walk"/></svg>13 min</span><span class="mchip"><svg class="i s"><use href="#i-route"/></svg>860 m</span></div></div>
+        <div class="vt">
+          <div class="node"><img class="ph" data-img="sights/chua-cau.jpg" alt=""><div class="n">Chùa Cầu<small>Japanese Covered Bridge</small></div></div>
+          <div class="link"><i></i>3 min</div>
+          <div class="node"><img class="ph" data-img="sights/nha-co-tan-ky.jpg" alt=""><div class="n">Nhà cổ Tấn Ký<small>Old house</small></div></div>
+          <div class="link"><i></i></div>
+          <div class="node meal"><img class="ph" data-img="icons/cao-lau.webp" alt=""><div class="n">Cao lầu<small>Lunch</small></div><span class="c">60–120k</span></div>
+          <div class="link"><i></i>6 min</div>
+          <div class="node"><img class="ph" data-img="sights/hoi-quan-phuc-kien.jpg" alt=""><div class="n">Hội quán Phúc Kiến<small>Assembly hall</small></div></div>
+          <div class="link"><i></i>4 min</div>
+          <div class="node"><img class="ph" data-img="sights/ben-thuyen-bach-dang.jpg" alt=""><div class="n">Bến Bạch Đằng<small>Riverside</small></div></div>
+        </div>
+        <div class="exp"><div class="btn"><svg class="i"><use href="#i-dl"/></svg>Trip page</div><span class="circ" style="width:56px;height:56px"><svg class="i"><use href="#i-share"/></svg></span></div>
+      </div>
+      <div class="dock"><span class="t on"><svg><use href="#t-map"/></svg></span><span class="t"><svg><use href="#t-eat"/></svg></span><span class="t scan"><img src="../../nonla-app/icon-192.png" alt=""></span><span class="t"><svg><use href="#t-com"/></svg></span><span class="t"><svg><use href="#t-me"/></svg></span></div>
+    </div></div>
+
+    <div class="notes">
+      <p><span class="tag">Chọn nếu</span> muốn trông “app du lịch” nhất.</p>
+      <ul style="margin-top:12px">
+        <li>Bản đồ thật của Nón Lá + ghim ảnh; số phút đi bộ và mét <b>tính từ toạ độ</b> (route.js: 860 m · 13 phút là đo thật cho Lantern Walk).</li>
+        <li>Chi tiêu chỉ là chip “760k left” — bấm mới mở sổ.</li>
+        <li>Màn 2 là lịch ngày + <b>nút xuất trang chuyến đi</b> tự chứa.</li>
+        <li><b>Cái giá:</b> ghi/ xem chi tiêu yếu hơn A, B; phụ thuộc tab Nearby.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<p class="sample">Số trong bản phác là dữ liệu mẫu do người dùng nhập (chi tiêu, ngân sách). Khoảng giá lấy thật từ data/prices.json (Hội An, p25–p95, vẫn là khoảng tham khảo — chưa khảo sát thực địa); số phút/mét đi bộ tính thật bằng route.js; tỷ giá 26.100 ₫/$ từ data/prices.json (_fx, 2026-08). Ảnh món là ảnh minh hoạ sẵn của app.</p>
+
+<script>
+/* ảnh: đặt đường dẫn từ data-img */
+const A = "../../nonla-app/assets/";
+document.querySelectorAll("img[data-img]").forEach(i => { i.src = A + i.dataset.img; });
+document.querySelectorAll(".hero>img").forEach(i => { i.src = A + "sights/chua-cau.jpg"; });
+/* bản đồ C: chiếu toạ độ thật lên ảnh OSM (bbox của vùng hoian-oldtown) */
+(function(){
+  const bb = {n:15.8835,w:108.3195,s:15.8715,e:108.3365};
+  const W = 900, H = 600, ox = -285, oy = -52;
+  const P = [[15.877117,108.326023,"sights/chua-cau.jpg"],[15.876455,108.327831,"sights/nha-co-tan-ky.jpg"],[15.878139,108.330992,"sights/hoi-quan-phuc-kien.jpg"],[15.876004,108.329848,"sights/ben-thuyen-bach-dang.jpg"]];
+  const box = document.getElementById("mapC");
+  const img = box.querySelector("img.m"); img.style.left = ox+"px"; img.style.top = oy+"px";
+  const xy = ([la,lo]) => [(lo-bb.w)/(bb.e-bb.w)*W+ox, (bb.n-la)/(bb.n-bb.s)*H+oy];
+  const pts = P.map(xy);
+  const svg = document.getElementById("routeC");
+  svg.setAttribute("viewBox","0 0 390 500");
+  svg.innerHTML = `<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+   <polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#2F7DE1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 11"/>`;
+  P.forEach((p,i)=>{
+    const [x,y]=pts[i];
+    const d=document.createElement("div"); d.className="pin"; d.style.left=x+"px"; d.style.top=y+"px";
+    d.innerHTML=`<img src="${A+p[2]}" alt="">`; box.appendChild(d);
+    const n=document.createElement("div"); n.className="nb"; n.style.left=x+"px"; n.style.top=y+"px"; n.textContent=i+1; box.appendChild(n);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nón Lá — Community: 3 bản phác</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2A4A;--sea:#2F7DE1;--ink:#0B2236;--mut:#4A6178;--line:#DCE8F5;
+  --sh:0 12px 30px -14px rgba(25,90,160,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#e9ecef;color:var(--ink);padding:28px 20px 60px}
+h1{font-weight:800;font-size:26px;margin-bottom:4px}
+.lede{font-size:15px;color:var(--mut);margin-bottom:26px;max-width:900px}
+.variant{margin-bottom:46px}
+.vh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.vh b{font-weight:800;font-size:22px}.vh span{font-size:15px;color:var(--mut)}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;border:9px solid #0c0f0e;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.35);isolation:isolate;flex:none;background:#fff}
+.scr{position:absolute;inset:0;overflow:hidden}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;
+  padding:6px 28px 0;font-weight:700;font-size:15px;z-index:9}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:20px;z-index:10}
+img{display:block;width:100%;height:100%;object-fit:cover}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.light .status{color:#fff}
+.sky{background:linear-gradient(180deg,#9ACFFF 0,#CFE7FF 220px,#F2F8FF 520px,#fff 100%)}
+.scroll{position:absolute;inset:0;padding:50px 14px 110px;overflow:hidden}
+
+.dock{position:absolute;left:14px;right:14px;bottom:14px;height:64px;border-radius:999px;display:flex;align-items:center;
+  justify-content:space-around;background:rgba(255,255,255,.78);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 20px 40px -14px rgba(10,50,100,.45);z-index:8;color:#4F6A82}
+.dock .t{width:52px;height:48px;border-radius:999px;display:grid;place-items:center}
+.dock .t.on{background:var(--navy);color:#fff;width:60px}
+.dock .scan{width:62px;height:62px;border-radius:50%;background:#fff;margin-top:-26px;box-shadow:0 0 0 5px rgba(255,255,255,.85),0 16px 28px -8px rgba(10,50,100,.55);
+  display:grid;place-items:center;color:var(--sea)}
+.dock.dark{background:rgba(10,20,30,.55);border-color:rgba(255,255,255,.12);color:#cfe0f0}
+.dock.dark .t.on{background:#fff;color:var(--navy)}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h2{font-weight:800;font-size:32px;letter-spacing:-.03em;color:var(--navy)}
+.circ{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--sh);color:var(--navy)}
+.top .r{display:flex;gap:8px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.c1{background:#E3EEFF;color:#2F7DE1}.c2{background:#E3F5EE;color:#1F9A74}.c3{background:#FFF1D2;color:#D98A12}.c4{background:#FDE6EC;color:#D2476B}.c5{background:#EAE6FB;color:#6B52C9}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#E3EEFF;color:#2A62B8}
+.chips{display:flex;gap:8px;margin:10px 0 14px}
+.chip{height:44px;padding:0 16px;white-space:nowrap;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;background:rgba(255,255,255,.88);color:var(--navy)}
+.chip.on{background:var(--navy);color:#fff}
+.chip svg.i{width:20px;height:20px}
+
+.sr{display:flex;gap:12px;margin:4px -14px 0;padding:0 14px 6px;overflow:hidden}
+.st{display:grid;justify-items:center;gap:6px;width:70px;flex:none;font-size:13px;font-weight:600;color:var(--navy)}
+.ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#2F7DE1,#5FB4FF,#2F7DE1)}
+.ring.seen{background:#BFD3E8}
+.ring i{display:block;width:100%;height:100%;border-radius:50%;border:3px solid #fff;overflow:hidden;background:#fff}
+.ring.mine{background:none;padding:0}
+.ring.mine i{border:2px dashed #8FB6E0;display:grid;place-items:center;color:var(--sea);background:#fff}
+
+.comp{background:#fff;border-radius:999px;padding:7px 8px 7px 7px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh);margin-top:10px}
+.comp .ph{flex:1;font-size:15px;color:#6F87A0;font-weight:600}
+.comp .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.comp .ic.g{background:#E3F5EE;color:#1F9A74}.comp .ic.o{background:#FFEEDA;color:#E8862B}
+
+.post{background:#fff;border-radius:28px;box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.ph-h{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.ph-h .n{font-weight:800;font-size:15px;line-height:1.15}.ph-h .s{font-size:13px;color:var(--mut);font-weight:500}
+.ph-h .tag{margin-left:auto}
+.ph-h .more{color:#6F87A0}
+.post p.tx{padding:0 16px 12px;font-size:15px;line-height:1.4}
+.pic{position:relative;aspect-ratio:4/5;background:#FBF3E4}
+.price{position:absolute;left:12px;bottom:12px;background:#fff;color:#0F7A5C;border-radius:999px;padding:9px 15px;font-weight:800;font-size:19px;letter-spacing:-.02em;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
+.act{display:flex;align-items:center;gap:6px;padding:8px 10px 10px}
+.act .b{height:44px;min-width:44px;padding:0 12px;border-radius:999px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;color:var(--navy)}
+.act .b.on{color:#E0456B}.act .b.on svg{fill:#E0456B;stroke:#E0456B}
+.act .sp{margin-left:auto}
+
+.bg{position:absolute;inset:0}
+.bg img{animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(5,20,40,.45),transparent 22%,transparent 52%,rgba(5,20,40,.8))}
+.prog{position:absolute;top:50px;left:14px;right:14px;display:flex;gap:4px;z-index:6}
+.prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i.d{background:#fff}.prog i.c::after{content:"";display:block;width:55%;height:100%;background:#fff}
+.side{position:absolute;right:12px;bottom:118px;display:grid;gap:18px;justify-items:center;color:#fff;z-index:6;font-weight:700;font-size:13px}
+.side .a{display:grid;justify-items:center;gap:4px}
+.side .a b{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);display:grid;place-items:center}
+.side .a b svg{width:26px;height:26px}
+.cap{position:absolute;left:14px;right:84px;bottom:100px;color:#fff;z-index:6}
+.cap .who{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin-bottom:10px}
+.cap .who .av{width:38px;height:38px;font-size:15px}
+.pill{display:inline-flex;align-items:baseline;gap:8px;background:#fff;color:#0F7A5C;border-radius:999px;padding:9px 16px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.pill small{font-size:13px;margin-left:2px;color:var(--mut);font-weight:600}
+.cap p{margin-top:10px;font-size:15px;line-height:1.35;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.smp{position:absolute;z-index:7;right:14px;top:66px;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.glass{background:rgba(255,255,255,.2);backdrop-filter:blur(12px);color:#fff}
+.chips.over{position:absolute;top:52px;left:14px;right:14px;margin:0;z-index:7}
+.chips.over .chip{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(12px);height:40px}
+.chips.over .chip.on{background:#fff;color:var(--navy)}
+
+.stc{display:flex;gap:10px;margin:0 -14px;padding:0 14px;overflow:hidden}
+.card{position:relative;width:104px;height:164px;border-radius:24px;overflow:hidden;flex:none;box-shadow:var(--sh);background:#CFE4F8}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(5,25,50,.78))}
+.card b{position:absolute;left:11px;right:8px;bottom:11px;z-index:2;color:#fff;font-size:15px;font-weight:800;line-height:1.12}
+.card .rg{position:absolute;left:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:3px solid var(--sea);background:#fff;display:grid;place-items:center;color:var(--sea)}
+.card.add{background:#fff}.card.add::after{display:none}
+.card.add b{color:var(--navy)}
+.card.add .plus{position:absolute;left:50%;top:104px;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--sea);color:#fff;border:3px solid #fff;display:grid;place-items:center;z-index:3}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.sec h3{font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--navy)}.sec span{font-weight:700;font-size:14px;color:#2A62B8}
+.rail{display:flex;gap:10px;margin:0 -14px;padding:0 14px;overflow:hidden}
+.rl{position:relative;width:148px;height:244px;border-radius:26px;overflow:hidden;flex:none;box-shadow:var(--sh)}
+.rl::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,25,50,.25),transparent 30%,transparent 55%,rgba(5,25,50,.8))}
+.rl .pl{position:absolute;left:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--navy);display:grid;place-items:center}
+.rl .pl svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.rl b{position:absolute;left:11px;bottom:40px;z-index:2;color:#fff;font-weight:800;font-size:15px}
+.rl em{position:absolute;left:11px;bottom:12px;z-index:2;font-style:normal;background:#fff;color:#0F7A5C;font-weight:800;border-radius:999px;padding:4px 10px;font-size:14px}
+.big{position:relative;border-radius:30px;overflow:hidden;margin-bottom:14px;box-shadow:var(--sh);aspect-ratio:4/5;background:#FBF3E4}
+.big::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,25,50,.35),transparent 24%,transparent 52%,rgba(5,25,50,.82))}
+.big .hd{position:absolute;left:12px;right:12px;top:12px;z-index:2;display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:15px}
+.big .hd .av{width:38px;height:38px;font-size:15px;border:2px solid #fff}
+.big .hd small{display:block;font-weight:500;font-size:12.5px;opacity:.9}
+.big .ft{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;color:#fff}
+.big .ft p{font-size:15px;line-height:1.35;margin-bottom:12px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.big .ft .ln{display:flex;align-items:center;gap:8px}
+.big .ft .ln .sp{margin-left:auto}
+.big .ft .ib{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);display:grid;place-items:center}
+.reply{position:absolute;left:14px;right:14px;bottom:26px;z-index:6;display:flex;gap:10px;align-items:center}
+.reply .in{flex:1;height:48px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);color:#fff;display:flex;align-items:center;padding:0 18px;font-weight:600;font-size:15px}
+.reply .ib{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;color:#fff}
+.stcard{position:absolute;left:18px;right:18px;top:300px;z-index:6;background:rgba(255,255,255,.95);border-radius:30px;padding:18px 20px;box-shadow:0 20px 40px -16px rgba(0,0,0,.5)}
+.stcard small{font-size:13px;font-weight:700;color:var(--mut)}
+.stcard h4{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--navy);margin:2px 0 4px}
+.stcard .pr{font-size:34px;font-weight:800;color:#0F7A5C;letter-spacing:-.04em}
+.stcard .pr small{font-size:14px}
+.stcard .bar{margin-top:10px;height:8px;border-radius:8px;background:#E3EEFF;position:relative}
+.stcard .bar i{position:absolute;top:0;bottom:0;left:22%;width:34%;background:#2F7DE1;border-radius:8px}
+.stcard .ends{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;font-weight:700;color:var(--mut)}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;height:392px;background:#fff;border-radius:32px 32px 0 0;z-index:7;padding:10px 18px 100px;box-shadow:0 -20px 50px -20px rgba(10,50,100,.5)}
+.sheet .grab{width:44px;height:5px;border-radius:5px;background:#C9D9EA;margin:0 auto 14px}
+.sheet h4{font-weight:800;font-size:19px;margin-bottom:12px}
+.cm{display:flex;gap:10px;margin-bottom:14px}
+.cm .av{width:36px;height:36px;font-size:14px}
+.cm .bb{background:#F1F7FE;border-radius:20px;padding:9px 14px;font-size:15px;line-height:1.35}
+.cm .bb b{display:block;font-size:13.5px}
+.cin{position:absolute;left:18px;right:18px;bottom:98px;height:48px;border-radius:999px;background:#F1F7FE;display:flex;align-items:center;padding:0 18px;color:#6F87A0;font-weight:600;font-size:15px}
+.mini{position:absolute;top:50px;left:14px;right:14px;z-index:7;display:flex;gap:10px;align-items:center}
+.mini .sr{margin:0;padding:0;flex:1;gap:8px}
+.mini .st{width:50px}
+.mini .ring{width:50px;height:50px;padding:2px}
+.mini .ring i{border-width:2px}
+</style>
+</head>
+<body>
+<h1>Nón Lá · Community — 3 hướng, mỗi hướng 2–3 màn</h1>
+<p class="lede">Khổ 390 px. Bài, giá, tên lấy từ bài mẫu thật trong data/community.json; ảnh dùng tranh đã có trong app (không AI vẽ người). Lượt thích chỉ hiện khi có thật — bản phác không in số lượt thích hay người theo dõi nào. Mọi nội dung mẫu mang nhãn "Sample".</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="M10 13.5 21 4"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M6.5 3.8h11v16.4l-5.5-4-5.5 4z"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+<symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3.5"/><path d="M16 11l5-3v8l-5-3z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="reel" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="4.5"/><path d="M4 9h16M9.5 3.5 12 9M14.5 3.5 17 9"/></symbol>
+<symbol id="feed" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2.5"/><rect x="4" y="14" width="16" height="6" rx="2.5"/></symbol>
+<symbol id="near" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5l2-5z"/></symbol>
+<symbol id="eat" viewBox="0 0 24 24"><path d="M3.5 12h17a8.5 8.5 0 0 1-17 0zM8 8.5c0-1.2 1-1.4 1-2.5M12 8.5c0-1.2 1-1.4 1-2.5M16 8.5c0-1.2 1-1.4 1-2.5"/></symbol>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></symbol>
+<symbol id="com" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.4"/><path d="M2.5 19a5.5 5.5 0 0 1 11 0M14.5 18.5a4.5 4.5 0 0 1 7 0"/></symbol>
+<symbol id="you" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+
+<!-- ============ A ============ -->
+<section class="variant">
+  <div class="vh"><b>A · Bảng tin quen mắt</b><span>Tin tròn ở đầu, thanh tạo bài, thẻ bài trắng. Gần Facebook nhất, ít bất ngờ nhất.</span></div>
+  <div class="row">
+    <div class="phone"><div class="scr sky">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="scroll">
+        <div class="top"><h2>Community</h2><div class="r"><div class="circ"><svg class="i"><use href="#search"/></svg></div><div class="circ"><svg class="i"><use href="#bell"/></svg></div></div></div>
+        <div class="sr">
+          <div class="st"><div class="ring mine"><i><svg class="i"><use href="#plus"/></svg></i></div>Your story</div>
+          <div class="st"><div class="ring"><i><img data-s="cho-hoi-an"></i></div>Hội An</div>
+          <div class="st"><div class="ring"><i><img data-s="cau-rong"></i></div>Đà Nẵng</div>
+          <div class="st"><div class="ring"><i><img data-s="ngo-mon"></i></div>Huế</div>
+          <div class="st"><div class="ring seen"><i><img data-s="ho-hoan-kiem"></i></div>Hà Nội</div>
+        </div>
+        <div class="comp"><span class="av c1">Q</span><span class="ph">What did you eat today?</span><span class="ic g"><svg class="i"><use href="#photo"/></svg></span><span class="ic o"><svg class="i"><use href="#vid"/></svg></span></div>
+        <div class="chips"><span class="chip on"><svg class="i"><use href="#feed"/></svg>Feed</span><span class="chip"><svg class="i"><use href="#reel"/></svg>Reels</span><span class="chip"><svg class="i"><use href="#map"/></svg>Photo map</span></div>
+        <div class="post">
+          <div class="ph-h"><span class="av c4">A</span><div><div class="n">Anna</div><div class="s">Sweden · 3h</div></div><span class="tag">Sample</span><svg class="i more"><use href="#more"/></svg></div>
+          <p class="tx">Cao lầu still 45k, and the noodles have that chew you only get in Hội An.</p>
+          <div class="pic"><img data-d="cao-lau"><span class="price">45.000₫</span></div>
+          <div class="act"><span class="b on"><svg class="i"><use href="#heart"/></svg>1</span><span class="b"><svg class="i"><use href="#chat"/></svg>2</span><span class="b"><svg class="i"><use href="#send"/></svg></span><span class="b sp"><svg class="i"><use href="#mark"/></svg></span></div>
+        </div>
+      </div>
+      <div class="dock"><span class="t"><svg class="i"><use href="#near"/></svg></span><span class="t"><svg class="i"><use href="#eat"/></svg></span><span class="scan"><svg class="i" style="width:30px;height:30px"><use href="#scan"/></svg></span><span class="t on"><svg class="i"><use href="#com"/></svg></span><span class="t"><svg class="i"><use href="#you"/></svg></span></div>
+    </div></div>
+    <div class="phone light"><div class="scr" style="background:#000">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="bg"><img data-s="cho-hoi-an"></div><div class="shade"></div>
+      <div class="chips over"><span class="chip"><svg class="i"><use href="#feed"/></svg>Feed</span><span class="chip on"><svg class="i"><use href="#reel"/></svg>Reels</span><span class="chip"><svg class="i"><use href="#map"/></svg>Map</span></div>
+      <span class="smp" style="top:104px">Sample</span>
+      <div class="side">
+        <div class="a"><b><svg class="i"><use href="#heart"/></svg></b></div>
+        <div class="a"><b><svg class="i"><use href="#chat"/></svg></b>2</div>
+        <div class="a"><b><svg class="i"><use href="#send"/></svg></b></div>
+        <div class="a"><b><svg class="i"><use href="#more"/></svg></b></div>
+      </div>
+      <div class="cap"><div class="who"><span class="av c2">M</span>Minh · Hội An</div><span class="pill">Chè <small>15.000₫</small></span><p>Look for the stall with a queue. Lotus-seed one, low stools, ten minutes.</p></div>
+      <div class="dock dark"><span class="t"><svg class="i"><use href="#near"/></svg></span><span class="t"><svg class="i"><use href="#eat"/></svg></span><span class="scan"><svg class="i" style="width:30px;height:30px"><use href="#scan"/></svg></span><span class="t on"><svg class="i"><use href="#com"/></svg></span><span class="t"><svg class="i"><use href="#you"/></svg></span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="variant">
+  <div class="vh"><b>B · Ảnh trước, chữ sau</b><span>Tin là thẻ ảnh cao, hàng Reels cuộn ngang ngay trong bảng tin, bài là ảnh lớn đè chữ. Ít chữ nhất.</span></div>
+  <div class="row">
+    <div class="phone"><div class="scr sky">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="scroll">
+        <div class="top"><h2>Community</h2><div class="r"><div class="circ"><svg class="i"><use href="#plus"/></svg></div></div></div>
+        <div class="stc">
+          <div class="card add"><div style="height:104px;background:#EAF4FF;display:grid;place-items:center;color:#2F7DE1"><svg class="i" style="width:34px;height:34px"><use href="#photo"/></svg></div><span class="plus"><svg class="i" style="width:16px;height:16px;stroke-width:3"><use href="#plus"/></svg></span><b>Your story</b></div>
+          <div class="card"><img data-s="cho-hoi-an"><span class="rg"><svg class="i" style="width:16px;height:16px"><use href="#eat"/></svg></span><b>Hội An</b></div>
+          <div class="card"><img data-s="cau-rong"><span class="rg"><svg class="i" style="width:16px;height:16px"><use href="#eat"/></svg></span><b>Đà Nẵng</b></div>
+          <div class="card"><img data-s="ngo-mon"><span class="rg"><svg class="i" style="width:16px;height:16px"><use href="#eat"/></svg></span><b>Huế</b></div>
+        </div>
+        <div class="sec"><h3>Reels</h3><span>See all</span></div>
+        <div class="rail">
+          <div class="rl"><img data-s="cau-cam-nam"><span class="pl"><svg class="i"><use href="#play"/></svg></span><b>Hến trộn</b><em>30.000₫</em></div>
+          <div class="rl"><img data-s="cho-hoi-an"><span class="pl"><svg class="i"><use href="#play"/></svg></span><b>Chè</b><em>15.000₫</em></div>
+          <div class="rl"><img data-s="chua-cau"><span class="pl"><svg class="i"><use href="#play"/></svg></span><b>Bánh mì</b><em>25.000₫</em></div>
+        </div>
+        <div class="sec"><h3>Feed</h3><span>Photo map</span></div>
+        <div class="comp" style="margin-top:0"><span class="av c1">Q</span><span class="ph">Share a place</span><span class="ic g"><svg class="i"><use href="#photo"/></svg></span><span class="ic o"><svg class="i"><use href="#vid"/></svg></span></div>
+      </div>
+      <div class="dock"><span class="t"><svg class="i"><use href="#near"/></svg></span><span class="t"><svg class="i"><use href="#eat"/></svg></span><span class="scan"><svg class="i" style="width:30px;height:30px"><use href="#scan"/></svg></span><span class="t on"><svg class="i"><use href="#com"/></svg></span><span class="t"><svg class="i"><use href="#you"/></svg></span></div>
+    </div></div>
+    <div class="phone"><div class="scr sky">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="scroll">
+        <div class="big"><img data-d="che">
+          <div class="hd"><span class="av c2">M</span><div>Minh<small>Hội An · 9h · Sample</small></div><svg class="i" style="margin-left:auto"><use href="#more"/></svg></div>
+          <div class="ft"><p>Street thing here — look for the stall with a queue.</p>
+            <div class="ln"><span class="price" style="position:static">15.000₫</span><span class="sp"></span><span class="ib"><svg class="i"><use href="#heart"/></svg></span><span class="ib"><svg class="i"><use href="#chat"/></svg></span><span class="ib"><svg class="i"><use href="#send"/></svg></span></div></div>
+        </div>
+        <div class="big" style="aspect-ratio:1/1"><img data-d="banh-mi">
+          <div class="hd"><span class="av c3">S</span><div>Sophie<small>Australia · 26h · Sample</small></div></div>
+        </div>
+      </div>
+      <div class="dock"><span class="t"><svg class="i"><use href="#near"/></svg></span><span class="t"><svg class="i"><use href="#eat"/></svg></span><span class="scan"><svg class="i" style="width:30px;height:30px"><use href="#scan"/></svg></span><span class="t on"><svg class="i"><use href="#com"/></svg></span><span class="t"><svg class="i"><use href="#you"/></svg></span></div>
+    </div></div>
+    <div class="phone light"><div class="scr" style="background:#000">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="bg"><img data-s="cho-hoi-an"></div><div class="shade"></div>
+      <div class="prog"><i class="d"></i><i class="c"></i><i></i></div>
+      <div style="position:absolute;top:66px;left:14px;right:14px;z-index:6;display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:16px"><span class="av c1" style="width:38px;height:38px;font-size:15px">H</span>Hội An · Sample<svg class="i" style="margin-left:auto"><use href="#close"/></svg></div>
+      <div class="stcard"><small>Cơm gà · Hội An</small><h4>Typical price</h4><div class="pr">50–70k₫ <small>&nbsp;per plate</small></div><div class="bar"><i style="left:20%;width:40%"></i></div><div class="ends"><span>30k</span><span>110k</span></div></div>
+      <div class="reply"><div class="in">Reply…</div><span class="ib"><svg class="i"><use href="#heart"/></svg></span><span class="ib"><svg class="i"><use href="#send"/></svg></span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="variant">
+  <div class="vh"><b>C · Một dòng chảy dọc</b><span>Mỗi lần vuốt là một bài, reel hoặc ảnh, kiểu Reels. Tin thu thành hàng nhỏ ở trên; bình luận mở dạng tấm trượt.</span></div>
+  <div class="row">
+    <div class="phone light"><div class="scr" style="background:#000">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="bg"><img data-s="cau-rong"></div><div class="shade"></div>
+      <div class="mini"><div class="sr">
+        <div class="st"><div class="ring mine"><i style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.7);color:#fff"><svg class="i"><use href="#plus"/></svg></i></div></div>
+        <div class="st"><div class="ring"><i><img data-s="cho-hoi-an"></i></div></div>
+        <div class="st"><div class="ring"><i><img data-s="ngo-mon"></i></div></div>
+        <div class="st"><div class="ring seen"><i><img data-s="ho-hoan-kiem"></i></div></div>
+        <div class="st"><div class="ring seen"><i><img data-s="cho-ben-thanh"></i></div></div></div>
+        <div class="circ glass" style="width:40px;height:40px"><svg class="i"><use href="#search"/></svg></div></div>
+      <span class="smp" style="top:118px">Sample</span>
+      <div class="side">
+        <div class="a"><b><svg class="i"><use href="#heart"/></svg></b></div>
+        <div class="a"><b><svg class="i"><use href="#chat"/></svg></b>1</div>
+        <div class="a"><b><svg class="i"><use href="#send"/></svg></b></div>
+        <div class="a"><b><svg class="i"><use href="#map"/></svg></b></div>
+      </div>
+      <div class="cap"><div class="who"><span class="av c5">Q</span>Quang · Đà Nẵng</div><span class="pill">Mì Quảng <small>40.000₫</small></span><p>Locals eat it for breakfast, not lunch — by 1pm the good broth is gone.</p></div>
+      <div class="dock dark"><span class="t"><svg class="i"><use href="#near"/></svg></span><span class="t"><svg class="i"><use href="#eat"/></svg></span><span class="scan"><svg class="i" style="width:30px;height:30px"><use href="#scan"/></svg></span><span class="t on"><svg class="i"><use href="#com"/></svg></span><span class="t"><svg class="i"><use href="#you"/></svg></span></div>
+    </div></div>
+    <div class="phone light"><div class="scr" style="background:#000">
+      <div class="notch"></div><div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="bg" style="bottom:392px"><img data-d="hen-tron" style="animation:none"></div>
+      <div class="sheet">
+        <div class="grab"></div><h4>Comments</h4>
+        <div class="cm"><span class="av c1">L</span><div class="bb"><b>Linh · Đà Nẵng · Sample</b>Hến trộn is spicy by default. Ask for the chilli on the side.</div></div>
+        <div class="cm"><span class="av c3">J</span><div class="bb"><b>Jonas · Germany · Sample</b>Went at 11:30 on this tip — no queue yet.</div></div>
+        <div class="cin">Write a comment…</div>
+      </div>
+      <div class="dock dark"><span class="t"><svg class="i"><use href="#near"/></svg></span><span class="t"><svg class="i"><use href="#eat"/></svg></span><span class="scan"><svg class="i" style="width:30px;height:30px"><use href="#scan"/></svg></span><span class="t on"><svg class="i"><use href="#com"/></svg></span><span class="t"><svg class="i"><use href="#you"/></svg></span></div>
+    </div></div>
+  </div>
+</section>
+<script>
+const A="../../nonla-app/assets";
+document.querySelectorAll("img[data-s]").forEach(i=>i.src=`${A}/sights/${i.dataset.s}.jpg`);
+document.querySelectorAll("img[data-d]").forEach(i=>i.src=`${A}/dishes/${i.dataset.d}.jpg`);
+</script>
+</body>
+</html>

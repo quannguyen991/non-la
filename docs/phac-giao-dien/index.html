@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nón Lá — 3 bản phác giao diện</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--A:../../nonla-app/assets}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#e9ecef;color:#10201b;padding:28px 20px 60px}
+h1{font:800 26px/1.1 "Bricolage Grotesque";margin:0 0 4px}
+.lede{font-size:15px;color:#4a5a55;margin-bottom:26px}
+.variant{margin-bottom:46px}
+.vh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.vh b{font:800 22px "Bricolage Grotesque"}
+.vh span{font-size:15px;color:#4a5a55}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+
+/* khung điện thoại 390x844 */
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;border:9px solid #0c0f0e;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);isolation:isolate;flex:none}
+.scr{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.scroll{position:absolute;inset:0;padding:54px 18px 120px;overflow:hidden}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font:700 15px Inter;z-index:5;color:var(--ink)}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:20px;z-index:6}
+img{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.loc{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 14px 8px 10px;font:600 15px Inter;box-shadow:var(--sh)}
+.loc i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--onacc);font-style:normal;font-size:14px}
+.circ{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:19px;box-shadow:var(--sh)}
+h2.t{font:800 34px/1.04 "Bricolage Grotesque";letter-spacing:-.025em;color:var(--ink)}
+p.sub{font-size:15px;line-height:1.4;color:var(--mut);margin:8px 0 14px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:14px 18px;font-size:15px;color:var(--mut);box-shadow:var(--sh);margin-bottom:12px}
+.chips{display:flex;gap:8px;margin-bottom:14px;overflow:hidden;white-space:nowrap}
+.chip{padding:10px 16px;border-radius:999px;background:var(--chip);font:600 14px Inter;color:var(--ink);flex:none}
+.chip.on{background:var(--chipOn);color:var(--chipOnT)}
+.mapc{position:relative;height:236px;border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh);margin-bottom:14px}
+.mapc img.m{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(1.04)}
+.pin{position:absolute;width:48px;height:48px;border-radius:16px;background:#fff;border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.28);overflow:hidden;transform:translate(-50%,-50%)}
+.pin img{width:100%;height:100%;object-fit:cover}
+.pin.big{width:62px;height:62px;border-radius:20px}
+.glass{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7)}
+.mapc .tag{position:absolute;left:12px;bottom:12px;right:12px;border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.tag b{font:700 16px "Bricolage Grotesque"}
+.tag small{display:block;font-size:13.5px;color:#4a5a55}
+.btn{margin-left:auto;background:var(--btn);color:var(--btnT);border-radius:999px;padding:11px 16px;font:700 14px Inter}
+.stats{display:flex;gap:10px;margin-bottom:12px}
+.st{flex:1;background:var(--card);border-radius:var(--rm);padding:14px;box-shadow:var(--sh);display:flex;gap:10px;align-items:center}
+.st .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
+.st b{font:800 24px/1 "Bricolage Grotesque";display:block}
+.st small{font-size:13.5px;color:var(--mut)}
+.tabbar{position:absolute;left:14px;right:14px;bottom:18px;height:70px;border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:4;box-shadow:0 18px 36px -10px rgba(0,0,0,.35)}
+.tb{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px Inter;padding:7px 12px;border-radius:999px}
+.tb i{font-style:normal;font-size:21px;line-height:1}
+.scanb{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin-top:-28px;box-shadow:0 10px 22px rgba(0,0,0,.3);font-size:28px;border:4px solid var(--ring)}
+.dish{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:var(--rm);padding:12px;box-shadow:var(--sh);margin-bottom:12px}
+.dish img{width:86px;height:86px;border-radius:22px;object-fit:cover;flex:none}
+.dish b{font:700 19px "Bricolage Grotesque";display:block}
+.dish .p{font:800 22px "Bricolage Grotesque";color:var(--price);margin-top:2px}
+.dish small{display:block;font-size:13.5px;color:var(--mut);line-height:1.35}
+.heart{margin-left:auto;align-self:flex-start;width:34px;height:34px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:15px;flex:none}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px}
+.sect b{font:800 20px "Bricolage Grotesque"}
+.sect a{font-size:14px;font-weight:600;color:var(--acc2)}
+.hs{display:flex;gap:12px;overflow:hidden;margin-bottom:12px}
+.sc{width:158px;height:176px;border-radius:var(--rm);overflow:hidden;position:relative;flex:none;box-shadow:var(--sh)}
+.sc img{width:100%;height:100%;object-fit:cover}
+.sc span{position:absolute;left:10px;bottom:10px;right:10px;color:#fff;font:700 15px/1.15 "Bricolage Grotesque";text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.sc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.55))}
+.sc span{z-index:2}
+
+.say{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--rm);padding:12px 14px;box-shadow:var(--sh);margin-bottom:12px}
+.say b{font:700 17px "Bricolage Grotesque";display:block}.say small{font-size:14px;color:var(--mut)}
+.tb svg,.scanb svg{display:block}
+.loc{padding:6px 14px 6px 6px}
+.tile svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+/* ===== A — Trời Sông ===== */
+.A{--bg:linear-gradient(180deg,#a9d8ff 0%,#d9eeff 34%,#f6faff 70%);--ink:#0b1f2a;--mut:#4d6573;--card:#fff;--sh:0 10px 28px -12px rgba(30,90,150,.28);--acc:#1f8a70;--onacc:#fff;--acc2:#1f77c9;--chip:rgba(255,255,255,.75);--chipOn:#0b1f2a;--chipOnT:#fff;--btn:#0b1f2a;--btnT:#fff;--price:#0f6b55;--rl:30px;--rm:26px}
+.A .tabbar{background:rgba(255,255,255,.7);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8)}
+.A .tb{color:#51697a}.A .tb.on{background:#0b1f2a;color:#fff}
+.A .scanb{background:#fff;--ring:#fff}
+/* ===== B — Kem Lá ===== */
+.B{--bg:linear-gradient(180deg,#e5efc7 0%,#f4f1e1 38%,#faf7ee 100%);--ink:#0f2f26;--mut:#5b6b60;--card:#fffdf6;--sh:0 8px 24px -12px rgba(40,60,20,.3);--acc:#c6e25a;--onacc:#0f2f26;--acc2:#2a7a3b;--chip:#efe9d4;--chipOn:#0f2f26;--chipOnT:#d7ec7a;--btn:#c6e25a;--btnT:#0f2f26;--price:#2a6b2f;--rl:32px;--rm:24px}
+.B .tabbar{background:#0f2f26}
+.B .tb{color:#9fb7a8}.B .tb.on{background:#c6e25a;color:#0f2f26}
+.B .scanb{background:#1b4a3b;--ring:#0f2f26}
+.B .st .ic{border-radius:50%}
+/* ===== C — Kẹo Phố ===== */
+.C{--bg:linear-gradient(170deg,#ffe3f1 0%,#fff0dc 35%,#e8f6ff 75%,#eaf9ee 100%);--ink:#1d1630;--mut:#665e7a;--card:#fff;--sh:0 10px 24px -12px rgba(120,60,160,.3);--acc:#ff5d8f;--onacc:#fff;--acc2:#7b4dff;--chip:#fff;--chipOn:#7b4dff;--chipOnT:#fff;--btn:#1d1630;--btnT:#fff;--price:#e0437a;--rl:34px;--rm:28px}
+.C .tabbar{background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border:2px solid #fff}
+.C .tb{color:#7d7494}.C .tb.on{background:#ffe0ec;color:#d7336f}
+.C .scanb{background:#fff;--ring:#fff}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 14px Inter;color:var(--ink);flex:1}
+.tile i{width:100%;aspect-ratio:1;border-radius:22px;display:grid;place-items:center;font-style:normal;font-size:30px;box-shadow:0 8px 16px -8px rgba(0,0,0,.35)}
+.tiles{display:flex;gap:10px;margin-bottom:14px}
+.sticker{position:absolute;font-size:30px;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.hello{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hello .hat{width:58px;height:58px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:32px;transform:rotate(-6deg);box-shadow:0 8px 16px -8px rgba(200,120,0,.6)}
+</style>
+</head>
+<body>
+<h1>Nón Lá — 3 bản phác màn hình chính</h1>
+<p class="lede">Mỗi bản gồm tab <b>Nearby</b> và tab <b>Eat</b>, khổ điện thoại 390px. Dữ liệu (34 điểm, 49 giá ngoài, Cao lầu 70.000₫…) lấy đúng từ app hiện tại.</p>
+<div id="root"></div>
+
+<script>
+const A='../../nonla-app/assets';
+let gid=0;
+const G={
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.6 1.2-1.6 1.2-3.2M12 7.5c0-1.6 1.2-1.6 1.2-3.2"/><path d="m15 8 5.5-4.5"/>',
+ppl:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/>',
+usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+bell:'<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21.5h4"/>',
+srch:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',
+menu:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+cash:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/>',
+bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+say:'<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10h8"/>',
+};
+function ico(g,c1,c2,sz,r,sw){
+ sz=sz||44;r=r||14;sw=sw||2;
+ const id='g'+(gid++);
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 44 44" style="flex:none;filter:drop-shadow(0 6px 8px ${c2}66)"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="44" height="44" rx="${r*44/sz}" fill="url(#${id})"/><path d="M0 14C0 6 6 0 14 0h16c8 0 14 6 14 14v2C32 22 12 22 0 16z" fill="#fff" opacity=".22"/><g transform="translate(10 10)" fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${G[g]}</g></svg>`;
+}
+function line(g,sz){sz=sz||24;return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G[g]}</svg>`}
+const HAT=(sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><defs><linearGradient id="hg${sz}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#f3b73a"/></linearGradient></defs><path d="M3 29 20 6l17 23c-5 3-11 4.5-17 4.5S8 32 3 29z" fill="url(#hg${sz})"/><path d="M9 25c7 2.5 15 2.5 22 0M13 18.5c4.5 1.6 9.5 1.6 14 0" stroke="#b7791f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 6v-3" stroke="#b7791f" stroke-width="2" stroke-linecap="round"/></svg>`;
+const H=(s)=>`<div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="notch"></div>${s}`;
+const PAL={A:{pin:['#4cc3a5','#1f8a70'],tag:['#6db4ff','#2f7de1']},B:{pin:['#d9ee7e','#8fb92f'],tag:['#ffd36b','#e0a21a']},C:{pin:['#ff8fb4','#ff4f86'],tag:['#a98bff','#6b4cff']}};
+function nav(v,on){
+  const T=[['map','Nearby'],['bowl','Eat'],null,['ppl','Community'],['usr','You']];
+  return `<div class="tabbar">${T.map(t=>t?`<div class="tb ${t[1]===on?'on':''}">${line(t[0])}${t[1]}</div>`:`<div class="scanb">${HAT(40)}</div>`).join('')}</div>`;
+}
+const pins=[[26,34,'icons/lantern.webp'],[58,26,'icons/bridge.webp'],[44,58,'icons/shophouse.webp'],[76,60,'icons/cao-lau.webp'],[20,70,'icons/mi-quang.webp']]
+ .map((p,i)=>`<div class="pin ${i===2?'big':''}" style="left:${p[0]}%;top:${p[1]}%"><img src="${A}/${p[2]}" alt=""></div>`).join('');
+function explore(v){
+  const P=PAL[v];
+  const stats=`<div class="stats"><div class="st">${ico('pin',P.pin[0],P.pin[1],44,14)}<div><b>34</b><small>Sights</small></div></div><div class="st">${ico('tag',P.tag[0],P.tag[1],44,14)}<div><b>49</b><small>Outside prices</small></div></div></div>`;
+  const say=`<div class="say">${ico('say','#ffb347','#ff7a3d',52,16)}<div><b>Say it in Vietnamese</b><small>Show the seller a big, clear phrase</small></div><div class="btn">Open</div></div>`;
+  const tiles=v==='C'?`<div class="tiles">
+    <div class="tile">${ico('menu','#ffd35c','#ff9f1c',70,22,2.2)}Menu</div>
+    <div class="tile">${ico('cash','#8ee6a8','#1fb86a',70,22,2.2)}Cash</div>
+    <div class="tile">${ico('bill','#a9c4ff','#4f74ff',70,22,2.2)}Bill</div>
+    <div class="tile">${ico('bowl','#ffb3cf','#ff4f86',70,22,2.2)}Dish</div></div>`:'';
+  const head=v==='C'
+   ?`<div class="hello"><div class="hat">${HAT(40)}</div><div><h2 class="t" style="font-size:30px">Hi Minh!</h2><p class="sub" style="margin:2px 0 0">Hoi An · Old Town</p></div><div class="circ" style="margin-left:auto">${line('bell',22)}</div></div>`
+   :`<div class="top"><div class="loc">${ico('pin',P.pin[0],P.pin[1],28,9,2.4)}Hoi An · Old Town</div><div class="circ">${line('bell',22)}</div></div>
+     <h2 class="t">Explore<br>by map</h2><p class="sub">Discover fair-price spots in Hoi An Old Town with live scan insights.</p>`;
+  const chips=['Hoi An','Hanoi','Ho Chi Minh City','Da Nang','Hue'].map((c,i)=>`<span class="chip ${i===0?'on':''}">${c}</span>`).join('');
+  return H(`<div class="scroll">${head}${tiles}<div class="chips">${chips}</div>
+   <div class="mapc"><img class="m" src="${A}/maps/hoian-oldtown-osm.jpg" alt="">${pins}
+     <div class="tag glass"><div><b>Hoi An Old Town</b><small>34 sights · 49 outside prices</small></div><div class="btn">Open map</div></div></div>
+   ${v==='C'?say:stats+say}</div>${nav(v,'Nearby')}`);
+}
+function eat(v){
+  const P=PAL[v];
+  const d=[['cao-lau','Cao lầu','70.000₫','≈ $2.68 per bowl','Cao lau noodles · typical 60.000₫–80.000₫'],['mi-quang','Mì Quảng','60.000₫','≈ $2.30 per bowl','Quang-style noodles · typical 50.000₫–70.000₫']];
+  const cards=d.map(x=>`<div class="dish"><img src="${A}/dishes/${x[0]}.jpg" alt=""><div><b>${x[1]}</b><div class="p">${x[2]}</div><small>${x[3]}</small><small>${x[4]}</small></div></div>`).join('');
+  const sights=[['bao-tang-hoi-an','Hoi An Museum'],['bao-tang-van-hoa-sa-huynh','Sa Huynh Culture Museum']].map(x=>`<div class="sc"><img src="${A}/sights/${x[0]}.jpg" alt=""><span>${x[1]}</span></div>`).join('');
+  return H(`<div class="scroll">
+    <div class="top"><div class="loc">${ico('pin',P.pin[0],P.pin[1],28,9,2.4)}Hoi An · Old Town</div><div class="circ">${line('bell',22)}</div></div>
+    <h2 class="t">More dishes here</h2>
+    <div class="search" style="margin-top:14px">${line('srch',20)} Search a dish or eatery</div>
+    <div class="chips">${['All','Noodles','Coffee','Street food'].map((c,i)=>`<span class="chip ${i===1?'on':''}">${c}</span>`).join('')}</div>
+    ${cards}
+    <div class="sect"><b>Around the Old Town</b><a>See all</a></div>
+    <div class="hs">${sights}</div>
+  </div>${nav(v,'Eat')}`);
+}
+const NAMES={A:['A · Trời Sông','Nền trời xanh, thẻ trắng bo lớn, nút đen viên thuốc. Gần nhất với ảnh tham chiếu.'],
+B:['B · Kem Lá','Kem + xanh lá non, thanh dưới xanh ngọc đậm. Giữ hồn nón lá.'],
+C:['C · Kẹo Phố','Nền pastel nhiều màu, ô icon rực rỡ. Gần ảnh cuối nhất.']};
+document.getElementById('root').innerHTML=['A','B','C'].map(v=>`<section class="variant"><div class="vh"><b>${NAMES[v][0]}</b><span>${NAMES[v][1]}</span></div>
+<div class="row"><div class="phone ${v}"><div class="scr">${explore(v)}</div></div><div class="phone ${v}"><div class="scr">${eat(v)}</div></div></div></section>`).join('');
+</script>
+</body>
+</html>
