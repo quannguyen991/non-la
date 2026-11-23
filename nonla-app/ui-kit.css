@@ -794,3 +794,14 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   /* ảnh đầu thẻ chi tiết: thấp hơn để thấy giá mà không phải cuộn */
   .sheet .inner > .ph:first-child,.sheet .dd > .ph:first-child{aspect-ratio:2.4/1!important;max-height:240px}
 }
+
+/* Máy tính bảng (768–1099px): phủ kín cả màn hình, không chừa viền hai bên */
+@media (min-width:768px) and (max-width:1099px){
+  :root{--col:100%}
+  #app{box-shadow:none;max-width:none}
+  body{background:#9CC8F5}
+  .view{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}
+  .pad{padding-left:28px;padding-right:28px}
+  .dish-list{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:768px){ .sheet:not(.open){transform:translateY(calc(100% + 48px))} }
