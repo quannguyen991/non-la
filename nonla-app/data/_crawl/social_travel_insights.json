@@ -1,0 +1,660 @@
+{
+  "updated_at": "2026-11-21T02:00:39.878475",
+  "total_categories": 7,
+  "total_curated_insights": 20,
+  "taxonomy": {
+    "PAYMENT": {
+      "title": "Thanh toán & Tiền tệ",
+      "description": "Rào cản thanh toán không tiền mặt cho khách ngoại, sự cố VietQR, từ chối thẻ quốc tế, tỷ giá ATM và tiền rách.",
+      "keywords": [
+        "vietqr",
+        "momo",
+        "thẻ tín dụng",
+        "credit card",
+        "pos offline",
+        "cash",
+        "tiền mặt",
+        "tiền rách",
+        "đổi tiền",
+        "atm fee",
+        "phí rút tiền",
+        "revolut",
+        "wise"
+      ],
+      "advice_vi": "Luôn chuẩn bị sẵn tiền mặt mệnh giá 20k, 50k, 100k, 200k khi đến các điểm du lịch vùng cao, chợ quê, quán vỉa hè. Rút tiền tại các ATM miễn phí ngoại tệ như VPBank, TPBank.",
+      "advice_en": "Always keep 20k, 50k, 100k, 200k VND cash handy for street stalls and rural areas. Many local QR codes only support domestic interbank transfers."
+    },
+    "TRANSPORT": {
+      "title": "Giao thông & Di chuyển",
+      "description": "Taxi dù sân bay, đồng hồ gian lận (meter tampering), tài xế công nghệ giả danh, xe khách nhồi nhét, thuê xe máy và bằng lái IDP 1968.",
+      "keywords": [
+        "taxi meter tampering",
+        "taxi dù",
+        "đồng hồ gian lận",
+        "xe dù",
+        "xe khách",
+        "xe giường nằm",
+        "nhồi nhét",
+        "bằng lái quốc tế",
+        "idp 1968",
+        "thuê xe máy",
+        "công an giao thông"
+      ],
+      "advice_vi": "Chỉ đón taxi trong bãi xe có điều phối viên hãng uy tín (Mai Linh, Vinasun) hoặc đặt qua app (Grab, Xanh SM, Be). Thuê xe máy cần chụp ảnh/video toàn bộ xe trước khi nhận.",
+      "advice_en": "Only use ride-hailing apps (Grab, Xanh SM) or official airport taxi ranks. Video-record any rental motorcycle condition and verify you hold a 1968 Convention IDP."
+    },
+    "OVERCHARGING": {
+      "title": "Chặt chém & Bẫy giá đường phố",
+      "description": "Menu không niêm yết giá, phụ thu bất ngờ, xích lô/thuyền hoa đổi giá, bẫy đánh giày, ép mua hoa/ngô cho chim, cân hải sản gian lận.",
+      "keywords": [
+        "chặt chém",
+        "nói thách",
+        "overcharged",
+        "rip off",
+        "bẫy giá",
+        "chèo kéo",
+        "đánh giày ép giá",
+        "gánh hoa chụp ảnh",
+        "khăn lạnh",
+        "phụ thu",
+        "cân điêu"
+      ],
+      "advice_vi": "Hỏi rõ đơn giá và tổng số tiền trước khi nhận bất kỳ dịch vụ hay món ăn nào. Từ chối dứt khoát những người tự ý chạm vào giày hoặc đưa đồ vào tay.",
+      "advice_en": "Explicitly confirm prices before accepting any food, fruit basket photo, cyclo tour, or shoe service. Say a firm 'No, thank you' and walk away if approached aggressively."
+    },
+    "ACCOMMODATION": {
+      "title": "Cảnh báo Đặt phòng & Tour giả mạo",
+      "description": "Fanpage resort/villa giả mạo yêu cầu cọc, voucher du thuyền Hạ Long dởm, huỷ phòng homestay phút chót mùa cao điểm.",
+      "keywords": [
+        "lừa cọc",
+        "voucher giá rẻ",
+        "fanpage giả mạo",
+        "combo du lịch",
+        "bùng phòng",
+        "homestay hủy phòng",
+        "bẫy voucher du thuyền hạ long"
+      ],
+      "advice_vi": "Chỉ thanh toán qua tài khoản ngân hàng của doanh nghiệp có mã số thuế hoặc qua các nền tảng OTA uy tín (Agoda, Booking). Không giao dịch qua Facebook cá nhân.",
+      "advice_en": "Never wire money to personal bank accounts on Facebook or Telegram. Book accommodations through verified OTAs or official hotel websites with verified business licenses."
+    },
+    "VISA_LEGAL": {
+      "title": "E-visa & Quy định Xuất nhập cảnh",
+      "description": "Trục trặc thứ tự họ tên theo chuẩn ICAO, web e-visa giả mạo, nhầm lẫn cửa khẩu đường bộ, lưu trú quá hạn.",
+      "keywords": [
+        "e-visa",
+        "vietnam evisa",
+        "họ tên visa",
+        "icao mrz",
+        "cửa khẩu",
+        "quá hạn visa",
+        "trang web e-visa giả mạo",
+        "immigration"
+      ],
+      "advice_vi": "Truy cập đúng cổng dịch vụ công xuất nhập cảnh chính thức (evisa.xuatnhapcanh.gov.vn hoặc dichvucong.bocongan.gov.vn). Điền chuẩn xác dòng ICAO dưới hộ chiếu.",
+      "advice_en": "Only use the official portal (https://evisa.xuatnhapcanh.gov.vn). Ensure your Given Names and Surname strictly match the machine-readable lines (MRZ) on your passport."
+    },
+    "HEALTH_HYGIENE": {
+      "title": "Vệ sinh Thực phẩm & An toàn Y tế",
+      "description": "Rối loạn tiêu hoá do đồ uống đá cây, nước máy, say sóng cano biển đảo, sốt xuất huyết, rận cát bãi biển hoang sơ.",
+      "keywords": [
+        "đau bụng",
+        "ngộ độc thực phẩm",
+        "food poisoning",
+        "nước đá",
+        "đá viên bẩn",
+        "say sóng",
+        "say xe",
+        "sốt xuất huyết",
+        "rận cát",
+        "bọ biển"
+      ],
+      "advice_vi": "Uống nước đóng chai niêm phong. Chọn đá viên dạng ống (đá máy làm) thay vì đá cây bào vụn. Mang theo thuốc men tiêu hóa, men vi sinh, xịt chống muỗi.",
+      "advice_en": "Drink only bottled water and look for hollow-cylinder machine ice rather than chipped block ice. Pack oral rehydration salts, loperamide, and DEET mosquito repellent."
+    },
+    "WEATHER_DISASTERS": {
+      "title": "Thời tiết, Sạt lở & An toàn Tự nhiên",
+      "description": "Lũ quét, sạt lở đèo mùa mưa Tây Bắc, bão lũ miền Trung (tháng 9-11), cấm biển tàu thuyền vịnh Hạ Long/Cát Bà, sương mù dày đèo núi.",
+      "keywords": [
+        "mưa lũ",
+        "sạt lở",
+        "cấm biển",
+        "hủy tour đảo",
+        "mã pí lèng sạt lở",
+        "lũ quét",
+        "bão miền trung",
+        "sương mù dày đặc",
+        "ô nhiễm aqi"
+      ],
+      "advice_vi": "Kiểm tra dự báo thời tiết trước chuyến đi biển đảo hoặc phượt đèo cao. Tuân thủ lệnh cấm đường, cấm biển của chính quyền địa phương.",
+      "advice_en": "Monitor regional seasonal weather: typhoons hit Central Vietnam in Autumn; heavy rains cause mountain pass landslides in Northern Vietnam during July-September."
+    }
+  },
+  "curated_issues": [
+    {
+      "id": "HN-SHOE-SHINE",
+      "platform": "Reddit r/vietnam",
+      "topic": "The aggressive street shoe-shine extortion around Hoan Kiem Lake",
+      "category": "OVERCHARGING",
+      "location": "Hà Nội - Khu vực quanh Hồ Hoàn Kiếm, phố Hàng Dầu, Lò Sũ",
+      "severity": "HIGH",
+      "tourist_profile": "Foreign Solo / Couple tourists",
+      "incident_summary": "Người đánh giày giả vờ chỉ vào giày của du khách nói giày bị rách hoặc bẩn, rồi bất ngờ quệt xi, dán keo hoặc giật phăng chiếc dép/giày ra khỏi chân. Sau đó đòi 300.000đ - 500.000đ cho vài giọt keo 502.",
+      "red_flags": [
+        "Người đi bộ mang theo hộp gỗ tiếp cận và đột ngột cúi xuống chạm vào chân",
+        "Nói tiếng Anh bồi 'Broken shoe! Very dangerous!' để làm khách giật mình dừng lại",
+        "Tự ý đổ keo hoặc cởi giày khi chưa có sự đồng ý"
+      ],
+      "actionable_solution_vi": "Không dừng bước, bước tiếp và nói dứt khoát 'Không, cảm ơn!'. Nếu bị giữ đồ, hô to tìm lực lượng Công an phường Hàng Bạc / Tràng Tiền hoặc bảo vệ Bờ Hồ.",
+      "actionable_solution_en": "Never stop or let them touch your footwear. Keep walking and firmly state 'No!'. If cornered, loudly call for help or point towards local Hoan Kiem police officers.",
+      "emergency_contact": "Công an Quận Hoàn Kiếm: 024 3828 0113 | Đường dây nóng Du lịch Hà Nội: 1800 556 896",
+      "topic_vi": "Chèo kéo đánh giày ép giá quanh Hồ Hoàn Kiếm",
+      "topic_en": "Aggressive shoe-shine overcharging around Hoan Kiem Lake",
+      "incident_summary_en": "Shoe shiners approach tourists, claim their footwear is damaged or dirty, suddenly apply polish or glue without permission, and demand 300,000VND - 500,000VND.",
+      "red_flags_en": [
+        "Carriers with wooden boxes suddenly squatting down to touch your feet",
+        "Shouting \"Broken shoe! Very dangerous!\" to startle walking pedestrians",
+        "Applying glue or detaching footwear without explicit verbal agreement"
+      ]
+    },
+    {
+      "id": "HN-TRAIN-STREET",
+      "platform": "Threads & TikTok",
+      "topic": "Cò mồi chốt chặn Phố Đường Tàu Hà Nội hét giá dẫn đường",
+      "category": "OVERCHARGING",
+      "location": "Hà Nội - Phố Phùng Hưng, Trần Phú (Phố Đường Tàu)",
+      "severity": "MEDIUM",
+      "tourist_profile": "Khách trong nước và quốc tế",
+      "incident_summary": "Khu vực đường tàu có rào chắn an toàn, nhưng xuất hiện các cò mồi chặn khách tại đầu ngõ bảo 'khu này cấm vào, muốn vào chụp ảnh phải trả 100k - 200k/người' hoặc ép gọi nước uống giá cắt cổ.",
+      "red_flags": [
+        "Người đứng ngoài đầu rào chắn vẫy khách mời 'Private access Train Street'",
+        "Bắt trả tiền mặt trước mới cho bước qua rào chắn vào quán"
+      ],
+      "actionable_solution_vi": "Du khách có thể liên hệ trực tiếp các quán cafe uy tín bên trong để nhân viên đón đúng quy định an toàn, hoặc tham quan trải nghiệm tàu chạy tại Ga Hà Nội/Long Biên.",
+      "actionable_solution_en": "Train street has strict railway safety rules. Do not pay street touts standing at barriers. Only enter if escorted responsibly by a registered cafe host with designated safe seating.",
+      "emergency_contact": "Đường dây nóng Sở Du lịch Hà Nội: 1800 556 896",
+      "topic_vi": "Cò mồi chốt chặn Phố Đường Tàu Hà Nội hét giá dẫn đường",
+      "topic_en": "Unofficial gatekeepers overcharging at Hanoi Train Street",
+      "incident_summary_en": "Safety barriers restrict railway access, but unauthorized touts intercept tourists, claiming entry requires paying 100k - 200kVND or ordering overpriced drinks.",
+      "red_flags_en": [
+        "Touts blocking alley entrances demanding money to let you through",
+        "Demanding you pay an admission fee to access a public railway alley",
+        "Cafes requiring upfront payment with inflated drink prices before sitting"
+      ]
+    },
+    {
+      "id": "AIRPORT-TAXI-METER",
+      "platform": "Reddit r/solotravel",
+      "topic": "Airport Fake Taxis and Rapidly Ticking Rigged Meters (Noi Bai & Tan Son Nhat)",
+      "category": "TRANSPORT",
+      "location": "Sân bay Nội Bài (Hà Nội) & Sân bay Tân Sơn Nhất (TP.HCM)",
+      "severity": "CRITICAL",
+      "tourist_profile": "International arrivals",
+      "incident_summary": "Tài xế mặc đồng phục giả mạo hoặc xe dù mạo nhận Grab/Mai Linh tiếp cận sảnh đến. Trên xe lắp công tắc kích xung nhịp làm đồng hồ cước nhảy vọt gấp 4-8 lần giá thật, hoặc lừa đổi tiền (tráo tờ 500k thành 20k).",
+      "red_flags": [
+        "Người tiếp cận ngay sảnh đến hỏi 'Grab car?' hoặc vẫy tay mời lên xe không qua app",
+        "Đồng hồ cước nhảy số liên tục mỗi 2-3 giây",
+        "Tài xế đòi xem ví hoặc trực tiếp rút tiền từ tay khách khi trả cước"
+      ],
+      "actionable_solution_vi": "Chỉ đặt xe qua ứng dụng Grab, Xanh SM, Be và đối chiếu đúng biển số xe hiển thị trên app. Nếu đi taxi truyền thống, chỉ lên xe tại làn điều phối của Mai Linh hoặc Vinasun.",
+      "actionable_solution_en": "Ignore all men in the arrival hall shouting 'Grab! Taxi!'. Book only inside your verified ride-hailing app, cross-check the license plate, and NEVER let the driver handle your wallet.",
+      "emergency_contact": "Đồn Công an Sân bay Tân Sơn Nhất: 028 3844 2200 | Công an Sân bay Nội Bài: 024 3886 5333",
+      "topic_vi": "Taxi dù và đồng hồ cước gian lận tại sân bay Nội Bài & Tân Sơn Nhất",
+      "topic_en": "Airport unlicensed taxis and rigged fast meters (Noi Bai & Tan Son Nhat)",
+      "incident_summary_en": "Drivers impersonating ride-hailing services or licensed taxis use concealed switches to make meters tick rapidly every 2-3 seconds, charging 5-10 times the normal fare.",
+      "red_flags_en": [
+        "Individuals inside arrivals halls offering rides without going through official apps",
+        "Meters increasing continuously every 2-3 seconds",
+        "Driver attempting to grab your wallet or cash notes directly during payment"
+      ]
+    },
+    {
+      "id": "HG-MOTORBIKE-IDP",
+      "platform": "TikTok (#dulichhagiang) & Reddit",
+      "topic": "Tai nạn đèo dốc & Xử phạt thiếu Bằng lái Quốc tế 1968 tại Hà Giang Loop",
+      "category": "TRANSPORT",
+      "location": "Hà Giang - Tuyến Quản Bạ, Yên Minh, Đồng Văn, Đèo Mã Pí Lèng",
+      "severity": "CRITICAL",
+      "tourist_profile": "Foreign backpackers & Khách trẻ tự phượt",
+      "incident_summary": "Nhiều du khách nước ngoài thuê xe tay ga yếu để leo dốc cua tay áo, dẫn tới mất phanh lao xuống vực. Ngoài ra, CSGT kiểm tra xử phạt nặng và giữ xe nếu chỉ có bằng lái xe nội địa nước ngoài mà không có IDP Công ước 1968.",
+      "red_flags": [
+        "Cửa hàng cho thuê xe không hỏi bằng lái hoặc khẳng định 'đi thoải mái không ai phạt'",
+        "Xe cho thuê lốp mòn, phanh trước sau không ăn, không có đèn chiếu sương mù"
+      ],
+      "actionable_solution_vi": "Kiểm tra kỹ hệ thống phanh, lốp, còi đèn trước khi nhận xe. Nếu chưa có kinh nghiệm đổ đèo dốc sỏi đá, nên chọn tour Easy Rider có tài xế bản địa chở.",
+      "actionable_solution_en": "Vietnam only recognizes the 1968 Convention International Driving Permit (not the 1949 Geneva format or standard foreign licenses). For safety, book an experienced local 'Easy Rider' driver.",
+      "emergency_contact": "Cảnh sát Giao thông Công an Hà Giang: 0219 386 6483 | Cứu hộ Hà Giang: 0988 888 243",
+      "topic_vi": "Tai nạn đèo dốc & Quy định Bằng lái Quốc tế 1968 tại Hà Giang Loop",
+      "topic_en": "Steep pass hazards & 1968 IDP motorcycle regulations on Ha Giang Loop",
+      "incident_summary_en": "Foreign travellers rent underpowered automatic scooters without valid 1968 International Driving Permits, risking steep cliff crashes and heavy fines.",
+      "red_flags_en": [
+        "Rental shops renting manual bikes to novices without orientation",
+        "Holding a 1949 Geneva IDP (not recognized in Vietnam, which requires the 1968 Vienna Convention)",
+        "Riding without a DOT/ECE certified helmet"
+      ]
+    },
+    {
+      "id": "VISA-NAME-ORDER",
+      "platform": "Reddit r/vietnam",
+      "topic": "Airline check-in denials caused by Surname vs Given Name swap on Vietnam E-visa",
+      "category": "VISA_LEGAL",
+      "location": "Toàn quốc - Các cửa khẩu sân bay quốc tế & hãng bay quốc tế",
+      "severity": "CRITICAL",
+      "tourist_profile": "Khách nước ngoài xin thị thực điện tử",
+      "incident_summary": "Du khách điền đảo lộn thứ tự Họ và Tên đệm/Tên chính so với dải mã số máy đọc (ICAO MRZ) ở trang 2 hộ chiếu. Đến sân bay nước sở tại, hãng hàng không từ chối xuất vé lên tàu bay vì thông tin sai lệch.",
+      "red_flags": [
+        "Tự điền form mà không đối chiếu với 2 dòng ký tự << dưới đáy ảnh hộ chiếu",
+        "Sử dụng các trang web dịch vụ trung gian giả mạo lấy phí 80-100 USD (giá gốc nhà nước là 25 USD)"
+      ],
+      "actionable_solution_vi": "Đối chiếu chính xác dòng MRZ (P<VNM...): Dãy chữ trước dấu << là Surname, dãy chữ sau là Given Name. Kiểm tra số hộ chiếu cả phần chữ cái.",
+      "actionable_solution_en": "Look at the 2 machine-readable lines at the bottom of your passport photo page. Enter EXACTLY what appears before << as Surname, and what follows as Given Names. Use ONLY the official government site.",
+      "emergency_contact": "Cục Quản lý Xuất nhập cảnh Bộ Công an: 024 3825 7941",
+      "topic_vi": "Lỗi đảo thứ tự Họ và Tên khi nhập cảnh bằng E-visa Việt Nam",
+      "topic_en": "Surname vs Given Name ordering discrepancies on Vietnam E-visa",
+      "incident_summary_en": "Travellers swap their Surname and Given Names compared to the machine-readable passport line (ICAO MRZ), resulting in denied airport boarding.",
+      "red_flags_en": [
+        "Full Name field on the e-visa certificate not matching the bottom MRZ passport line",
+        "Missing middle names or misspelled characters",
+        "Applying through unofficial third-party lookalike visa agencies"
+      ]
+    },
+    {
+      "id": "COASTAL-SEAFOOD-SCALE",
+      "platform": "Facebook Group 'Review Du Lịch'",
+      "topic": "Chiêu trò cân điêu và tráo đổi hải sản tươi sống tại quán ven biển",
+      "category": "OVERCHARGING",
+      "location": "Nha Trang, Sầm Sơn, Vũng Tàu, Hạ Long, Đà Nẵng (khu vực bến cảng, đường bao biển Mỹ Khê)",
+      "severity": "HIGH",
+      "tourist_profile": "Gia đình, đoàn khách du lịch",
+      "incident_summary": "Khách chọn tôm cua đang bơi trong bể với giá niêm yết theo kg, nhưng lúc cân bị tính thêm đĩa/rổ nặng nước hoặc tài xế taxi dắt vào quán có chia hoa hồng 20-30%. Sau khi chế biến, một số nơi tráo sang hàng ươn hoặc tính thêm tiền chế biến bất thường.",
+      "red_flags": [
+        "Tài xế taxi nằng nặc khuyên bỏ quán khách chọn để đến 'quán người quen ngon bổ rẻ'",
+        "Rổ cân bằng nhựa dày đáy ngập nước nặng cả 0.5kg",
+        "Không cho khách bấm càng cua hoặc theo dõi lúc mang vào bếp"
+      ],
+      "actionable_solution_vi": "Tự chọn quán có niêm yết giá bảng hiệu điện tử rõ ràng. Đề nghị dốc ráo nước khỏi rổ trước khi cân, hoặc thử cân trước bằng một chai nước suối 500ml để kiểm tra độ chuẩn.",
+      "actionable_solution_en": "Decline taxi drivers insisting on bringing you to 'special local seafood joints'. Inspect that weighing baskets have no retained water, and verify cooking fees are included in the price.",
+      "emergency_contact": "Đường dây nóng Quản lý Thị trường Khánh Hòa: 0914 040 011 | Vũng Tàu: 0888 800 247",
+      "topic_vi": "Chiêu trò cân gian và tráo đổi hải sản tại quán ven biển",
+      "topic_en": "Rigged scales and live seafood substitution at coastal eateries",
+      "incident_summary_en": "Diners pick live seafood weighed on manipulated scales (thick wet plastic bags adding 300g-500g), or staff substitute fresh catch with frozen items in the kitchen.",
+      "red_flags_en": [
+        "Seafood weighed in thick, water-filled plastic baskets without draining",
+        "Scale needle not starting at absolute zero",
+        "Refusing to let customers observe the seafood being placed on the grill"
+      ]
+    },
+    {
+      "id": "PAYMENT-QR-DOMESTIC",
+      "platform": "Reddit r/solotravel & Threads",
+      "topic": "International tourists stranded with Apple Pay / Foreign Cards at QR-only street stalls",
+      "category": "PAYMENT",
+      "location": "Toàn quốc (Hà Nội, Hội An, Đà Lạt, Sa Pa, TP.HCM)",
+      "severity": "HIGH",
+      "tourist_profile": "Solo travelers, Western tourists used to cashless Europe/US",
+      "incident_summary": "Du khách nước ngoài thấy biển VietQR khắp nơi nhưng không thể quét bằng Revolut, Wise, Apple Pay do hệ thống NAPAS chỉ nhận chuyển khoản từ ngân hàng nội địa Việt Nam. Nhiều khách ăn xong không có tiền mặt và thẻ quốc tế bị từ chối.",
+      "red_flags": [
+        "Quán ăn vỉa hè không có máy POS quẹt thẻ vật lý",
+        "Chỉ có tờ giấy in mã QR cá nhân của chủ quán"
+      ],
+      "actionable_solution_vi": "Chủ động đổi sẵn tiền mặt mệnh giá nhỏ (50k, 100k, 200k). Khách nước ngoài có thể dùng thẻ Visa/Mastercard rút tiền tại ATM các ngân hàng như VPBank, MBBank, TPBank.",
+      "actionable_solution_en": "VietQR on display boards is a domestic bank transfer system, NOT international QR. Always withdraw and carry physical cash (VND) for street meals, street coffee, and markets.",
+      "emergency_contact": "Hỗ trợ Ngân hàng Nhà nước Việt Nam: 1900 545 413",
+      "topic_vi": "Rào cản thanh toán thẻ quốc tế tại các quầy chỉ nhận VietQR nội địa",
+      "topic_en": "International cards unusable at domestic QR-only street stalls",
+      "incident_summary_en": "Foreign tourists expecting Apple Pay or foreign cards find street vendors only accept domestic bank VietQR transfers, leaving them unable to pay.",
+      "red_flags_en": [
+        "Vendor displaying a VietQR paper stand with bank account number (only works for Vietnamese bank apps)",
+        "No POS card terminal available",
+        "Stalls lacking cash change for large 500,000 VND banknotes"
+      ]
+    },
+    {
+      "id": "DL-PHOTO-SURCHARGE",
+      "platform": "Facebook 'Review Đà Lạt' & Threads",
+      "topic": "Bẫy phụ thu chụp ảnh máy cơ và ép mua nước giá trên trời tại Đà Lạt",
+      "category": "OVERCHARGING",
+      "location": "Đà Lạt - Tuyến đường đèo Tà Nung, Cầu Đất, Trại Mát",
+      "severity": "MEDIUM",
+      "tourist_profile": "Khách trẻ, giới sáng tạo nội dung",
+      "incident_summary": "Biển quảng cáo ngoài cổng ghi 'Vào cổng miễn phí', nhưng khi khách vào bên trong hoặc rút máy ảnh cơ ra chụp thì nhân viên ập đến thu 100k-150k/người hoặc ép mỗi người phải mua ly nước ngọt 90k.",
+      "red_flags": [
+        "Biển quảng cáo 'Miễn phí vé vào' nhưng không ghi rõ quy định đồ uống",
+        "Bảng giá nước hoặc phụ thu máy ảnh giấu kín phía sau quầy"
+      ],
+      "actionable_solution_vi": "Hỏi rõ nhân viên soát vé tại cửa: 'Có bắt buộc mua nước không? Chụp ảnh máy cơ có tính thêm phí không?'. Nếu mập mờ, hãy quay xe tìm quán cà phê đồi thông khác.",
+      "actionable_solution_en": "Confirm ticket or drink requirements at the entrance before walking inside. Ask specifically if DSLR camera photography incurs an extra surcharge.",
+      "emergency_contact": "Đường dây nóng Du lịch Lâm Đồng: 0912 911 418",
+      "topic_vi": "Bẫy phụ thu chụp ảnh máy cơ và đồ uống giá cao tại Đà Lạt",
+      "topic_en": "Unexpected camera surcharges and mandatory beverage costs in Da Lat",
+      "incident_summary_en": "Photo spots advertised as free admission demand 200k - 500kVND if customers hold DSLR/mirrorless cameras, or mandate high-priced drinks.",
+      "red_flags_en": [
+        "Free entrance signs placed outside but fine-print camera surcharges hidden inside",
+        "Staff inspecting bags for professional cameras at the counter",
+        "Menu without prices handed out only after you sit down"
+      ]
+    },
+    {
+      "id": "HALONG-CRUISE-FAKEOFFER",
+      "platform": "TikTok & Facebook Travel Advisory",
+      "topic": "Bẫy voucher du thuyền Hạ Long / Lan Hạ 5 sao giá sốc trên mạng",
+      "category": "ACCOMMODATION",
+      "location": "Quảng Ninh (Vịnh Hạ Long) & Hải Phòng (Đảo Cát Bà)",
+      "severity": "CRITICAL",
+      "tourist_profile": "Gia đình, cặp đôi nghỉ dưỡng",
+      "incident_summary": "Đối tượng mạo danh lập fanpage nhái tên các du thuyền nổi tiếng (Ambassador, Paradise, Scarlet Pearl...), chạy quảng cáo combo '2 ngày 1 đêm chỉ 990k/người bao trọn gói'. Sau khi khách chuyển cọc 50%, trang lập tức chặn số và biến mất.",
+      "red_flags": [
+        "Fanpage mới lập dưới 6 tháng nhưng có lượt like ảo, bình luận bị ẩn",
+        "Mức giá rẻ bất thường (giá thực tế du thuyền 5 sao từ 2.800.000đ - 4.500.000đ/người)",
+        "Tài khoản thụ hưởng là tài khoản ngân hàng cá nhân, từ chối gọi video xem tàu thật"
+      ],
+      "actionable_solution_vi": "Tra cứu thông tin du thuyền trên website chính hãng hoặc các đại lý lữ hành được Bộ Văn hóa Thể thao & Du lịch cấp phép. Không chuyển cọc vào số tài khoản cá nhân.",
+      "actionable_solution_en": "Legitimate 5-star overnight cruises cost $120-$200+ USD per person. Never deposit money to personal bank accounts on Facebook. Book directly with licensed operators or reputable travel portals.",
+      "emergency_contact": "Sở Du lịch Quảng Ninh: 0203 384 6814 | Cảng tàu Quốc tế Tuần Châu: 0203 384 2888",
+      "topic_vi": "Bẫy voucher du thuyền Hạ Long / Lan Hạ giá rẻ bất thường trên mạng",
+      "topic_en": "Unverified cheap Ha Long / Lan Ha cruise vouchers on social media",
+      "incident_summary_en": "Fraudulent social media pages duplicate branding of prestigious cruise lines offering 50% discounts, requiring deposit transfers then vanishing.",
+      "red_flags_en": [
+        "Page created recently with sudden influx of cloned reviews and stock photos",
+        "Demanding deposit into an individual personal bank account instead of a corporate account",
+        "Price 50-70% cheaper than official published rates on major booking platforms"
+      ]
+    },
+    {
+      "id": "CYCLO-BOAT-SWITCH",
+      "platform": "Reddit r/vietnam & Threads",
+      "topic": "Xích lô phố cổ & Thuyền thả hoa đăng đổi giá phút chót",
+      "category": "OVERCHARGING",
+      "location": "Hà Nội (Bờ Hồ), Huế (Bến Tòa Khâm), Hội An (Sông Hoài)",
+      "severity": "HIGH",
+      "tourist_profile": "Du khách nước ngoài và khách tỉnh xa",
+      "incident_summary": "Tài xế xích lô hoặc chủ thuyền giơ ngón tay nói '50' (ý khách hiểu là 50.000đ cho cả chuyến), nhưng khi kết thúc hành trình, họ khăng khăng là '50 đô la' hoặc '500.000đ mỗi người', thậm chí đe dọa không cho khách rời đi.",
+      "red_flags": [
+        "Chỉ thỏa thuận miệng, cố tình dùng từ ngữ tiếng Anh mập mờ 'Fifty'",
+        "Không có vé niêm yết từ ban quản lý di tích"
+      ],
+      "actionable_solution_vi": "Ghi rõ con số ra giấy hoặc màn hình điện thoại (VD: '50.000 VND / 2 người / 30 phút') và yêu cầu tài xế gật đầu xác nhận trước khi bước lên xe/thuyền.",
+      "actionable_solution_en": "Type out the exact number on your phone screen (e.g. '50,000 VND total for 2 people') and get a clear visual confirmation before boarding any cyclo or wooden boat.",
+      "emergency_contact": "Trung tâm Hỗ trợ Du khách Hội An: 0235 366 6333 | Du lịch Huế: 0234 382 8282",
+      "topic_vi": "Xích lô phố cổ & Thuyền thả hoa đăng đổi giá phút chót",
+      "topic_en": "Cyclo tours & lantern boat last-minute price switches",
+      "incident_summary_en": "Drivers or boat operators quote 50 implying 50,000 VND total, then demand 500,000 VND or 50 USD per person upon disembarking.",
+      "red_flags_en": [
+        "Quoting ambiguous numbers using fingers without clarifying VND or USD",
+        "Refusing to write down the final price on paper or phone screen before starting",
+        "Demanding additional river guide or tip surcharges before allowing passengers ashore"
+      ]
+    },
+    {
+      "id": "HEALTH-ICE-FOOD",
+      "platform": "Reddit r/solotravel",
+      "topic": "Street food hygiene: Avoiding 'Hanoi Belly' and identifying safe ice cubes",
+      "category": "HEALTH_HYGIENE",
+      "location": "Toàn quốc",
+      "severity": "MEDIUM",
+      "tourist_profile": "Khách Tây lần đầu đến Đông Nam Á",
+      "incident_summary": "Nhiều du khách bị đau bụng, tiêu chảy cấp sau khi uống cà phê hay nước mía vỉa hè do dùng 'đá cây' bào thủ công được kéo lê trên sàn bẩn, thay vì 'đá viên bi/ống' sản xuất từ máy lọc tinh khiết.",
+      "red_flags": [
+        "Đá vụn có hình dạng góc cạnh không đều, cưa ra từ các cây đá lớn chở trên xe máy trần",
+        "Quán vắng tanh, đồ ăn để ngoài trời không che đậy nhiều ruồi nhặng"
+      ],
+      "actionable_solution_vi": "Chọn uống tại các quán đông khách địa phương. Chú ý đá uống phải là đá viên dạng ống rỗng ruột (đá máy làm). Luôn mang theo men vi sinh và oresol.",
+      "actionable_solution_en": "Choose hollow tube ice (made by automated purifiers) and avoid crushed ice chipped off large blocks dragged on sidewalks. Stick to busy street stalls with high turnover.",
+      "emergency_contact": "Cấp cứu Y tế Toàn quốc: 115",
+      "topic_vi": "Vệ sinh thực phẩm đường phố: Nước đá bẩn và rối loạn tiêu hoá",
+      "topic_en": "Street food hygiene: Avoiding contaminated ice and food poisoning",
+      "incident_summary_en": "Travellers drink beverages with chipped block ice dragged across dirty floors or eat raw herbs washed with tap water, causing gastrointestinal distress.",
+      "red_flags_en": [
+        "Crushed or chipped block ice from burlap sacks instead of machine hollow-tube ice",
+        "Cooked meats and seafood displayed uncovered in open heat exposed to flies",
+        "Vendor handling money and food simultaneously without washing hands"
+      ]
+    },
+    {
+      "id": "WEATHER-LANDSLIDE-PASSES",
+      "platform": "TikTok & Facebook Phượt",
+      "topic": "Sạt lở đất đá mùa mưa bão tại các cung đèo Tây Bắc & Miền Trung",
+      "category": "WEATHER_DISASTERS",
+      "location": "Đèo Ô Quy Hồ, Mã Pí Lèng, Quốc lộ 4D, Đèo Hải Vân, Phong Nha",
+      "severity": "HIGH",
+      "tourist_profile": "Dân phượt, khách đi tour khám phá mạo hiểm",
+      "incident_summary": "Vào tháng 7-9 ở miền núi phía Bắc và tháng 10-12 ở miền Trung, mưa kéo dài làm đất đá taluy dương ngậm nước và sạt trượt bất ngờ xuống mặt đường, gây tắc đèo nhiều ngày và cực kỳ nguy hiểm cho người đi xe máy.",
+      "red_flags": [
+        "Mưa to liên tục trên 3 ngày",
+        "Nước suối ven đèo đổi màu đục ngầu phù sa đỏ, có tiếng đất đá lạo xạo trên vách núi"
+      ],
+      "actionable_solution_vi": "Tuyệt đối không chạy xe máy qua đèo khi trời tối hoặc đang mưa bão lớn. Cập nhật tin tức từ Ban Chỉ huy Phòng chống thiên tai tỉnh trước khi xuất phát.",
+      "actionable_solution_en": "Avoid driving mountain passes during heavy sustained rain. Mountain roads are susceptible to rockfalls and mudslides during typhoon season. Always check weather warnings with your homestay host.",
+      "emergency_contact": "Cứu nạn Quốc gia: 112 | Cứu hộ Giao thông Tây Bắc: 0912 345 678",
+      "topic_vi": "Sạt lở đất đá mùa mưa bão tại các cung đèo Tây Bắc & Miền Trung",
+      "topic_en": "Mountain pass landslides and flooding during stormy seasons",
+      "incident_summary_en": "Heavy rains trigger flash floods and rocks falling onto mountain passes in Northern Vietnam (July-Sept) and typhoons in Central Vietnam (Oct-Dec).",
+      "red_flags_en": [
+        "Continuous heavy rainfall persisting over 24-48 hours",
+        "Muddy runoff streams cutting across roadways",
+        "Local police advisories warning of falling stones on steep mountain passes"
+      ]
+    },
+    {
+      "id": "STREET-FRUIT-BASKET",
+      "platform": "Threads & TikTok",
+      "topic": "Gánh hàng rong dúi đòn gánh hoa quả chụp ảnh rồi ép mua tiền triệu",
+      "category": "OVERCHARGING",
+      "location": "Hà Nội (Hồ Gươm, Nhà hát Lớn) & TP.HCM (Nhà thờ Đức Bà)",
+      "severity": "HIGH",
+      "tourist_profile": "Du khách nước ngoài",
+      "incident_summary": "Người bán hàng rong tươi cười đặt đòn gánh hoặc chiếc nón lá vào tay du khách, chỉ dẫn tạo dáng chụp ảnh. Chụp xong, họ tự ý gọt vài quả dứa hoặc dúi túi chuối vào tay và đòi 200.000đ - 500.000đ.",
+      "red_flags": [
+        "Người bán hàng rong chủ động đặt đòn gánh, nón lá lên vai bạn và lấy điện thoại bạn bảo 'Photo photo!'",
+        "Nhanh tay bổ trái cây dù khách chưa hề gật đầu mua"
+      ],
+      "actionable_solution_vi": "Không bao giờ nhận đòn gánh hay nón lá từ người lạ nếu không có nhu cầu. Nếu bị ép, đặt lại đồ xuống đất và bước đi dứt khoát.",
+      "actionable_solution_en": "Never accept a fruit shoulder-pole or conical hat placed onto you. If they slice fruit without asking, politely set it down and walk away without giving money.",
+      "emergency_contact": "Đường dây nóng Du lịch Hà Nội: 1800 556 896",
+      "topic_vi": "Gánh hàng rong dúi đòn gánh chụp ảnh rồi ép mua tiền triệu",
+      "topic_en": "Street vendor fruit yoke photo trick and forced purchase",
+      "incident_summary_en": "Vendors place bamboo fruit yokes or conical hats onto tourists for photos, slice up pineapple/mango without consent, then demand 200,000VND - 500,000VND.",
+      "red_flags_en": [
+        "Vendor smiling and placing the shoulder pole or hat onto you without asking",
+        "Cutting fruit open immediately before you agree to buy",
+        "Demanding money for taking photos with their baskets"
+      ]
+    },
+    {
+      "id": "PQ-TAXI-MARKET",
+      "platform": "Facebook 'Review Phú Quốc'",
+      "topic": "Taxi sân bay không bật đồng hồ và hải sản chợ đêm chênh giá tại Phú Quốc",
+      "category": "OVERCHARGING",
+      "location": "Sân bay Quốc tế Phú Quốc & Chợ đêm Phú Quốc (đường Bạch Đằng)",
+      "severity": "MEDIUM",
+      "tourist_profile": "Khách du lịch tự túc",
+      "incident_summary": "Tài xế tại sân bay đòi 400k-500k cho cuốc xe về thị trấn Dương Đông (giá thực chỉ tầm 150k-180k). Tại chợ đêm, nhiều sạp hải sản tính tiền phụ thu bàn ghế hoặc phụ thu nước chấm mà không nói trước.",
+      "red_flags": [
+        "Tài xế tắt đồng hồ tính tiền (taximeter) hoặc dùng bìa che đồng hồ",
+        "Menu hải sản chỉ ghi 'Theo mùa' hoặc 'Thời giá' mà không ghi rõ số tiền cụ thể"
+      ],
+      "actionable_solution_vi": "Yêu cầu tài xế bấm đồng hồ ngay khi lăn bánh hoặc đặt xe qua app. Tại chợ đêm, hỏi rõ 'Bao nhiêu một dĩa? Đã bao gồm công nướng và gia vị chưa?'.",
+      "actionable_solution_en": "Insist on the meter being switched on at Phu Quoc airport. In the night market, verify seafood prices per kilogram and ensure cooking/service fees are included upfront.",
+      "emergency_contact": "UBND TP. Phú Quốc: 0297 384 6023 | Công an TP. Phú Quốc: 0297 384 6051",
+      "topic_vi": "Taxi không bật đồng hồ và hải sản chênh lệch giá tại Phú Quốc",
+      "topic_en": "Unmetered taxis and seafood price discrepancies in Phu Quoc",
+      "incident_summary_en": "Taxis outside ports quote arbitrary fares, while some night market stalls quote per-100g prices that customers mistake for per-kilogram prices.",
+      "red_flags_en": [
+        "Drivers refusing to turn on the taximeter",
+        "Seafood prices listed per 100g in tiny print instead of per kg",
+        "Cooked weights significantly lower than raw weights selected at the tank"
+      ]
+    },
+    {
+      "id": "BANKNOTE-DAMAGED",
+      "platform": "Reddit r/vietnam",
+      "topic": "Torn, stained, or taped polymer VND banknotes getting rejected everywhere",
+      "category": "PAYMENT",
+      "location": "Toàn quốc",
+      "severity": "LOW",
+      "tourist_profile": "Du khách nước ngoài đổi tiền tại quầy dịch vụ",
+      "incident_summary": "Tiền polymer Việt Nam nếu bị rách mép, cháy xém hoặc dán băng dính trong suốt thường bị các cây ATM, cửa hàng tiện lợi và tiểu thương từ chối nhận.",
+      "red_flags": [
+        "Tờ tiền được thối lại có vết rách nhỏ ở rìa hoặc mép dán băng dính",
+        "Màu mực nhòe hoặc có vết gập rách nát"
+      ],
+      "actionable_solution_vi": "Kiểm tra kỹ tiền thối lại ngay tại chỗ; nếu thấy rách hay dán băng dính, lịch sự xin đổi tờ khác. Nếu lỡ giữ tiền rách, có thể mang đến chi nhánh ngân hàng Vietcombank/Agribank để đổi.",
+      "actionable_solution_en": "Carefully check change given to you. If a banknote is torn or taped, immediately ask the cashier for a crisp note. Banks charge fees or require procedures to swap damaged notes.",
+      "emergency_contact": "Các quầy giao dịch Vietcombank / BIDV gần nhất",
+      "topic_vi": "Quy định từ chối tiền polymer VND rách mép, ố màu hoặc dán băng dính",
+      "topic_en": "Torn, stained, or taped polymer VND banknotes rejected by merchants",
+      "incident_summary_en": "Merchants, taxis, and convenience stores routinely reject polymer notes with small corner tears or tape repairs, as banks charge replacement fees.",
+      "red_flags_en": [
+        "Receiving change with torn corners, faded ink, or transparent tape",
+        "Confusing 20,000 VND (blue) with 500,000 VND (cyan/blue)",
+        "Confusing 10,000 VND (yellow-brown) with 200,000 VND (red-brown)"
+      ]
+    },
+    {
+      "id": "AIRPORT-SIM-THROTTLE",
+      "platform": "Reddit r/vietnam & Threads",
+      "topic": "Tourist SIM card / eSIM data throttling and premature deactivation",
+      "category": "PAYMENT",
+      "location": "Sân bay Quốc tế Nội Bài, Tân Sơn Nhất, Đà Nẵng",
+      "severity": "HIGH",
+      "tourist_profile": "International arrivals",
+      "incident_summary": "Tại sảnh đến sân bay, nhiều quầy quảng cáo SIM 'Unlimited Data 30 Days' giá 20-30 USD. Tuy nhiên sau 2-3 ngày, dung lượng tốc độ cao bị cắt (chỉ được 2-3GB đầu), tụt xuống 128kbps không thể tải bản đồ, hoặc SIM rác kích hoạt sẵn bị nhà mạng khoá vì thiếu thông tin định danh chính chủ.",
+      "red_flags": [
+        "Quầy bán không yêu cầu chụp ảnh hộ chiếu để đăng ký thông tin thuê bao chính chủ",
+        "Lời mời chào 'Không giới hạn 4G tốc độ cao' nhưng không có bao bì niêm phong của Viettel, Vinaphone hoặc Mobifone",
+        "Người bán tự lắp sim rồi vội vàng vẫy khách đi mà không cho xem cú pháp kiểm tra gói cước (TTTB gửi 1414)"
+      ],
+      "actionable_solution_vi": "Chỉ mua sim tại các quầy đại lý chính thức của Viettel, Vinaphone, Mobifone hoặc mua eSIM trực tuyến trước chuyến đi (Airalo, Maya Mobile). Luôn nhắn tin 'TTTB' gửi 1414 để kiểm tra thông tin hộ chiếu đã gắn vào SIM hay chưa.",
+      "actionable_solution_en": "Buy SIM/eSIM only from verified carrier counters (Viettel, Vinaphone) with passport registration, or use vetted international eSIM providers (Airalo). Text 'TTTB' to 1414 to verify the number is legally tied to your passport.",
+      "emergency_contact": "Tổng đài Chăm sóc khách hàng Viettel: 1800 8098 | Vinaphone: 1800 1091",
+      "topic_vi": "SIM du lịch và eSIM bóp băng thông, khoá sớm sau vài ngày",
+      "topic_en": "Tourist SIM card and eSIM bandwidth throttling and premature shutoff",
+      "incident_summary_en": "Airport kiosks advertise Unlimited High Speed Data, but connections throttle down to unusable 128kbps after 2GB, or shut off completely before your trip ends.",
+      "red_flags_en": [
+        "SIM packaging lacking official telecom carrier branding (Viettel, Vinaphone, Mobifone)",
+        "No passport registration requested during purchase",
+        "Claims of true unlimited unthrottled data for unrealistically low prices"
+      ]
+    },
+    {
+      "id": "NIGHT-FAKE-GRAB",
+      "platform": "TikTok & Facebook Travel Groups",
+      "topic": "Tài xế công nghệ giả danh chèo kéo đêm khuya quanh phố đi bộ (Bùi Viện, Tạ Hiện)",
+      "category": "TRANSPORT",
+      "location": "Hà Nội (Phố Tạ Hiện, Lương Ngọc Quyến) & TP.HCM (Phố đi bộ Bùi Viện, Nguyễn Huệ)",
+      "severity": "HIGH",
+      "tourist_profile": "Khách đi chơi đêm một mình hoặc say xỉn",
+      "incident_summary": "Tài xế mặc áo khoác và đội mũ bảo hiểm màu xanh (Grab/Be/Xanh SM) đậu xe quanh lối ra các quán bar, chủ động gọi khách bảo 'Grab đây, đi đâu anh chở giá rẻ hơn app'. Khi khách lên xe chạy được một đoạn, tài xế đòi 200k-500k cho cuốc xe chỉ 2km hoặc đưa khách vào ngõ vắng để đe dọa đòi thêm tiền.",
+      "red_flags": [
+        "Tài xế mặc đồng phục hãng nhưng không có cuốc xe nào được phân bổ trên ứng dụng điện thoại",
+        "Chủ động đến gần và nài nỉ 'Đi không em? Anh tắt app chạy ngoài bớt cho em 10k'",
+        "Xe máy không có gương chiếu hậu hoặc biển số xe bị bôi bẩn, che lấp"
+      ],
+      "actionable_solution_vi": "Luôn đặt xe trực tiếp trên app điện thoại cá nhân. Đối chiếu biển số xe thật trên biển kiểm soát với biển số hiển thị trên app trước khi bước lên xe. Tuyệt đối không đi xe ôm ngoài app khi đã uống rượu bia.",
+      "actionable_solution_en": "Never ride with anyone shouting 'Grab here!' on the street. Always book through the app on your phone, verify the license plate matches the app screen, and walk to a well-lit main street to board.",
+      "emergency_contact": "Cảnh sát Phản ứng nhanh: 113 | Hỗ trợ an toàn Grab: 028 7108 7108",
+      "topic_vi": "Tài xế công nghệ giả danh chèo kéo đêm khuya quanh phố đi bộ",
+      "topic_en": "Fake ride-hailing drivers soliciting late night near walking streets",
+      "incident_summary_en": "Drivers in Grab/Be jackets show custom screens mimicking booking apps, insist on cash, take circuitous routes, or demand exorbitant late-night surcharges.",
+      "red_flags_en": [
+        "Driver approaching on foot asking \"Grab, sir?\" rather than matching through the app",
+        "License plate not matching the plate shown on your smartphone screen",
+        "Driver pressing \"Cancel\" on their phone and asking for cash payment"
+      ]
+    },
+    {
+      "id": "ATM-DCC-EXCHANGE",
+      "platform": "Reddit r/solotravel & r/vietnam",
+      "topic": "Hidden ATM markups via deceptive Dynamic Currency Conversion (DCC)",
+      "category": "PAYMENT",
+      "location": "Toàn quốc - Các cây ATM ngoại tệ tại sân bay và khu du lịch",
+      "severity": "MEDIUM",
+      "tourist_profile": "Du khách quốc tế dùng thẻ ngoại tệ (Visa/Mastercard/Revolut)",
+      "incident_summary": "Khi rút tiền tại cây ATM, màn hình hiển thị tuỳ chọn: 'Continue WITH conversion' hoặc 'Continue WITHOUT conversion'. Nếu khách vô tình bấm WITH conversion, ngân hàng sở tại sẽ tự ý quy đổi sang đồng tiền của thẻ khách với tỷ giá rất tệ (chênh lệch 6% - 10% so với thị trường) cộng thêm phí ẩn.",
+      "red_flags": [
+        "Màn hình ATM hiển thị số tiền bằng USD/EUR/GBP thay vì số tiền VND khách yêu cầu rút",
+        "Màn hình hiện nút màu xanh nổi bật gợi ý 'Conversion guaranteed' để đánh lừa khách bấm vào"
+      ],
+      "actionable_solution_vi": "Luôn luôn chọn 'Continue WITHOUT conversion' (hoặc 'Charge in local currency VND'). Khi đó, ngân hàng phát hành thẻ của bạn (như Revolut, Wise) sẽ áp dụng tỷ giá liên ngân hàng chuẩn xác nhất.",
+      "actionable_solution_en": "ALWAYS select 'Continue WITHOUT conversion' (or 'Decline Conversion' / 'Charge in VND'). Choosing with conversion incurs a terrible 6-10% bank markup. Let your home bank handle the FX rate.",
+      "emergency_contact": "Đường dây nóng Ngân hàng Nhà nước: 1900 545 413",
+      "topic_vi": "Phí ẩn ATM do tỷ giá chuyển đổi ngoại tệ động (DCC)",
+      "topic_en": "Hidden ATM markup fees via Dynamic Currency Conversion (DCC)",
+      "incident_summary_en": "ATMs ask whether to charge in your home currency; selecting With Conversion applies a deceptive 8-15% exchange fee markup.",
+      "red_flags_en": [
+        "ATM screen offering \"Continue with conversion\" in your home currency",
+        "Warning message claiming your home bank may charge unknown fees if you decline",
+        "ATM charging both a fixed local fee (50,000-100,000 VND) and a percentage conversion fee"
+      ]
+    },
+    {
+      "id": "WATERFALL-TREK-HAZARD",
+      "platform": "TikTok & Facebook Phượt",
+      "topic": "Hiểm họa vượt thác, nhảy vách núi tự phát không bảo hộ (Đà Lạt, Măng Đen, Phong Nha)",
+      "category": "WEATHER_DISASTERS",
+      "location": "Lâm Đồng (Thác Datanla, Thác 7 Tầng), Kon Tum (Thác Pa Sỹ), Quảng Bình, Lào Cai",
+      "severity": "CRITICAL",
+      "tourist_profile": "Du khách trẻ, khách Tây balo mê du lịch mạo hiểm",
+      "incident_summary": "Nhiều du khách tự ý đi theo các đường mòn hoang vắng để nhảy thác (cliff jumping) hoặc trượt thác không có áo phao, dây thừng chuyên dụng và hướng dẫn viên được cấp chứng chỉ cứu hộ. Dòng nước ngầm xoáy xiết và đá trơn trượt ngầm dưới nước đã dẫn đến nhiều ca chấn thương cột sống và đuối nước thương tâm.",
+      "red_flags": [
+        "Điểm đến không có biển báo an toàn, trạm kiểm lâm hoặc đội cứu hộ thường trực",
+        "Tour du lịch mạo hiểm giá rẻ không trang bị mũ bảo hiểm chuẩn CE và áo phao có đai đùi",
+        "Hướng dẫn viên không có thẻ hướng dẫn viên du lịch mạo hiểm do Sở Du lịch cấp"
+      ],
+      "actionable_solution_vi": "Chỉ tham gia các trò chơi mạo hiểm (zipline, đu dây vượt thác canyoning) tại các khu du lịch được cấp phép, có bảo hiểm du lịch đi kèm và trang thiết bị chuẩn quốc tế.",
+      "actionable_solution_en": "Never cliff-jump into unvetted natural pools or rivers. Only book canyoning and trekking tours with licensed operators providing CE-certified helmets, buoyancy vests, and certified rescue guides.",
+      "emergency_contact": "Trung tâm Cứu nạn Quốc gia: 112 | Cấp cứu Y tế: 115",
+      "topic_vi": "Hiểm hoạ vượt thác, nhảy vách núi tự phát không có hướng dẫn viên",
+      "topic_en": "Unsupervised cliff jumping and flash flood hazards at wild waterfalls",
+      "incident_summary_en": "Tourists follow unverified online trails for cliff jumping at wild waterfalls, risking underwater rock collisions and sudden flash flood surges.",
+      "red_flags_en": [
+        "No certified safety gear (life vest, helmet, ropes) provided",
+        "Trekking unguided into remote areas with no mobile reception",
+        "Weather upstream showing dark storm clouds or water turning suddenly muddy"
+      ]
+    },
+    {
+      "id": "NIGHT-BUS-THEFT",
+      "platform": "Reddit r/vietnam & Threads",
+      "topic": "Trộm cắp tài sản trên các chuyến xe khách giường nằm đêm liên tỉnh",
+      "category": "TRANSPORT",
+      "location": "Tuyến Hà Nội - Sa Pa, Hà Nội - Hà Giang, TP.HCM - Đà Lạt, Đà Nẵng - Nha Trang",
+      "severity": "HIGH",
+      "tourist_profile": "Du khách đi xe khách giường nằm qua đêm",
+      "incident_summary": "Kẻ gian thường chọn giường nằm tầng dưới hoặc giường cạnh lối đi. Lúc 2h-4h sáng khi cả xe tắt đèn ngủ say hoặc tài xế dừng chân giữa đường, kẻ trộm lẻn rạch ba lô, thò tay vào túi xách để dưới chân để lấy cắp ví tiền, điện thoại, máy ảnh.",
+      "red_flags": [
+        "Hành khách nằm cạnh thường xuyên đổi chỗ hoặc đi lại trong xe lúc nửa đêm",
+        "Nhà xe không có camera giám sát khoang hành khách hoặc nhồi nhét khách nằm dọc luồng đi"
+      ],
+      "actionable_solution_vi": "Luôn để ví tiền, hộ chiếu, điện thoại và tài sản quý trong túi đeo chéo nhỏ hoặc ôm sát trước ngực, nằm đè lên quai túi khi ngủ. Không bao giờ để tài sản quý ở khoang hành lý dưới gầm xe hoặc hộc chân giường nằm.",
+      "actionable_solution_en": "Keep your passport, cash, phone, and camera in a small daypack looped around your arm or tucked behind your pillow while sleeping on night buses. Never store valuables under the footrest or in luggage holds.",
+      "emergency_contact": "Cảnh sát Giao thông Đường bộ: 069 234 2608 | Công an địa phương: 113",
+      "topic_vi": "Mất cắp tài sản trên các chuyến xe khách giường nằm đêm",
+      "topic_en": "Theft of valuables on overnight sleeper buses",
+      "incident_summary_en": "Pickpockets rummage through backpacks placed in the aisle or at the foot of berths while passengers are asleep on overnight routes.",
+      "red_flags_en": [
+        "Leaving valuables or passports in luggage stowed under the bus cargo hold",
+        "Placing handbags at the foot of the bunk rather than behind your head or under your pillow",
+        "Unregistered passengers boarding at random highway stops during the night"
+      ]
+    }
+  ],
+  "metadata": {
+    "sources": [
+      "Reddit r/vietnam",
+      "Reddit r/solotravel",
+      "Threads.net",
+      "TikTok #dulichvietnam",
+      "Facebook Travel Communities"
+    ],
+    "target_audience": [
+      "Domestic Travelers",
+      "International Backpackers",
+      "Families",
+      "Travel AI Assistants"
+    ],
+    "supported_languages": [
+      "vi",
+      "en"
+    ]
+  }
+}

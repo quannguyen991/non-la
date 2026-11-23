@@ -17,13 +17,17 @@ import * as Local from "./localdb.js";
 import { CATEGORIES, CATEGORY_COLOR, categoryLabel, diemAnh, diemDiaDiem, rankRecommended } from "./posts.js";
 import * as Social from "./social.js";
 import * as AnhUI from "./anhmapui.js";
+import * as Stories from "./stories.js";
+import * as Reels from "./reels.js";
+import * as Fb from "./cong-dong-fb.js";
 import { t as T } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], zone: "", cb: {},
-  view: "feed", cat: "", pinPosts: [], allPins: [], maps: {}, dots: null, showDots: false };
+  view: "feed", cat: "", pinPosts: [], allPins: [], maps: {}, dots: null, showDots: false,
+  stories: [], localReels: [], reelAt: 0 };
 
 /* ── bài mẫu ship kèm app ─────────────────────────────────────
    VÌ SAO CÓ CHÚNG
@@ -66,7 +70,7 @@ function seedFor(all, zone) {
   return (all[zone] || []).map((p) => ({
     ...p, seed: true,
     createdAt: new Date(now - (p.hoursAgo || 1) * 3600e3).toISOString(),
-    photo: p.dishId ? `assets/dishes/${p.dishId}.jpg` : "",
+    photo: p.dishId ? `assets/food-tile/${p.dishId}.jpg` : "",
     commentCount: (M.seedComments[p.id] || []).length,
   }));
 }
@@ -188,6 +192,7 @@ function postHtml(p) {
 
 async function paint() {
   if (M.view !== "map") AnhUI.destroy();          // rời bản đồ toàn màn hình khi không còn ở chế độ bản đồ
+  if (M.view !== "reels") Reels.destroy();        // rời trình xem Reels
   const all = await pending().catch(() => []);
   // Một bài đã hỏng đủ MAX_TRIES lần sẽ hỏng y hệt ở lần thử kế tiếp — auto-flush
   // đã thôi tự đụng vào nó, nên nó phải tách khỏi "đang chờ" và có lối thoát,
@@ -195,11 +200,7 @@ async function paint() {
   const stuck = all.filter((q) => q.tries >= MAX_TRIES);
   const waiting = all.length - stuck.length;
   M.host.innerHTML = `
-    <div class="phead">
-      <p class="kicker">${esc(T("Travellers"))}</p>
-      <h1 class="title">${esc(T("Community"))}</h1>
-      <p class="phead-sub">Post what you ate and what you paid, and see what other travellers found.</p>
-    </div>
+    ${Fb.topHtml()}
     ${waiting ? `<div class="coutbox">
       <span>${waiting} post${waiting > 1 ? "s" : ""} waiting to send</span>
       <button class="btn sec" data-cact="flush">${esc(T("Send now"))}</button></div>` : ""}
@@ -207,22 +208,50 @@ async function paint() {
       <span>${stuck.length} post${stuck.length > 1 ? "s" : ""} could not be sent</span>
       <button class="btn sec" data-cdiscard>${esc(T("Discard"))}</button></div>` : ""}
     ${/* Banner này trước đây là NGÕ CỤT: nó nói "không có máy chủ" rồi
-          dừng lại, không nói ai bật được và bật ở đâu. Người dùng đọc
-          xong chỉ biết là thiếu một thứ gì đó mà họ không làm gì được.
-          Giờ nó mang theo đường đi — nút dẫn thẳng tới thẻ Account trong
-          tab You, chỗ dán được URL và khoá của dự án Supabase. */""}
+          dừng lại, không nói ai bật được và bật ở đâu. Giờ nó mang theo đường
+          đi — nút dẫn thẳng tới thẻ Account trong tab You. */""}
     ${ready() ? "" : `<div class="clocal"><b>${esc(T("Notebook mode"))}</b>
       <span>No server is connected yet, so what you write here stays on this phone —
         yours to keep, but not a feed anyone else can see.
         Connect a project in <em>${esc(T("You → Account"))}</em> and these notes start syncing.</span>
       <button class="btn sec" data-cact="connect">${esc(T("Set it up"))}</button></div>`}
-    <button class="btn pri" data-cact="compose">${T("Share a place")}</button>
-    <div class="cview" role="tablist" aria-label="Community view">
-      <button role="tab" data-cview="feed" aria-selected="${M.view === "feed"}">${T("Feed")}</button>
-      <button role="tab" data-cview="map" aria-selected="${M.view === "map"}">${T("Photo map")}</button>
-    </div>
+    ${Fb.chipsHtml(M.view)}
     ${M.view === "map" ? mapPane() : feedPane()}`;
   if (M.view === "map") await mountMap();
+  if (M.view === "reels") mountReels();
+}
+
+/* Ảnh của một bài: ba nguồn, ba loại bài (xem chú thích ở postHtml). */
+const imgOf = (p) => (p.seed ? p.photo : p.local ? Local.photoUrl(p) : (p.photoPath ? photoUrl(p.photoPath) : ""));
+
+/** Reel = video thật trên máy trước, rồi reel ảnh mẫu của vùng đang mở. */
+function reelItems() {
+  return Reels.reelsFrom({
+    locals: M.localReels,
+    seed: M.seed.map((p) => ({ ...p, dishVi: M.dishes.find((d) => d.id === p.dishId)?.vi || "" })),
+    cover: Stories.coverFor(M.zone, M.maps),
+    videoUrl: Local.videoUrl, photoUrl: Local.photoUrl,
+  });
+}
+
+const postCtx = () => ({
+  places: M.places, dishes: M.dishes, imgOf, isSaved: AnhUI.isSaved,
+  reelIndex: (p) => reelItems().findIndex((r) => r.kind === "video" && String(r.postId) === String(p.id)),
+});
+
+function mountReels() {
+  const app = document.getElementById("app");
+  const items = reelItems();
+  if (!app || !M.host) return;
+  if (!items.length) { M.view = "feed"; return void paint(); }
+  Reels.show(app, {
+    items, start: M.reelAt || 0,
+    onView: (v) => { M.view = v === "map" ? "map" : "feed"; M.reelAt = 0; Reels.destroy(); paint(); },
+    onThread: (id) => { M.lastThread = String(id); M.cb.onThread?.(id); },
+    onToast: (m) => M.cb.onToast?.(m),
+    onNew: () => Reels.themReel(app, { zone: M.zone, onToast: (m) => M.cb.onToast?.(m), onSaved: () => { M.reelAt = 0; refresh(); } }),
+    onDeleted: () => { M.reelAt = 0; refresh(); },
+  });
 }
 
 /* Danh sách của người dùng: quán được gợi ý nhiều nhất trong các bài của
@@ -230,9 +259,7 @@ async function paint() {
 function rcmPane() {
   const top = rankRecommended(M.posts).slice(0, 5);
   if (!top.length) return "";
-  return `<div class="cseed-head">
-      <h2>${esc(T("Recommended by travellers"))}</h2>
-          </div>
+  return `${Fb.sectionHtml(T("Recommended by travellers"))}
     <ol class="crcm">${top.map((r, i) => {
       const pl = M.places.find((x) => x.id === r.placeId);
       return `<li><span class="crcm-n">${i + 1}</span>
@@ -259,19 +286,21 @@ async function repostPost(id) {
 }
 
 function feedPane() {
-  return `${rcmPane()}${M.posts.length
-      ? `<div class="cfeed">${Social.uuTienTheoDoi(M.posts).map(postHtml).join("")}</div>`
+  const reels = reelItems();
+  const ctx = postCtx();
+  return `${Stories.stripHtml(M.stories)}
+    ${reels.length ? `${Fb.sectionHtml(T("Reels"), `<button class="fb-seeall" data-cview="reels">${esc(T("See all"))}</button>`)}${Reels.railHtml(reels)}` : ""}
+    ${Fb.composerBarHtml()}
+    ${rcmPane()}${M.posts.length
+      ? `<div class="fb-feed">${Social.uuTienTheoDoi(M.posts).map((p) => Fb.postCardHtml(p, ctx)).join("")}</div>`
       : `<p class="cempty">${ready()
           ? T("No posts here yet. Be the first — photograph what you ate, and what you paid for it.")
           : "Nothing written down yet. Photograph what you ate and what you paid — it saves to this phone."}</p>`}
-    ${/* Khối riêng, tiêu đề riêng, và một câu nói thẳng chúng là gì. Trộn
-          chung vào .cfeed ở trên thì cái nhãn "sample" trên từng bài thành
-          thứ duy nhất phân biệt hai loại — mà nhãn thì người ta lướt qua. */""}
+    ${/* Khối riêng, tiêu đề riêng, và nhãn Sample trên từng thẻ: bài mẫu không
+          bao giờ trộn chung vào danh sách bài thật. */""}
     ${M.seed.length ? `
-      <div class="cseed-head">
-        <h2>${esc(T("What this looks like in use"))}</h2>
-              </div>
-      <div class="cfeed">${M.seed.map(postHtml).join("")}</div>` : ""}`;
+      ${Fb.sectionHtml(T("What this looks like in use"))}
+      <div class="fb-feed">${M.seed.map((p) => Fb.postCardHtml(p, ctx)).join("")}</div>` : ""}`;
 }
 
 /* ── BẢN ĐỒ ẢNH ───────────────────────────────────────────────
@@ -393,11 +422,11 @@ async function discardStuck() {
   await paint();
 }
 
-export async function open({ host, zone, places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland }) {
+export async function open({ host, zone, places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast }) {
   M.host = host; M.zone = zone; M.places = places; M.dishes = dishes; M.maps = maps; M.dots = null;
   M.view = "feed";                  // quay lại tab Cộng đồng luôn bắt đầu ở bảng tin, không tự mở bản đồ
-  M.cb = { onOpenPlace, onCompose, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland };
-  M.posts = []; M.seed = [];
+  M.cb = { onOpenPlace, onCompose, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast };
+  M.posts = []; M.seed = []; M.stories = []; M.localReels = []; M.reelAt = 0;
   await paint();                       // vẽ khung ngay, đừng để màn hình trắng
   await refresh();
 }
@@ -422,10 +451,27 @@ export async function refresh() {
      màn hình mất một khối chứ không được kéo theo bài thật của người dùng
      xuống theo. */
   try { M.seed = seedFor(await loadSeed(), M.zone); } catch { M.seed = []; }
+  /* Video thật nằm ở máy này dù có máy chủ hay không (chưa có kho video trên
+     máy chủ), nên đọc riêng. Tin: dựng từ giá tham khảo + bài mẫu + bài ảnh thật. */
+  let moi = [];
+  try {
+    const hetCa = await Local.listPosts({ limit: 100 });
+    M.localReels = hetCa.filter((p) => p.video);
+    moi = hetCa.filter((p) => !p.video);
+  } catch { M.localReels = []; }
+  try {
+    M.stories = Stories.buildGroups({
+      zone: M.zone, prices: await Stories.loadPrices(), dishes: M.dishes, seedAll: await loadSeed(),
+      maps: M.maps, mine: moi, posts: M.posts.filter((p) => !p.video), imgOf, follows: Social.dangTheoDoi,
+    });
+  } catch { M.stories = []; }
   await paint();
 }
 
-export function close() { M.host = null; M.posts = []; AnhUI.destroy(); }
+export function close() { M.host = null; M.posts = []; AnhUI.destroy(); leave(); }
+
+/** Rời tab: gỡ các lớp phủ toàn màn hình (Reels, Tin) kẻo chúng che các tab khác. */
+export function leave() { Reels.destroy(); Stories.closeViewer(); }
 
 /* ── LUỒNG BÀN LUẬN ───────────────────────────────────────────
    Mỗi bài gắn một quán, nên bình luận dưới bài là chỗ bàn về quán đó. Ba
@@ -440,7 +486,7 @@ export function close() { M.host = null; M.posts = []; AnhUI.destroy(); }
 /** Bài trong feed hoặc trong khối mẫu, theo id dạng chuỗi. */
 export function findPost(id, extra = []) {
   const k = String(id);
-  return [...M.posts, ...M.seed, ...extra].find((p) => String(p.id) === k) || null;
+  return [...M.posts, ...M.seed, ...M.localReels, ...extra].find((p) => String(p.id) === k) || null;
 }
 
 export async function loadThread(post) {
@@ -470,14 +516,15 @@ function commentHtml(c) {
   return `<div class="ccomment${c.seed ? " cseed" : ""}">
     <span class="cc-av" aria-hidden="true">${esc(chu)}</span>
     <div class="cc-main">
-      <div class="cc-top">
-        <b>${esc(c.authorName)}</b>
-        ${c.authorCountry ? `<small>${esc(c.authorCountry)}</small>` : ""}
-        <small>${esc(ago(c.createdAt))}</small>
-        ${c.seed ? `<span class="ctag">sample</span>` : ""}
+      <div class="cc-bub">
+        <div class="cc-top">
+          <b>${esc(c.authorName)}</b>
+          ${c.authorCountry ? `<small>${esc(c.authorCountry)}</small>` : ""}
+          ${c.seed ? `<span class="ctag">sample</span>` : ""}
+        </div>
+        <p class="cc-text">${esc(c.body)}</p>
       </div>
-      <p class="cc-text">${esc(c.body)}</p>
-      <div class="cc-acts">
+      <div class="cc-acts"><small class="cc-time">${esc(ago(c.createdAt))}</small>
         ${c.seed ? "" : `<button class="cc-like${liked ? " on" : ""}" data-clikec="${esc(String(c.id))}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${Social.soThichBinhLuan(c) || ""}</button>`}
         ${c.seed ? ""
           : c.mine ? `<button class="cc-more" data-ccdel="${esc(String(c.id))}" data-local="${c.local ? 1 : 0}">${esc(T("Delete"))}</button>`
@@ -507,10 +554,11 @@ export function threadHtml(post, t) {
     </div>
     ${viet ? `
       <form class="ccomposer" onsubmit="return false">
+        <span class="cc-av cc-me" aria-hidden="true">${esc(((Local.name() || "").trim()[0] || "N").toUpperCase())}</span>
         <textarea id="ccBody" maxlength="500" rows="1" aria-label="Write a comment"
           placeholder="Write a comment…"
           oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';this.form.querySelector('.ccsend').disabled=!this.value.trim()"></textarea>
-        <button type="button" class="ccsend" disabled data-cact="csend" data-post="${esc(String(post.id))}">Post</button>
+        <button type="button" class="ccsend" disabled data-cact="csend" data-post="${esc(String(post.id))}" aria-label="Post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </form>` : ""}
     <button class="btn sec cthd-close" data-act="close">${esc(T("Close"))}</button>`;
 }
@@ -662,7 +710,50 @@ export function handleClick(target) {
     return true;
   }
   const vw = target.closest("[data-cview]");
-  if (vw) { M.view = vw.dataset.cview === "map" ? "map" : "feed"; if (M.view === "feed") AnhUI.destroy(); paint(); return true; }
+  if (vw) {
+    const v = vw.dataset.cview;
+    M.view = v === "map" ? "map" : v === "reels" ? "reels" : "feed";
+    M.reelAt = 0;
+    if (M.view !== "map") AnhUI.destroy();
+    paint();
+    return true;
+  }
+  const st = target.closest("[data-cstory]");
+  if (st) {
+    const g = M.stories[Number(st.dataset.cstory)];
+    if (g) Stories.openViewer(document.getElementById("app"), g, {
+      onThread: (id) => { M.lastThread = String(id); M.cb.onThread?.(id); },
+      onClose: () => paint(),
+    });
+    return true;
+  }
+  const rl = target.closest("[data-creel]");
+  /* Ảnh của một bài video là vùng bấm để mở Reels, nhưng các nút thích/bình luận/menu
+     nằm ĐÈ LÊN ảnh đó: chúng phải tự xử lý, không được bị vùng ảnh nuốt cú bấm. */
+  if (rl && (rl.classList.contains("fb-rl") || !target.closest(".fb-act, .fb-ph, button, summary, a"))) {
+    M.reelAt = Number(rl.dataset.creel) || 0; M.view = "reels"; paint(); return true;
+  }
+  if (target.closest("[data-cact='reelnew']")) {
+    const app = document.getElementById("app");
+    Reels.themReel(app, { zone: M.zone, onToast: (m) => M.cb.onToast?.(m), onSaved: () => { M.reelAt = 0; refresh(); } });
+    return true;
+  }
+  const fsh = target.closest("[data-fshare]");
+  if (fsh) {
+    const p = findPost(fsh.dataset.fshare);
+    const d = M.dishes.find((x) => x.id === p?.dishId);
+    const text = `${d?.vi || p?.authorName || "Nón Lá"} — Nón Lá`;
+    if (navigator.share) navigator.share({ title: "Nón Lá", text, url: location.origin }).catch(() => {});
+    else navigator.clipboard?.writeText(text).then(() => M.cb.onToast?.(T("Copied"))).catch(() => {});
+    return true;
+  }
+  const fsv = target.closest("[data-fsave]");
+  if (fsv) {
+    const on = AnhUI.toggleSaved(fsv.dataset.fsave);
+    fsv.classList.toggle("on", on);
+    fsv.setAttribute("aria-pressed", String(on));
+    return true;
+  }
   const place = target.closest("[data-cplace]");
   if (place) return M.cb.onOpenPlace?.(place.dataset.cplace), true;
   const th = target.closest("[data-cthread]");
@@ -670,7 +761,19 @@ export function handleClick(target) {
 
   // Thích / đăng lại / theo dõi: làm ở trên máy, rồi vẽ lại đúng chỗ đang xem.
   const lk = target.closest("[data-clike]");
-  if (lk) { Social.thichBai(lk.dataset.clike); paint(); return true; }
+  if (lk) {
+    Social.thichBai(lk.dataset.clike);
+    /* Thẻ kiểu mới cập nhật tại chỗ (không vẽ lại cả trang, khỏi nháy và khỏi
+       mất chỗ đang cuộn); thẻ cũ trong sheet bản đồ vẫn vẽ lại như trước. */
+    if (!lk.classList.contains("fb-ab")) { paint(); return true; }
+    const on = Social.daThich(lk.dataset.clike);
+    const p = findPost(lk.dataset.clike);
+    lk.classList.toggle("on", on); lk.setAttribute("aria-pressed", String(on));
+    lk.querySelector("span")?.remove();
+    const n = p ? Social.soThich(p) : (on ? 1 : 0);
+    if (n) lk.insertAdjacentHTML("beforeend", `<span>${n}</span>`);
+    return true;
+  }
   const lkc = target.closest("[data-clikec]");
   if (lkc) {
     Social.thichBinhLuan(lkc.dataset.clikec);

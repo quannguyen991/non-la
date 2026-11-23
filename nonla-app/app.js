@@ -64,6 +64,10 @@ import * as UngXu from "./ungxu.js";
 import * as BanDia from "./bandia.js";
 import * as DiaDiemMoi from "./diadiemmoi.js";
 import * as TroLy from "./trolychat.js";
+import * as KeHoach from "./kehoach-chat.js";
+import * as ChuyenDi from "./chuyendiui.js";
+import * as CanhBao from "./canhbao.js";
+import * as SuKien from "./sukien.js";
 
 /* Icon mốc tham quan: ưu tiên bản AI nếu người dùng đã sinh, không thì
    dùng bản vẽ tay trong sights.js. Trước đây truyền thẳng Img.iconOf —
@@ -89,12 +93,25 @@ const moneyRange = (a, b) => {
   return `${fmtVND(a)}–${fmtVND(b)}${fa && fb ? `<small class="fx">≈ ${esc(fa)}–${esc(fb)}</small>` : ""}`;
 };
 
-const shippedIcon = (k) => (S.assets?.icons?.has(k) ? `assets/icons/${k}.webp` : null);
+const shippedIcon = (k) => (S.assets?.food?.has(k) ? `assets/food/${k}.webp` : S.assets?.icons?.has(k) ? `assets/icons/${k}.webp` : null);
 const markIcon = (kind) => Img.iconOf(kind) || shippedIcon(kind) || sightIcon(kind);
 
 /* Ảnh một món. Cùng ba lớp như trên, nhưng lớp cuối là khung giấy dó
    rỗng chứ không phải hình vẽ tay — sights.js chỉ vẽ mốc, không vẽ món. */
+/* Ảnh món THẬT, đã xoá phông (assets/food/<mã>.webp), đặt trên ô nền kem/pastel
+   như app giao đồ ăn. Màu ô suy từ mã món nên cùng một món luôn cùng màu. Món
+   chưa có ảnh thật (hoặc ảnh hỏng) rơi về lớp cũ bên dưới, không để khung vỡ. */
+const foodTone = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 6; };
 const dishPhoto = (d, ratio = "1/1") => {
+  if (S.assets?.food?.has(d.id)) {
+    const old = shippedIcon(d.id) || `assets/dishes/${d.id}.jpg`;
+    return `<figure class="ph food" data-t="${foodTone(d.id)}" style="aspect-ratio:${ratio}">
+         <img src="assets/food/${esc(d.id)}.webp" alt="${esc(d.vi)} — ${esc(d.en || "")}" loading="lazy" decoding="async"
+           data-old="${esc(old)}"
+           onerror="this.onerror=null;this.closest('.ph').classList.remove('food');this.src=this.dataset.old">
+         <figcaption>${esc(d.vi)}</figcaption>
+       </figure>`;
+  }
   const url = Img.iconOf(d.id) || shippedIcon(d.id);
   return url
     ? `<figure class="ph" style="aspect-ratio:${ratio}">
@@ -265,7 +282,7 @@ const placePhoto = (p, ratio = "16/10") => {
     return `<figure class="ph" style="aspect-ratio:${ratio}">
       <img src="${esc(real)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
         onerror="this.onerror=null;this.src='assets/illus/quan-${loai0}.jpg';this.closest('.ph').classList.add('minhhoa')">
-      ${sq ? "" : `<figcaption>${esc(p.name)} · Photo: Google Maps</figcaption>`}
+      ${sq ? "" : `<figcaption>${esc(p.name)}</figcaption>`}
     </figure>`;
   }
   /* Quán thật OSM KHÔNG có ảnh chụp, và ảnh sinh ra mang tên một quán có thật
@@ -636,7 +653,7 @@ function startCam() {
       SecurityError: T("Blocked by the browser's security settings."),
     }[e.name] || esc(e.message || "");
     console.warn("camera:", e.name, e.message);
-    fail(`<strong>${esc(T("Camera unavailable"))}</strong>.<br>${why}`);
+    fail(`<strong>${esc(T("Camera unavailable"))}</strong>${why}`);
   });
 }
 
@@ -2130,6 +2147,34 @@ function giaCongBoHTML(rows, expanded = false) {
     }).join("")}</details>`;
 }
 
+const meInitial = () => (((Auth.profile()?.name || Local.name() || "").trim()[0]) || "N").toUpperCase();
+document.addEventListener("click", (ev) => {
+  const g = ev.target.closest?.("[data-gotab]");
+  if (g) go(g.dataset.gotab);
+});
+
+/* ── danh mục món ở tab Eat (suy từ mã món, không thêm dữ liệu) ── */
+const EAT_CATS = [
+  { k: "all", label: "All", ico: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>' },
+  { k: "noodle", label: "Noodles", img: "cao-lau", ico: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.6 1.2-1.6 1.2-3.2M12 7.5c0-1.6 1.2-1.6 1.2-3.2"/><path d="m15 8 5.5-4.5"/>' },
+  { k: "rice", label: "Rice", img: "com-ga-hoi-an", ico: '<path d="M3 13h18a9 8 0 0 1-18 0z"/><path d="M6 13a6 5 0 0 1 12 0"/>' },
+  { k: "drink", label: "Drinks", img: "ca-phe-sua-da", ico: '<path d="M6 8h12l-1.5 12h-9z"/><path d="M12 8V3l3-1"/>' },
+  { k: "snack", label: "Snacks", img: "banh-mi", ico: '<path d="M5 19 19 5"/><circle cx="8" cy="8" r="2.4"/><circle cx="13" cy="13" r="2.4"/><circle cx="17.5" cy="17.5" r="1.6"/>' },
+  { k: "sweet", label: "Sweets", img: "che", ico: '<path d="M5 11h14v8H5z"/><path d="M5 11a7 5 0 0 1 14 0"/><path d="M12 6V3"/>' },
+];
+function eatCatOf(id) {
+  if (/^(ca-phe|bia|nuoc|tra|sinh-to)/.test(id)) return "drink";
+  if (/^(che|kem-bo|banh-flan|xi-ma)/.test(id)) return "sweet";
+  if (/^(com-|xoi|chao-long)/.test(id)) return "rice";
+  if (/^(mi-|pho-|bun-|hu-tieu|cao-lau|hoanh-thanh|banh-canh)/.test(id)) return "noodle";
+  return "snack";
+}
+function eatHeroImg(zoneId) {
+  const lm = (S.maps[zoneId]?.landmarks || []).filter((l) => l.img);
+  const pick = lm.find((l) => l.star) || lm[0];
+  return pick ? `assets/sights/${pick.img}.jpg` : "assets/web/hero-riverside.jpg";
+}
+
 function renderEat(filter = "") {
   const z = zone();
   const f = featured();
@@ -2163,6 +2208,8 @@ function renderEat(filter = "") {
 
   const heroDish = f ? dishById(f.dishId) : null;
   const heroStat = f ? stat(f.dishId) : null;
+  const eatCat = S.eatCat || "all";
+  const restShown = eatCat === "all" ? rest : rest.filter((d) => eatCatOf(d.id) === eatCat);
 
   $("#eatBody").innerHTML = `
     ${/* Ăn gì là một tab GỐC, nó không có chỗ nào để "quay lại" — mũi tên ở đây
@@ -2170,16 +2217,27 @@ function renderEat(filter = "") {
           Bỏ luôn. Dấu trang cũng bỏ: nút "Save trusted spot" ngay dưới hero làm
           đúng việc đó và nói rõ nó lưu cái gì. */""}
     <div class="eat-top">
-      <span class="kick"><span class="pag" aria-hidden="true">${I.pagoda}</span>
-        <span>${esc(z.name)}</span></span>
+      <button class="hd-av" data-gotab="me" aria-label="${esc(T("You"))}">${meInitial()}</button>
+      <details class="eat-zone">
+        <summary class="kick"><span class="pag" aria-hidden="true">${I.pagoda}</span>
+          <span>${esc(z.name)}</span>${I.chevron}</summary>
+        ${zoneRowHTML()}
+      </details>
       <button class="iconbtn" aria-label="Must-Try Food Map" data-act="foodMap">${I.pinSm}</button>
       <button class="iconbtn" aria-label="Share this place" data-act="share">${I.share}</button>
     </div>
 
-    ${/* Cùng hàng chọn vùng như tab Bản đồ. Thiếu nó thì app ship sáu vùng mà
-          màn Ăn gì không hề nói ra là có vùng nào khác — người dùng phải mò vào
-          tận tab Tôi mới đổi được, và kết luận là "app chỉ có Hội An". */""}
-    ${zoneRowHTML()}
+    <h1 class="t2"><span class="l">${esc(T("Hungry in"))}</span><b>${esc(String(z.name).split(" · ")[0])}?</b></h1>
+    <div class="manual eat-search">
+      <input id="eatSearch" type="search" placeholder="Search a dish or eatery" value="${esc(filter)}"
+        aria-label="Search a dish or eatery">
+    </div>
+    <div class="eat-cats" role="group" aria-label="Dish type">
+      ${EAT_CATS.map((c) => `<button class="eat-cat" data-eatcat="${c.k}" data-t="${EAT_CATS.indexOf(c) % 6}" aria-pressed="${String(c.k === eatCat)}">
+        ${c.img ? `<img src="assets/food/${c.img}.webp" alt="" loading="lazy" decoding="async">`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.ico}</svg>`}
+        <span>${esc(T(c.label))}</span></button>`).join("")}
+    </div>
 
     ${/* Ngày chay: MỘT dòng, và chỉ hai hôm mỗi tháng âm.
           Đây là chỗ nó có ích nhất — người dùng đang duyệt danh sách món để
@@ -2241,10 +2299,6 @@ function renderEat(filter = "") {
       <h2>${q ? "Search results" : "More dishes here"}</h2>
       <span class="rule" aria-hidden="true"></span>
     </div>
-    <div class="manual" style="grid-template-columns:1fr;margin-bottom:12px">
-      <input id="eatSearch" type="search" placeholder="Search a dish or eatery" value="${esc(filter)}"
-        aria-label="Search a dish or eatery">
-    </div>
 
     ${matchFamous.length ? `
       <div class="famous-hits" style="margin-bottom:16px">
@@ -2271,8 +2325,8 @@ function renderEat(filter = "") {
     ${giaCongBoHTML(publishedPrices(S.publishedPrices, S.zone, filter), !!q)}
 
     <div class="dish-list">
-      ${rest.length
-        ? rest.map((d) => dishCardHTML(d.id)).join("")
+      ${restShown.length
+        ? restShown.map((d) => dishCardHTML(d.id)).join("")
         : (!matchFamous.length && !publishedPrices(S.publishedPrices, S.zone, filter).length ? `<p class="muted">Nothing matches “${esc(filter)}”.</p>` : "")}
     </div>
 
@@ -2301,7 +2355,8 @@ function renderEat(filter = "") {
    đang đọc bản tiếng của mình. */
 const storyHTML = anToan(function (d) {
   const s = d?.story;
-  if (!s) return "";
+  const gioiThieu = (inner) => `<details class="fold dd-about"><summary>${esc(T("About"))}</summary>${inner}</details>`;
+  if (!s) return d?.desc ? gioiThieu(`<p class="story">${esc(d.desc)}</p>`) : "";
 
   const lang = curLang();
   const chu = lang === "vi" ? (s.vi || s.en) : s.en;
@@ -2318,11 +2373,11 @@ const storyHTML = anToan(function (d) {
       ? `${coGia.length} ${T("of the six zones have a measured range for it.")}`
       : "";
 
-  return `
-    <h2 class="sect">${esc(T("Why this dish is here"))}</h2>
+  return gioiThieu(`
+    ${d.desc ? `<p class="story">${esc(d.desc)}</p>` : ""}
     <p class="story">${esc(chu)}</p>
     ${neo ? `<p class="storylink">${esc(neo)}</p>` : ""}
-    ${chuaDich ? `<p class="src">${esc(T("This note has not been translated yet — shown in English."))}</p>` : ""}`;
+    ${chuaDich ? `<p class="src">${esc(T("This note has not been translated yet — shown in English."))}</p>` : ""}`);
 });
 
 function showDish(id) {
@@ -2332,15 +2387,17 @@ function showDish(id) {
   const tagCls = (t) => /shrimp paste|soy|peanut|gluten|egg|dairy|alcohol|charged/i.test(t) ? "alert"
     : /veg|vegan/i.test(t) ? "veg" : "";
   openSheet(`
-    ${dishPhoto(d, "16/10")}
-    <h3>${esc(d.vi)}</h3>
-    <p class="src">${esc(d.en)}${d.spice !== "none" ? ` · ${esc(d.spice)} heat` : ""}</p>
-    ${wave()}
-    <p class="muted" style="font-size:13.5px">${esc(d.desc)}</p>
-    <div class="tagrow">${d.tags.map((t) => `<span class="tg ${tagCls(t)}">${esc(t)}</span>`).join("")}${d.spice === "hot" ? '<span class="tg hot">${esc(T("Spicy"))}</span>' : ""}</div>
-    ${st ? `<div class="card"><p class="kicker">${esc(T("Local price"))}</p>
-        <p style="font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:3px">${moneyRange(st.p25, st.p75)}</p>
-        <p class="src">Typical range in ${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? " · dữ liệu cũ, hãy hỏi giá tại quán" : ""}</p></div>` : ""}
+    <div class="dd">
+      ${dishPhoto(d, "4/3")}
+      <div class="dd-head">
+        <h3>${esc(d.vi)}</h3>
+        <p class="dd-en">${esc(d.en)}</p>
+      </div>
+      <div class="tagrow dd-tags">${d.spice !== "none" ? `<span class="tg heat">${esc(d.spice)} heat</span>` : ""}${d.tags.map((t) => `<span class="tg ${tagCls(t)}">${esc(t)}</span>`).join("")}${d.spice === "hot" ? `<span class="tg hot">${esc(T("Spicy"))}</span>` : ""}</div>
+      ${st ? `<div class="dd-price"><p class="kicker">${esc(T("Local price"))}</p>
+        <p class="dd-range">${moneyRange(st.p25, st.p75)}</p>
+        <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? " · dữ liệu cũ, hãy hỏi giá tại quán" : ""}</p></div>` : ""}
+    </div>
     ${(() => { const h = Hints.hintFor(id, curLang());
       return h ? `<div class="card"><p class="kicker">${esc(T("Before you order"))}</p>
         <p>${esc(h.text)}</p>${h.source ? `<p class="src">Source: ${esc(h.source)}</p>` : ""}</div>` : ""; })()}
@@ -2372,9 +2429,7 @@ function dishLinksHTML(d) {
         rel="noopener noreferrer">${I[PLATFORM_ICON[n.id]] || I.globe}<span>
         <b>${esc(n.label)}</b><i>${esc(T(n.note))}</i></span></a>`).join("")}
     </div>
-    <p class="seedwarn">Searches on each platform for <strong>${esc(d.vi)}</strong> — not results
-      Nón Lá has checked. Portion sizes and prices in a video are whatever that shop charged
-      that day; the range above is the one measured near you.</p>`;
+    <p class="seedwarn">Search links — not checked by Nón Lá.</p>`;
 }
 
 /* ── "Ăn món này ở đâu" ───────────────────────────────────────
@@ -2420,9 +2475,9 @@ function whereToEat(dishId) {
 
   return `
     <h2 class="sect">${esc(T("Where to eat this"))}</h2>
-    ${tracked.length ? tracked.map((p) => row(
+    ${tracked.length ? tracked.slice(0, 3).map((p) => row(
       p.name,
-      `${p.street || ""} · ${CoSo.dong(dgOf(p))}`,
+      /no scans/i.test(CoSo.dong(dgOf(p))) ? (p.street || "") : `${p.street || ""} · ${CoSo.dong(dgOf(p))}`,
       p.at,
       CoSo.nhan(dgOf(p)).lvl,
       daQuetTai(p.id, dishId) ? money(daQuetTai(p.id, dishId).gia) : "—",
@@ -2435,10 +2490,8 @@ function whereToEat(dishId) {
          Nón Lá — không có nguồn thì nó chỉ là tin đồn có giao diện đẹp. */
       const fam = (S.famous || []).filter((f) => f.zone === S.zone && f.dish === dishId);
       if (!fam.length) return "";
-      return `<p class="src" style="margin-top:10px">Listed by external sources.
-        Nón Lá has not scanned these — no price verdict, and this is someone else's
-        recommendation, not ours:</p>
-        ${fam.map((f) => `<button class="row"
+      return `<p class="src" style="margin-top:10px">Listed by others — not scanned by Nón Lá.</p>
+        ${fam.slice(0, 2).map((f) => `<button class="row"
           ${f.at ? `data-goto="${esc(f.at.join(","))}" data-goname="${esc(f.name)}"` : ""}>
           ${f.photo ? `<img class="fthumb" src="${esc(f.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;dot&quot; data-l=&quot;unknown&quot;></span>'">`
             : `<span class="dot" data-l="unknown"></span>`}
@@ -2669,8 +2722,8 @@ function tripCardHTML(t) {
           bên cạnh, nên một thẻ ảnh ở đây chỉ có hai kết cục — alt rỗng thì
           phép thử alt bắt đúng, alt có chữ thì trình đọc màn hình đọc lại
           cái tên hai lần. Nền là chỗ đúng của một hình trang trí. */""}
-    <span class="trip-ico" aria-hidden="true"
-      style="background-image:url(&quot;${esc(markIcon(t.t))}&quot;)"></span>
+    <span class="trip-ico${t.img ? " ph" : ""}" aria-hidden="true"
+      style="background-image:url(&quot;${esc(t.img ? `assets/sights/${t.img}.jpg` : markIcon(t.t))}&quot;)"></span>
     <span class="trip-body">
       <span class="nm">${esc(t.n)}</span>
       <span class="note">${esc(t.en)}</span>
@@ -2705,10 +2758,7 @@ function premiumSectionHTML() {
       <h2>${esc(T("Priced for a different night"))}</h2>
       <span class="rule" aria-hidden="true"></span>
     </div>
-    <p class="muted" style="margin:-2px 0 10px;font-size:13px">A high bill at one of these
-      is the bracket, not a markup. Figures are what the restaurant or a published guide
-      states${at ? `, read on ${esc(at)}` : ""} — not a Nón Lá verdict, and not a ranking.
-      Check the name in front of you against this list.</p>
+    <p class="prem-note">From each venue or a published guide${at ? `, read ${esc(at)}` : ""} — not a Nón Lá verdict or ranking.</p>
     <ul class="prem-list">
       ${list.map((v) => `<li class="prem">
         <div class="prem-top">
@@ -2734,8 +2784,7 @@ function tripsSectionHTML() {
       <h2>${esc(T("Day trips from here"))}</h2>
       <span class="rule" aria-hidden="true"></span>
     </div>
-    <p class="muted" style="margin:-2px 0 10px;font-size:13px">Places worth a day, outside the
-      map above. Distances are straight-line from the centre of ${esc(zoneEn().replace(" · ", " "))}.</p>
+    <p class="prem-note">Straight-line distances from ${esc(zoneEn().replace(" · ", " "))}.</p>
     <div class="trip-list">${list.map(tripCardHTML).join("")}</div>`;
 }
 
@@ -2747,34 +2796,27 @@ function showTrip(id) {
   const inApp = t.zone && S.prices[t.zone];
   openSheet(`
     ${/* Cùng bức tranh mà thẻ chuyến đi ngoài danh sách đang dùng, chỉ to
-          hơn. Nó minh hoạ LOẠI điểm đến — biển, núi, di tích — chứ không
-          phải ảnh chụp chỗ đó, và figcaption nói đúng như vậy. */""}
-    <figure class="ph" style="aspect-ratio:16/10;background-image:url(&quot;${esc(markIcon(t.t))}&quot;);
+          hơn. Ảnh do AI tạo (không phải ảnh chụp chỗ đó) và figcaption nói
+          đúng như vậy. */""}
+    <figure class="ph" style="aspect-ratio:16/10;background-image:url(&quot;${esc(t.img ? `assets/sights/${t.img}.jpg` : markIcon(t.t))}&quot;);
       background-size:cover;background-position:center">
-      <figcaption>${esc(TRIP_KIND[t.t] || "Day trip")}</figcaption></figure>
-    <h3>${esc(t.n)}</h3>
-    <p class="src">${esc(TRIP_KIND[t.t] || "Day trip")} · ${esc(t.en)} · ${esc(fmtDistance(m))} away</p>
-    ${wave()}
-    <p class="muted" style="font-size:13.5px">${esc(t.blurb)}</p>
+      <figcaption>${esc(t.img ? T("AI-generated image") : (TRIP_KIND[t.t] || "Day trip"))}</figcaption></figure>
+    <div class="dd-head"><h3>${esc(t.n)}</h3></div>
+    <div class="tagrow dd-tags"><span class="tg">${esc(TRIP_KIND[t.t] || "Day trip")}</span><span class="tg">${esc(fmtDistance(m))} away</span></div>
+    <p class="dd-desc tr-blurb">${esc(t.blurb)}</p>
 
-    <div class="todo">
-      <div><span class="ic">${I.bus}</span><b>${esc(T("Getting there"))}</b><small>${esc(t.travel)}</small></div>
-      ${t.ticket ? `<div><span class="ic">${I.ticket}</span><b>${esc(T("Entry"))}</b>
-        <small>${esc(t.ticket)}</small></div>` : ""}
-      <div><span class="ic">${I.spark}</span><b>${esc(T("Worth knowing"))}</b><small>${esc(t.tip)}</small></div>
-    </div>
+    <details class="fold tr-row"><summary><span class="ic">${I.bus}</span>${esc(T("Getting there"))}</summary><p>${esc(t.travel)}</p></details>
+    ${t.ticket ? `<details class="fold tr-row"><summary><span class="ic">${I.ticket}</span>${esc(T("Entry"))}</summary><p>${esc(t.ticket)}</p></details>` : ""}
+    <details class="fold tr-row"><summary><span class="ic">${I.spark}</span>${esc(T("Worth knowing"))}</summary><p>${esc(t.tip)}</p></details>
 
-    ${inApp ? `<div class="warnbox infobox">${I.check}<span>${esc(T("Nón Lá has prices and a map for this area. Switch to it to see the local range and the fair-price places."))}</span></div>
-      <button class="btn pri" data-act="gotoZone" data-zone="${esc(t.zone)}">
+    ${inApp ? `<button class="btn pri" data-act="gotoZone" data-zone="${esc(t.zone)}">
         Switch to ${esc(S.prices[t.zone].en || S.prices[t.zone].name)}</button>` : ""}
 
     ${outsideHTML({ name: t.n, at: t.at, kind: "place", tags: [t.n, t.en] })}
     <button class="btn sec" data-act="shareThing" data-name="${esc(t.n)}"
       data-sub="${esc(t.en)}" data-tags="${esc([t.n, t.en].join("|"))}">
       ${I.share}Share this trip</button>
-    <p class="seedwarn">Travel times, fares and ticket prices are written down, not measured —
-      treat them as the right order of magnitude, not a quote. Entry tickets in Vietnam change
-      most years. The distance above is straight-line; by road it is always further.</p>
+    <p class="seedwarn">Times and prices are written down, not measured.</p>
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
 
@@ -2789,6 +2831,17 @@ const ganTam = (ds, tam, n) => ds.filter((x) => x.at)
   .map((x) => [tam ? distance(tam, x.at) : 0, x])
   .sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
 
+function eventsRailHTML() {
+  if (!S.events && !S.entertainments) return "";
+  const items = SuKien.suKienChoVung(S.zone, S.events, S.entertainments, { limit: 8 });
+  return SuKien.suKienRailHTML(items, T, esc);
+}
+
+function canhBaoTeaserHTML(alerts) {
+  if (!alerts || !alerts.length) return "";
+  return CanhBao.canhBaoTeaserHTML(alerts, curLang(), T, esc);
+}
+
 function renderMap() {
   S.exMap?.destroy();
   S.exMap = null;
@@ -2801,20 +2854,25 @@ function renderMap() {
   // đáng tin. Xếp theo thứ tự dữ liệu sẽ biến nhãn "Top" thành lời nói dối.
   const matched = list.filter(F.test).sort((a, b) => dgOf(b).n - dgOf(a).n);
   const rest = list.filter((p) => !matched.includes(p));
+  const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
+  const hasAlerts = alerts.length > 0;
 
   $("#mapBody").innerHTML = `
     <div class="ex-head">
       <div class="nb-topbar">
-        <span class="kick">${esc(zoneEn())}</span>
+        <button class="hd-av" data-gotab="me" aria-label="${esc(T("You"))}">${meInitial()}</button>
+        <details class="eat-zone nb-zonepick">
+          <summary class="kick"><span class="pag" aria-hidden="true">${I.pagoda}</span>
+            <span>${esc(zoneEn())}</span>${I.chevron}</summary>
+          ${zoneRowHTML()}
+        </details>
       </div>
-      <button class="nb-bell" aria-label="Notifications" data-act="notif">${I.bell}</button>
+      <button class="nb-bell" aria-label="Notifications" data-act="notif">${I.bell}${hasAlerts ? `<span class="dot"></span>` : ""}</button>
+      <button class="nb-bell nb-trip" aria-label="${esc(T("Trips"))}" data-act="cdOpen">${ChuyenDi.icon("wallet")}</button>
 
-      <h1 class="nb-h1 ex-h1">${esc(T("Explore by map"))}</h1>
-      <p class="nb-sub ex-sub">Discover fair-price spots in ${esc(zoneEn().replace(" · ", " "))}
-        with live scan insights.</p>
+      <h1 class="t2"><span class="l">${esc(T("Ready to explore"))}</span><b>${esc(zoneEn().split(" · ")[0])}!</b></h1>
+      <button class="plan-entry" data-act="planOpen"><span class="pe-ic">${ChuyenDi.icon("spark")}</span><b>${esc(T("Plan with AI"))}</b><span class="pe-go" aria-hidden="true">${I.chevron}</span></button>
     </div>
-
-    ${zoneRowHTML()}
 
     <div class="ex-stats">
       <div class="ex-stat">
@@ -2885,6 +2943,10 @@ function renderMap() {
     ${sightsRailHTML()}
 
     ${tripsSectionHTML()}
+
+    ${eventsRailHTML()}
+
+    ${canhBaoTeaserHTML(alerts)}
 
     ${/* Quán vốn ở bậc giá khác nằm CUỐI màn: người dùng muốn thấy điểm tham quan
           và chuyến đi trong ngày trước, bảng quán cao cấp là thứ tra cứu khi cần. */""}
@@ -4356,9 +4418,10 @@ function renderMe() {
   $("#meBody").innerHTML = `
     <div class="you-mandala" aria-hidden="true"></div>
 
-    <div class="you-brand">
-      <img src="assets/motifs/chua-cau.webp" alt="" aria-hidden="true" onerror="this.hidden=true">
-      <b>${esc(zoneEn())}</b>
+    <div class="eat-top you-top">
+      <span class="hd-av" aria-hidden="true">${meInitial()}</span>
+      <span class="eat-zone you-zone"><span class="kick"><span class="pag" aria-hidden="true">${I.pagoda}</span><span>${esc(zoneEn())}</span></span></span>
+      <button class="iconbtn" aria-label="Notifications" data-act="notif">${I.bell}</button>
     </div>
 
     <header class="you-hero">
@@ -4393,6 +4456,8 @@ function renderMe() {
     <p class="you-note">${I.spark}<span>${record}</span></p>
 
     ${lichSapToiHTML()}
+
+    ${ChuyenDi.cardHTML(T, esc)}
 
     <div class="sect-row">
       <span class="spark" aria-hidden="true">${I.spark}</span>
@@ -4641,14 +4706,17 @@ async function openExplore(geo) {
     start: { center: geo.center, zoom: 14.2 },
     pins, rows, chips, keepPin, keepRow, dots: dotsFor("", ""), dotsFor, showDots: true,
     imgOf: (x) => {
-      if (x.kind === "sight") return x.lm.img ? `assets/sights/${x.lm.img}.jpg` : "";
-      // Quán có món đã biết thì lấy tranh món đầu tiên (mọi mã trong known đều có tranh
-      // trong assets/dishes/). Quán chưa có món nào thì không có ảnh — không bịa tranh.
-      const k = (x.place.known || [])[0];
-      if (k) return `assets/dishes/${k}.jpg`;
-      // Chưa có món nào: tranh minh hoạ theo loại quán. anhmapui.js ghi rõ đó là minh hoạ.
-      const loai = ["cafe", "street", "restaurant"].includes(x.place.tier) ? x.place.tier : "restaurant";
-      return `assets/illus/quan-${loai}.jpg`;
+      if (x.kind === "sight") return x.lm?.img ? `assets/sights/${x.lm.img}.jpg` : "";
+      const p = x.place || x;
+      // 1. Ảnh thật của quán (x.place.photo hoặc từ photoOfId)
+      const real = p?.photo || (p?.id ? photoOfId(p.id) : "");
+      if (real) return real;
+      // 2. Không có ảnh quán: lấy tranh món đầu tiên đã biết
+      const k = (p?.known || [])[0];
+      if (k) return `assets/food-tile/${k}.jpg`;
+      // 3. Không có ảnh nào của chính quán/món: để trống — thẻ sẽ tự vẽ ô màu + chữ cái đầu
+      //    (ba tranh minh hoạ chung lặp lại hàng chục lần trông như ảnh trùng)
+      return "";
     },
     cardOf: (x) => {
       if (x.kind === "sight") return { title: x.lm.n, sub: x.zname, bg: "#5B4A1E" };
@@ -4878,7 +4946,9 @@ function showMark(lm, metres = null) {
         ? `OpenStreetMap has no separate point for this, so it is anchored to ${esc(lm.neo)} (<b>${esc(T("OpenStreetMap"))}</b> ${esc(lm.osm || "")})`
         : lm.src === "osm"
           ? `This position comes from <b>${esc(T("OpenStreetMap"))}</b> (${esc(lm.osm || "")})`
-          : "This position is a <b>hand-placed estimate</b>, not a survey"
+          : lm.src === "gmaps"
+            ? "This position comes from the <b>Google Maps</b> listing of the place"
+            : "This position is a <b>hand-placed estimate</b>, not a survey"
     } — good enough to orient by, not to navigate by.</p>
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
@@ -4898,6 +4968,28 @@ function openWalk() {
     onOpenStop: null,
   });
 }
+
+/* Lộ trình MỘT NGÀY của một chuyến (chuyendiui.js) mở trên bản đồ tuyến đi bộ
+   có sẵn. Truyền đúng vùng của chuyến, không phải vùng đang chọn ở tab Nearby. */
+function openTripRoute(zid, route) {
+  const geo = S.maps[zid];
+  if (!geo || !S.prices[zid]) return;
+  $("#v-bigmap").hidden = false;
+  $(".tabbar").hidden = true;
+  BigMap.openRoute({
+    zoneId: zid, zone: S.prices[zid], geo, places: S.places, icons: I, route, iconOf: markIcon,
+    lvlOf: (p) => dgOf(p).muc,
+    onOpenStop: null,
+  });
+}
+
+/* Bối cảnh đưa cho màn Chuyến đi: nó chỉ vẽ, mọi thứ của app đi qua đây. */
+const cdCtx = () => ({
+  S, T, esc, openSheet, closeSheet, toast, fmtVND, fmtFX, fmtDistance,
+  curLang, journal: () => journal.all(), openRoute: openTripRoute,
+});
+
+const khCtx = () => ({ ...cdCtx(), tenNguoi: () => (Auth.profile()?.name || Local.name() || "") });
 
 function closeBigMap() {
   BigMap.close();
@@ -5481,6 +5573,8 @@ function go(tab) {
   // Bản đồ xem trước giữ một ResizeObserver; rời tab mà không gỡ thì mỗi lần
   // quay lại lại chồng thêm một cái nữa và khung vẽ lại nhiều lần mỗi frame.
   if (tab !== "map") { S.exMap?.destroy(); S.exMap = null; }
+  // Reels và Tin là lớp phủ ở cấp #app: rời tab Community thì phải gỡ.
+  if (tab !== "community") Community.leave();
   const prev = S.tab;
   S.tab = tab;
   for (const t of ["scan", "eat", "map", "journal", "community", "me"]) $("#v-" + t).hidden = t !== tab;
@@ -5624,6 +5718,8 @@ document.addEventListener("click", async (ev) => {
   if (el("[data-act='surveyApply']")) return applyLocalPrices();
   if (el("[data-act='localDrop']")) return dropLocalPrices();
   if (el("[data-act='pcOpen']")) { closeSheet(); return openPostcard(); }
+  if (el("[data-act='cdOpen']")) return ChuyenDi.open(cdCtx());
+  if (el("[data-act='planOpen']")) return KeHoach.open(khCtx(), () => ChuyenDi.open(cdCtx()));
   if (el("[data-act='tripOpen']")) { closeSheet(); return openTrip(); }
   if (el("[data-act='tripSave']")) return saveTrip();
   if (el("[data-act='pcSave']")) return savePostcard();
@@ -6007,7 +6103,21 @@ document.addEventListener("click", async (ev) => {
   }
 
   if (el("[data-act='save']")) return toast(T("Saved to this device"));
-  if (el("[data-act='notif']")) return toast(T("No alerts right now"));
+  if (el("[data-act='notif']") || el("[data-act='openAlerts']")) {
+    const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
+    if (!alerts.length) return toast(T("No alerts right now"));
+    openSheet(CanhBao.canhBaoSheetHTML(alerts, zoneEn().split(" · ")[0], curLang(), T, esc));
+    return;
+  }
+  const evBtn = ev.target.closest?.("[data-ev-idx]");
+  if (evBtn) {
+    const items = SuKien.suKienChoVung(S.zone, S.events, S.entertainments, { limit: 8 });
+    const pid = evBtn.dataset.placeId;
+    const idx = parseInt(evBtn.dataset.evIdx, 10);
+    const item = (pid ? items.find((x) => x.place_id === pid) : null) || items[idx];
+    if (item) openSheet(SuKien.suKienDetailHTML(item, T, esc));
+    return;
+  }
 
   /* Nút bấm mở hộp chọn tệp. Không đặt <label for> vì cùng một khối
      manualBlock() được chèn ở nhiều chỗ, và hai id trùng nhau thì nhãn
@@ -6189,6 +6299,13 @@ document.addEventListener("click", async (ev) => {
   }
 });
 
+document.addEventListener("click", (ev) => {
+  const c = ev.target.closest?.("[data-eatcat]");
+  if (!c) return;
+  S.eatCat = c.dataset.eatcat;
+  renderEat($("#eatSearch")?.value || "");
+});
+
 document.addEventListener("input", (ev) => {
   if (ev.target.id === "eatSearch") {
     const v = ev.target.value;
@@ -6257,7 +6374,7 @@ async function boot() {
     // đầu tiên. Xem napQuanGoogle() — tải sau khi app đã vẽ xong.
     load("data/_crawl/gia-mien-trung.json").catch(() => []),
   ]);
-  S.assets = { icons: new Set(ax.icons || []), photos: new Set(ax.photos || []) };
+  S.assets = { icons: new Set(ax.icons || []), photos: new Set(ax.photos || []), food: new Set(ax.food || []) };
   S.photoById = new Map((fm.places || []).filter(x => x.photo).map(x => [x.id, x.photo]));
   S.famous = (fm.places || []).filter(x => !String(x.id).startsWith("gmaps-"));
   S.publishedPrices = giaCongBo;
@@ -6281,9 +6398,13 @@ async function boot() {
   /* Cảnh báo ứng xử theo loại điểm (Culture Lens). Lớp phụ: thiếu thì thẻ điểm
      tham quan vắng một khối, và vắng là hành vi đúng — không điền câu chung chung. */
   S.ungxu = await load("data/ungxu.json").catch(() => null);
+  /* Cảnh báo rủi ro du khách (Tourist Safety Insights). Lớp phụ: tải từ dữ liệu chọn lọc. */
+  S.socialInsights = await load("data/_crawl/social_travel_insights.json").catch(() => null);
   /* Bản ghi quán ăn phải mang `zone`. Bản xuất cũ chỉ có Hội An và không
      có trường đó — nếu ai đó chạy app với tệp cũ thì lớp này sẽ biến mất
      lặng lẽ, nên suy ngược `zone` từ khung của từng vùng thay vì bỏ qua. */
+  for (const e of ea.eateries || []) if (e.photo && !S.photoById.has(e.id)) S.photoById.set(e.id, e.photo);
+  for (const p of S.places) if (!p.photo && photoOfId(p.id)) p.photo = photoOfId(p.id);
   S.eateries = (ea.eateries || []).map((e) => {
     if (e.zone || !e.at) return e;
     const zid = Object.entries(mp.zones).find(([, z]) => {
@@ -6398,8 +6519,9 @@ async function boot() {
     go("scan");
   }
   window.addEventListener("offline", () => toast(T("Offline — everything still works")));
-  // Sau khi màn đầu đã vẽ: kéo danh sách quán Google về ở nền.
+  // Sau khi màn đầu đã vẽ: kéo danh sách quán Google và sự kiện về ở nền.
   setTimeout(napQuanGoogle, 0);
+  setTimeout(napSuKienVaVuiChoi, 0);
 }
 
 /* Vẽ lại đúng màn đang mở. Dùng khi dữ liệu nền vừa đến (danh sách quán
@@ -6411,7 +6533,7 @@ function veLaiManHienTai() {
   renderTabs();
 }
 
-/* Danh sách quán Google (data/_crawl/quan-an-google-maps.json, 866 quán) do
+/* Danh sách quán Google (data/_crawl/quan-an-google-maps.json, 1.559 quán) do
    bước thu thập tạo ra. Gộp vào S.places (ghim, cộng đồng, thẻ quán) và
    S.famous (danh sách Nearby, tìm kiếm). Chỉ gộp một lần; lỗi mạng thì để
    lần sau thử lại. Quán không khớp khu vực nào vẫn được tìm, không gán vùng. */
@@ -6425,18 +6547,54 @@ async function napQuanGoogle() {
     S.googleLoaded = false;
     return;
   }
-  for (const x of crawl) if (x.photo && x.place_id && !(S.photoById ||= new Map()).has(`gmaps-${x.place_id}`)) S.photoById.set(`gmaps-${x.place_id}`, x.photo);
+  /* Bộ mở rộng (quan_an_mo_rong.json, 832 quán đặc sản) đều đã có trong danh sách trên;
+     phần nó thêm là ảnh quán (photo_url) cho những quán danh sách chính chưa có ảnh. */
+  try {
+    const mr = await fetch("data/_crawl/quan_an_mo_rong.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : []));
+    const anh = new Map(mr.filter((m) => m.place_id && m.photo_url).map((m) => [m.place_id, m.photo_url]));
+    for (const x of crawl) if (!x.photo && anh.has(x.place_id)) x.photo = anh.get(x.place_id);
+  } catch { /* thiếu bộ mở rộng thì chỉ mất ảnh bổ sung */ }
+  for (const x of crawl) {
+    if (!x.photo && x.photo_url) x.photo = x.photo_url;
+    if (x.photo && x.place_id && !(S.photoById ||= new Map()).has(`gmaps-${x.place_id}`)) S.photoById.set(`gmaps-${x.place_id}`, x.photo);
+  }
   S.places = mergeCrawled(S.placesOsm, crawl, S.maps).map(x => x.src === "google"
     ? { ...x, known: inferDishes({ ...x, cuisine: "" }, S.dishes).filter(h => h.via === "name" && h.confidence >= 0.9).map(h => h.id) }
     : x);
+  for (const p of S.places) {
+    const ph = p.photo || (p.googlePlaceId && photoOfId(`gmaps-${p.googlePlaceId}`)) || (p.id ? photoOfId(p.id) : "");
+    if (ph) {
+      p.photo = ph;
+      if (p.id) (S.photoById ||= new Map()).set(p.id, ph);
+    }
+  }
   S.famous.push(...S.places.filter(x => x.googleSource).map(x => ({ ...x, source: "Google Maps" })));
   // Kết quả ngoài vùng bản đồ hỗ trợ vẫn tìm được, nhưng không gán vùng giả.
   S.famous.push(...crawl.filter(x => !zoneFor([x.latitude, x.longitude], S.maps)).map(x => ({
     id: `gmaps-${x.place_id}`, name: x.name, at: [x.latitude, x.longitude],
     street: x.address || "", zone: null, source: "Google Maps", rating: x.rating,
-    reviews: x.reviews, phone: x.phone || ""
+    reviews: x.reviews, phone: x.phone || "",
+    ...(x.photo ? { photo: x.photo } : {})
   })));
   veLaiManHienTai();
+}
+
+/* Sự kiện văn hoá và vui chơi giải trí (su_kien_vietnam.json & vui_choi_vietnam.json).
+   Tải nền sau khi vẽ xong màn đầu, không chặn trải nghiệm khởi động. */
+async function napSuKienVaVuiChoi() {
+  if (S.eventsLoaded) return;
+  S.eventsLoaded = true;
+  try {
+    const [sk, vc] = await Promise.all([
+      fetch("data/_crawl/su_kien_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch("data/_crawl/vui_choi_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]);
+    S.events = sk;
+    S.entertainments = vc;
+    if (S.tab === "map") renderMap();
+  } catch {
+    S.eventsLoaded = false;
+  }
 }
 
 /* Icon sinh xong thì vẽ lại chỗ đang hiện nó. Chỉ vẽ lại tab You khi tab
@@ -6470,3 +6628,9 @@ window.__nonla = { S, handleText, judgeRows, go, showDish, showPlace, ocr, doSca
 
 boot().catch((e) => { console.error(e); document.body.innerHTML =
   `<pre style="color:#fff;padding:20px;font:13px monospace">Failed to start: ${esc(e.message)}</pre>`; });
+
+/* Mô tả/câu chuyện dài: mặc định cắt 2–3 dòng, chạm để mở hết. */
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest?.(".dd-desc, #sheetBody .story");
+  if (t) t.classList.toggle("open");
+});

@@ -56,18 +56,24 @@ export function nhan(r) {
 /** Tìm quán trong danh sách quán nổi tiếng hoặc dữ liệu cào đã nạp sẵn. */
 export function timQuanTrongDanhSach(e, ds) {
   if (!e || !Array.isArray(ds)) return null;
-  if (e.id) {
-    const byId = ds.find((x) => x.id === e.id);
+  const rawEId = e.id || e.place_id;
+  const cleanEId = rawEId ? String(rawEId).replace(/^gmaps-/, "") : null;
+  if (cleanEId) {
+    const byId = ds.find((x) => x.id === e.id || x.place_id === cleanEId || String(x.id || "").replace(/^gmaps-/, "") === cleanEId);
     if (byId) return byId;
   }
   const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
   const ne = norm(e.name);
   if (!ne) return null;
+  const eLat = Array.isArray(e.at) ? e.at[0] : (e.latitude ?? e.lat);
+  const eLng = Array.isArray(e.at) ? e.at[1] : (e.longitude ?? e.lng);
   for (const f of ds) {
     const nf = norm(f.name);
     if (nf === ne) return f;
-    if (f.at && e.at) {
-      const dLat = Math.abs(f.at[0] - e.at[0]), dLng = Math.abs(f.at[1] - e.at[1]);
+    const fLat = Array.isArray(f.at) ? f.at[0] : (f.latitude ?? f.lat);
+    const fLng = Array.isArray(f.at) ? f.at[1] : (f.longitude ?? f.lng);
+    if (fLat != null && fLng != null && eLat != null && eLng != null) {
+      const dLat = Math.abs(fLat - eLat), dLng = Math.abs(fLng - eLng);
       if (dLat < 0.005 && dLng < 0.005 && (nf.includes(ne) || ne.includes(nf))) return f;
     }
   }
@@ -82,17 +88,21 @@ export function diemDanhGia(loc = globalThis.location) {
 
 /** Hỏi đánh giá quán: ưu tiên dữ liệu cào/sẵn có, rơi về hàm máy chủ (không phụ thuộc khoá). */
 export async function layDanhGia(e, fetcher = globalThis.fetch, places = []) {
-  if (!e?.name || !Array.isArray(e.at)) return null;
+  if (!e?.name || (!Array.isArray(e.at) && (e.latitude == null || e.longitude == null))) return null;
+  const lat = Array.isArray(e.at) ? e.at[0] : e.latitude;
+  const lng = Array.isArray(e.at) ? e.at[1] : e.longitude;
 
   // 1. Quán đã mang sẵn đánh giá (từ famous.json hoặc trường rating/reviews)
   const coSanSao = Number(e.rating ?? e.sao);
   const coSanLuot = Number(e.reviews ?? e.luot ?? 0);
   if (Number.isFinite(coSanSao) && coSanSao >= 1 && coSanSao <= 5) {
+    const rawPid = e.googlePlaceId || e.place_id || e.id || "";
+    const cleanPid = String(rawPid).replace(/^gmaps-/, "");
     return {
-      placeId: e.googlePlaceId || e.place_id || e.id || "",
+      placeId: cleanPid || rawPid,
       sao: Math.round(coSanSao * 10) / 10,
       luot: Number.isFinite(coSanLuot) && coSanLuot >= 0 ? Math.floor(coSanLuot) : 0,
-      uri: e.mapsUrl || e.maps_url || (e.place_id ? `https://www.google.com/maps/place/?q=place_id:${e.place_id}` : null),
+      uri: e.mapsUrl || e.maps_url || (cleanPid ? `https://www.google.com/maps/place/?q=place_id:${cleanPid}` : null),
     };
   }
 
@@ -103,11 +113,13 @@ export async function layDanhGia(e, fetcher = globalThis.fetch, places = []) {
       const sao = Number(fam.rating ?? fam.sao);
       const luot = Number(fam.reviews ?? fam.luot ?? 0);
       if (Number.isFinite(sao) && sao >= 1 && sao <= 5) {
+        const rawPid = fam.place_id || fam.id || fam.googlePlaceId || "";
+        const cleanPid = String(rawPid).replace(/^gmaps-/, "");
         return {
-          placeId: fam.place_id || fam.id || "",
+          placeId: cleanPid || rawPid,
           sao: Math.round(sao * 10) / 10,
           luot: Number.isFinite(luot) && luot >= 0 ? Math.floor(luot) : 0,
-          uri: fam.mapsUrl || fam.maps_url || null,
+          uri: fam.mapsUrl || fam.maps_url || (cleanPid ? `https://www.google.com/maps/place/?q=place_id:${cleanPid}` : null),
         };
       }
     }
@@ -117,7 +129,7 @@ export async function layDanhGia(e, fetcher = globalThis.fetch, places = []) {
   try {
     const r = await fetcher(diemDanhGia(), {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: e.name, lat: e.at[0], lng: e.at[1],
+      body: JSON.stringify({ name: e.name, lat, lng,
         addr: [e.no, e.street].filter(Boolean).join(" ") }),
       signal: AbortSignal.timeout(8000),
     });

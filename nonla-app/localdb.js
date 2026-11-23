@@ -93,7 +93,7 @@ export function setName(v) {
  * community.js và thẻ quán không phải biết bài đến từ đâu. Chỉ một
  * trường khác biệt: `local: true`, để giao diện gắn nhãn cho đúng.
  */
-export async function savePost(draft, { photo = null, far = false } = {}) {
+export async function savePost(draft, { photo = null, far = false, video = null, videoMs = null } = {}) {
   const rec = {
     local: true,
     placeId: draft.placeId,
@@ -112,6 +112,10 @@ export async function savePost(draft, { photo = null, far = false } = {}) {
     lat: draft.lat ?? null,
     lng: draft.lng ?? null,
     photo,                                  // Blob, không phải path
+    /* Reel: Blob video ngắn nằm cạnh ảnh poster (`photo`). Chỉ có ở máy này —
+       chưa có cột video trên máy chủ (supabase/reels.sql là bản nháp). */
+    video: video || null,
+    videoMs: video ? Math.round(Number(videoMs) || 0) : null,
     far: !!far,
     authorName: name() || "You",
     authorCountry: "",
@@ -120,6 +124,14 @@ export async function savePost(draft, { photo = null, far = false } = {}) {
   const id = await tx("readwrite", (s) => s.add(rec));
   await prune();
   return { ...rec, id };
+}
+
+/* Video to hơn ảnh cả trăm lần, nên có trần RIÊNG: 5 reel trên máy. Vượt trần thì
+   KHÔNG tự xoá reel cũ — người dùng phải tự chọn xoá cái nào. */
+export const MAX_VIDEOS = 5;
+export async function countVideos() {
+  const all = await tx("readonly", (s) => s.getAll()).catch(() => []);
+  return all.filter((p) => p.video).length;
 }
 
 /** Bỏ bài cũ nhất khi vượt trần. */
@@ -200,7 +212,18 @@ export function photoUrl(post) {
   URLS.set(post.id, u);
   return u;
 }
+/* Cùng cách giữ URL như ảnh: một Map theo id, không sinh URL mới mỗi lần vẽ. */
+const VURLS = new Map();
+export function videoUrl(post) {
+  if (!post?.video) return "";
+  if (VURLS.has(post.id)) return VURLS.get(post.id);
+  const u = URL.createObjectURL(post.video);
+  VURLS.set(post.id, u);
+  return u;
+}
 export function releaseUrls() {
+  for (const u of VURLS.values()) URL.revokeObjectURL(u);
+  VURLS.clear();
   for (const u of URLS.values()) URL.revokeObjectURL(u);
   URLS.clear();
 }

@@ -126,6 +126,12 @@ cloud.js        chỗ DUY NHẤT biết HTTP của lớp cộng đồng; config.
                 để trống thì Community tự tắt
 community.js    màn hình Cộng đồng: feed đọc được khi chưa đăng nhập, form đăng bài, báo cáo
                 + community.css — kiểu riêng cho feed và form
+cong-dong-fb.js bảng tin kiểu Facebook của tab Community: thanh tạo bài, thẻ bài ảnh lớn
+                (chỉ dựng HTML; + cong-dong-fb.css, spec ở ../docs/community-facebook-spec.md)
+stories.js      Tin: vòng theo vùng (giá tham khảo p25–p75 từ prices.json + bài mẫu), tin của bạn,
+                người theo dõi; trình xem toàn màn hình
+reels.js        Reels: video ≤ 15 s ≤ 8 MB lưu trên máy (localdb.js), reel ảnh mẫu, trình cuộn dọc
+i18n-cong-dong.js  bản dịch 9 ngôn ngữ cho ba tệp trên
 audit.js        tương tác, bố cục, tương phản, vùng chạm, bản đồ, lớp liên kết,
                 màn mở đầu, và đường Post của chế độ sổ tay
 sw.js           offline. network-first cho vỏ app, cache-first cho CDN

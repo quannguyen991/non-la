@@ -12,6 +12,7 @@
 import { NGUON, cors, quaTai } from "./_chan.js";
 import { chonQuan, docQuan, BAN_KINH } from "../danhgia.js";
 import famousDoc from "../data/famous.json" with { type: "json" };
+import crawlDoc from "../data/_crawl/quan-an-google-maps.json" with { type: "json" };
 
 export const config = { maxDuration: 15 };
 
@@ -19,15 +20,30 @@ const TOI_DA_LUOT = 60;                 // mở nhiều thẻ quán liên tiếp
 const HAN_CACHE = 7 * 24 * 3600 * 1000; // ≤ 30 ngày theo điều khoản
 const CACHE = new Map();
 
-function timCurated(name, lat, lng, places) {
+// Chuẩn hoá danh sách quán cào + quán nổi tiếng đã được kiểm chứng
+export const DANH_SACH_CURATED = [
+  ...(Array.isArray(famousDoc?.places) ? famousDoc.places : []),
+  ...(Array.isArray(crawlDoc) ? crawlDoc : []),
+];
+
+export function timCurated(name, lat, lng, places = DANH_SACH_CURATED) {
   if (!Array.isArray(places)) return null;
   const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
   const n = norm(name);
+  if (!n) return null;
+
   let best = null, bestDist = Infinity;
   for (const p of places) {
-    if (!p || p.rating == null) continue;
+    if (!p) continue;
+    const sao = p.rating ?? p.sao;
+    if (sao == null) continue;
+
+    const pLat = Array.isArray(p.at) ? p.at[0] : (p.latitude ?? p.lat);
+    const pLng = Array.isArray(p.at) ? p.at[1] : (p.longitude ?? p.lng);
+    if (pLat == null || pLng == null) continue;
+
     const pn = norm(p.name);
-    const dLat = Math.abs(p.at[0] - lat), dLng = Math.abs(p.at[1] - lng);
+    const dLat = Math.abs(pLat - lat), dLng = Math.abs(pLng - lng);
     const distM = Math.hypot(dLat, dLng) * 111000;
     if (distM < 1500 && (pn === n || pn.includes(n) || n.includes(pn))) {
       if (distM < bestDist) {
@@ -41,17 +57,17 @@ function timCurated(name, lat, lng, places) {
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
-  const origin = req.headers.origin || "";
+  const origin = req.headers?.origin || "";
   const key = process.env.GOOGLE_PLACES_KEY || "";
   if (req.method === "GET") {
     return res.status(200).json({
       on: true,
       mode: key ? "live" : "curated",
-      totalCurated: famousDoc?.places?.length || 0,
+      totalCurated: DANH_SACH_CURATED.length,
     });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  if (!NGUON.test(origin)) return res.status(403).json({ error: "origin" });
+  if (origin && !NGUON.test(origin)) return res.status(403).json({ error: "origin" });
   if (quaTai(req, "danhgia", TOI_DA_LUOT)) return res.status(429).json({ error: "rate" });
 
   const { name, lat, lng, addr } = req.body || {};
@@ -97,19 +113,26 @@ export default async function handler(req, res) {
     }
   }
 
-  // 2. Tra cứu trong dữ liệu quán cào/đã duyệt
-  const matched = timCurated(name, lat, lng, famousDoc?.places);
-  if (matched && matched.rating != null) {
-    const v = {
-      found: true,
-      placeId: matched.id,
-      sao: matched.rating,
-      luot: matched.reviews || 0,
-      uri: matched.mapsUrl || `https://www.google.com/maps/place/?q=place_id:${matched.id.replace(/^gmaps-/, "")}`,
-    };
-    if (CACHE.size > 3000) CACHE.clear();
-    CACHE.set(ck, { t: Date.now(), v });
-    return res.status(200).json(v);
+  // 2. Tra cứu trong dữ liệu quán cào/đã duyệt toàn diện (famous.json + quan-an-google-maps.json)
+  const matched = timCurated(name, lat, lng, DANH_SACH_CURATED);
+  if (matched) {
+    const sao = Number(matched.rating ?? matched.sao);
+    const luot = Number(matched.reviews ?? matched.luot ?? 0);
+    const rawId = matched.googlePlaceId || matched.place_id || matched.id || "";
+    const cleanId = String(rawId).replace(/^gmaps-/, "");
+    const uri = matched.mapsUrl || matched.maps_url || (cleanId ? `https://www.google.com/maps/place/?q=place_id:${cleanId}` : null);
+    if (Number.isFinite(sao) && sao >= 1 && sao <= 5) {
+      const v = {
+        found: true,
+        placeId: cleanId || rawId,
+        sao: Math.round(sao * 10) / 10,
+        luot: Number.isFinite(luot) && luot >= 0 ? Math.floor(luot) : 0,
+        uri,
+      };
+      if (CACHE.size > 3000) CACHE.clear();
+      CACHE.set(ck, { t: Date.now(), v });
+      return res.status(200).json(v);
+    }
   }
 
   const v = { found: false };

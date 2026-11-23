@@ -5,6 +5,7 @@
     "hoian-oldtown": [
       {
         "id": "danang-city",
+        "img": "dt-danang-city",
         "n": "Đà Nẵng",
         "en": "Da Nang city",
         "t": "city",
@@ -16,6 +17,7 @@
       },
       {
         "id": "my-khe",
+        "img": "dt-my-khe",
         "n": "Biển Mỹ Khê",
         "en": "My Khe Beach",
         "t": "beach",
@@ -27,6 +29,7 @@
       },
       {
         "id": "ngu-hanh-son",
+        "img": "dt-ngu-hanh-son",
         "n": "Ngũ Hành Sơn",
         "en": "Marble Mountains",
         "t": "mountain",
@@ -38,6 +41,7 @@
       },
       {
         "id": "my-son",
+        "img": "dt-my-son",
         "n": "Thánh địa Mỹ Sơn",
         "en": "My Son Sanctuary",
         "t": "heritage",
@@ -49,6 +53,7 @@
       },
       {
         "id": "cu-lao-cham",
+        "img": "dt-cu-lao-cham",
         "n": "Cù Lao Chàm",
         "en": "Cham Islands",
         "t": "island",
@@ -60,6 +65,7 @@
       },
       {
         "id": "ba-na-hills",
+        "img": "dt-ba-na-hills",
         "n": "Bà Nà Hills · Cầu Vàng",
         "en": "Ba Na Hills · Golden Bridge",
         "t": "mountain",
@@ -71,6 +77,7 @@
       },
       {
         "id": "rung-dua-bay-mau",
+        "img": "dt-rung-dua-bay-mau",
         "n": "Rừng dừa Bảy Mẫu",
         "en": "Bay Mau Coconut Forest",
         "t": "nature",
@@ -82,6 +89,7 @@
       },
       {
         "id": "an-bang",
+        "img": "dt-an-bang",
         "n": "Biển An Bàng",
         "en": "An Bang Beach",
         "t": "beach",
@@ -92,6 +100,7 @@
       },
       {
         "id": "thanh-ha",
+        "img": "dt-thanh-ha",
         "n": "Làng gốm Thanh Hà",
         "en": "Thanh Ha Pottery Village",
         "t": "craft",
@@ -103,6 +112,7 @@
       },
       {
         "id": "tra-que",
+        "img": "dt-tra-que",
         "n": "Làng rau Trà Quế",
         "en": "Tra Que Herb Village",
         "t": "nature",
@@ -113,6 +123,7 @@
       },
       {
         "id": "hai-van",
+        "img": "dt-hai-van",
         "n": "Đèo Hải Vân",
         "en": "Hai Van Pass",
         "t": "mountain",
@@ -125,6 +136,7 @@
     "danang-hanriver": [
       {
         "id": "hoi-an",
+        "img": "dt-hoi-an",
         "n": "Hội An",
         "en": "Hoi An Old Town",
         "t": "heritage",
@@ -137,6 +149,7 @@
       },
       {
         "id": "my-khe",
+        "img": "dt-my-khe",
         "n": "Biển Mỹ Khê",
         "en": "My Khe Beach",
         "t": "beach",
@@ -148,6 +161,7 @@
       },
       {
         "id": "son-tra",
+        "img": "dt-son-tra",
         "n": "Bán đảo Sơn Trà · Chùa Linh Ứng",
         "en": "Son Tra Peninsula · Linh Ung Pagoda",
         "t": "mountain",
@@ -158,6 +172,7 @@
       },
       {
         "id": "ngu-hanh-son",
+        "img": "dt-ngu-hanh-son",
         "n": "Ngũ Hành Sơn",
         "en": "Marble Mountains",
         "t": "mountain",
@@ -169,6 +184,7 @@
       },
       {
         "id": "ba-na-hills",
+        "img": "dt-ba-na-hills",
         "n": "Bà Nà Hills · Cầu Vàng",
         "en": "Ba Na Hills · Golden Bridge",
         "t": "mountain",
@@ -180,6 +196,7 @@
       },
       {
         "id": "hai-van",
+        "img": "dt-hai-van",
         "n": "Đèo Hải Vân",
         "en": "Hai Van Pass",
         "t": "mountain",
@@ -190,6 +207,7 @@
       },
       {
         "id": "hue",
+        "img": "dt-hue",
         "n": "Huế",
         "en": "Hue",
         "t": "heritage",
@@ -201,6 +219,7 @@
       },
       {
         "id": "nui-than-tai",
+        "img": "dt-nui-than-tai",
         "n": "Suối khoáng nóng Núi Thần Tài",
         "en": "Than Tai Hot Springs",
         "t": "nature",
@@ -214,6 +233,7 @@
     "danang-mykhe": [
       {
         "id": "danang-city",
+        "img": "dt-danang-city",
         "n": "Trung tâm Đà Nẵng",
         "en": "Da Nang city centre",
         "t": "city",
@@ -225,6 +245,7 @@
       },
       {
         "id": "son-tra",
+        "img": "dt-son-tra",
         "n": "Bán đảo Sơn Trà · Chùa Linh Ứng",
         "en": "Son Tra Peninsula · Linh Ung Pagoda",
         "t": "mountain",
@@ -235,6 +256,7 @@
       },
       {
         "id": "ngu-hanh-son",
+        "img": "dt-ngu-hanh-son",
         "n": "Ngũ Hành Sơn",
         "en": "Marble Mountains",
         "t": "mountain",
@@ -246,6 +268,7 @@
       },
       {
         "id": "hoi-an",
+        "img": "dt-hoi-an",
         "n": "Hội An",
         "en": "Hoi An Old Town",
         "t": "heritage",
@@ -258,6 +281,7 @@
       },
       {
         "id": "an-bang",
+        "img": "dt-an-bang",
         "n": "Biển An Bàng",
         "en": "An Bang Beach",
         "t": "beach",
@@ -268,6 +292,7 @@
       },
       {
         "id": "cu-lao-cham",
+        "img": "dt-cu-lao-cham",
         "n": "Cù Lao Chàm",
         "en": "Cham Islands",
         "t": "island",
@@ -281,6 +306,7 @@
     "hue-citadel": [
       {
         "id": "thien-mu",
+        "img": "dt-thien-mu",
         "n": "Chùa Thiên Mụ",
         "en": "Thien Mu Pagoda",
         "t": "temple",
@@ -291,6 +317,7 @@
       },
       {
         "id": "lang-khai-dinh",
+        "img": "dt-lang-khai-dinh",
         "n": "Lăng Khải Định",
         "en": "Tomb of Khai Dinh",
         "t": "heritage",
@@ -302,6 +329,7 @@
       },
       {
         "id": "lang-tu-duc",
+        "img": "dt-lang-tu-duc",
         "n": "Lăng Tự Đức",
         "en": "Tomb of Tu Duc",
         "t": "heritage",
@@ -313,6 +341,7 @@
       },
       {
         "id": "lang-minh-mang",
+        "img": "dt-lang-minh-mang",
         "n": "Lăng Minh Mạng",
         "en": "Tomb of Minh Mang",
         "t": "heritage",
@@ -324,6 +353,7 @@
       },
       {
         "id": "lang-co",
+        "img": "dt-lang-co",
         "n": "Biển Lăng Cô",
         "en": "Lang Co Beach",
         "t": "beach",
@@ -334,6 +364,7 @@
       },
       {
         "id": "bach-ma",
+        "img": "dt-bach-ma",
         "n": "Vườn quốc gia Bạch Mã",
         "en": "Bach Ma National Park",
         "t": "nature",
@@ -345,6 +376,7 @@
       },
       {
         "id": "tam-giang",
+        "img": "dt-tam-giang",
         "n": "Phá Tam Giang",
         "en": "Tam Giang Lagoon",
         "t": "nature",
@@ -355,6 +387,7 @@
       },
       {
         "id": "danang-city",
+        "img": "dt-danang-city",
         "n": "Đà Nẵng",
         "en": "Da Nang",
         "t": "city",
@@ -366,6 +399,7 @@
       },
       {
         "id": "hoi-an",
+        "img": "dt-hoi-an",
         "n": "Hội An",
         "en": "Hoi An Old Town",
         "t": "heritage",
@@ -380,6 +414,7 @@
     "hanoi-hoankiem": [
       {
         "id": "trang-an",
+        "img": "dt-trang-an",
         "n": "Tràng An · Ninh Bình",
         "en": "Trang An · Ninh Binh",
         "t": "nature",
@@ -391,6 +426,7 @@
       },
       {
         "id": "ha-long",
+        "img": "dt-ha-long",
         "n": "Vịnh Hạ Long",
         "en": "Ha Long Bay",
         "t": "island",
@@ -401,6 +437,7 @@
       },
       {
         "id": "chua-huong",
+        "img": "dt-chua-huong",
         "n": "Chùa Hương",
         "en": "Perfume Pagoda",
         "t": "temple",
@@ -412,6 +449,7 @@
       },
       {
         "id": "bat-trang",
+        "img": "dt-bat-trang",
         "n": "Làng gốm Bát Tràng",
         "en": "Bat Trang Pottery Village",
         "t": "craft",
@@ -422,6 +460,7 @@
       },
       {
         "id": "hoang-thanh",
+        "img": "dt-hoang-thanh",
         "n": "Hoàng thành Thăng Long",
         "en": "Thang Long Imperial Citadel",
         "t": "heritage",
@@ -433,6 +472,7 @@
       },
       {
         "id": "bao-tang-dan-toc",
+        "img": "dt-bao-tang-dan-toc",
         "n": "Bảo tàng Dân tộc học",
         "en": "Museum of Ethnology",
         "t": "museum",
@@ -444,6 +484,7 @@
       },
       {
         "id": "duong-lam",
+        "img": "dt-duong-lam",
         "n": "Làng cổ Đường Lâm",
         "en": "Duong Lam Ancient Village",
         "t": "heritage",
@@ -455,6 +496,7 @@
       },
       {
         "id": "tam-dao",
+        "img": "dt-tam-dao",
         "n": "Tam Đảo",
         "en": "Tam Dao",
         "t": "mountain",
@@ -465,6 +507,7 @@
       },
       {
         "id": "mai-chau",
+        "img": "dt-mai-chau",
         "n": "Mai Châu",
         "en": "Mai Chau",
         "t": "nature",
@@ -475,6 +518,7 @@
       },
       {
         "id": "sa-pa",
+        "img": "dt-sa-pa",
         "n": "Sa Pa",
         "en": "Sa Pa",
         "t": "mountain",
@@ -487,6 +531,7 @@
     "hcmc-district1": [
       {
         "id": "cu-chi",
+        "img": "dt-cu-chi",
         "n": "Địa đạo Củ Chi",
         "en": "Cu Chi Tunnels",
         "t": "heritage",
@@ -498,6 +543,7 @@
       },
       {
         "id": "my-tho",
+        "img": "dt-my-tho",
         "n": "Mỹ Tho · Cồn Thới Sơn",
         "en": "My Tho · Mekong Delta",
         "t": "nature",
@@ -508,6 +554,7 @@
       },
       {
         "id": "vung-tau",
+        "img": "dt-vung-tau",
         "n": "Vũng Tàu",
         "en": "Vung Tau",
         "t": "beach",
@@ -518,6 +565,7 @@
       },
       {
         "id": "can-gio",
+        "img": "dt-can-gio",
         "n": "Rừng ngập mặn Cần Giờ",
         "en": "Can Gio Mangrove Forest",
         "t": "nature",
@@ -528,6 +576,7 @@
       },
       {
         "id": "nui-ba-den",
+        "img": "dt-nui-ba-den",
         "n": "Núi Bà Đen · Tây Ninh",
         "en": "Ba Den Mountain · Tay Ninh",
         "t": "mountain",
@@ -538,6 +587,7 @@
       },
       {
         "id": "can-tho",
+        "img": "dt-can-tho",
         "n": "Cần Thơ · Chợ nổi Cái Răng",
         "en": "Can Tho · Cai Rang Floating Market",
         "t": "nature",
@@ -548,6 +598,7 @@
       },
       {
         "id": "binh-quoi",
+        "img": "dt-binh-quoi",
         "n": "Bán đảo Thanh Đa · Bình Quới",
         "en": "Thanh Da Peninsula",
         "t": "nature",

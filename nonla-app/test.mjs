@@ -2532,7 +2532,11 @@ console.log("\n── đọc câu trả lời của mô hình ──────
   const zs = Object.entries(mapsMoc).filter(([k]) => !k.startsWith("_"));
   const all = zs.flatMap(([, z]) => z.landmarks || []);
   eq("mọi mốc khai nguồn toạ độ",
-    all.filter((l) => !["osm", "tay", "an"].includes(l.src)).length, 0);
+    all.filter((l) => !["osm", "tay", "an", "gmaps"].includes(l.src)).length, 0);
+  eq("mốc khai gmaps đều có place_id Google để tra lại",
+    all.filter((l) => l.src === "gmaps" && !/^ChIJ[\w-]{10,}$/.test(l.gmaps || "")).length, 0);
+  eq("mốc nào có ảnh thì ảnh có tệp thật",
+    all.filter((l) => l.img && !existsSync(`./assets/sights/${l.img}.jpg`)).map((l) => l.n).join(", "), "");
   eq("mốc khai osm đều có id tra lại được",
     all.filter((l) => l.src === "osm" && !/^(node|way|relation)\/\d+$/.test(l.osm || "")).length, 0);
   /* Sau bảng chốt từng mốc (tools/moc-chot-tay.mjs) không còn mốc HIỆN nào là
@@ -2540,7 +2544,7 @@ console.log("\n── đọc câu trả lời của mô hình ──────
      tra nguồn — phép thử đỏ để bắt đúng lúc ấy. */
   const hien = all.filter((l) => !l.an);
   eq("không mốc hiện nào còn là ước lượng tay",
-    hien.filter((l) => l.src !== "osm").map((l) => l.n).join(", "), "");
+    hien.filter((l) => l.src !== "osm" && l.src !== "gmaps").map((l) => l.n).join(", "), "");
   eq("mốc ẩn khai src an và không mang id OSM",
     all.filter((l) => l.an && (l.src !== "an" || l.osm)).length, 0);
   eq("mốc neo nói rõ neo vào đâu và có id OSM",
@@ -2616,8 +2620,8 @@ console.log("\n── đọc câu trả lời của mô hình ──────
   const bm = readFileSync("./bigmap.js", "utf8");
   const app = readFileSync("./app.js", "utf8");
   eq("bigmap.js không đọc trường fair đã gỡ", /\bp\.fair\b|\.fair\s*===/.test(bm), false);
-  eq("app.js truyền lvlOf cho cả bốn lối vào bản đồ",
-    (app.match(/lvlOf:\s*\(p\)\s*=>\s*dgOf\(p\)\.muc/g) || []).length, 4);
+  eq("app.js truyền lvlOf cho cả năm lối vào bản đồ (bốn cũ + lộ trình một ngày của chuyến đi)",
+    (app.match(/lvlOf:\s*\(p\)\s*=>\s*dgOf\(p\)\.muc/g) || []).length, 5);
   eq("foodmap.js không đọc hai trường fair/scans đã gỡ",
     /\bp\.(fair|scans)\b/.test(readFileSync("./foodmap.js", "utf8")
       // Soi MÃ, không soi chú thích: chú thích giải thích bản sửa có nhắc tên hai trường ấy.
@@ -3100,7 +3104,7 @@ console.log("\n── khách nước ngoài: giới thiệu món, đánh giá gi
   /* Giao diện chính: mọi chuỗi T("…") trong app.js và các module giao diện phải
      có bản dịch ở đủ 9 ngôn ngữ. Thêm chuỗi mới mà quên dịch thì bộ thử đỏ ngay. */
   const khoaApp = new Set();
-  for (const f of ["app.js", "community.js", "welcome.js", "links.js", "trolychat.js", "anhmapui.js"]) {
+  for (const f of ["app.js", "community.js", "welcome.js", "links.js", "trolychat.js", "anhmapui.js", "chuyendiui.js", "kehoach-chat.js", "stories.js", "reels.js", "cong-dong-fb.js", "canhbao.js", "sukien.js"]) {
     for (const m of readFileSync("./" + f, "utf8").matchAll(/\bT\("((?:[^"\\]|\\.)*)"/g)) khoaApp.add(JSON.parse('"' + m[1] + '"'));
   }
   const thieuApp = [];
@@ -3292,10 +3296,72 @@ console.log("\n── bản đồ ảnh: lớp quán và mốc, hai quần đả
     async () => ({ ok: true, json: async () => ({ found: true, placeId: "p9", sao: 4.4, luot: 210 }) }));
   eq("trả về gọn", [got.placeId, got.sao, got.luot], ["p9", 4.4, 210]);
   const coSan = await layDanhGia({ name: "Quán Đã Cào", at: [21, 105], rating: 4.8, reviews: 1250, id: "gmaps-123" });
-  eq("quán có sẵn điểm cào → trả ngay không cần mạng", [coSan.sao, coSan.luot, coSan.placeId], [4.8, 1250, "gmaps-123"]);
+  eq("quán có sẵn điểm cào → trả ngay không cần mạng", [coSan.sao, coSan.luot, coSan.placeId], [4.8, 1250, "123"]);
   const famousOffline = [{ id: "fam-1", name: "Phở Gia Truyền", at: [21.03, 105.85], rating: 4.7, reviews: 8900 }];
   const fallbackFam = await layDanhGia({ name: "Phở Gia Truyền", at: [21.03, 105.85] }, async () => ({ ok: false }), famousOffline);
   eq("máy chủ tắt nhưng có trong famous → tự lấy điểm cào", [fallbackFam.sao, fallbackFam.luot], [4.7, 8900]);
+}
+
+/* ── api/danhgia.js — hàm máy chủ tra cứu điểm Google (live + curated fallback) ── */
+{
+  const { default: handlerDanhGia, timCurated, DANH_SACH_CURATED } = await import("./api/danhgia.js");
+  ok("danh sách curated nạp đủ dữ liệu cào và famous", DANH_SACH_CURATED.length > 1500);
+
+  const mockRes = () => {
+    const r = { code: 200, headers: {}, data: null };
+    return {
+      setHeader(k, v) { r.headers[k] = v; return this; },
+      status(c) { r.code = c; return this; },
+      json(d) { r.data = d; return this; },
+      get out() { return r; }
+    };
+  };
+
+  // GET: kiểm tra trạng thái và số lượng quán curated
+  const rGet = mockRes();
+  await handlerDanhGia({ method: "GET", headers: {} }, rGet);
+  eq("GET /api/danhgia: trả về trạng thái hoạt động", rGet.out.data.on, true);
+  eq("GET /api/danhgia: chế độ curated khi không có key", rGet.out.data.mode, "curated");
+  ok("GET /api/danhgia: đếm đủ toàn bộ quán đã cào", rGet.out.data.totalCurated > 1500);
+
+  // POST: nguồn lạ bị 403
+  const rOrigin = mockRes();
+  await handlerDanhGia({ method: "POST", headers: { origin: "https://evil.example.com" }, body: { name: "Phở", lat: 21, lng: 105 } }, rOrigin);
+  eq("nguồn không trong danh sách bị 403", rOrigin.out.code, 403);
+
+  // POST: dữ liệu đầu vào không hợp lệ bị 400
+  const rBad = mockRes();
+  await handlerDanhGia({ method: "POST", headers: { origin: "https://nonla-etm.pages.dev" }, body: { name: "", lat: 21, lng: 105 } }, rBad);
+  eq("tên rỗng bị 400", rBad.out.code, 400);
+
+  const rBadAt = mockRes();
+  await handlerDanhGia({ method: "POST", headers: { origin: "https://nonla-etm.pages.dev" }, body: { name: "Phở", lat: 999, lng: 105 } }, rBadAt);
+  eq("toạ độ ngoài biên bị 400", rBadAt.out.code, 400);
+
+  // POST: tra cứu quán có sẵn trong dữ liệu cào (không cần key live)
+  const sample = DANH_SACH_CURATED.find((p) => p.name && (p.latitude || (p.at && p.at[0])) && p.rating);
+  const sLat = Array.isArray(sample.at) ? sample.at[0] : sample.latitude;
+  const sLng = Array.isArray(sample.at) ? sample.at[1] : sample.longitude;
+  const rFound = mockRes();
+  await handlerDanhGia({
+    method: "POST",
+    headers: { origin: "https://nonla-etm.pages.dev" },
+    body: { name: sample.name, lat: sLat, lng: sLng },
+  }, rFound);
+  eq("tra cứu quán có trong dữ liệu cào trả về 200", rFound.out.code, 200);
+  eq("tìm thấy quán", rFound.out.data.found, true);
+  ok("có điểm sao hợp lệ", rFound.out.data.sao >= 1 && rFound.out.data.sao <= 5);
+  ok("placeId sạch (không có prefix gmaps-)", !String(rFound.out.data.placeId).startsWith("gmaps-"));
+  ok("link Google Maps hợp lệ", rFound.out.data.uri && /^https:\/\/www\.google\.com\/maps\/place\/\?q=place_id:/.test(rFound.out.data.uri));
+
+  // POST: quán không tồn tại trả về found: false
+  const rNotFound = mockRes();
+  await handlerDanhGia({
+    method: "POST",
+    headers: { origin: "https://nonla-etm.pages.dev" },
+    body: { name: "Quán Hoàn Toàn Bịa Đặt Không Có Thật 12345", lat: 10.5, lng: 107.2 },
+  }, rNotFound);
+  eq("quán không có trong dữ liệu trả về found: false", rNotFound.out.data.found, false);
 }
 
 /* ── gợi ý của người dùng ── */
@@ -3338,14 +3404,24 @@ console.log("\n── bản đồ ảnh: lớp quán và mốc, hai quần đả
   const zones = { z: { bbox: [[21.1, 105.8], [21, 105.9]], center: [21.05, 105.85] } };
   const osm = [{ id: "osm-1", name: "Quán An", zone: "z", at: [21.05, 105.85], known: [] }];
   const raw = [
-    { place_id: "g1", name: "Quan An", latitude: 21.05, longitude: 105.85, rating: 4.5 },
-    { place_id: "g2", name: "Quan An", latitude: 21.08, longitude: 105.85 },
+    { place_id: "g1", name: "Quan An", latitude: 21.05, longitude: 105.85, rating: 4.5, photo: "assets/quan/gmaps-g1.jpg" },
+    { place_id: "g2", name: "Quan An", latitude: 21.08, longitude: 105.85, photo_url: "https://example.com/photo.jpg" },
     { place_id: "far", name: "Far", latitude: 16, longitude: 108 }
   ];
   const merged = mergeCrawled(osm, raw, zones);
   eq("gộp đúng tên cùng vị trí, giữ quán cùng tên ở xa", merged.map(x => x.id), ["osm-1", "gmaps-g2"]);
   eq("giữ nguồn và điểm của quán đã gộp", [merged[0].googlePlaceId, merged[0].rating], ["g1", 4.5]);
+  eq("giữ ảnh thật từ photo hoặc photo_url khi gộp", [merged[0].photo, merged[1].photo], ["assets/quan/gmaps-g1.jpg", "https://example.com/photo.jpg"]);
   eq("quán ngoài các vùng không bị gán bừa", zoneFor([16, 108], zones), null);
+}
+
+// UI imgOf: ưu tiên ảnh thật quán > ảnh món đã biết > tranh minh hoạ theo loại.
+{
+  const app = readFileSync("./app.js", "utf8");
+  eq("imgOf ưu tiên ảnh thật quán (place.photo hoặc photoOfId)",
+    /real\s*=\s*p\?\.photo\s*\|\|\s*\(p\?\.id\s*\?\s*photoOfId\(p\.id\)\s*:\s*""\)/.test(app), true);
+  eq("napQuanGoogle đồng bộ photo vào S.photoById cho quán đã gộp",
+    /S\.photoById[\s\S]*?set\(p\.id,\s*ph\)/.test(app), true);
 }
 
 // Giá bài viết giữ nguyên nguồn, không gộp nhầm món hay vùng.
@@ -3403,6 +3479,380 @@ console.log("\n── bản đồ ảnh: lớp quán và mốc, hai quần đả
   eq("docAnh: quá hạn mức → mã riêng để app nói thật", (await D.docAnh("menu", ANH, goi(429, {})))?.loi, "rate");
   eq("docAnh: lỗi máy chủ → null", await D.docAnh("bill", ANH, goi(502, {})), null);
   eq("docAnh: loại lạ → null, không gọi mạng", await D.docAnh("xxx", "x", async () => { throw new Error("không được gọi"); }), null);
+}
+
+console.log("\n── chuyến đi & chi tiêu: chỉ phép tính của người dùng ─────────");
+{
+  const CT = await import("./chitieu.js");
+  const LT = await import("./lotrinh.js");
+  const KC = await import("./khungchi.js");
+  const CD = await import("./chuyendi.js");
+  const TR = await import("./chuyendi-trang.js");
+  const { nhomCuaDanhMuc } = await import("./monla.js");
+  const mapsZ = JSON.parse(readFileSync("./data/maps.json", "utf8")).zones;
+  const priceDoc = JSON.parse(readFileSync("./data/prices.json", "utf8"));
+  const fx = priceDoc._fx;
+  const itemsHA = priceDoc.zones["hoian-oldtown"].items;
+
+  /* chitieu: chỉ cộng trừ */
+  eq("còn lại = ngân sách − tổng, đúng phép trừ", CT.conLai(2_000_000, [{ vnd: 700_000 }, { vnd: 540_000 }]), 760_000);
+  eq("chi quá ngân sách: số âm, app không thêm lời phán", CT.conLai(1_000_000, [{ vnd: 1_300_000 }]), -300_000);
+  eq("chưa đặt ngân sách thì không có 'còn lại'", CT.conLai(null, [{ vnd: 5 }]), null);
+  eq("phần trăm đã chi", CT.phanTram(2_000_000, [{ vnd: 1_240_000 }]), 62);
+  eq("khoản hỏng: số tiền 0", CT.sachKhoan({ vnd: 0, cat: "food" }), null);
+  eq("khoản hỏng: loại lạ", CT.sachKhoan({ vnd: 5000, cat: "xx" }), null);
+  eq("khoản hỏng: không phải số", CT.sachKhoan({ vnd: "abc", cat: "food" }), null);
+  eq("khoản hỏng: gõ nhầm quá mười tỉ", CT.sachKhoan({ vnd: 1e11, cat: "food" }), null);
+  eq("khoản tốt được làm tròn đồng", CT.sachKhoan({ vnd: 70000.4, cat: "food", day: 2 }).vnd, 70000);
+  const usd = CT.nhapNgoaiTe(2.68, "USD", fx);
+  eq("nhập đô: lưu số đồng đã quy đổi", usd.vnd, Math.round(2.68 * fx.rate));
+  eq("nhập đô: giữ tỉ giá và tháng của tỉ giá", [usd.orig.rate, usd.orig.asOf], [fx.rate, fx.asOf]);
+  eq("loại tiền khác tỉ giá đang có → null, không đoán", CT.nhapNgoaiTe(5, "EUR", fx), null);
+  eq("theo loại: loại chưa chi vẫn có mặt và bằng 0", CT.theoLoai([{ cat: "food", vnd: 10 }]).stay, 0);
+  const nd = CT.theoNgay([{ day: 1, vnd: 5 }, { day: 3, vnd: 7 }, { day: 9, vnd: 11 }, { day: null, vnd: 13 }], 3);
+  eq("theo ngày: khoản ngoài khoảng không rơi vào cột nào", [nd.ngay, nd.khac], [[5, 0, 7], 24]);
+  eq("lượt quét tiền mặt không phải khoản chi", CT.tuLuotQuet({ mode: "cash", price: 50000, id: "x" }), null);
+  eq("lượt quét không đọc ra giá thì không điền", CT.tuLuotQuet({ mode: "menu", id: "cao-lau", price: null }), null);
+  eq("lượt quét có giá → gợi ý điền sẵn", CT.tuLuotQuet({ mode: "menu", id: "cao-lau", price: 70000, label: "Cao lầu" }).vnd, 70000);
+
+  /* khungchi: luôn là KHOẢNG nằm trong dữ liệu */
+  const ids = ["cao-lau", "banh-mi", "ca-phe-sua-da", "mon-khong-co"];
+  const k = KC.khungMon(itemsHA, ids);
+  eq("khung: tổng p25 của các món có giá", k.lo, itemsHA["cao-lau"].p25 + itemsHA["banh-mi"].p25 + itemsHA["ca-phe-sua-da"].p25);
+  eq("khung: tổng p95", k.hi, itemsHA["cao-lau"].p95 + itemsHA["banh-mi"].p95 + itemsHA["ca-phe-sua-da"].p95);
+  eq("khung: món thiếu ô giá bị BỎ và nói thiếu, không điền", [k.co.length, k.thieu], [3, ["mon-khong-co"]]);
+  ok("khung: lo ≤ mid ≤ hi", k.lo <= k.mid && k.mid <= k.hi);
+  ok("khung: ô còn cờ seed thì phải gắn nhãn tham khảo", KC.conSeed(itemsHA, ["cao-lau"]) === true);
+  const nhomOf = nhomCuaDanhMuc(dishes);
+  for (const zid of Object.keys(prices)) {
+    const items = prices[zid].items;
+    const p = KC.chonCucBo({ items, nhomOf, soThich: ["noodles", "snack", "coffee"], days: 4, moc: ["sight:0", "sight:1", "sight:2"] });
+    const mon = p.days.flatMap((d) => d.meals);
+    ok(`kế hoạch cục bộ ${zid}: đủ 4 ngày, mỗi ngày ≤ 4 món, mọi món có ô giá`,
+       p.days.length === 4 && p.days.every((d) => d.meals.length <= 4) && mon.every((id) => items[id]));
+    ok(`kế hoạch cục bộ ${zid}: khung từng ngày nằm trong [Σp25, Σp95] của chính món đó`,
+       p.days.every((d) => { const x = KC.khungMon(items, d.meals); return x.lo <= x.hi && x.co.length === d.meals.length; }));
+  }
+  for (const zid of Object.keys(prices)) {
+    const cho = KC.monCuaVung(zid, prices[zid].items, dishes);
+    const vungOk = KC.REGION_VUNG[zid];
+    const okV = cho.every((id) => vungOk.includes(dishes.find((d) => d.id === id)?.region || "all"));
+    ok(`món gợi ý ${zid}: chỉ món hợp vùng (${cho.length}/${Object.keys(prices[zid].items).length})`, okV && cho.length >= 12);
+  }
+  ok("Hội An không gợi món Sài Gòn/Huế dù bảng giá có (bún mắm, nem lụi)", !["bun-mam", "nem-lui"].some((id) => KC.monCuaVung("hoian-oldtown", itemsHA, dishes).includes(id)) && itemsHA["bun-mam"] && itemsHA["nem-lui"]);
+  ok("kế hoạch cục bộ chỉ chọn trong danh sách hợp vùng", (() => {
+    const cho = KC.monCuaVung("hoian-oldtown", itemsHA, dishes);
+    return KC.chonCucBo({ items: itemsHA, nhomOf, soThich: ["noodles", "snack", "coffee"], days: 5, cho }).days.every((d) => d.meals.every((id) => cho.includes(id)));
+  })());
+  const a1 = JSON.stringify(KC.chonCucBo({ items: itemsHA, nhomOf, soThich: ["rice"], days: 3 }));
+  eq("kế hoạch cục bộ: cùng đầu vào → cùng đầu ra", JSON.stringify(KC.chonCucBo({ items: itemsHA, nhomOf, soThich: ["rice"], days: 3 })), a1);
+
+  /* bộ kiểm lời AI: model chỉ được trả mã */
+  const hopLe = { dishIds: new Set(Object.keys(itemsHA)), refs: new Set(["sight:0", "sight:5"]), days: 2 };
+  const ai = KC.kiemAI('chào {"days":[{"meals":["cao-lau","mon-bia","cao-lau"],"stops":["sight:0","sight:99"],"why":"Easy morning"}, {"meals":["banh-mi"],"stops":[],"why":"Lunch for 50k"}, {"meals":["ca-phe-sua-da"]}]} hết', hopLe);
+  eq("AI: mã món lạ và trùng bị bỏ", ai.days[0].meals, ["cao-lau"]);
+  eq("AI: mã mốc lạ bị bỏ", ai.days[0].stops, ["sight:0"]);
+  eq("AI: ngày thừa bị cắt", ai.days.length, 2);
+  eq("AI: câu lý do sạch được giữ", ai.days[0].why, "Easy morning");
+  eq("AI: câu lý do có chữ số bị BỎ — số do app tính, không do model nói", ai.days[1].why, "");
+  eq("AI: không còn món hợp lệ nào → null để rơi về kế hoạch cục bộ", KC.kiemAI({ days: [{ meals: ["zzz"] }] }, hopLe), null);
+  eq("AI: không phải JSON → null", KC.kiemAI("xin lỗi, tôi không làm được", hopLe), null);
+  for (const s of ["Cost 50k total", "about $5", "50.000₫", "two hundred dong", "20 USD", "5 bucks"]) {
+    eq(`lý do có dấu hiệu tiền bị bỏ: ${s}`, KC.locLyDo(s), "");
+  }
+  eq("lý do bình thường được giữ", KC.locLyDo("A slow noodle morning, then coffee"), "A slow noodle morning, then coffee");
+  const lenh = KC.loiNhacKeHoach({ zoneName: "Hoi An", days: 3, soThich: ["noodles", "<hack>"], mon: [{ id: "cao-lau", vi: "Cao lầu", en: "Cao lau" }], moc: [{ ref: "sight:0", name: "Chùa Cầu" }] });
+  ok("lời nhắc: không chứa con số giá nào để model chép lại", !/\b\d{4,}\b/.test(lenh) && !/p25|p95|₫|VND/.test(lenh));
+  ok("lời nhắc: sở thích lạ bị lọc, không lọt vào lời nhắc", !lenh.includes("<hack>") && lenh.includes("noodles"));
+
+  /* lộ trình: mét và phút TÍNH từ toạ độ */
+  eq("mốc trùng/hỏng bị lọc", LT.sachMoc(["sight:0", "sight:0", "xx", "place:abc", "sight:"]), ["sight:0", "place:abc"]);
+  eq("đổi chỗ không vượt biên", LT.doiCho(["a", "b"], 0, -1), ["a", "b"]);
+  eq("đổi chỗ xuống", LT.doiCho(["sight:0", "sight:1"], 0, 1), ["sight:1", "sight:0"]);
+  const ts = LT.tomTatNgay(["sight:0", "sight:5", "sight:6", "sight:11"], mapsZ["hoian-oldtown"]);
+  eq("Lantern Walk: 4 mốc, 13 phút (route.js tính, không ghi cứng)", [ts.n, ts.min], [4, 13]);
+  ok("Lantern Walk: ~860 m", Math.abs(ts.m - 860) <= 2, String(ts.m));
+  eq("một mốc: không có chặng", LT.tomTatNgay(["sight:0"], mapsZ["hoian-oldtown"]), { n: 1, m: 0, min: 0 });
+
+  /* kho chuyến: làm sạch + chạy bằng bộ nhớ khi không có IndexedDB */
+  eq("chuyến thiếu tên → null", CD.sachChuyen({ name: "", zone: "z", start: "2026-11-21", days: 3 }), null);
+  eq("chuyến sai ngày → null", CD.sachChuyen({ name: "a", zone: "z", start: "2026-13-45", days: 3 }), null);
+  const ch = CD.sachChuyen({ name: "  Hội An  ", zone: "hoian-oldtown", start: "2026-11-21", days: 99, budgetVnd: -5 });
+  eq("chuyến: ngày kẹp 14, ngân sách âm bỏ, mỗi ngày có mảng mốc", [ch.days, ch.budgetVnd, ch.ngay.length], [14, null, 14]);
+  eq("ngày thứ 2 của chuyến", CD.ngayThu({ start: "2026-11-21" }, 2).getDate(), 22);
+  await CD.load();
+  ok("không có IndexedDB thì nói thẳng là không lưu đĩa", CD.state.luu === false);
+  const t = CD.themChuyen({ name: "Test", zone: "hoian-oldtown", start: "2026-11-21", days: 3, budgetVnd: 2_000_000 });
+  ok("thêm chuyến được", !!t && CD.tripById(t.id)?.name === "Test");
+  const k1 = await CD.themKhoan({ vnd: 70000, cat: "food", day: 1, label: "Cao lầu" }, t.id);
+  const k2 = await CD.themKhoan({ vnd: 45000, cat: "move", day: 1 }, t.id);
+  await CD.themKhoan({ vnd: 0, cat: "food" }, t.id);
+  eq("khoản hỏng không vào sổ", CD.khoanCua(t.id).length, 2);
+  eq("hai khoản có rid khác nhau", k1.rid !== k2.rid, true);
+  CD.suaChuyen(t.id, { plan: { nguon: "ai", thich: ["noodles"], days: [{ meals: ["cao-lau", "banh-mi"], why: "x" }] }, ngay: [{ stops: ["sight:0", "sight:5"] }] });
+  eq("sửa chuyến giữ đủ số ngày", CD.tripById(t.id).ngay.length, 3);
+
+  /* trang xuất: tự chứa, nhãn ước tính, không lời phán */
+  const view = TR.dungView(CD.tripById(t.id), { geo: mapsZ["hoian-oldtown"], places: [], items: itemsHA, dishes, khoan: CD.khoanCua(t.id), fx });
+  eq("trang: tổng = đúng những khoản đã ghi", view.tong, 115000);
+  eq("trang: còn lại = ngân sách − tổng", view.conLai, 1_885_000);
+  for (const lang of ["en", "vi"]) {
+    const h = TR.trangHTML(view, { lang });
+    ok(`trang ${lang}: tự chứa — không link, không script, không URL`, !/<link|<script|https?:|src=/i.test(h));
+    ok(`trang ${lang}: có nhãn ước tính cho khoảng chi món`, /estimate|ước tính/i.test(h));
+    ok(`trang ${lang}: không lời phán, không 'tiết kiệm'`, !/fair price|công bằng|xác thực|you saved|bạn đã tiết kiệm|lừa đảo|scam/i.test(h.replace(/không có dòng/gi, "")));
+    ok(`trang ${lang}: phông hệ thống, không Georgia/Be Vietnam`, !/georgia|be vietnam/i.test(h));
+  }
+  CD.xoaChuyen(t.id);
+  eq("xoá chuyến xoá luôn khoản chi của nó", CD.state.expenses.filter((x) => x.tripId === t.id).length, 0);
+
+  /* chuỗi giao diện: đủ 9 ngôn ngữ, không từ cấm */
+  const { setLang, coBanDich } = await import("./i18n.js");
+  const src = readFileSync("./chuyendiui.js", "utf8");
+  const khoa = new Set([...src.matchAll(/\bT\("((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse('"' + m[1] + '"')));
+  for (const kx of ["left", "over", "Transport", "Tickets", "Stay", "Shopping", "Noodles", "Rice", "Snacks", "Coffee", "Sweets", "Seafood",
+    "Made by AI", "Made on this device", "From Nón Lá reference ranges, not surveyed yet. Estimates, not quotes.",
+    "From Nón Lá price ranges. Estimates, not quotes.", "Stored on this phone only. Nothing is uploaded."]) khoa.add(kx);
+  const thieu = [];
+  for (const l of ["vi", "ko", "zh", "ja", "ru", "fr", "th", "ms", "de"]) {
+    setLang(l);
+    for (const kx of khoa) if (!coBanDich(l, kx)) thieu.push(l + ":" + kx.slice(0, 40));
+  }
+  setLang("en");
+  ok(`mục chuyến đi: mọi chuỗi (${khoa.size}) có bản dịch ở đủ 9 ngôn ngữ`, thieu.length === 0, thieu.slice(0, 5).join(" | "));
+  const bang = readFileSync("./i18n-chuyen-di.js", "utf8");
+  ok("bảng dịch chuyến đi không có từ cấm", !/fair price|công bằng|xác thực|lừa đảo|scam|tiết kiệm được|you saved/i.test(bang));
+  ok("chuỗi giao diện chuyến đi không có từ cấm", ![...khoa].some((s) => /fair price|công bằng|xác thực|lừa đảo|scam|saved \d|you saved/i.test(s)));
+}
+
+
+console.log("\n── community kiểu Facebook: tin, reel, thẻ bài, bảng dịch ──────────");
+{
+  const ST = await import("./stories.js");
+  const RL = await import("./reels.js");
+  const FB = await import("./cong-dong-fb.js");
+  const { setLang, coBanDich } = await import("./i18n.js");
+  const { DICH_CONG_DONG } = await import("./i18n-cong-dong.js");
+  const seedAll = JSON.parse(readFileSync("./data/community.json", "utf8")).posts;
+  const NOW = Date.parse("2026-11-20T12:00:00Z");
+
+  /* Tin theo vùng: mọi con số là p25–p75 đọc thẳng từ prices.json, không số nào tự nghĩ ra */
+  let sai = 0, lech = 0, khungSai = 0;
+  for (const z of Object.keys(seedAll)) {
+    const g = ST.zoneGroup(z, prices[z], { dishes, seedPosts: seedAll[z], maps: {} });
+    if (!g) { sai++; continue; }
+    const f0 = g.frames[0];
+    if (f0.type === "price") {
+      if (f0.rows.length > 3) sai++;
+      for (const r of f0.rows) {
+        const it = prices[z].items[r.id];
+        if (!it || it.p25 !== r.lo || it.p75 !== r.hi || !(r.lo < r.hi)) sai++;
+        // món có bài mẫu trả giá lệch khoảng hiện tại thì không được lên khung giá
+        if (seedAll[z].some((p) => p.dishId === r.id && (p.paidVnd < it.p25 || p.paidVnd > it.p75))) lech++;
+      }
+    }
+    if (g.frames.length !== seedAll[z].length + (f0.type === "price" ? 1 : 0)) khungSai++;
+  }
+  eq("tin theo vùng: giá lấy đúng p25–p75 của prices.json, ≤ 3 món", sai, 0);
+  eq("tin theo vùng: không món nào mâu thuẫn với bài mẫu cùng món", lech, 0);
+  eq("tin theo vùng: một khung giá + mỗi bài mẫu một khung", khungSai, 0);
+  eq("khoảng giá in ra dạng 15–35k₫", ST.range(15000, 35000), "15–35k₫");
+  eq("tên vùng tách thành thành phố + khu", ST.zoneLabel({ en: "Hoi An · Old Town" }), { city: "Hoi An", area: "Old Town" });
+
+  /* Hàng tin: thứ tự, 24 giờ, theo dõi */
+  const img = (p) => p.photoPath || "";
+  const moi = { id: 1, authorName: "You", createdAt: new Date(NOW - 3600e3).toISOString(), photoPath: "a.jpg" };
+  const cu = { id: 2, authorName: "You", createdAt: new Date(NOW - 30 * 3600e3).toISOString(), photoPath: "b.jpg" };
+  const khongAnh = { id: 3, authorName: "You", createdAt: new Date(NOW - 3600e3).toISOString() };
+  const banBe = { id: 4, authorName: "Mai", createdAt: new Date(NOW - 7200e3).toISOString(), photoPath: "m.jpg" };
+  const gs = ST.buildGroups({ zone: "hue-citadel", prices, dishes, seedAll, mine: [moi, cu, khongAnh], posts: [banBe, { ...banBe, id: 5, authorName: "Lan" }],
+    imgOf: img, follows: (n) => n === "Mai", now: NOW });
+  eq("tin của bạn: chỉ bài có ảnh trong 24 giờ", gs[0].kind === "mine" && gs[0].frames.map((f) => f.postId), [1]);
+  eq("chỉ người đang theo dõi mới có vòng tin", gs.filter((g) => g.kind === "follow").map((g) => g.label), ["Mai"]);
+  eq("vùng đang mở đứng đầu trong các vòng theo vùng", gs.find((g) => g.kind === "zone").zone, "hue-citadel");
+  eq("không có bài thật nào thì không có vòng 'của bạn'",
+    ST.buildGroups({ zone: "hue-citadel", prices, dishes, seedAll, mine: [cu], imgOf: img, now: NOW }).some((g) => g.kind === "mine"), false);
+
+  /* Reel */
+  eq("video 15 giây, 2 MB hợp lệ", RL.kiemVideo({ bytes: 2e6, ms: 15000 }), null);
+  eq("video 16 giây bị từ chối", RL.kiemVideo({ bytes: 2e6, ms: 16000 }), "long");
+  eq("video quá 8 MB bị từ chối", RL.kiemVideo({ bytes: 8 * 1024 * 1024 + 1, ms: 5000 }), "size");
+  eq("video rỗng hoặc không đọc được thời lượng bị từ chối", [RL.kiemVideo({ bytes: 0, ms: 5000 }), RL.kiemVideo({ bytes: 1000, ms: NaN })], ["type", "type"]);
+  const reels = RL.reelsFrom({ locals: [{ id: 7, video: {}, authorName: "You", body: "x" }, { id: 8, authorName: "You" }],
+    seed: seedAll["hoian-oldtown"].slice(0, 2).map((p) => ({ ...p, dishVi: "Món" })), cover: "assets/sights/cho-hoi-an.jpg",
+    videoUrl: () => "blob:v", photoUrl: () => "blob:p" });
+  eq("reel: video thật đứng trước, bài không có video bị bỏ", reels.map((r) => r.kind), ["video", "photo", "photo"]);
+  eq("reel mẫu luôn có cờ sample, reel thật thì không", reels.map((r) => !!r.sample), [false, true, true]);
+  eq("reel mẫu lấy đúng số tiền của bài mẫu", reels[1].paid, seedAll["hoian-oldtown"][0].paidVnd);
+
+  /* Thẻ bài */
+  eq("'vừa xong' / phút / giờ / ngày", [FB.ago(new Date(NOW - 30e3).toISOString(), NOW), FB.ago(new Date(NOW - 600e3).toISOString(), NOW),
+    FB.ago(new Date(NOW - 3 * 3600e3).toISOString(), NOW), FB.ago(new Date(NOW - 2 * 86400e3).toISOString(), NOW)], ["Just now", "10m", "3h", "2d"]);
+  const ctx = { places: [], dishes, imgOf: (p) => p.photo || "", reelIndex: () => -1, isSaved: () => false };
+  const mau = { ...seedAll["hoian-oldtown"][0], seed: true, photo: "assets/dishes/cao-lau.jpg", createdAt: new Date(NOW - 3600e3).toISOString() };
+  const h = FB.postCardHtml(mau, ctx);
+  ok("thẻ bài mẫu mang nhãn Sample nhìn thấy được", h.includes("Sample"));
+  ok("thẻ bài mẫu in đúng số tiền bài ghi", h.includes(ST.vnd(mau.paidVnd)));
+  const nutThich = h.match(/<button class="fb-ab[^"]*" data-clike[\s\S]*?<\/button>/)?.[0] || "";
+  ok("bộ đếm thích ẩn khi bằng 0 (không số nào để làm đẹp trang)", nutThich && !nutThich.includes("<span>"), nutThich);
+  ok("thẻ bài không có NaN/undefined", !/NaN|undefined|null/.test(h));
+  ok("bài mẫu không có nút báo cáo/xoá/đăng lại", !/data-creport|data-cdel|data-crepost/.test(h));
+  const khongAnhHtml = FB.postCardHtml({ id: "x", authorName: "Lan", body: "Hello", createdAt: new Date(NOW).toISOString() }, ctx);
+  ok("bài không ảnh vẫn vẽ được thẻ chữ", khongAnhHtml.includes("no-img") && khongAnhHtml.includes("Hello"));
+  ok("tên người đăng bị thoát HTML", !FB.postCardHtml({ id: "y", authorName: "<img src=x onerror=1>", body: "b", createdAt: new Date(NOW).toISOString() }, ctx).includes("<img src=x"));
+
+  /* Bảng dịch: đủ 9 ngôn ngữ, mọi chuỗi T() của ba mô-đun, không từ cấm */
+  const L9 = ["vi", "ko", "zh", "ja", "ru", "fr", "th", "ms", "de"];
+  const khoa = new Set(["Follow", "Following", "near", "Reels are up to 15 seconds.", "That video is over 8 MB.", "This browser can't play that video.",
+    "You can keep up to 5 reels on this phone. Delete one first."]);
+  for (const f of ["stories.js", "reels.js", "cong-dong-fb.js"])
+    for (const m of readFileSync("./" + f, "utf8").matchAll(/\bT\("((?:[^"\\]|\\.)*)"/g)) khoa.add(JSON.parse('"' + m[1] + '"'));
+  const thieuCD = [];
+  for (const l of L9) { setLang(l); for (const k of khoa) if (!coBanDich(l, k)) thieuCD.push(l + ":" + k.slice(0, 40)); }
+  setLang("en");
+  ok(`community kiểu Facebook: mọi chuỗi (${khoa.size}) có bản dịch ở đủ 9 ngôn ngữ`, thieuCD.length === 0, thieuCD.slice(0, 5).join(" | "));
+  const soKhoa = Object.keys(DICH_CONG_DONG.vi).length;
+  eq("bảng dịch cộng đồng: 9 ngôn ngữ cùng một bộ khoá", L9.filter((l) => Object.keys(DICH_CONG_DONG[l] || {}).length !== soKhoa), []);
+  const bangCD = readFileSync("./i18n-cong-dong.js", "utf8");
+  ok("bảng dịch cộng đồng không có từ cấm", !/fair price|công bằng|xác thực|lừa đảo|scam|saved \d|you saved/i.test(bangCD));
+  for (const f of ["stories.js", "reels.js", "cong-dong-fb.js", "cong-dong-fb.css"])
+    ok(`${f}: không dùng Be Vietnam Pro`, !/be vietnam/i.test(readFileSync("./" + f, "utf8")));
+}
+
+/* ── canhbao.js & sukien.js: Cảnh báo an toàn du khách & Sự kiện vui chơi vừa cào ── */
+console.log("\n── canhbao.js & sukien.js: Cảnh báo an toàn du khách & Sự kiện vui chơi vừa cào ──");
+{
+  const CB = await import("./canhbao.js");
+  const SK = await import("./sukien.js");
+  const dataCB = JSON.parse(readFileSync("./data/_crawl/social_travel_insights.json", "utf8"));
+  const dataSK = JSON.parse(readFileSync("./data/_crawl/su_kien_vietnam.json", "utf8"));
+  const dataVC = JSON.parse(readFileSync("./data/_crawl/vui_choi_vietnam.json", "utf8"));
+
+  /* canhbao.js */
+  ok("dữ liệu social_travel_insights nạp đủ 20 tình huống chọn lọc", dataCB.curated_issues.length === 20);
+  const zones = ["hanoi-hoankiem", "hcmc-district1", "hoian-oldtown", "hue-citadel", "danang-hanriver", "danang-mykhe"];
+  for (const z of zones) {
+    const list = CB.canhBaoChoVung(z, dataCB);
+    ok(`vùng ${z} có cảnh báo an toàn phù hợp (${list.length})`, list.length >= 5);
+    ok(`vùng ${z} cảnh báo nghiêm trọng xếp trước`,
+      (CB.SEVERITY_ORDER[list[0].severity] || 0) >= (CB.SEVERITY_ORDER[list[list.length - 1].severity] || 0));
+  }
+
+  // Mọi cảnh báo có giải pháp song ngữ và danh sách red flags
+  ok("mọi cảnh báo có giải pháp tiếng Việt và tiếng Anh",
+    dataCB.curated_issues.every((i) => i.actionable_solution_vi && i.actionable_solution_en));
+  ok("mọi cảnh báo có dấu hiệu nhận biết (red flags)",
+    dataCB.curated_issues.every((i) => Array.isArray(i.red_flags) && i.red_flags.length > 0));
+  ok("mọi cảnh báo có đường dây nóng hỗ trợ",
+    dataCB.curated_issues.every((i) => i.emergency_contact && i.emergency_contact.length > 5));
+
+  // Kiểm tra cấm từ trong mã giao diện và dữ liệu
+  ok("mã giao diện cảnh báo không có từ cấm",
+    !/fair price|công bằng|xác thực|lừa đảo|scam|saved \d|you saved/i.test(readFileSync("./canhbao.js", "utf8")));
+  ok("mã giao diện sự kiện không có từ cấm",
+    !/fair price|công bằng|xác thực|lừa đảo|scam|saved \d|you saved/i.test(readFileSync("./sukien.js", "utf8")));
+  ok("dữ liệu social_travel_insights không có từ cấm",
+    !/fair price|công bằng|xác thực|lừa đảo|\bscam\b|saved \d|you saved/i.test(readFileSync("./data/_crawl/social_travel_insights.json", "utf8")));
+
+  // Thử vẽ HTML
+  const topAlert = dataCB.curated_issues[0];
+  const hCard = CB.canhBaoCardHTML(topAlert, "en");
+  ok("thẻ cảnh báo an toàn vẽ được HTML không rỗng", hCard.length > 50);
+  ok("thẻ cảnh báo không chứa NaN hoặc undefined", !/NaN|undefined|null/.test(hCard));
+  const hTeaser = CB.canhBaoTeaserHTML(dataCB.curated_issues.slice(0, 3));
+  ok("dải teaser cảnh báo an toàn vẽ được HTML", hTeaser.includes("cb-teaser"));
+  const hSheet = CB.canhBaoSheetHTML(dataCB.curated_issues.slice(0, 3), "Hà Nội", "en");
+  ok("sheet cảnh báo an toàn vẽ được danh sách", hSheet.includes("cb-sheet") && hSheet.includes("cb-card"));
+
+  /* sukien.js */
+  ok("dữ liệu su_kien_vietnam nạp đủ (>= 105 điểm)", dataSK.length >= 105);
+  ok("dữ liệu vui_choi_vietnam nạp đủ (>= 252 điểm)", dataVC.length >= 252);
+  for (const z of ["hanoi-hoankiem", "hcmc-district1", "hoian-oldtown", "hue-citadel", "danang-hanriver", "danang-mykhe"]) {
+    const matched = SK.suKienChoVung(z, dataSK, dataVC, { limit: 8 });
+    ok(`vùng ${z} tìm được sự kiện & vui chơi (${matched.length})`, matched.length > 0);
+    ok(`vùng ${z}: điểm sự kiện/vui chơi có đánh giá thật từ Google Maps`,
+      matched.every((m) => m.rating >= 3.5 && m.reviews >= 0));
+  }
+
+  // Khớp vùng chuẩn xác, không lẫn lộn giữa các vùng miền
+  const hueItems = SK.suKienChoVung("hue-citadel", dataSK, dataVC, { limit: 8 });
+  ok("Huế chỉ gợi ý điểm thuộc Huế (không lẫn Helio Đà Nẵng hay Ký Ức Hội An)",
+    hueItems.every((it) => /huế|thừa thiên|lăng cô|bạch mã/i.test(it.province + " " + it.district + " " + it.address + " " + it.name)));
+
+  const hoianItems = SK.suKienChoVung("hoian-oldtown", dataSK, dataVC, { limit: 8 });
+  ok("Hội An chỉ gợi ý điểm thuộc Hội An / Quảng Nam (không lẫn Helio Đà Nẵng)",
+    hoianItems.every((it) => /hội an|quảng nam|cẩm thanh|thanh hà|an bàng|trà quế/i.test(it.province + " " + it.district + " " + it.address + " " + it.name)));
+
+  const danangItems = SK.suKienChoVung("danang-hanriver", dataSK, dataVC, { limit: 8 });
+  ok("Đà Nẵng chỉ gợi ý điểm thuộc Đà Nẵng",
+    danangItems.every((it) => /đà nẵng|da nang|sơn trà|mỹ khê|ngũ hành sơn|bà nà|sông hàn/i.test(it.province + " " + it.district + " " + it.address + " " + it.name)));
+
+  const hcmcItems = SK.suKienChoVung("hcmc-district1", dataSK, dataVC, { limit: 8 });
+  ok("Hồ Chí Minh chỉ gợi ý điểm thuộc TP.HCM / phụ cận (không lẫn Lăng Bác ở Hà Nội hay Động Phong Nha)",
+    hcmcItems.every((it) => !/hà nội|ba đình|hoàn kiếm|quảng bình|phong nha/i.test(it.province + " " + it.district + " " + it.name)));
+
+  const hanoiItems = SK.suKienChoVung("hanoi-hoankiem", dataSK, dataVC, { limit: 8 });
+  ok("Hà Nội chỉ gợi ý điểm thuộc Hà Nội / phụ cận (không lẫn điểm Sài Gòn, Huế hay Đà Nẵng)",
+    hanoiItems.every((it) => !/hồ chí minh|sài gòn|quận 1|đà nẵng|hội an|quảng nam|huế|thừa thiên/i.test(it.province + " " + it.district)));
+
+  const danangAlerts = CB.canhBaoChoVung("danang-mykhe", dataCB);
+  ok("Đà Nẵng Mỹ Khê có cảnh báo cân hải sản ven biển",
+    danangAlerts.some((a) => a.id === "COASTAL-SEAFOOD-SCALE"));
+
+  // Chuẩn hoá giờ mở cửa
+  const rawHours = "Thứ Bảy: 07:00–17:30 | Chủ Nhật: 07:00–17:30 | Thứ Hai: 07:00–17:30 | Thứ Ba: 07:00–17:30 | Thứ Tư: 07:00–17:30 | Thứ Năm: 07:00–17:30 | Thứ Sáu: 07:00–17:30";
+  const fmt = SK.formatOpeningHours(rawHours, "", (s) => s === "Daily" ? "Hằng ngày" : s);
+  ok("chuẩn hoá giờ mở cửa lặp 7 ngày thành một dòng gọn", fmt === "Hằng ngày: 07:00–17:30");
+
+  const closedHours = "Thứ Bảy: 08:00–12:00 | Chủ Nhật: Đóng cửa | Thứ Hai: 08:00–12:00";
+  const fmtClosed = SK.formatOpeningHours(closedHours, "", (s) => s === "Closed" ? "Đóng cửa" : s === "Other days" ? "Ngày khác" : s);
+  ok("chuẩn hoá giờ mở cửa có ngày đóng cửa thành dòng rõ ràng",
+    fmtClosed.includes("Đóng cửa") && fmtClosed.includes("08:00–12:00"));
+
+  // Song ngữ trong thẻ cảnh báo an toàn
+  const hCardVi = CB.canhBaoCardHTML(topAlert, "vi");
+  const hCardEn = CB.canhBaoCardHTML(topAlert, "en");
+  ok("thẻ cảnh báo tiếng Việt hiển thị tiêu đề và nội dung tiếng Việt",
+    hCardVi.includes(topAlert.topic_vi || topAlert.topic));
+  ok("thẻ cảnh báo tiếng Anh hiển thị tiêu đề và nội dung tiếng Anh",
+    hCardEn.includes(topAlert.topic_en || topAlert.topic));
+
+  // Thử vẽ HTML sự kiện
+  const topSK = dataSK[0];
+  const hCardSK = SK.suKienCardHTML(topSK, 0);
+  ok("thẻ sự kiện vẽ được HTML không rỗng", hCardSK.length > 50 && hCardSK.includes("ev-card"));
+  ok("thẻ sự kiện không chứa NaN hoặc undefined", !/NaN|undefined|null/.test(hCardSK));
+  ok("thẻ sự kiện có thuộc tính data-place-id để tra cứu chính xác", hCardSK.includes("data-place-id"));
+  const hRailSK = SK.suKienRailHTML([topSK]);
+  ok("khay sự kiện vẽ được section", hRailSK.includes("ev-section") && hRailSK.includes("ev-rail"));
+  const hDetailSK = SK.suKienDetailHTML(topSK);
+  ok("chi tiết sự kiện vẽ được địa chỉ và giờ mở cửa", hDetailSK.includes("ev-detail"));
+
+  // Không dùng Be Vietnam Pro
+  for (const f of ["canhbao.js", "sukien.js"]) {
+    ok(`${f}: không dùng Be Vietnam Pro`, !/be vietnam/i.test(readFileSync("./" + f, "utf8")));
+  }
+}
+
+console.log("\n── Plan with AI: đọc yêu cầu tự do thành tham số từ tập đóng ──────────");
+{
+  const { hieuYeuCau, docNganSach, docNgay } = await import("./kehoach-parse.js");
+  const { SO_THICH: ST } = await import("./khungchi.js");
+  const zs = Object.keys(prices);
+  const a = hieuYeuCau("2 days in Hội An, noodles and coffee", { zoneCur: "hanoi-hoankiem", zones: zs });
+  ok("EN: vùng + ngày + sở thích", a.zone === "hoian-oldtown" && a.days === 2 && a.soThich.includes("noodles") && a.soThich.includes("coffee") && a.doan.length === 0);
+  const b = hieuYeuCau("3 ngày Đà Nẵng ăn hải sản và chè 5tr 2 người", { zones: zs });
+  ok("VI có dấu: Đà Nẵng, 3 ngày, 5 triệu, 2 người", b.zone === "danang-hanriver" && b.days === 3 && b.budgetVnd === 5_000_000 && b.people === 2 && b.soThich.includes("seafood") && b.soThich.includes("sweet"));
+  const c = hieuYeuCau("cuoi tuan o ha noi 3 trieu", { zones: zs });
+  ok("VI không dấu: Hà Nội, cuối tuần = 2 ngày, 3 triệu", c.zone === "hanoi-hoankiem" && c.days === 2 && c.budgetVnd === 3_000_000);
+  const d = hieuYeuCau("ăn gì ngon", { zoneCur: "hue-citadel", zones: zs });
+  ok("không hiểu gì thì dùng vùng đang mở + mặc định và NÓI RA đã đoán", d.zone === "hue-citadel" && d.days === 2 && ["zone", "days", "thich"].every((k) => d.doan.includes(k)));
+  ok("ngày bị kẹp trong 1–7", hieuYeuCau("30 days in Huế", { zones: zs }).days === 7 && docNgay(" 0 ngay ") === 1);
+  ok("ngân sách đọc 500k / 1.5 million; không đoán ngoại tệ", docNganSach(" 500k ") === 500_000 && docNganSach(" 1.5 million ") === 1_500_000 && docNganSach(" $200 ") === null);
+  ok("mọi sở thích trả về đều thuộc SO_THICH", ["bún chả cà phê chè hải sản bánh mì", "xyz"].every((t) => hieuYeuCau(t, { zones: zs }).soThich.every((k) => k in ST)));
+  const src = readFileSync("./kehoach-chat.js", "utf8");
+  ok("trang chat chỉ gửi vùng/ngày/sở thích tới máy chủ, không gửi lời người dùng", /body: JSON\.stringify\(\{ zone: p\.zone, days: p\.days, soThich: p\.soThich \}\)/.test(src));
+  ok("trang chat không có từ cấm", !/fair price|tiết kiệm được|you saved|công bằng|xác thực/i.test(src));
 }
 
 console.log("\n════════════════════════════════════════════");

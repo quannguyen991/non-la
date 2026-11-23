@@ -335,7 +335,7 @@ export async function run({ verbose = true } = {}) {
 
   // Feed rỗng phải ra một câu, không phải một vòng xoay vĩnh viễn.
   A.go("community"); await wait(400);
-  ck("feed rỗng có lời nhắn", !!$(".cempty") || !!$(".cfeed"),
+  ck("feed rỗng có lời nhắn", !!$(".cempty") || !!$(".fb-feed"),
      "không có cả feed lẫn màn hình trống");
 
   A.go("me"); await wait(200);
@@ -536,7 +536,12 @@ export async function run({ verbose = true } = {}) {
   const openBtn = $("#v-map .ex-open");
   ck("có nút mở bản đồ chi tiết", !!openBtn && openBtn.tagName === "BUTTON");
   if (openBtn) {
+    /* Khi có mạng, openBigMap() mở bản đồ ẢNH (openExplore) chứ không phải bản
+       đồ vector này — vector chỉ mở khi ngoại tuyến. Bộ phép thử bên dưới là
+       của bản vector, nên ép ngoại tuyến đúng lúc bấm rồi trả lại ngay. */
+    Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
     openBtn.click(); await wait(700);
+    delete navigator.onLine;
     ck("mở được bản đồ chi tiết", !$("#v-bigmap").hidden);
     ck("thanh nav nhường chỗ cho bản đồ", $(".tabbar").hidden);
     ck("nền bản đồ có vẽ hình", ($("#bmBase")?.children.length || 0) > 5);
@@ -779,7 +784,15 @@ export async function run({ verbose = true } = {}) {
       // người bấm Skip muốn qua phần giới thiệu, không phải qua cả bước
       // đặt tên mà sau đó không có đường nào quay lại.
       $("[data-wc='skip']")?.click(); await wait(360);
-      ck("Skip đi tới bước tài khoản", !!$("#wcName"));
+      /* Có máy chủ đăng nhập thì thẻ đầu của bước tài khoản là ĐĂNG NHẬP và
+         không có ô tên; ô tên chỉ hiện khi bấm "Continue without an account"
+         mà chưa có danh tính (xem welcome.js, nhánh "local"). Phép thử đi theo
+         đúng luồng đó thay vì đòi ô tên ngay. */
+      ck("Skip đi tới bước tài khoản", !!$("#wcName") || !!$("[data-wc='local']"));
+      if (!$("#wcName")) {
+        localStorage.removeItem("nl.local.name");
+        $("[data-wc='local']")?.click(); await wait(360);
+      }
       ck("bước tài khoản luôn có lối đi tiếp không cần tài khoản",
         !!$("[data-wc='local']"));
       // Không cấu hình máy chủ thì KHÔNG được trưng ô email dẫn tới lỗi.
@@ -823,11 +836,11 @@ export async function run({ verbose = true } = {}) {
          có nhận xét về quán CÓ THẬT mà không nói ra rằng nó do app viết
          thì đó là bịa chứng cứ xã hội. Nhãn là thứ giữ nó khỏi thành ra
          như vậy, nên nếu ai đó gỡ nhãn đi thì phép thử này phải đỏ. */
-      const seeded = $$(".cpost.cseed");
+      const seeded = $$(".fb-post.seed");
       ck("màn Community có bài mẫu để đọc", seeded.length >= 3, String(seeded.length));
       ck("mỗi bài mẫu đều mang nhãn sample",
-        seeded.length > 0 && seeded.every((el) => !!el.querySelector(".ctag")));
-      ck("bài mẫu tách khỏi bài thật và nói rõ nguồn gốc", !!$(".cseed-head"));
+        seeded.length > 0 && seeded.every((el) => !!el.querySelector(".fb-tag")));
+      ck("bài mẫu tách khỏi bài thật và nói rõ nguồn gốc", !!$(".fb-sec"));
       // Không được cho báo cáo/xoá một bài do chính app ship ra.
       ck("bài mẫu không có nút báo cáo hay xoá",
         seeded.every((el) => !el.querySelector("[data-creport],[data-cdel]")));
@@ -851,13 +864,13 @@ export async function run({ verbose = true } = {}) {
       ck("bấm Post thì thẻ đóng lại", !sheetOpen());
       const after = await Local.count();
       ck("bấm Post ghi được một bài xuống máy", after === before + 1, `${before} → ${after}`);
-      ck("bài hiện trong feed", $$(".cpost").length > 0);
-      ck("bài mang nhãn chỉ-nằm-trên-máy", !!$(".cpost .conly"));
+      ck("bài hiện trong feed", $$(".fb-post").length > 0);
+      ck("bài mang nhãn chỉ-nằm-trên-máy", !!$(".fb-post .fb-tag.warm"));
       // Bài của chính mình thì phải xoá được, không phải báo cáo.
       ck("bài trên máy có nút xoá, không phải báo cáo",
-        !!$(".cpost [data-cdel]") && !$(".cpost [data-creport]"));
+        !!$(".fb-post [data-cdel]") && !$(".fb-post [data-creport]"));
 
-      $(".cpost [data-cdel]").click(); await wait(700);
+      $(".fb-post [data-cdel]").click(); await wait(700);
       ck("xoá được bài vừa ghi", (await Local.count()) === before, String(await Local.count()));
     }
   }
@@ -946,7 +959,7 @@ export async function run({ verbose = true } = {}) {
       L.t("A sentence that is definitely not translated")
         === "A sentence that is definitely not translated");
 
-    ck("ngôn ngữ không hỗ trợ bị từ chối", L.setLang("de") === false && L.current() === "ko");
+    ck("ngôn ngữ không hỗ trợ bị từ chối", L.setLang("xx") === false && L.current() === "ko");
 
     // Có nói thật về mức độ dịch, không trưng một con số phần trăm.
     ck("nói rõ còn chỗ chưa dịch", typeof L.LANG_NOTE === "string" && L.LANG_NOTE.length > 40);

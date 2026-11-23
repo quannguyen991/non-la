@@ -12,13 +12,17 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="foodmap.css">
 <link rel="stylesheet" href="community.css">
 <link rel="stylesheet" href="welcome.css">
 <link rel="stylesheet" href="you.css">
 <link rel="stylesheet" href="frames.css">
+<link rel="stylesheet" href="ui-kit.css">
+<link rel="stylesheet" href="kehoach-chat.css">
+<link rel="stylesheet" href="cong-dong-fb.css">
+<link rel="stylesheet" href="chuyendi.css">
 </head>
 <body>
 
@@ -128,6 +132,7 @@
   <!-- Màn mở đầu: giới thiệu rồi tài khoản. Nằm ở CẤP #app và phủ toàn
        màn hình, sau tabbar trong thứ tự DOM nên nó che được cả thanh nav —
        trong lúc chưa xong bước này thì không có tab nào để bấm. -->
+  <section id="v-kehoach" hidden aria-label="Plan with AI"></section>
   <section id="v-welcome" hidden aria-label="Welcome"></section>
 </div>
 
@@ -150,14 +155,22 @@
   <link rel="modulepreload" href="artmap.js">
   <link rel="modulepreload" href="auth.js">
   <link rel="modulepreload" href="bandia.js">
+  <link rel="modulepreload" href="biengia.js">
   <link rel="modulepreload" href="bigmap.js">
+  <link rel="modulepreload" href="canhbao.js">
   <link rel="modulepreload" href="change.js">
+  <link rel="modulepreload" href="chitieu.js">
+  <link rel="modulepreload" href="chuyendi-trang.js">
+  <link rel="modulepreload" href="chuyendi.js">
+  <link rel="modulepreload" href="chuyendiui.js">
   <link rel="modulepreload" href="cloud.js">
   <link rel="modulepreload" href="community.js">
   <link rel="modulepreload" href="config.js">
+  <link rel="modulepreload" href="cong-dong-fb.js">
   <link rel="modulepreload" href="coso.js">
   <link rel="modulepreload" href="danhgia.js">
   <link rel="modulepreload" href="diadiemmoi.js">
+  <link rel="modulepreload" href="docanh.js">
   <link rel="modulepreload" href="eaterydish.js">
   <link rel="modulepreload" href="foodmap.js">
   <link rel="modulepreload" href="frames.js">
@@ -165,6 +178,7 @@
   <link rel="modulepreload" href="geo.js">
   <link rel="modulepreload" href="ghikeo.js">
   <link rel="modulepreload" href="ghikeoui.js">
+  <link rel="modulepreload" href="gia-cong-bo.js">
   <link rel="modulepreload" href="hanhtrinh.js">
   <link rel="modulepreload" href="hints.js">
   <link rel="modulepreload" href="history.js">
@@ -173,6 +187,9 @@
   <link rel="modulepreload" href="i18n-app-2.js">
   <link rel="modulepreload" href="i18n-app-3.js">
   <link rel="modulepreload" href="i18n-app.js">
+  <link rel="modulepreload" href="i18n-chuyen-di.js">
+  <link rel="modulepreload" href="i18n-cong-dong.js">
+  <link rel="modulepreload" href="i18n-ke-hoach.js">
   <link rel="modulepreload" href="i18n-khach.js">
   <link rel="modulepreload" href="i18n-thong-bao.js">
   <link rel="modulepreload" href="i18n-trang.js">
@@ -180,11 +197,15 @@
   <link rel="modulepreload" href="i18n.js">
   <link rel="modulepreload" href="imgsvc.js">
   <link rel="modulepreload" href="iso.js">
+  <link rel="modulepreload" href="kehoach-chat.js">
+  <link rel="modulepreload" href="kehoach-parse.js">
+  <link rel="modulepreload" href="khungchi.js">
   <link rel="modulepreload" href="kiemduyet.js">
   <link rel="modulepreload" href="lich.js">
   <link rel="modulepreload" href="links.js">
   <link rel="modulepreload" href="localdb.js">
   <link rel="modulepreload" href="localprices.js">
+  <link rel="modulepreload" href="lotrinh.js">
   <link rel="modulepreload" href="match.js">
   <link rel="modulepreload" href="menuref.js">
   <link rel="modulepreload" href="menutax.js">
@@ -200,10 +221,14 @@
   <link rel="modulepreload" href="premium.js">
   <link rel="modulepreload" href="pricesrc.js">
   <link rel="modulepreload" href="pricesync.js">
+  <link rel="modulepreload" href="quan-data.js">
+  <link rel="modulepreload" href="reels.js">
   <link rel="modulepreload" href="route.js">
   <link rel="modulepreload" href="showcard.js">
   <link rel="modulepreload" href="sights.js">
   <link rel="modulepreload" href="social.js">
+  <link rel="modulepreload" href="stories.js">
+  <link rel="modulepreload" href="sukien.js">
   <link rel="modulepreload" href="survey.js">
   <link rel="modulepreload" href="surveyui.js">
   <link rel="modulepreload" href="thoathuan.js">

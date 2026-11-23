@@ -1,0 +1,19 @@
+/* Bản web máy tính — cùng tông "Trời Sông" với app (xem ../ui-kit.css) */
+:root{
+  --disp:"Plus Jakarta Sans",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,sans-serif;
+  --giay:#FFFFFF; --diep:#EAF4FF; --kem:#EAF2FB; --tam:#FFFFFF;
+  --line:#DCE8F5;
+  --then:#0B2A4A; --muc:#0B2236; --muc-nhat:#4A6178;
+  --vien:rgba(255,255,255,.9); --vien-in:rgba(11,42,74,.08); --vien-dam:#FFFFFF;
+  --dong:#8CC8FF; --vang-la:#8CC8FF; --dong-chu:#2A62B8;
+  --r:24px; --r-lg:30px;
+  --shadow:0 12px 30px -14px rgba(25,90,160,.3);
+  --shadow-lift:0 20px 44px -16px rgba(25,90,160,.4);
+}
+body{background:linear-gradient(180deg,#8FC9FF 0,#C6E4FF 360px,#F2F8FF 800px,#fff 100%);background-attachment:fixed;font-feature-settings:normal}
+h1,h2{font-weight:800;letter-spacing:-.03em}
+.top{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:0}
+.btn.pri{background:#0B2A4A;color:#fff}
+.btn.pri:hover{background:#12406E}
+.nav{background:rgba(255,255,255,.7);border:0}

@@ -160,7 +160,8 @@
 // v132: nút "Chọn ảnh" trên màn Quét (index.html, app.css, app.js).
 // v131: danh sách quán Google tải sau khi vẽ xong (napQuanGoogle) — app.js đổi.
 // v130: cài đặt dùng cache:"no-cache" (304 cho tệp không đổi) thay vì "reload".
-const CACHE = "nonla-v133";
+// v138: su_kien_vietnam.json và vui_choi_vietnam.json vào SHELL, loại bỏ từ cấm ở social_travel_insights.json.
+const CACHE = "nonla-v141";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
@@ -172,14 +173,14 @@ const VERSIONLESS_CACHES = [IMG_CACHE, "nonla-icons-v1"];
 
 const SHELL = [
   "./", "./index.html", "./app.css", "./app.js", "./match.js", "./motifs.js", "./sights.js", "./auth.js", "./foodmap.js", "./foodmap.css", "./community.css", "./welcome.css", "./you.css",
-  "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./docanh.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js",
+  "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./docanh.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./ui-kit.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js", "./chitieu.js", "./lotrinh.js", "./khungchi.js", "./chuyendi.js", "./chuyendi-trang.js", "./chuyendiui.js", "./chuyendi.css", "./kehoach-chat.js", "./kehoach-parse.js", "./kehoach-chat.css", "./i18n-ke-hoach.js", "./i18n-chuyen-di.js", "./cong-dong-fb.js", "./cong-dong-fb.css", "./stories.js", "./reels.js", "./i18n-cong-dong.js",
   "./cloud.js", "./config.js", "./posts.js", "./kiemduyet.js", "./danhgia.js", "./social.js", "./anhmap.js", "./anhmapui.js", "./photo.js", "./outbox.js", "./community.js",
-  "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js",
+  "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js", "./canhbao.js", "./sukien.js",
   "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./favicon-32.png", "./favicon-16.png",
   "./data/dishes.json", "./data/prices.json", "./data/places.json",
   "./data/maps.json", "./data/_crawl/quan-an-google-maps.json", "./data/_crawl/gia-mien-trung.json", "./data/eateries.json", "./data/famous.json", "./data/trips.json",
-  "./data/menuref.json", "./data/premium.json", "./data/lich.json", "./data/ungxu.json",
+  "./data/menuref.json", "./data/premium.json", "./data/lich.json", "./data/ungxu.json", "./data/_crawl/social_travel_insights.json", "./data/_crawl/su_kien_vietnam.json", "./data/_crawl/vui_choi_vietnam.json",
   // Bài mẫu của màn Community. Trong SHELL chứ không cache-first theo nhu
   // cầu: thiếu nó thì màn đó offline mở ra trống trơn, mà "trống" ở đây
   // đọc ra là "chưa ai viết gì" — một câu sai về chính app.
@@ -278,7 +279,7 @@ self.addEventListener("fetch", (e) => {
      đủ phố, đủ sông, đủ ghim. Nhét vào SHELL là bắt mọi lần cài đầu tiên
      tải ngần ấy trước khi app dùng được; để network-first như maps.json là
      mỗi lần mở bản đồ lại hỏi lại máy chủ về một tệp không bao giờ đổi. */
-  const isArt = /\/assets\/(icons|places|motifs|intro|sights|maps|illus)\//.test(req.url)
+  const isArt = /\/assets\/(icons|places|quan|motifs|intro|sights|maps|illus|food|food-tile)\//.test(req.url)
     || /\/data\/buildings\.json$/.test(req.url);
 
   if (isCDN || isArt) {

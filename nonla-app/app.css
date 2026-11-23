@@ -2331,3 +2331,17 @@ details.compass summary small{opacity:.7}
 @media (min-width:1100px){
   :root{--col:960px}
 }
+
+/* ── ảnh món thật xoá phông, đặt trên ô pastel (dishPhoto trong app.js) ──
+   Ô nền kem/pastel, món nằm giữa, bóng đổ nhẹ cho nổi khỏi nền. Sáu màu để
+   danh sách không đơn điệu; màu theo mã món nên không nhảy giữa các lần vẽ. */
+.ph.food{border:0;background-color:#FDEFD6;
+  background-image:radial-gradient(circle at 50% 38%,rgba(255,255,255,.62),rgba(255,255,255,0) 68%)}
+.ph.food[data-t="1"]{background-color:#FFE4D6}
+.ph.food[data-t="2"]{background-color:#FFE3E8}
+.ph.food[data-t="3"]{background-color:#E3F3E0}
+.ph.food[data-t="4"]{background-color:#E2EEFC}
+.ph.food[data-t="5"]{background-color:#FFF2C2}
+.ph.food img{object-fit:contain;padding:3.5%;box-sizing:border-box;
+  filter:drop-shadow(0 7px 7px rgba(70,45,10,.20))}
+.ph.food figcaption,.ph.food::after{display:none}

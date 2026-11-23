@@ -31,8 +31,9 @@ export function mergeCrawled(osm, raw, zones) {
     const zone = zoneFor(at, zones);
     if (!zone) continue;
     const matches = (byName.get(norm(x.name)) || []).filter(p => p.zone === zone && p.at && distance(p.at, at) <= 100);
+    const photo = x.photo || x.photo_url || '';
     const extra = { googlePlaceId: x.place_id, mapsUrl: x.maps_url || '', rating: x.rating, reviews: x.reviews,
-      googleAddress: x.address || '', googlePhone: x.phone || '', googleWebsite: x.website || '', googleCategory: x.category || '', googleSource: true, ...(x.photo ? { photo: x.photo } : {}) };
+      googleAddress: x.address || '', googlePhone: x.phone || '', googleWebsite: x.website || '', googleCategory: x.category || '', googleSource: true, ...(photo ? { photo } : {}) };
     if (matches.length === 1) Object.assign(matches[0], extra);
     else {
       const p = { id: `gmaps-${x.place_id}`, name: x.name, at, zone, street: x.address || '',
