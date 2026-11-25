@@ -31,6 +31,7 @@ export const SO_THICH = {
 export const MAC_DINH = ["noodles", "snack", "coffee", "rice"];
 
 const MEAL_MAX = 6, STOP_MAX = 5, WHY_MAX = 120;
+export const WHY_MAX_SAU = 260;
 
 const coGia = (it) => it && [it.p25, it.p50, it.p95].every((v) => Number.isFinite(v) && v > 0);
 
@@ -117,11 +118,11 @@ export function chonCucBo({ items = {}, nhomOf = {}, soThich = [], days = 1, moc
 /* ── bộ kiểm lời AI ───────────────────────────────────────── */
 
 /** Câu lý do: bỏ nếu có BẤT KỲ chữ số hay dấu hiệu tiền nào — số do app tính, không do model nói. */
-export function locLyDo(s) {
+export function locLyDo(s, toiDa = WHY_MAX) {
   const t = String(s ?? "").normalize("NFC").replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
   if (!t) return "";
   if (/\d|[₫$€£¥]|\b(vnd|vnđ|usd|dong|đồng|dollars?|bucks?|baht|yuan|won)\b/i.test(t)) return "";
-  return t.slice(0, WHY_MAX);
+  return t.slice(0, toiDa);
 }
 
 function docJSON(raw) {
@@ -134,7 +135,7 @@ function docJSON(raw) {
 
 /** Kiểm đầu ra của model. Mã lạ bị bỏ (không sửa); không còn món hợp lệ nào → null
  *  để chỗ gọi rơi về kế hoạch cục bộ. Đủ `days` ngày: ngày thiếu để trống, ngày thừa bị cắt. */
-export function kiemAI(raw, { dishIds = new Set(), refs = new Set(), days = 1 } = {}) {
+export function kiemAI(raw, { dishIds = new Set(), refs = new Set(), days = 1, whyMax = WHY_MAX } = {}) {
   const j = docJSON(raw);
   if (!j || !Array.isArray(j.days)) return null;
   const n = Math.min(14, Math.max(1, Math.round(days) || 1));
@@ -145,7 +146,7 @@ export function kiemAI(raw, { dishIds = new Set(), refs = new Set(), days = 1 } 
     const meals = [...new Set((Array.isArray(x.meals) ? x.meals : []).map(String))].filter((id) => dishIds.has(id)).slice(0, MEAL_MAX);
     const stops = [...new Set((Array.isArray(x.stops) ? x.stops : []).map(String))].filter((r) => refs.has(r)).slice(0, STOP_MAX);
     tongMon += meals.length;
-    ra.push({ meals, stops, why: locLyDo(x.why) });
+    ra.push({ meals, stops, why: locLyDo(x.why, whyMax) });
   }
   return tongMon ? { days: ra, nguon: "ai" } : null;
 }
@@ -153,7 +154,7 @@ export function kiemAI(raw, { dishIds = new Set(), refs = new Set(), days = 1 } 
 /* ── lời nhắc (ghép PHÍA MÁY CHỦ) ─────────────────────────── */
 
 /** Lời nhắc cho model. Danh sách món KHÔNG kèm giá: model không có số nào để chép lại. */
-export function loiNhacKeHoach({ zoneName = "", days = 1, soThich = [], mon = [], moc = [] } = {}) {
+export function loiNhacKeHoach({ zoneName = "", days = 1, soThich = [], mon = [], moc = [], sau = false } = {}) {
   const thich = (soThich || []).filter((k) => SO_THICH[k]);
   return `You plan food and sights for a visitor in ${zoneName || "Vietnam"}. Reply with ONE JSON object and nothing else:
 {"days":[{"meals":["dish-id",...],"stops":["sight:<n>",...],"why":"one short sentence"}]}
@@ -162,13 +163,18 @@ Rules:
 - Exactly ${days} day${days === 1 ? "" : "s"} in "days".
 - "meals": 3 or 4 dish ids per day, taken ONLY from the DISHES list. Mix breakfast, lunch, dinner and a drink. Do not repeat a dish across days if you can avoid it.
 - "stops": up to 4 ids per day, taken ONLY from the SIGHTS list, ordered so that neighbours in the list are close together.
-- "why": one sentence in English about the shape of the day. It must NOT contain any digit, price, currency or amount.
+- "why": ${sau ? "two short sentences" : "one sentence"} in English about the shape of the day${sau ? " and why these stops and dishes belong together" : ""}. It must NOT contain any digit, price, currency or amount.
 - Never invent ids. Never write any price or number anywhere.
-Interests: ${thich.length ? thich.join(", ") : "none given"}.
+${sau ? `Think carefully before answering, but output only the JSON. Work in this order:
+1. Group the SIGHTS into areas using their coordinates (lat,lon) and give each day one area, so that nobody crosses town twice.
+2. Order each day's stops as a short walking loop; never zig-zag.
+3. Order each day's "meals" as breakfast, lunch, afternoon drink, dinner; pick dishes that suit the time of day, and keep the days varied.
+4. Spread the visitor's interests across the days.
+` : ""}Interests: ${thich.length ? thich.join(", ") : "none given"}.
 
 DISHES (id — name):
 ${mon.map((m) => `${m.id} — ${m.vi}${m.en ? ` (${m.en})` : ""}`).join("\n")}
 
 SIGHTS (id — name):
-${moc.map((m) => `${m.ref} — ${m.name}`).join("\n")}`;
+${moc.map((m) => `${m.ref} — ${m.name}${sau && m.at ? ` (${m.at[0].toFixed(4)},${m.at[1].toFixed(4)})` : ""}`).join("\n")}`;
 }

@@ -29,6 +29,7 @@ import * as Local from "./localdb.js";
    lặp (TABS.map((t) => …)), và một cái tên trùng ở phạm vi ngoài sẽ bị che
    đúng tại chỗ cần nó nhất — lỗi im lặng, chỉ lộ ra khi đổi ngôn ngữ. */
 import { t as T, LANGS, LANG_NOTE, current as curLang, setLang, onChange as onLang } from "./i18n.js";
+import { batDichDom } from "./i18n-dom.js";
 import * as History from "./history.js";
 import * as Survey from "./survey.js";
 import * as SurveyUI from "./surveyui.js";
@@ -4989,7 +4990,17 @@ const cdCtx = () => ({
   curLang, journal: () => journal.all(), openRoute: openTripRoute,
 });
 
-const khCtx = () => ({ ...cdCtx(), tenNguoi: () => (Auth.profile()?.name || Local.name() || "") });
+/* Đọc chữ trong ảnh đính kèm của trang Plan with AI — chạy hoàn toàn trên máy (Tesseract), ảnh không rời máy. */
+async function khOcrAnh(file) {
+  const bm = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
+  c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+  bm.close?.();
+  return (await ocr(c)).text || "";
+}
+const khCtx = () => ({ ...cdCtx(), tenNguoi: () => (Auth.profile()?.name || Local.name() || ""), ocrImage: khOcrAnh });
 
 function closeBigMap() {
   BigMap.close();
@@ -5584,8 +5595,11 @@ function go(tab) {
     const order = ["scan", "eat", "map", "journal", "community", "me"];
     const v = $("#v-" + tab);
     v.style.setProperty("--dir", order.indexOf(tab) > order.indexOf(prev) ? 1 : -1);
-    v.classList.remove("tr-in"); void v.offsetWidth; v.classList.add("tr-in");
-    v.addEventListener("animationend", () => v.classList.remove("tr-in"), { once: true });
+    v.classList.remove("tr-in", "tr-cards"); void v.offsetWidth; v.classList.add("tr-in", "tr-cards");
+    const xong = (e) => { if (e.target === v) { v.classList.remove("tr-in"); v.removeEventListener("animationend", xong); } };
+    v.addEventListener("animationend", xong);
+    // Thẻ chỉ hiện lần lượt khi VỪA vào màn; vẽ lại sau đó (gõ tìm kiếm, đổi bộ lọc) không chạy lại hiệu ứng.
+    clearTimeout(v._trCards); v._trCards = setTimeout(() => v.classList.remove("tr-cards"), 900);
   }
   renderTabs();
   TroLy.syncTab(tab);
@@ -6614,6 +6628,7 @@ Img.onChange(() => {
    hoá đơn đang dở. Mọi màn đều dựng HTML từ đầu mỗi lần vẽ nên chỉ cần
    gọi lại đúng hàm vẽ của tab hiện tại. */
 onLang(() => veLaiManHienTai());
+batDichDom();      // lưới an toàn: chuỗi viết thẳng bằng tiếng Anh vẫn đổi theo ngôn ngữ
 
 window.__nonla = { S, handleText, judgeRows, go, showDish, showPlace, ocr, doScan, Img,
   checkNearby, toggleWatch,

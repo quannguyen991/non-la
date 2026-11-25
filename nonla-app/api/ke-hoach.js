@@ -15,7 +15,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import { NGUON, cauHinh, cors, quaTai, goiModel } from "./_chan.js";
-import { SO_THICH, kiemAI, loiNhacKeHoach, monCuaVung } from "../khungchi.js";
+import { SO_THICH, kiemAI, loiNhacKeHoach, monCuaVung, WHY_MAX_SAU } from "../khungchi.js";
 
 export const config = { maxDuration: 60 };
 
@@ -31,7 +31,8 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
   if (!NGUON.test(req.headers.origin || "")) return res.status(403).json({ error: "origin" });
   if (!bat) return res.status(503).json({ error: "off" });
-  if (quaTai(req, "ke-hoach", 8)) return res.status(429).json({ error: "rate" });
+  const sau = req.body?.deep === true;      // "Deep research": suy luận kỹ hơn, tốn hơn → hạn mức riêng, chặt hơn
+  if (quaTai(req, sau ? "ke-hoach-sau" : "ke-hoach", sau ? 3 : 8)) return res.status(429).json({ error: "rate" });
 
   const zid = String(req.body?.zone || "");
   const z = pricesDoc.zones[zid];
@@ -45,13 +46,13 @@ export default async function handler(req, res) {
     return { id, vi: d?.vi || id, en: d?.en || "" };
   });
   const lm = mapsDoc.zones[zid]?.landmarks || [];
-  const moc = lm.map((l, i) => ({ ref: `sight:${i}`, name: l.n, star: !!l.star })).filter((m) => m.name)
+  const moc = lm.map((l, i) => ({ ref: `sight:${i}`, name: l.n, star: !!l.star, at: Array.isArray(l.at) ? l.at : null })).filter((m) => m.name)
     .sort((a, b) => Number(b.star) - Number(a.star)).slice(0, 40);
 
-  const prompt = loiNhacKeHoach({ zoneName: z.en || z.name, days, soThich, mon, moc });
+  const prompt = loiNhacKeHoach({ zoneName: z.en || z.name, days, soThich, mon, moc, sau });
   try {
-    const text = await goiModel(cfg, [{ role: "user", content: prompt }], { maxTokens: 900 });
-    const plan = kiemAI(text, { dishIds: new Set(mon.map((m) => m.id)), refs: new Set(moc.map((m) => m.ref)), days });
+    const text = await goiModel(cfg, [{ role: "user", content: prompt }], sau ? { maxTokens: 3000, henMs: 45_000 } : { maxTokens: 900 });
+    const plan = kiemAI(text, { dishIds: new Set(mon.map((m) => m.id)), refs: new Set(moc.map((m) => m.ref)), days, ...(sau ? { whyMax: WHY_MAX_SAU } : {}) });
     if (!plan) return res.status(502).json({ error: "shape" });
     return res.status(200).json({ plan });
   } catch (e) {

@@ -88,3 +88,88 @@
 /* thẻ kế hoạch tràn đủ bề ngang: bỏ ảnh đại diện ở bên */
 .kh-ai{display:block}.kh-av{display:none}
 .kh-sug{align-items:stretch}.kh-sg{height:100%;justify-content:space-between}
+
+/* ── lịch chi tiết theo buổi ── */
+.kh-why{margin:-2px 0 10px;font-size:14px;line-height:1.4;color:#4A6178}
+.kh-bu{margin-top:12px}
+.kh-bu h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 14px/1 var(--body,"Plus Jakarta Sans",system-ui,sans-serif);letter-spacing:.02em;text-transform:uppercase;color:#2A62B8}
+.kh-bu h4 .kh-i{width:18px;height:18px}
+.kh-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #DCE8F5;display:grid;gap:10px}
+.kh-it{position:relative;background:#F6FAFF;border-radius:20px;padding:12px 14px}
+.kh-it::before{content:"";position:absolute;left:-21px;top:18px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid #2F7DE1}
+.kh-it.eat::before{border-color:#E8913A}
+.kh-it b{font-size:16px;font-weight:800;color:#0B2A4A}
+.kh-it small{display:block;margin-top:2px;font-size:13px;color:#6B8196}
+.kh-it p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#355068}
+.kh-st{width:15px;height:15px;color:#E8A317;fill:#FFE08A;vertical-align:-2px;margin-right:5px}
+.kh-wk{display:flex;width:max-content;align-items:center;gap:5px;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#E3F5EE;color:#157A59;font-size:12px;font-weight:700}
+.kh-wk .kh-i{width:14px;height:14px}
+.kh-eh{display:flex;align-items:center;gap:10px}
+.kh-eh img{width:36px;height:36px;object-fit:contain;border-radius:50%;background:#fff}
+.kh-eh b{flex:1;min-width:0}
+.kh-eh span{font-size:14px;font-weight:800;color:#2A62B8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kh-q{margin-top:8px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #E3EDF7;display:grid;gap:2px}
+.kh-q small{margin:0;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#9A6A0B}
+.kh-q b{font-size:15px}
+.kh-rt{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#9A6A0B}
+.kh-rt .kh-i{width:14px;height:14px;color:#E8A317;fill:#FFE08A}
+.kh-rt em{font-style:normal;font-weight:600;color:#6B8196}
+.kh-ad{font-size:13px;color:#6B8196;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh-q.none{margin:8px 0 0;padding:0;box-shadow:none;background:none;font-size:13px;color:#8AA0B5}
+.kh-left{margin:10px 2px 0;font-size:14px;color:#355068}
+.kh-left b{font-weight:800;color:#0B2A4A;font-variant-numeric:tabular-nums}
+.kh-ad a{color:#2A62B8;font-weight:700}
+.kh-ad{display:flex;gap:5px;align-items:flex-start;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.kh-ad .kh-i{width:14px;height:14px;margin-top:1px;color:#2F7DE1}
+.kh-map{justify-self:start;margin-top:6px;padding:6px 14px;border-radius:999px;background:#EAF2FB;color:#1F4E8C;font-size:13px;font-weight:800;text-decoration:none}
+.kh-alt{display:grid;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed #DCE8F5}
+.kh-alt small{color:#6B8196}
+.kh-alt a{display:grid;gap:1px;color:inherit;text-decoration:none;padding:8px 10px;border-radius:12px;background:#F6FAFF}
+.kh-alt a b{font-size:14px}
+.kh-alt a span:last-child{font-size:12px;color:#6B8196}
+
+/* ── ô nhập: hàng tệp đính kèm + chế độ Deep research ── */
+.kh-comp{display:block;padding:8px 8px 10px;border-radius:30px}
+.kh-row{display:flex;align-items:flex-end;gap:6px}
+.kh-comp textarea{padding:11px 4px}
+.kh-pl{width:44px;height:44px;border-radius:50%;border:0;background:#F1F6FC;color:#2A62B8;display:grid;place-items:center;flex:none}
+.kh-pl:active{transform:scale(.92)}
+.kh-pl .kh-i{width:20px;height:20px}
+.kh-modes{display:flex;gap:8px;padding:8px 6px 0}
+.kh-deep{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #DCE8F5;background:#fff;color:#355068;font:700 13px/1 var(--body,"Plus Jakarta Sans",system-ui,sans-serif);transition:background .2s,color .2s,border-color .2s,transform .15s}
+.kh-deep .kh-i{width:16px;height:16px}
+.kh-deep[aria-pressed="true"]{background:linear-gradient(100deg,#2F7DE1,#6F7BFF);border-color:transparent;color:#fff}
+.kh-deep:active{transform:scale(.96)}
+.kh-att{display:flex;flex-wrap:wrap;gap:6px;padding:4px 6px 8px}
+.kh-att[hidden]{display:none}
+.kh-ac{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 6px 4px 4px;border-radius:999px;background:#EAF2FB;color:#1F4E8C;font-size:13px;font-weight:700}
+.kh-ac img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.kh-ac>.kh-i{width:16px;height:16px;margin:0 2px 0 6px}
+.kh-ac i{font-style:normal;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh-ac em{font-style:normal;font-weight:600;color:#6B8196}
+.kh-ac.busy{opacity:.7}
+.kh-ac button{width:24px;height:24px;border:0;border-radius:50%;background:#fff;color:#355068;display:grid;place-items:center;padding:0}
+.kh-ac button .kh-i{width:12px;height:12px}
+.kh-atts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-bottom:6px}
+.kh-ac.sent{background:rgba(255,255,255,.9);padding-right:12px}
+.kh-me{flex-direction:column;align-items:flex-end}
+
+/* ── tiến độ Deep research ── */
+.kh-steps ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.kh-steps li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#8AA0B5;transition:color .3s}
+.kh-steps li.done{color:#157A59}
+.kh-steps li.now{color:#0B2A4A}
+.kh-sd{width:22px;height:22px;border-radius:50%;border:2px solid #DCE8F5;display:grid;place-items:center;flex:none;transition:background .3s,border-color .3s}
+.kh-steps li.done .kh-sd{background:#157A59;border-color:#157A59;color:#fff}
+.kh-sd .kh-i{width:12px;height:12px;stroke-width:3}
+.kh-steps li.now .kh-sd{border-color:#2F7DE1;border-top-color:transparent;animation:khSpin .9s linear infinite}
+@keyframes khSpin{to{transform:rotate(360deg)}}
+
+/* ── khối "đã kiểm thế nào" ── */
+.kh-chk{margin-top:14px;padding:14px;border-radius:22px;background:#F3F8FF;box-shadow:inset 0 0 0 1px #DCE8F5}
+.kh-chk h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 14px/1 var(--body,"Plus Jakarta Sans",system-ui,sans-serif);color:#157A59}
+.kh-chk h4 .kh-i{width:16px;height:16px;stroke-width:2.6}
+.kh-chk ul{margin:0;padding:0 0 0 18px;display:grid;gap:4px;font-size:14px;color:#355068}
+.kh-warn{margin:8px 0 0;font-size:13px;font-weight:700;color:#9A6A0B}
+.kh-doc{margin:8px 0 0;font-size:13px;color:#4A6178}
+@media (prefers-reduced-motion:reduce){.kh-steps li.now .kh-sd{animation:none}}

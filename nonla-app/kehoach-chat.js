@@ -15,16 +15,21 @@
    · Cuộc trò chuyện chỉ nằm trong bộ nhớ trang; đóng là mất, không lưu ở đâu.
    ═══════════════════════════════════════════════════════════════ */
 
-import { hieuYeuCau } from "./kehoach-parse.js";
-import { SO_THICH, khungMon, conSeed, chonCucBo, kiemAI, monCuaVung } from "./khungchi.js";
+import { hieuYeuCau, docMucTieu } from "./kehoach-parse.js";
+import { SO_THICH, khungMon, conSeed, chonCucBo, kiemAI, monCuaVung, WHY_MAX_SAU } from "./khungchi.js";
 import { nhomCuaDanhMuc } from "./monla.js";
 import { diemTroLy } from "./tro-ly.js";
 import * as CD from "./chuyendi.js";
+import { lichNgay, lapNganSach } from "./kehoach-chitiet.js";
 
 let C = null;
 let onTrips = null;
 let MSG = [];           // [{role:'user'|'ai', ...}]
 let busy = false;
+let DEEP = false;       // chế độ Deep research
+let ATT = [];           // tệp đính kèm [{id,name,kind,url,text,busy}]
+let khTick = 0;
+const BUOC_SAU = ["Reading your request", "Checking price ranges", "Reasoning over the data", "Ranking places by rating", "Verifying against the data"];
 let wired = false;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -42,6 +47,12 @@ const P = {
   noodle: '<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3"/>',
   coffee: '<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4Z"/><path d="M16 10h1.5a2 2 0 0 1 0 4H16"/><path d="M8 3.5v2.5M12 3.5v2.5"/>',
   cal: '<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>',
+  walk: '<circle cx="13" cy="5" r="1.8"/><path d="M10 21l2-6-2.5-2.5L11 8l3 2 3 1M12 15l3 2.5V21"/>',
+  star: '<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8 9.5 9Z"/>',
+  clip: '<path d="M20 11.5 12.2 19.3a5 5 0 0 1-7-7l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   fish: '<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2Z"/><circle cx="8" cy="11" r=".6"/>',
 };
 const ic = (k, c = "") => `<svg class="kh-i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || ""}</svg>`;
@@ -68,11 +79,12 @@ export function open(ctx, openTrips) {
   C = ctx;
   onTrips = openTrips || null;
   wire();
-  MSG = [];
+  MSG = []; ATT = []; DEEP = false;
   const r = root();
   r.hidden = false;
   document.body.classList.add("kh-open");
-  render();
+  shell();
+  renderMsgs();
   setTimeout(() => $("#khIn")?.focus(), 80);
 }
 
@@ -80,30 +92,67 @@ function close() {
   const r = root();
   if (r) { r.hidden = true; r.innerHTML = ""; }
   document.body.classList.remove("kh-open");
+  for (const a of ATT) if (a.url) URL.revokeObjectURL(a.url);
+  ATT = [];
   busy = false;
 }
 
-/* ═════════ vẽ ═════════ */
-function render() {
+/* ═════════ vẽ ═════════
+   Khung (đầu trang + ô nhập) dựng MỘT lần; chỉ vùng tin nhắn và hàng tệp đính kèm
+   được vẽ lại. Gõ chữ, tiêu điểm và con trỏ không bao giờ bị phá, và thẻ kế hoạch
+   cũ không bị dựng lại mỗi lần bước tiến độ đổi. */
+function shell() {
   const r = root();
   if (!r) return;
-  const ten = (C.tenNguoi?.() || "").trim();
-  const trong = !MSG.length;
   r.innerHTML = `
     <header class="kh-top">
       <button class="kh-rb" data-kh="close" aria-label="${esc(T("Close"))}">${ic("x")}</button>
       <b class="kh-title">${ic("spark", "kh-sp")}${esc(T("Plan with AI"))}</b>
-      <button class="kh-rb" data-kh="reset" aria-label="${esc(T("New plan"))}" ${trong ? "disabled" : ""}>${ic("plus")}</button>
+      <button class="kh-rb" id="khReset" data-kh="reset" aria-label="${esc(T("New plan"))}" disabled>${ic("plus")}</button>
     </header>
-    <main class="kh-main" id="khMain">
-      ${trong ? hello(ten) : MSG.map(msgHtml).join("")}
-    </main>
+    <main class="kh-main" id="khMain"></main>
     <form class="kh-comp" data-kh="form" autocomplete="off">
-      <textarea id="khIn" rows="1" maxlength="300" placeholder="${esc(T("Describe your trip…"))}" aria-label="${esc(T("Describe your trip…"))}"></textarea>
-      <button type="submit" class="kh-send" id="khSend" disabled aria-label="${esc(T("Send"))}">${ic("send")}</button>
+      <div class="kh-att" id="khAtt" hidden></div>
+      <div class="kh-row">
+        <button type="button" class="kh-pl" data-kh="attach" aria-label="${esc(T("Attach a photo or file"))}">${ic("clip")}</button>
+        <textarea id="khIn" rows="1" maxlength="300" placeholder="${esc(T("Describe your trip…"))}" aria-label="${esc(T("Describe your trip…"))}"></textarea>
+        <button type="submit" class="kh-send" id="khSend" disabled aria-label="${esc(T("Send"))}">${ic("send")}</button>
+      </div>
+      <div class="kh-modes"><button type="button" class="kh-deep" id="khDeep" data-kh="deep" aria-pressed="false">${ic("spark")}${esc(T("Deep research"))}</button></div>
+      <input type="file" id="khFile" accept="image/*,.txt,.md,.csv,.json,text/plain" multiple hidden>
     </form>`;
+}
+
+function renderMsgs() {
   const m = $("#khMain");
-  if (m && !trong) m.scrollTop = m.scrollHeight;
+  if (!m) return;
+  const trong = !MSG.length;
+  const ten = (C.tenNguoi?.() || "").trim();
+  m.innerHTML = trong ? hello(ten) : MSG.map(msgHtml).join("");
+  const rb = $("#khReset"); if (rb) rb.disabled = trong;
+  if (!trong) m.scrollTop = m.scrollHeight;
+}
+
+/** Chỉ thay tin tiến độ (tin cuối), không dựng lại cả hội thoại. */
+function setTyping(tp) {
+  const m = $("#khMain");
+  const last = m?.lastElementChild;
+  if (!last) return;
+  last.outerHTML = msgHtml(tp);
+  m.scrollTop = m.scrollHeight;
+}
+
+function renderAtt() {
+  const el = $("#khAtt");
+  if (!el) return;
+  el.hidden = !ATT.length;
+  el.innerHTML = ATT.map((a) => `<span class="kh-ac${a.busy ? " busy" : ""}">${a.kind === "image" && a.url ? `<img src="${esc(a.url)}" alt="">` : ic("clip")}
+    <i>${esc(a.name)}</i>${a.busy ? `<em>${esc(T("Reading…"))}</em>` : ""}<button type="button" data-kh="rmatt" data-i="${esc(a.id)}" aria-label="${esc(T("Remove"))}">${ic("x")}</button></span>`).join("");
+  sendOk();
+}
+function sendOk() {
+  const s = $("#khSend"), a = $("#khIn");
+  if (s) s.disabled = busy || ATT.some((x) => x.busy) || !((a?.value || "").trim() || ATT.length);
 }
 
 function hello(ten) {
@@ -115,7 +164,14 @@ function hello(ten) {
 }
 
 function msgHtml(m) {
-  if (m.role === "user") return `<div class="kh-me"><p>${esc(m.text)}</p></div>`;
+  if (m.role === "user") {
+    const att = (m.att || []).map((x) => `<span class="kh-ac sent">${x.kind === "image" && x.url ? `<img src="${esc(x.url)}" alt="">` : ic("clip")}<i>${esc(x.name)}</i></span>`).join("");
+    return `<div class="kh-me">${att ? `<div class="kh-atts">${att}</div>` : ""}${m.text ? `<p>${esc(m.text)}</p>` : ""}</div>`;
+  }
+  if (m.typing && m.deep) {
+    return `<div class="kh-ai"><div class="kh-card kh-steps" aria-live="polite"><p class="kh-lead">${esc(T("Deep research"))}</p>
+      <ol>${BUOC_SAU.map((k, i) => `<li class="${i < m.step ? "done" : i === m.step ? "now" : ""}"><span class="kh-sd">${i < m.step ? ic("check") : ""}</span>${esc(T(k))}</li>`).join("")}</ol></div></div>`;
+  }
   if (m.typing) return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-dots" aria-label="…"><i></i><i></i><i></i></div></div>`;
   return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-card">${planHtml(m.plan)}</div></div>`;
 }
@@ -130,17 +186,77 @@ function chips(p) {
 }
 const THICH_LABEL = { noodles: "Noodles", rice: "Rice", snack: "Snacks", coffee: "Coffee", sweet: "Sweets", seafood: "Seafood" };
 
+const BUOI_ICON = { morning: "sun", lunch: "noodle", afternoon: "coffee", dinner: "moon" };
+const BUOI_NHAN = { morning: "Morning", lunch: "Lunch", afternoon: "Afternoon", dinner: "Dinner" };
+
+const mapsLink = (q) => q.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([q.name, q.street].filter(Boolean).join(" "))}`;
+const saoHtml = (q) => q.rating ? `<span class="kh-rt">${ic("star")}${q.rating.toFixed(1)}${q.reviews ? ` <em>(${q.reviews.toLocaleString("en-US")} ${esc(T("reviews"))})</em>` : ""}</span>` : "";
+
+function quanHtml(q, them = []) {
+  if (!q) return `<p class="kh-q none">${esc(T("No shop tracked yet"))}</p>`;
+  return `<div class="kh-q">
+    <small>${esc(T(q.match === "near" ? "Popular nearby" : "Where to eat"))}</small>
+    <b>${esc(q.name)}</b>${saoHtml(q)}
+    ${q.street ? `<span class="kh-ad">${ic("pin")}${esc(q.street)}</span>` : ""}
+    <a class="kh-map" href="${esc(mapsLink(q))}" target="_blank" rel="noopener noreferrer">${esc(T("Open in Maps"))}</a>
+    ${them.length ? `<div class="kh-alt"><small>${esc(T("More top-rated places"))}</small>${them.map((x) => `<a href="${esc(mapsLink(x))}" target="_blank" rel="noopener noreferrer"><b>${esc(x.name)}</b>${saoHtml(x)}<span>${esc(x.street)}</span></a>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+function itemHtml(it) {
+  if (it.kind === "sight") {
+    return `<li class="kh-it sight">
+      ${it.walkMin ? `<span class="kh-wk">${ic("walk")}${it.walkMin} ${esc(T("min walk"))}</span>` : ""}
+      <b>${it.star ? ic("star", "kh-st") : ""}${esc(it.name)}</b>
+      ${it.en && it.en !== it.name ? `<small>${esc(it.en)}</small>` : ""}
+      ${it.note ? `<p>${esc(it.note)}</p>` : ""}
+    </li>`;
+  }
+  if (it.kind === "premium") {
+    return `<li class="kh-it eat">
+      <div class="kh-eh"><b>${esc(it.name)}</b><span>${esc(vnd(it.lo))}–${esc(vnd(it.hi))}</span></div>
+      <div class="kh-q"><small>${esc(T("Fine dining"))}</small><span class="kh-ad">${esc(it.segment || "")}</span>
+        <span class="kh-ad">${esc(T("Price published by the venue"))}${it.src ? ` · <a href="${esc(it.src)}" target="_blank" rel="noopener noreferrer">${esc(T("Source"))}</a>` : ""}</span></div>
+    </li>`;
+  }
+  const img = foodImg(it.dishId);
+  return `<li class="kh-it eat">
+    <div class="kh-eh">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<b>${esc(dishName(it.dishId))}</b>
+      <span>${it.gia ? `${esc(vnd(it.gia.lo))}–${esc(vnd(it.gia.hi))}` : "—"}</span></div>
+    ${quanHtml(it.quan, it.them || [])}
+  </li>`;
+}
+
+function checksHtml(p) {
+  const qs = (p.lich || []).flatMap((L) => L.buoi.flatMap((b) => b.meals.flatMap((m) => (m.quan ? [m.quan, ...(m.them || [])] : []))));
+  const rated = qs.filter((q) => q.rating);
+  const cao = rated.filter((q) => q.rating >= 4).length;
+  const tb = rated.length ? rated.reduce((s, q) => s + q.rating, 0) / rated.length : 0;
+  const walk = (p.lich || []).map((L) => L.buoi.reduce((s, b) => s + b.stops.reduce((t, x) => t + (x.walkMin || 0), 0), 0));
+  const tbWalk = walk.length ? Math.round(walk.reduce((a, b) => a + b, 0) / walk.length) : 0;
+  const hi = (p.lich || []).reduce((s, L) => s + L.hi, 0);
+  const dong = [
+    rated.length ? `${cao}/${rated.length} ${T("places rated 4.0 or higher")}` : "",
+    tb ? `${T("Average rating")}: ${tb.toFixed(1)}` : "",
+    tbWalk ? `${T("Walking per day")}: ${tbWalk} ${T("min")}` : "",
+    p.budgetVnd && hi ? `${T("Budget used")}: ${Math.round(hi / p.budgetVnd * 100)}%` : "",
+    T("All prices come from Nón Lá price ranges"),
+  ].filter(Boolean);
+  return `<section class="kh-chk"><h4>${ic("check")}${esc(T("How this plan was checked"))}</h4><ul>${dong.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${p.plan?.nguon === "local" ? `<p class="kh-warn">${esc(T("The model did not answer, so this plan uses local data only"))}</p>` : ""}
+    ${p.doc?.length ? `<p class="kh-doc">${esc(T("Read from your attachments"))}: ${p.doc.map((x) => esc(x)).join(" · ")}</p>` : ""}</section>`;
+}
+
 function planHtml(p) {
-  const items = C.S.prices?.[p.zone]?.items || {};
   let lo = 0, hi = 0, seed = false;
-  const dias = p.plan.days.map((d, i) => {
-    const k = khungMon(items, d.meals);
-    lo += k.lo; hi += k.hi; seed = seed || conSeed(items, k.co);
-    const stops = (p.stops[i] || []).map((r) => sightName(p.zone, r)).filter(Boolean);
+  const items = C.S.prices?.[p.zone]?.items || {};
+  const dias = (p.lich || []).map((L, i) => {
+    lo += L.lo; hi += L.hi; seed = seed || conSeed(items, L.co);
     return `<div class="kh-day">
-      <div class="kh-dh"><b>${esc(T("Day"))} ${i + 1}</b><span>${k.co.length ? `${esc(vnd(k.lo))}–${esc(vnd(k.hi))}` : "—"}</span></div>
-      ${stops.length ? `<div class="kh-stops">${stops.map((s) => `<span class="kh-stop">${ic("pin")}${esc(s)}</span>`).join("")}</div>` : ""}
-      <div class="kh-meals">${k.co.map((id) => `<span class="kh-meal">${foodImg(id) ? `<img src="${esc(foodImg(id))}" alt="" loading="lazy">` : ""}<i>${esc(dishName(id))}</i></span>`).join("")}</div>
+      <div class="kh-dh"><b>${esc(T("Day"))} ${i + 1}</b><span>${L.hi > 0 ? `${esc(vnd(L.lo))}–${esc(vnd(L.hi))}` : "—"}</span></div>
+      ${p.plan.days[i]?.why ? `<p class="kh-why">${esc(p.plan.days[i].why)}</p>` : ""}
+      ${L.buoi.map((b) => `<section class="kh-bu"><h4>${ic(BUOI_ICON[b.key])}${esc(T(BUOI_NHAN[b.key]))}</h4>
+        <ul class="kh-tl">${[...(b.key === "afternoon" ? [...b.stops, ...b.meals] : [...b.meals, ...b.stops])].map(itemHtml).join("")}</ul></section>`).join("")}
     </div>`;
   }).join("");
   let fit = "";
@@ -154,8 +270,10 @@ function planHtml(p) {
     ${chips(p)}
     <div class="kh-sum"><div><small>${esc(T("Food, per person"))}</small><b>${hi > 0 ? `${esc(vnd(lo))}–${esc(vnd(hi))}` : "—"}</b></div><span class="kh-est">${esc(T("Estimate"))}</span></div>
     ${fit}
+    ${p.budgetVnd && hi > 0 && hi < p.budgetVnd ? `<p class="kh-left">${esc(T("Left for stay, transport and tickets"))}: <b>${esc(vnd(p.budgetVnd - hi))}</b>+</p>` : ""}
     ${dias}
-    <p class="kh-note">${esc(T(seed ? "From Nón Lá reference ranges, not surveyed yet. Estimates, not quotes." : "From Nón Lá price ranges. Estimates, not quotes."))}</p>
+    ${p.deep ? checksHtml(p) : ""}
+    <p class="kh-note">${esc(T("Food and dining only. Stay, transport and tickets are not included."))} ${esc(T(seed ? "From Nón Lá reference ranges, not surveyed yet. Estimates, not quotes." : "From Nón Lá price ranges. Estimates, not quotes."))}</p>
     <div class="kh-act">
       <button class="kh-btn pri" data-kh="use" data-i="${p.id}">${esc(T("Use this plan"))}</button>
       <button class="kh-btn" data-kh="share" data-i="${p.id}">${ic("share")}${esc(T("Share"))}</button>
@@ -167,40 +285,93 @@ const refsDe = (zone) => (C.S.maps?.[zone]?.landmarks || [])
   .map((l, i) => ({ ref: `sight:${i}`, star: !!l.star, an: !!l.an }))
   .filter((x) => !x.an).sort((a, b) => Number(b.star) - Number(a.star)).map((x) => x.ref);
 
-async function lap(p) {
+async function lap(p, { deep = false, must = null, onStep = () => {} } = {}) {
   const items = C.S.prices?.[p.zone]?.items || {};
   const tatCa = refsDe(p.zone).slice(0, 12);
   const cho = monCuaVung(p.zone, items, C.S.dishes || []);
+  const geo = C.S.maps?.[p.zone];
+  // Nơi người dùng đã nhắc trong tệp/tin nhắn được cho vào tập hợp lệ để kế hoạch dùng được.
+  const refs = [...new Set([...tatCa, ...(must?.sights || [])])];
+  onStep(1);
   const local = chonCucBo({ items, nhomOf: nhomCuaDanhMuc(C.S.dishes || []), soThich: p.soThich, days: p.days, moc: tatCa, cho });
   let plan = null;
+  onStep(2);
   try {
-    const ctl = new AbortController(); const hen = setTimeout(() => ctl.abort(), 14_000);
+    const ctl = new AbortController(); const hen = setTimeout(() => ctl.abort(), deep ? 55_000 : 14_000);
     const r = await fetch(diemTroLy().replace("/api/tro-ly", "/api/ke-hoach"), {
       method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
-      body: JSON.stringify({ zone: p.zone, days: p.days, soThich: p.soThich }),
+      body: JSON.stringify({ zone: p.zone, days: p.days, soThich: p.soThich, ...(deep ? { deep: true } : {}) }),
     });
     clearTimeout(hen);
-    if (r.ok) plan = kiemAI((await r.json()).plan, { dishIds: new Set(cho), refs: new Set(tatCa), days: p.days });
+    if (r.ok) plan = kiemAI((await r.json()).plan, { dishIds: new Set(cho), refs: new Set(refs), days: p.days, ...(deep ? { whyMax: WHY_MAX_SAU } : {}) });
   } catch { /* mất mạng / model tắt: dùng kế hoạch cục bộ */ }
   if (!plan) plan = local;
-  return { ...p, plan: { ...plan, thich: p.soThich }, stops: plan.days.map((d) => d.stops || []), id: String(Date.now()) };
+  onStep(3);
+  const nhomOf = nhomCuaDanhMuc(C.S.dishes || []);
+  // Món/nơi đã nhắc trong tệp đính kèm: thêm vào ngày còn ít nhất nếu chưa có.
+  const days = plan.days.map((d) => ({ ...d, meals: [...(d.meals || [])], stops: [...(d.stops || [])] }));
+  const dau = [];
+  for (const r of must?.sights || []) {
+    if (days.some((d) => d.stops.includes(r))) continue;
+    const d = days.filter((x) => x.stops.length < 5).sort((a, b) => a.stops.length - b.stops.length)[0];
+    if (d) { d.stops.push(r); dau.push(sightName(p.zone, r)); }
+  }
+  for (const id of must?.dishes || []) {
+    if (days.some((d) => d.meals.includes(id)) || !items[id]) continue;
+    const d = days.filter((x) => x.meals.length < 5).sort((a, b) => a.meals.length - b.meals.length)[0];
+    if (d) { d.meals.push(id); dau.push(dishName(id)); }
+  }
+  // Có ngân sách: thêm món/bữa cao cấp cho tới khi cận trên tiền ăn gần ngân sách (không vượt).
+  const day = lapNganSach({ days, items, dishes: C.S.dishes || [], nhomOf, soThich: p.soThich, budget: p.budgetVnd || 0,
+    zone: p.zone, venues: C.S.premium?.venues || [] });
+  plan = { ...plan, days: day.days };
+  const dung = new Set();                 // một quán không xuất hiện hai lần trong cả kế hoạch
+  const lich = plan.days.map((d) => lichNgay({ meals: d.meals, stops: d.stops || [], zone: p.zone, geo, items, dishes: C.S.dishes || [],
+    nhomOf, places: C.S.places || [], famous: C.S.famous || [], dung, premium: d.premium || null, soQuan: deep ? 3 : 1 }));
+  onStep(4);
+  return { ...p, deep, doc: dau, plan: { ...plan, thich: p.soThich }, lich, stops: lich.map((L) => L.refs), id: String(Date.now()) };
 }
 
 async function gui(text) {
   const t = String(text || "").trim();
-  if (!t || busy) return;
+  if ((!t && !ATT.length) || busy || ATT.some((x) => x.busy)) return;
   busy = true;
-  MSG.push({ role: "user", text: t });
-  MSG.push({ role: "ai", typing: true });
-  render();
+  const att = ATT; ATT = [];
+  const deep = DEEP;
+  MSG.push({ role: "user", text: t, att: att.map((a) => ({ name: a.name, kind: a.kind, url: a.url })) });
+  const tp = { role: "ai", typing: true, deep, step: 0 };
+  MSG.push(tp);
+  renderMsgs(); renderAtt();
+  const dungBuoc = (i) => { if (deep) { tp.step = i; setTyping(tp); } };
+  const full = [t, ...att.map((a) => a.text)].join("\n").slice(0, 12_000);
   const zones = Object.keys(C.S.prices || {});
-  const p = hieuYeuCau(t, { zoneCur: C.S.zone, zones });
-  const kq = await lap(p);
+  const p = hieuYeuCau(full, { zoneCur: C.S.zone, zones });
+  const geo = C.S.maps?.[p.zone];
+  const must = att.length ? docMucTieu(full, { landmarks: geo?.landmarks || [], dishes: C.S.dishes || [], items: C.S.prices?.[p.zone]?.items || {} }) : null;
+  const kq = await lap(p, { deep, must, onStep: dungBuoc });
   MSG = MSG.filter((m) => !m.typing);
   MSG.push({ role: "ai", plan: kq });
   busy = false;
-  render();
+  renderMsgs();
+  sendOk();
   setTimeout(() => $("#khIn")?.focus(), 50);
+}
+
+/* ═════════ tệp đính kèm: đọc TẠI MÁY, không gửi đi đâu ═════════ */
+async function themTep(files) {
+  for (const f of [...files]) {
+    if (ATT.length >= 3) break;
+    const anh = /^image\//.test(f.type);
+    if (!anh && !/\.(txt|md|csv|json)$/i.test(f.name) && f.type !== "text/plain") { C.toast(T("Could not read that file")); continue; }
+    if (f.size > (anh ? 10_000_000 : 400_000)) { C.toast(T("Could not read that file")); continue; }
+    const a = { id: `a${++khTick}`, name: f.name.slice(0, 40), kind: anh ? "image" : "text", url: anh ? URL.createObjectURL(f) : "", text: "", busy: true };
+    ATT.push(a); renderAtt();
+    try {
+      a.text = anh ? String((await C.ocrImage?.(f)) || "") : (await f.text()).slice(0, 10_000);
+      if (anh && !a.text.trim()) C.toast(T("No readable text in that image"));
+    } catch { C.toast(T("Could not read that file")); }
+    a.busy = false; renderAtt();
+  }
 }
 
 /* ═════════ hành động ═════════ */
@@ -227,12 +398,9 @@ async function chiaSe(id) {
   const m = MSG.find((x) => x.plan?.id === id);
   if (!m) return;
   const p = m.plan;
-  const items = C.S.prices?.[p.zone]?.items || {};
-  const dong = p.plan.days.map((d, i) => {
-    const k = khungMon(items, d.meals);
-    const stops = (p.stops[i] || []).map((r) => sightName(p.zone, r)).filter(Boolean);
-    return `${T("Day")} ${i + 1}: ${[...stops, ...k.co.map(dishName)].join(" · ")}${k.co.length ? ` (${vnd(k.lo)}–${vnd(k.hi)})` : ""}`;
-  });
+  const dong = (p.lich || []).flatMap((L, i) => [`${T("Day")} ${i + 1}${L.co.length ? ` (${vnd(L.lo)}–${vnd(L.hi)})` : ""}`,
+    ...L.buoi.map((b) => `  ${T(BUOI_NHAN[b.key])}: ${[...(b.key === "afternoon" ? [...b.stops, ...b.meals] : [...b.meals, ...b.stops])]
+      .map((it) => it.kind === "sight" || it.kind === "premium" ? it.name : `${dishName(it.dishId)}${it.quan ? ` @ ${it.quan.name}` : ""}`).join(" → ")}`)]);
   const text = `Nón Lá · ${zoneName(p.zone)} · ${p.days} ${T("Days")}\n${dong.join("\n")}\n${T("From Nón Lá price ranges. Estimates, not quotes.")}`;
   try {
     if (navigator.share) { await navigator.share({ text }); return; }
@@ -250,7 +418,10 @@ function wire() {
     if (!b) return;
     const k = b.dataset.kh;
     if (k === "close") return close();
-    if (k === "reset") { if (!busy) { MSG = []; render(); } return; }
+    if (k === "reset") { if (!busy) { MSG = []; renderMsgs(); } return; }
+    if (k === "attach") return $("#khFile")?.click();
+    if (k === "deep") { DEEP = !DEEP; b.setAttribute("aria-pressed", String(DEEP)); return; }
+    if (k === "rmatt") { const i = ATT.findIndex((a) => a.id === b.dataset.i); if (i >= 0) { if (ATT[i].url) URL.revokeObjectURL(ATT[i].url); ATT.splice(i, 1); renderAtt(); } return; }
     if (k === "sug") { const g = GOI_Y[Number(b.dataset.i)]; if (g) gui(g.text); return; }
     if (k === "use") return dungKeHoach(b.dataset.i);
     if (k === "share") return chiaSe(b.dataset.i);
@@ -259,7 +430,13 @@ function wire() {
     if (ev.target.id !== "khIn") return;
     const a = ev.target;
     a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight, 120) + "px";
-    const s = $("#khSend"); if (s) s.disabled = !a.value.trim() || busy;
+    sendOk();
+  });
+  document.addEventListener("change", (ev) => {
+    if (ev.target.id !== "khFile") return;
+    const fs = ev.target.files;
+    if (fs?.length) themTep(fs);
+    ev.target.value = "";
   });
   document.addEventListener("submit", (ev) => {
     if (ev.target.dataset?.kh !== "form") return;

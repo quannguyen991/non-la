@@ -3851,8 +3851,89 @@ console.log("\n── Plan with AI: đọc yêu cầu tự do thành tham số t
   ok("ngân sách đọc 500k / 1.5 million; không đoán ngoại tệ", docNganSach(" 500k ") === 500_000 && docNganSach(" 1.5 million ") === 1_500_000 && docNganSach(" $200 ") === null);
   ok("mọi sở thích trả về đều thuộc SO_THICH", ["bún chả cà phê chè hải sản bánh mì", "xyz"].every((t) => hieuYeuCau(t, { zones: zs }).soThich.every((k) => k in ST)));
   const src = readFileSync("./kehoach-chat.js", "utf8");
-  ok("trang chat chỉ gửi vùng/ngày/sở thích tới máy chủ, không gửi lời người dùng", /body: JSON\.stringify\(\{ zone: p\.zone, days: p\.days, soThich: p\.soThich \}\)/.test(src));
+  ok("trang chat chỉ gửi vùng/ngày/sở thích tới máy chủ, không gửi lời người dùng", /body: JSON\.stringify\(\{ zone: p\.zone, days: p\.days, soThich: p\.soThich, \.\.\.\(deep \? \{ deep: true \} : \{\}\) \}\)/.test(src));
   ok("trang chat không có từ cấm", !/fair price|tiết kiệm được|you saved|công bằng|xác thực/i.test(src));
+}
+
+console.log("\n── Plan with AI: lịch chi tiết theo buổi, chỉ dữ liệu thật ────────────");
+{
+  const { chiaBuoi, lichNgay, chonQuan: chonQuanKH } = await import("./kehoach-chitiet.js");
+  const mapsData = JSON.parse(readFileSync("./data/maps.json", "utf8")).zones;
+  const geo = mapsData["hoian-oldtown"];
+  const nhom = nhomCuaDanhMuc(dishes);
+  const items = prices["hoian-oldtown"].items;
+  const b = chiaBuoi({ meals: ["banh-mi", "cao-lau", "ca-phe-sua-da", "che"], stops: ["sight:0", "sight:1", "sight:2", "sight:3"], nhomOf: nhom });
+  ok("chia buổi: ăn sáng/trưa, đồ uống buổi chiều, mốc chia đôi", b.morning.meals[0] === "banh-mi" && b.lunch.meals[0] === "cao-lau"
+    && b.afternoon.meals.includes("ca-phe-sua-da") && b.morning.stops.length === 2 && b.afternoon.stops.length === 2);
+  const ps = [
+    { id: "p1", name: "Quán A", zone: "hoian-oldtown", at: geo.landmarks[0].at, known: ["cao-lau"], rating: 4.5, reviews: 50, tier: "restaurant", street: "1 Phố A, Hội An, Quảng Nam" },
+    { id: "p2", name: "Quán B", zone: "hoian-oldtown", at: geo.landmarks[0].at, known: ["cao-lau"], rating: 4.2, reviews: 900, tier: "restaurant" },
+    { id: "p3", name: "Quán C", zone: "hoian-oldtown", at: geo.landmarks[1].at, known: [], rating: 4.8, reviews: 3000, tier: "restaurant" },
+    { id: "p4", name: "Xa", zone: "hoian-oldtown", at: [16.5, 108.5], known: [], rating: 5, reviews: 9999, tier: "restaurant" },
+  ];
+  const q1 = chonQuanKH({ id: "cao-lau" }, { zone: "hoian-oldtown", places: ps });
+  ok("quán bán món: sao cao (kéo về 4,0 theo số đánh giá) thắng, kèm địa chỉ đầy đủ", q1?.id === "p1" && q1.match === "dish" && q1.street === "1 Phố A, Hội An, Quảng Nam");
+  const q2 = chonQuanKH({ id: "mi-quang" }, { zone: "hoian-oldtown", places: ps, gan: geo.landmarks[1].at });
+  ok("không quán nào bán món: gợi quán gần, ghi match=near, bỏ quán quá xa", q2?.id === "p3" && q2.match === "near");
+  ok("không có điểm gần và không biết quán: trả null, không bịa", chonQuanKH({ id: "mi-quang" }, { zone: "hoian-oldtown", places: ps }) === null);
+  ok("quán đã dùng thì không lặp", chonQuanKH({ id: "cao-lau" }, { zone: "hoian-oldtown", places: ps, dung: new Set(["p1"]) })?.id === "p2");
+  const { quanTop: qTop, diemQuan } = await import("./kehoach-chitiet.js");
+  ok("xếp hạng: 5 sao với 3 lượt không thắng 4,6 sao với 3.000 lượt", diemQuan({ rating: 4.6, reviews: 3000 }) > diemQuan({ rating: 5, reviews: 3 }));
+  const thap = [{ id: "t1", name: "Thấp", zone: "hoian-oldtown", at: geo.landmarks[1].at, known: [], rating: 3.4, reviews: 500, tier: "restaurant" }];
+  ok("quán dưới 4,0 sao không bao giờ được gợi là quán gần", qTop({ id: "x" }, { zone: "hoian-oldtown", places: thap, gan: geo.landmarks[1].at }, 3).length === 0);
+  ok("quanTop trả nhiều quán, sao cao trước", qTop({ id: "cao-lau" }, { zone: "hoian-oldtown", places: ps }, 2).map((q) => q.id).join() === "p1,p2");
+  const L = lichNgay({ meals: ["banh-mi", "cao-lau", "ca-phe-sua-da", "che"], stops: ["sight:0", "sight:1", "sight:2", "sight:3"], zone: "hoian-oldtown", geo, items, dishes, nhomOf: nhom, places: ps });
+  const mocTrongLich = L.buoi.flatMap((x) => x.stops);
+  ok("lịch: tên mốc đúng data/maps.json", mocTrongLich.length === 4 && mocTrongLich.every((m) => m.name === geo.landmarks[Number(m.ref.slice(6))].n));
+  ok("lịch: có số phút đi bộ cho mốc sau mốc đầu", mocTrongLich.slice(1).every((m) => m.walkMin >= 1));
+  const eats = L.buoi.flatMap((x) => x.meals);
+  ok("lịch: giá món lấy đúng p25–p95 trong prices.json", eats.filter((e) => e.gia).every((e) => e.gia.lo === items[e.dishId].p25 && e.gia.hi === items[e.dishId].p95));
+  ok("lịch: tổng ngày = khoảng giá các món có giá", L.lo === eats.reduce((s, e) => s + (e.gia?.lo || 0), 0) && L.hi === eats.reduce((s, e) => s + (e.gia?.hi || 0), 0));
+  ok("lịch: refs không trùng, đúng dạng, có quán p2", new Set(L.refs).size === L.refs.length && L.refs.every((r) => /^(sight:\d+|place:[\w.-]+)$/.test(r)) && L.refs.includes("place:p1"));
+  const { lapNganSach, quanCaoCap } = await import("./kehoach-chitiet.js");
+  const venues = JSON.parse(readFileSync("./data/premium.json", "utf8")).venues;
+  const cc = quanCaoCap(venues, "hoian-oldtown");
+  ok("quán cao cấp: chỉ nhận dạng giá công bố 'a–b đ/người', bỏ buffet/'từ…'/theo món", cc.length === 2 && cc.every((v) => v.lo > 0 && v.hi >= v.lo) && !cc.some((v) => /Red Bean|Home Hoi An|Temple|Morning Glory/.test(v.name)));
+  const dayN = (n) => Array.from({ length: n }, (_, i) => ({ meals: i === 0 ? ["banh-mi"] : [], stops: [] }));
+  const base = { items, dishes, nhomOf: nhom, soThich: ["noodles", "coffee"], zone: "hoian-oldtown", venues };
+  const r1 = lapNganSach({ ...base, days: dayN(3), budget: 5_000_000 });
+  ok("lấp ngân sách: tiền ăn cận trên gần ngân sách (≥80%) và không vượt", r1.hi >= 4_000_000 && r1.hi <= 5_000_000);
+  const r2 = lapNganSach({ ...base, days: dayN(2), budget: 3_000_000 });
+  ok("lấp ngân sách 3 triệu/2 ngày: ≥ 90% và vượt cận trên tối đa 10% (3,3 triệu)", r2.hi >= 2_700_000 && r2.hi <= 3_300_000 && r2.days.some((d) => d.premium));
+  ok("không lặp món trong cả kế hoạch, mỗi ngày ≤ 5 món", (() => { const a = r1.days.flatMap((d) => d.meals); return new Set(a).size === a.length && r1.days.every((d) => d.meals.length <= 5); })());
+  const r3 = lapNganSach({ ...base, days: dayN(2), budget: 0 });
+  ok("không có ngân sách: giữ nguyên kế hoạch", r3.added === 0 && r3.days.map((d) => d.meals.length).join() === "1,0");
+  const r4 = lapNganSach({ ...base, days: dayN(1), budget: 300_000 });
+  ok("ngân sách nhỏ: không có bữa cao cấp, cận trên ≤ ngân sách", r4.hi <= 300_000 && r4.days.every((d) => !d.premium));
+  const { docMucTieu } = await import("./kehoach-parse.js");
+  const { kiemAI: kiem, loiNhacKeHoach: loi, WHY_MAX_SAU: WS } = await import("./khungchi.js");
+  const mt = docMucTieu("Mình muốn ghé Chùa Cầu và ăn cao lầu, mì quảng nữa", { landmarks: geo.landmarks, dishes, items });
+  ok("tệp đính kèm: nhận ra nơi và món đã nhắc, chỉ trả mã có thật", mt.sights.includes("sight:0") && mt.dishes.includes("cao-lau") && mt.dishes.includes("mi-quang") && mt.sights.every((r) => /^sight:\d+$/.test(r)));
+  ok("tệp đính kèm: từ quá ngắn không khớp bừa", docMucTieu("bun pho com", { landmarks: geo.landmarks, dishes, items }).dishes.length === 0);
+  const dai = "A calm morning around the old quarter. " + "x".repeat(300);
+  const raw = { days: [{ meals: ["cao-lau"], stops: [], why: dai }] };
+  ok("kiemAI: câu lý do thường ≤ 120, Deep research ≤ 260 ký tự", kiem(raw, { dishIds: new Set(["cao-lau"]), days: 1 }).days[0].why.length === 120 && kiem(raw, { dishIds: new Set(["cao-lau"]), days: 1, whyMax: WS }).days[0].why.length === 260);
+  const pr1 = loi({ zoneName: "Hội An", days: 2, soThich: ["noodles"], mon: [{ id: "cao-lau", vi: "Cao lầu", en: "" }], moc: [{ ref: "sight:0", name: "Chùa Cầu", at: [15.877117, 108.326023] }], sau: true });
+  ok("lời nhắc Deep research có toạ độ mốc và hướng dẫn suy luận; bản thường không có", /15\.8771,108\.3260/.test(pr1) && /Group the SIGHTS/.test(pr1) && !/Group the SIGHTS|15\.8771/.test(loi({ zoneName: "Hội An", days: 2, mon: [], moc: [{ ref: "sight:0", name: "Chùa Cầu", at: [15.877117, 108.326023] }] })));
+  const apiSrc = readFileSync("./api/ke-hoach.js", "utf8");
+  ok("api ke-hoach: Deep research có hạn mức riêng và vẫn không nhận chữ tự do", /ke-hoach-sau/.test(apiSrc) && !/req\.body\??\.(text|prompt|message|q)\b/.test(apiSrc));
+  const { dichChuoi } = await import("./i18n-dom.js");
+  setLang("ko");
+  ok("lưới dịch: tên vùng, số liệu và câu viết cứng đổi sang tiếng Hàn", dichChuoi("Hoi An · Old Town") === "호이안 · 구시가지" && dichChuoi("24 km away · in this app") === "24 km 거리 · 앱 내"
+    && dichChuoi("Old Town · 34 sights") === "구시가지 · 34 곳" && dichChuoi("16 km away") === "16 km 거리" && dichChuoi("Fair Price") === "적정가" && dichChuoi("Hoi An!") === "호이안!");
+  ok("lưới dịch: câu có tên vùng và mẫu nguồn", dichChuoi("Straight-line distances from Hoi An Old Town.") === "직선거리 기준: 호이안 구시가지." && dichChuoi("Prices reported by external sources (49)") === "외부 출처에서 보고된 가격 (49)");
+  ok("lưới dịch: tên món/quán và câu lạ giữ nguyên (không đụng dữ liệu)", dichChuoi("Cao lầu") === null && dichChuoi("Quan Cao Lau Ba Le") === null && dichChuoi("Some random sentence here") === null);
+  setLang("vi");
+  ok("lưới dịch: tiếng Việt", dichChuoi("Hoi An · Old Town") === "Hội An · Phố cổ" && dichChuoi("38 km away") === "38 km");
+  setLang("en");
+  ok("lưới dịch: tiếng Anh thì không đổi gì", dichChuoi("Hoi An · Old Town") === null);
+  const { diaChiGon } = await import("./kehoach-chitiet.js");
+  ok("địa chỉ gọn: bỏ tên quán lặp và Việt Nam, giữ số nhà/phố/thành phố", diaChiGon("Cao Lầu Hồng", "Cao Lầu Hồng, 18 Thái Phiên, Hội An, Đà Nẵng, Việt Nam") === "18 Thái Phiên, Hội An, Đà Nẵng" && diaChiGon("X", "1 Phố A, Hội An") === "1 Phố A, Hội An");
+  setLang("ko");
+  ok("lưới dịch: tên mốc có chứa tên vùng (Hoi An Market) không bị dịch từng mảnh", dichChuoi("Hoi An Market") === null && dichChuoi("Quan Cao Lau Ba Le") === null);
+  setLang("en");
+  const src2 = readFileSync("./kehoach-chitiet.js", "utf8");
+  ok("lịch chi tiết không có từ cấm", !/fair price|tiết kiệm được|you saved|công bằng|xác thực/i.test(src2));
 }
 
 console.log("\n════════════════════════════════════════════");

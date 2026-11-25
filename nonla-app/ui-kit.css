@@ -696,11 +696,16 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 
   /* 5) thẻ/chip: xếp lớp khi hiện, nhún khi chạm */
   @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-  .dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.kh-sg,.eat-cat,.zone-chip{animation:cardIn .5s var(--ease-out) both}
-  .dish-card:nth-child(2),.trip-card:nth-child(2),.prem:nth-child(2),.ex-card:nth-child(2),.sight-card:nth-child(2),.eat-cat:nth-child(2),.kh-sg:nth-child(2){animation-delay:.05s}
-  .dish-card:nth-child(3),.trip-card:nth-child(3),.prem:nth-child(3),.ex-card:nth-child(3),.sight-card:nth-child(3),.eat-cat:nth-child(3),.kh-sg:nth-child(3){animation-delay:.1s}
-  .dish-card:nth-child(4),.trip-card:nth-child(4),.prem:nth-child(4),.ex-card:nth-child(4),.sight-card:nth-child(4),.eat-cat:nth-child(4),.kh-sg:nth-child(4){animation-delay:.15s}
-  .dish-card:nth-child(n+5),.trip-card:nth-child(n+5),.prem:nth-child(n+5),.sight-card:nth-child(n+5),.eat-cat:nth-child(n+5){animation-delay:.2s}
+  /* Thẻ trong danh sách chỉ hiện lần lượt khi VỪA vào màn (.tr-cards, gỡ sau 0,9 s) và chỉ 8 thẻ đầu —
+     không chạy lại mỗi lần vẽ lại danh sách, và không dựng hàng chục hoạt ảnh cùng lúc. */
+  .view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat){animation:cardIn .45s var(--ease-out) both}
+  .view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat):nth-child(2){animation-delay:.05s}
+  .view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat):nth-child(3){animation-delay:.1s}
+  .view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat):nth-child(4){animation-delay:.15s}
+  .view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat):nth-child(n+5){animation-delay:.2s}
+  .view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat):nth-child(n+9){animation:none}
+  .kh-sg,.zone-chip{animation:cardIn .45s var(--ease-out) both}
+  .kh-sg:nth-child(2){animation-delay:.05s}.kh-sg:nth-child(3){animation-delay:.1s}.kh-sg:nth-child(4){animation-delay:.15s}
   .dish-card,.trip-card,.prem,.ex-card,.sight-card,.eat-cat,.ex-chip,.chip,.btn,.plan-entry,.kh-sg,.kh-btn,.iconbtn,.hd-av{transition:transform .22s var(--ease-spring),box-shadow .22s,background .25s,color .2s}
   .dish-card:active,.trip-card:active,.prem:active,.ex-card:active,.sight-card:active,.eat-cat:active,.ex-chip:active,.btn:active,.plan-entry:active,.kh-sg:active,.kh-btn:active,.iconbtn:active,.hd-av:active{transform:scale(.95)}
   .eat-cat[aria-pressed="true"],.ex-chip[aria-pressed="true"]{animation:chipPop .45s var(--ease-spring)}
@@ -805,3 +810,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .dish-list{grid-template-columns:repeat(3,1fr)}
 }
 @media (min-width:768px){ .sheet:not(.open){transform:translateY(calc(100% + 48px))} }
+
+/* ── mượt: bỏ phần ngoài màn khỏi việc vẽ ── */
+.kh-day,.cpost,.fb-post{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.kh-main,.sheet .inner,#pmGrid{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}

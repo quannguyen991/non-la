@@ -100,3 +100,21 @@ export function hieuYeuCau(text, { zoneCur = "hoian-oldtown", zones = null } = {
   if (!soThich.length) { soThich = MAC_DINH.slice(); doan.push("thich"); }
   return { zone, days, budgetVnd, soThich, people, doan };
 }
+
+/**
+ * Nơi và món người dùng ĐÃ NHẮC trong tin nhắn / tệp đính kèm, khớp theo tên với dữ liệu
+ * của app (bỏ dấu, tên ≥ 4 ký tự để "bún" không khớp bừa). Chỉ trả mã có thật.
+ * @returns {{sights:string[], dishes:string[]}}
+ */
+export function docMucTieu(text, { landmarks = [], dishes = [], items = {} } = {}) {
+  const t = ` ${phang(text)} `;
+  const co = (s) => { const n = phang(s); return n.length >= 4 && t.includes(n); };
+  const sights = [];
+  landmarks.forEach((l, i) => { if (l && (co(l.n) || co(l.en))) sights.push(`sight:${i}`); });
+  const mons = [];
+  for (const d of dishes) {
+    if (!items[d.id]) continue;
+    if ([d.vi, d.en, ...(d.aliases || [])].some((x) => x && co(x))) mons.push(d.id);
+  }
+  return { sights: sights.slice(0, 8), dishes: mons.slice(0, 8) };
+}

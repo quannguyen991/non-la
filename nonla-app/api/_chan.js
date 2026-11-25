@@ -85,13 +85,14 @@ async function mot(cfg, model, messages, henMs, maxTokens) {
  *  với model dự phòng (MODEL_DU_PHONG, mặc định chính model đó) trong phần thời
  *  gian còn lại dưới trần 60 giây của hàm. Lỗi 4xx thì KHÔNG thử lại — gửi lại
  *  y hệt sẽ hỏng y hệt, và mỗi lượt là tiền. */
-export async function goiModel(cfg, messages, { maxTokens = 700 } = {}) {
+export async function goiModel(cfg, messages, { maxTokens = 700, henMs = 22_000 } = {}) {
   try {
-    return await mot(cfg, cfg.model, messages, 22_000, maxTokens);
+    return await mot(cfg, cfg.model, messages, henMs, maxTokens);
   } catch (e) {
     const thuLai = e.name === "AbortError" || (e.status >= 500) || e.status == null;
     if (!thuLai) throw e;
-    if (cfg.duPhong) return mot(cfg.duPhong, cfg.duPhong.model, messages, 30_000, maxTokens);
-    return mot(cfg, process.env.MODEL_DU_PHONG || cfg.model, messages, 30_000, maxTokens);
+    const hen2 = Math.max(30_000, Math.min(henMs, 40_000));
+    if (cfg.duPhong) return mot(cfg.duPhong, cfg.duPhong.model, messages, hen2, maxTokens);
+    return mot(cfg, process.env.MODEL_DU_PHONG || cfg.model, messages, hen2, maxTokens);
   }
 }

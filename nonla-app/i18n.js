@@ -34,6 +34,7 @@ import { DICH_APP3 } from "./i18n-app-3.js";
 import { DICH_TRANG } from "./i18n-trang.js";
 import { DICH_CHUYEN_DI } from "./i18n-chuyen-di.js";
 import { DICH_KE_HOACH } from "./i18n-ke-hoach.js";
+import { DICH_PHU } from "./i18n-phu.js";
 import { DICH_CONG_DONG } from "./i18n-cong-dong.js";
 
 const KEY = "nl.lang";
@@ -579,7 +580,7 @@ const DICT = {
 
 /* Gộp bảng thông báo. Bản đã có trong DICT được giữ nguyên — bảng riêng chỉ
    lấp chỗ trống, không đè một bản dịch đã được chỉnh sửa. */
-for (const bang of [DICH_THONG_BAO, DICH_WEB, DICH_KHACH, DICH_TRANG, DICH_APP, DICH_APP2, DICH_APP3, DICH_CHUYEN_DI, DICH_KE_HOACH, DICH_CONG_DONG]) {
+for (const bang of [DICH_THONG_BAO, DICH_WEB, DICH_KHACH, DICH_TRANG, DICH_APP, DICH_APP2, DICH_APP3, DICH_CHUYEN_DI, DICH_KE_HOACH, DICH_PHU, DICH_CONG_DONG]) {
   for (const code of Object.keys(bang)) {
     DICT[code] = { ...bang[code], ...(DICT[code] || {}) };
   }
