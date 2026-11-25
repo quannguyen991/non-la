@@ -814,3 +814,15 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 /* ── mượt: bỏ phần ngoài màn khỏi việc vẽ ── */
 .kh-day,.cpost,.fb-post{content-visibility:auto;contain-intrinsic-size:auto 320px}
 .kh-main,.sheet .inner,#pmGrid{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* ── Mượt hơn: bỏ làm mờ nền (backdrop-filter) ở các chi tiết lặp lại trong danh sách.
+   Mỗi cái buộc trình duyệt vẽ lại vùng phía sau khi cuộn; chỉ giữ ở thanh tab và hộp thoại. ── */
+.trip-card .trip-meta,.fb-act.on-img .fb-ab,.fb-act.on-img .fb-more summary,.stv-tag,.rls-tag,.rls-a b,
+.mode,.scanpick,.hint,#camFallback p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.trip-card .trip-meta,.stv-tag,.rls-tag{background:rgba(20,28,24,.42)!important}
+.fb-act.on-img .fb-ab,.fb-act.on-img .fb-more summary,.rls-a b{background:rgba(20,28,24,.45)!important}
+.mode,.scanpick,.hint{background:rgba(20,28,24,.5)!important}
+#camFallback p{background-color:rgba(20,28,24,.62)!important}
+
+/* Thẻ chuyến đi trong ngày: ảnh phủ kín thẻ (chuyendi.css đặt .trip-ico.ph thành ô vuông 64px, đè lên) */
+.trip-card .trip-ico.ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background-size:cover;background-position:center}

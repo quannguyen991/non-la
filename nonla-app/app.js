@@ -3470,7 +3470,7 @@ function iconStudioHTML() {
     const st = Img.statusOf(it.key);
     return `<div class="ic-cell${it.group === "photo" ? " wide" : ""}" data-icon-cell="${esc(it.key)}">
       <span class="ic-art ${st}">${url
-        ? `<img src="${url}" alt="${esc(it.label)}">`
+        ? `<img src="${url}" alt="${esc(it.label)}" loading="lazy" decoding="async">`
         /* Placeholder vẽ bằng SVG chứ không dùng ký tự "✎": ký tự đó không
            có trong Inter nên trình duyệt đi mượn font khác và trên máy này
            nó ra hình con nhện. Glyph mượn là thứ không kiểm soát được. */

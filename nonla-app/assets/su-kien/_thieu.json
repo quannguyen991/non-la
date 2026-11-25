@@ -1,0 +1,156 @@
+[
+ {
+  "file": "su_kien_vietnam",
+  "i": 105,
+  "name": "Làng hương Thủy Xuân",
+  "province": "Thừa Thiên Huế",
+  "category": "Trải nghiệm văn hóa & Du lịch"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 106,
+  "name": "Ca Huế trên sông Hương",
+  "province": "Thừa Thiên Huế",
+  "category": "Di sản văn hóa phi vật thể"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 107,
+  "name": "Show Áo Dài Huế & Biểu diễn Cung đình",
+  "province": "Thừa Thiên Huế",
+  "category": "Show diễn truyền thống"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 108,
+  "name": "Festival Huế & Đại Nội về đêm",
+  "province": "Thừa Thiên Huế",
+  "category": "Lễ hội quốc tế & Chiếu sáng di sản"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 109,
+  "name": "Làng gốm Thanh Hà & Công viên Đất nung",
+  "province": "Quảng Nam / Hội An",
+  "category": "Làng nghề gốm cổ truyền"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 110,
+  "name": "Xưởng làm Đèn lồng thủ công Hội An",
+  "province": "Quảng Nam / Hội An",
+  "category": "Workshop đèn lồng truyền thống"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 111,
+  "name": "Sun World Ba Na Hills & Cầu Vàng",
+  "province": "Đà Nẵng",
+  "category": "Khu nghỉ dưỡng & Cáp treo"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 112,
+  "name": "Di tích Danh thắng Ngũ Hành Sơn",
+  "province": "Đà Nẵng",
+  "category": "Hang động & Chùa cổ"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 113,
+  "name": "Nhà hát Múa rối nước Rồng Vàng TP.HCM",
+  "province": "TP. Hồ Chí Minh",
+  "category": "Nghệ thuật múa rối nước truyền thống"
+ },
+ {
+  "file": "su_kien_vietnam",
+  "i": 114,
+  "name": "Địa đạo Củ Chi (Khu di tích Bến Dược & Bến Đình)",
+  "province": "TP. Hồ Chí Minh",
+  "category": "Di tích quốc gia đặc biệt"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 251,
+  "name": "Đảo Nhỏ Lý Sơn",
+  "province": "Quảng Ngãi / Lý Sơn",
+  "category": "Điểm thu hút khách du lịch"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 252,
+  "name": "Phố đi bộ Hoàng Thành Huế & Cầu Gỗ Lim",
+  "province": "Thừa Thiên Huế",
+  "category": "Phố đi bộ & Bến thuyền"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 253,
+  "name": "Không gian Văn hóa Nghề Lục Bộ",
+  "province": "Thừa Thiên Huế",
+  "category": "Trải nghiệm thủ công & Trà Cung đình"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 254,
+  "name": "Rừng dừa Bảy Mẫu Cẩm Thanh",
+  "province": "Quảng Nam / Hội An",
+  "category": "Thuyền thúng & Rừng dừa nước"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 255,
+  "name": "Chợ đêm phố cổ Hội An & Thuyền hoa đăng sông Hoài",
+  "province": "Quảng Nam / Hội An",
+  "category": "Chợ đêm & Đèn lồng phố cổ"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 256,
+  "name": "Công viên Châu Á Asia Park Đà Nẵng",
+  "province": "Đà Nẵng",
+  "category": "Vòng quay mặt trời & Trò chơi cảm giác mạnh"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 257,
+  "name": "Du thuyền sông Hàn & Cầu Rồng phun lửa",
+  "province": "Đà Nẵng",
+  "category": "Du thuyền & Ngắm cảnh sông Hàn"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 258,
+  "name": "Công viên nước Da Nang Mikazuki 365",
+  "province": "Đà Nẵng",
+  "category": "Khu vui chơi trong nhà & Onsen Nhật Bản"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 259,
+  "name": "Phố đi bộ Nguyễn Huệ & Trình diễn Nhạc nước",
+  "province": "TP. Hồ Chí Minh",
+  "category": "Phố đi bộ trung tâm thành phố"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 260,
+  "name": "Du thuyền ngắm hoàng hôn sông Sài Gòn (Bến Bạch Đằng)",
+  "province": "TP. Hồ Chí Minh",
+  "category": "Du thuyền ngắm cảnh & Ẩm thực sông nước"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 261,
+  "name": "Tàu buýt đường sông Saigon Waterbus (Ga Bạch Đằng)",
+  "province": "TP. Hồ Chí Minh",
+  "category": "Giao thông công cộng đường thủy kết hợp ngắm cảnh"
+ },
+ {
+  "file": "vui_choi_vietnam",
+  "i": 262,
+  "name": "Khu du lịch sinh thái Vàm Sát & Rừng ngập mặn Cần Giờ",
+  "province": "TP. Hồ Chí Minh",
+  "category": "Khu dự trữ sinh quyển thế giới"
+ }
+]

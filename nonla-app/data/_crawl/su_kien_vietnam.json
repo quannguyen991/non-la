@@ -13,7 +13,7 @@
     "phone": "+84 913 899 135",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–17:30 | Chủ Nhật: 07:00–17:30 | Thứ Hai: 07:00–17:30 | Thứ Ba: 07:00–17:30 | Thứ Tư: 07:00–17:30 | Thứ Năm: 07:00–17:30 | Thứ Sáu: 07:00–17:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLda415Fdk8JbGQMWvsqQlHv7MMfeq3zuvHwo_HSCeb-mrGAlKd13ejg__K7VlPZ08eUHsAQvgTjqE4rtjiRZayiyD8TLaffD4g416r030u3hLPZw3TAuHvmMEfZ60WonbnB5xkL=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c6d535223db2.jpg",
     "website": "https://chuabaidinhninhbinh.com/",
     "description": "Quần thể chùa cổ và mới",
     "latitude": 20.267871,
@@ -22,7 +22,8 @@
     "place_id": "ChIJU42tIrB-NjERhcIxUnHsSIs",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 21.44
+    "score": 21.44,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLda415Fdk8JbGQMWvsqQlHv7MMfeq3zuvHwo_HSCeb-mrGAlKd13ejg__K7VlPZ08eUHsAQvgTjqE4rtjiRZayiyD8TLaffD4g416r030u3hLPZw3TAuHvmMEfZ60WonbnB5xkL=w500-h350-k-no"
   },
   {
     "name": "Lăng Chủ tịch Hồ Chí Minh",
@@ -38,7 +39,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 7:30",
     "opening_schedule": "Thứ Bảy: 07:30–11:00 | Chủ Nhật: 07:30–11:00 | Thứ Hai: Đóng cửa | Thứ Ba: 07:30–11:00 | Thứ Tư: 07:30–11:00 | Thứ Năm: 07:30–11:00 | Thứ Sáu: Đóng cửa",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfmBOVcB7s_Y6A9jvaQqJbwvUAwrAmqhqFEBmQyxCD65IdJxL518w-LhSn8xCxL8wHwcvSpPbCDVncnlWEFLkuXKBscVOt3i1DGaj_SXbzDZZFNRtW5FbQqqgWKK3eDa2HGY9pQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c1b7bfd3a2ce.jpg",
     "website": "https://www.bqllang.gov.vn/",
     "description": "Nơi an nghỉ cuối cùng của Bác Hồ",
     "latitude": 21.036897,
@@ -47,7 +48,8 @@
     "place_id": "ChIJF13BXqGrNTERTE3hz8KFDmI",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 19.54
+    "score": 19.54,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfmBOVcB7s_Y6A9jvaQqJbwvUAwrAmqhqFEBmQyxCD65IdJxL518w-LhSn8xCxL8wHwcvSpPbCDVncnlWEFLkuXKBscVOt3i1DGaj_SXbzDZZFNRtW5FbQqqgWKK3eDa2HGY9pQ=w500-h350-k-no"
   },
   {
     "name": "Miếu Bà Chúa Xứ Núi Sam",
@@ -63,7 +65,7 @@
     "phone": "+84 296 3861 609",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcU26x25jEdU6xxRDweYjs33o0BcdPLTiyg0UR8QsK6ctN4vFXQAiqhQKzDEtOUHbMQFbtb_Ix5-bt4sD02_m90zkNSaOivLShZb_s3rNs-J5ZUobHoXslnKBkvAUTjtUQEgda8=w500-h350-k-no",
+    "photo_url": "assets/su-kien/8868fbfd0426.jpg",
     "website": "",
     "description": "",
     "latitude": 10.682339,
@@ -72,7 +74,8 @@
     "place_id": "ChIJMwxHOCchCjERx93RyIsWvdU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội tâm linh",
-    "score": 17.71
+    "score": 17.71,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcU26x25jEdU6xxRDweYjs33o0BcdPLTiyg0UR8QsK6ctN4vFXQAiqhQKzDEtOUHbMQFbtb_Ix5-bt4sD02_m90zkNSaOivLShZb_s3rNs-J5ZUobHoXslnKBkvAUTjtUQEgda8=w500-h350-k-no"
   },
   {
     "name": "Keangnam Landmark 72",
@@ -88,7 +91,7 @@
     "phone": "+84 24 3772 3801 ext. 03",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeS01pQ4O4D5C92CWaIISwi0KVoXfmDHhPdteqMiLt-YFXhx2xPjVLvNNDrR3ACtGz_QaXSjXLvdbIpgcMntsbszE8zXPkTCnlNboG-3CHRPpcmymOJjkjKMhlGIUz-9cDUrdB5rw=w500-h350-k-no",
+    "photo_url": "assets/su-kien/0d13fae405a4.jpg",
     "website": "",
     "description": "Khu phức hợp văn phòng - khách sạn",
     "latitude": 21.016753,
@@ -97,7 +100,8 @@
     "place_id": "ChIJ28TAQ6tUNDERBhGZ1uv_bts",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 16.45
+    "score": 16.45,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeS01pQ4O4D5C92CWaIISwi0KVoXfmDHhPdteqMiLt-YFXhx2xPjVLvNNDrR3ACtGz_QaXSjXLvdbIpgcMntsbszE8zXPkTCnlNboG-3CHRPpcmymOJjkjKMhlGIUz-9cDUrdB5rw=w500-h350-k-no"
   },
   {
     "name": "Chùa Láng",
@@ -113,7 +117,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd2Ut6bN8bBAx0M-MFJ7Ozz_lahmOo-fpE7d4tuhFH4wHS8qHbw3UGzA2tsnbnAWHSRsFDHIHQsxcMg9uyPJrA-3pft9lhpYAVlrY72xP1_rsLnhUO2Rqz2XY0LjKv4k3pZDip3=w500-h350-k-no",
+    "photo_url": "assets/su-kien/f1a9b4df35d0.jpg",
     "website": "",
     "description": "Ngôi chùa ấn tượng từ thế kỷ 12, có khu vườn",
     "latitude": 21.023399,
@@ -122,7 +126,8 @@
     "place_id": "ChIJz0aH0VyrNTERrhRrKTcIFxk",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 16.15
+    "score": 16.15,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLd2Ut6bN8bBAx0M-MFJ7Ozz_lahmOo-fpE7d4tuhFH4wHS8qHbw3UGzA2tsnbnAWHSRsFDHIHQsxcMg9uyPJrA-3pft9lhpYAVlrY72xP1_rsLnhUO2Rqz2XY0LjKv4k3pZDip3=w500-h350-k-no"
   },
   {
     "name": "Lumi Hanoi",
@@ -138,7 +143,7 @@
     "phone": "+84 933 631 468",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdW3zldKY8wFpCRm5UsNTw57aXTXCEbYbKrmFIC5fzg4lu0e1_rOYRkoL4kjiNyAEKbdKa32bKnsMnrofsZjsAEZ99w5vABJsTtWFE7sST61-aFtWhxuWTmFVOYj8qWBmIynYqOkqmnyi9o=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c3b2a56050c3.jpg",
     "website": "https://www.facebook.com/danggiap0302?mibextid=LQQJ4d",
     "description": "Trung tâm hội nghị rộng lớn kiểu Xô Viết",
     "latitude": 21.012405,
@@ -147,7 +152,8 @@
     "place_id": "ChIJwwQySsNTNDERHFvGZwE_N2E",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 16.04
+    "score": 16.04,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdW3zldKY8wFpCRm5UsNTw57aXTXCEbYbKrmFIC5fzg4lu0e1_rOYRkoL4kjiNyAEKbdKa32bKnsMnrofsZjsAEZ99w5vABJsTtWFE7sST61-aFtWhxuWTmFVOYj8qWBmIynYqOkqmnyi9o=w500-h350-k-no"
   },
   {
     "name": "Di tích lịch sử Cổ Loa",
@@ -163,7 +169,7 @@
     "phone": "+84 24 3295 9507",
     "status": "Đã đóng cửa · Mở cửa lúc 7:30",
     "opening_schedule": "Thứ Bảy: 07:30–11:30 | Chủ Nhật: 07:30–11:30 | Thứ Hai: 07:30–11:30 | Thứ Ba: 07:30–11:30 | Thứ Tư: 07:30–11:30 | Thứ Năm: 07:30–11:30 | Thứ Sáu: 07:30–11:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfl1Ajifkwn4Q8ImeVjAyXxN3UTO8CBNk6HKOvYM9Gj7cVTe3j0dsHiq1tnLuiqdGRqIuW6TLWH6vrHub5C9d79AOj39V_TbPE86gWkJdgj81RIkr6UzeKsSAKxWA1qHmLEAN0=w500-h350-k-no",
+    "photo_url": "assets/su-kien/7df5bd6dcfbb.jpg",
     "website": "https://thanhcoloa.vn/",
     "description": "Thành lũy kiên cố và tàn tích",
     "latitude": 21.112187,
@@ -172,7 +178,8 @@
     "place_id": "ChIJo7Cs_7IANTER3jarOmtDKpU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 16
+    "score": 16,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfl1Ajifkwn4Q8ImeVjAyXxN3UTO8CBNk6HKOvYM9Gj7cVTe3j0dsHiq1tnLuiqdGRqIuW6TLWH6vrHub5C9d79AOj39V_TbPE86gWkJdgj81RIkr6UzeKsSAKxWA1qHmLEAN0=w500-h350-k-no"
   },
   {
     "name": "Miếu Bà Chúa Xứ Núi Sam",
@@ -188,7 +195,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdkJLGGh-_pb-FfgEdTScxqmuhIwiM7xVdxAC3ZPS_JKDbPRuHKP1jlUoAQgBvhe-F43luxd_5TpkCUJNhQq8G_ZEtbiX0M4BSmh9_FTvHMJ2d9k-6uiiwhvjxoX7jDdS6Wc8BPpoXx6Lny=w500-h350-k-no",
+    "photo_url": "assets/su-kien/e94d08b0ca48.jpg",
     "website": "",
     "description": "",
     "latitude": 10.682089,
@@ -197,7 +204,8 @@
     "place_id": "ChIJVeJnzRshCjER9ED3dMkWSiY",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội tâm linh",
-    "score": 15.12
+    "score": 15.12,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdkJLGGh-_pb-FfgEdTScxqmuhIwiM7xVdxAC3ZPS_JKDbPRuHKP1jlUoAQgBvhe-F43luxd_5TpkCUJNhQq8G_ZEtbiX0M4BSmh9_FTvHMJ2d9k-6uiiwhvjxoX7jDdS6Wc8BPpoXx6Lny=w500-h350-k-no"
   },
   {
     "name": "Nhà thờ Hàm Long",
@@ -213,7 +221,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeBVIJSWGXVtjs1epB1S-faf-Q3xmCdgUHsMYuElcqc1RcnIP-SELZ_ahwqr-f5Kd8D8ue_RKIoIpWYhPB9CjkCjKNb3P9nkocG4jrOY9RHvc2ILOBQZJlAzfGD1xep_bNtRujr7g=w500-h350-k-no",
+    "photo_url": "assets/su-kien/39dbb4517e42.jpg",
     "website": "",
     "description": "",
     "latitude": 21.018698,
@@ -222,7 +230,8 @@
     "place_id": "ChIJP_qrg_KrNTERnOWkD67p0p8",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 14.76
+    "score": 14.76,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeBVIJSWGXVtjs1epB1S-faf-Q3xmCdgUHsMYuElcqc1RcnIP-SELZ_ahwqr-f5Kd8D8ue_RKIoIpWYhPB9CjkCjKNb3P9nkocG4jrOY9RHvc2ILOBQZJlAzfGD1xep_bNtRujr7g=w500-h350-k-no"
   },
   {
     "name": "Tượng đài Chiến Thắng Điện Biên Phủ",
@@ -238,7 +247,7 @@
     "phone": "",
     "status": "Đang mở cửa · Đóng cửa vào 23:30",
     "opening_schedule": "Thứ Bảy: 00:00–23:30 | Chủ Nhật: 00:00–23:30 | Thứ Hai: 00:00–23:30 | Thứ Ba: 00:00–23:30 | Thứ Tư: 00:00–23:30 | Thứ Năm: 00:00–23:30 | Thứ Sáu: 00:00–23:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdXdo77l33vRUOJXH5TBgsBRNohoVrMPaaDpOr2_CbG0LSB59d1stdwhzs_jo1j0V7nu97YZ7rLVM8SWQh-DIipnaVw-uFQ2HHoicnnbyy5nBfcVIGNuLb5X10ZRY7va188pERH=w500-h350-k-no",
+    "photo_url": "assets/su-kien/fa392bc19597.jpg",
     "website": "",
     "description": "",
     "latitude": 21.392432,
@@ -247,7 +256,8 @@
     "place_id": "ChIJv7MrcF8ILTERt4jgybwOShs",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 14.46
+    "score": 14.46,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdXdo77l33vRUOJXH5TBgsBRNohoVrMPaaDpOr2_CbG0LSB59d1stdwhzs_jo1j0V7nu97YZ7rLVM8SWQh-DIipnaVw-uFQ2HHoicnnbyy5nBfcVIGNuLb5X10ZRY7va188pERH=w500-h350-k-no"
   },
   {
     "name": "An Sơn Miếu - Miếu Bà Phi Yến",
@@ -263,7 +273,7 @@
     "phone": "+84 933 566 867",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–19:30 | Chủ Nhật: 07:00–19:30 | Thứ Hai: 07:00–19:30 | Thứ Ba: 07:00–19:30 | Thứ Tư: 07:00–19:30 | Thứ Năm: 07:00–19:30 | Thứ Sáu: 07:00–19:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeGRULgCTlNCrSLhOtd8A7LL0pyqqransOe3RpLfX3_XLGxVIwWL6C0irvJgmOP5HwnZRcRnl9_NCDeOo7EXloyDitTH0nX5is7smorGfWfo3l58cvjZQJWm3lwos1xETmOvI9f=w500-h350-k-no",
+    "photo_url": "assets/su-kien/e1f346b14fbc.jpg",
     "website": "",
     "description": "",
     "latitude": 8.677487,
@@ -272,7 +282,8 @@
     "place_id": "ChIJ8aHA3vqomDERnMNBvePLZkY",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ kỷ niệm & Tâm linh",
-    "score": 14.36
+    "score": 14.36,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeGRULgCTlNCrSLhOtd8A7LL0pyqqransOe3RpLfX3_XLGxVIwWL6C0irvJgmOP5HwnZRcRnl9_NCDeOo7EXloyDitTH0nX5is7smorGfWfo3l58cvjZQJWm3lwos1xETmOvI9f=w500-h350-k-no"
   },
   {
     "name": "Chùa Bái Đính",
@@ -288,7 +299,7 @@
     "phone": "+84 913 899 135",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–20:00 | Chủ Nhật: 07:00–20:00 | Thứ Hai: 07:00–20:00 | Thứ Ba: 07:00–20:00 | Thứ Tư: 07:00–20:00 | Thứ Năm: 07:00–20:00 | Thứ Sáu: 07:00–20:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcdt0QG5hdfO7-jjfYNRHNSJS5dshnY-HuXH-DxBxszSbe3g08_3iYhTmIS_zgYSicXqBN-yd_uWfLwFEg_O7wwyuFhVCKGeIpGvozQWFkdX9SEYSaUXTEPyZelgBdiUcAVrhZ2=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c8e020596815.jpg",
     "website": "http://www.chuabaidinhninhbinh.vn/",
     "description": "",
     "latitude": 20.275895,
@@ -297,7 +308,8 @@
     "place_id": "ChIJn-M7jP-tNTER1xmaY2tjAHU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 14.1
+    "score": 14.1,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcdt0QG5hdfO7-jjfYNRHNSJS5dshnY-HuXH-DxBxszSbe3g08_3iYhTmIS_zgYSicXqBN-yd_uWfLwFEg_O7wwyuFhVCKGeIpGvozQWFkdX9SEYSaUXTEPyZelgBdiUcAVrhZ2=w500-h350-k-no"
   },
   {
     "name": "Trung tâm Hội nghị Quốc tế",
@@ -313,7 +325,7 @@
     "phone": "+84 24 3845 7758",
     "status": "Đã đóng cửa · Mở cửa lúc 7:30",
     "opening_schedule": "Thứ Bảy: 07:30–17:00 | Chủ Nhật: Đóng cửa | Thứ Hai: 07:30–17:00 | Thứ Ba: 07:30–17:00 | Thứ Tư: 07:30–17:00 | Thứ Năm: 07:30–17:00 | Thứ Sáu: 07:30–17:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfoe_OuxaIykkybroxOoQvY7oR72saTJMfL-VN7dexr13WSQGlSMgM8rDZo1nOeOejTHhnTarpBGiZY8H4w7Nu_BeKSGm2xfRrYRrPia628fCVlD-N4v04jYazXDisRx3Pze66NQg=w500-h350-k-no",
+    "photo_url": "assets/su-kien/529827adc946.jpg",
     "website": "http://37hungvuong.com/",
     "description": "",
     "latitude": 21.033713,
@@ -322,7 +334,8 @@
     "place_id": "ChIJvytti6GrNTER47zgfYXOsfE",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 13.9
+    "score": 13.9,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfoe_OuxaIykkybroxOoQvY7oR72saTJMfL-VN7dexr13WSQGlSMgM8rDZo1nOeOejTHhnTarpBGiZY8H4w7Nu_BeKSGm2xfRrYRrPia628fCVlD-N4v04jYazXDisRx3Pze66NQg=w500-h350-k-no"
   },
   {
     "name": "Chùa Trăm Gian",
@@ -338,7 +351,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLco_GrKNhY34uXxkwj0qKJ1SUyXv-jUiQ-Eu4YBMWihoHM-U2y5Tw0ENql6v_kcSFbYmSNDqagSo5OW4NGvGr4kCzTegNepX7oB-Ajfm7p3K8pjXX9i7dlAl76Ee2Z4zAqfB0U=w500-h350-k-no",
+    "photo_url": "assets/su-kien/e1240818000e.jpg",
     "website": "",
     "description": "",
     "latitude": 20.950417,
@@ -347,7 +360,8 @@
     "place_id": "ChIJg_dpsvNRNDER4RkmsDedxGE",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 13.6
+    "score": 13.6,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLco_GrKNhY34uXxkwj0qKJ1SUyXv-jUiQ-Eu4YBMWihoHM-U2y5Tw0ENql6v_kcSFbYmSNDqagSo5OW4NGvGr4kCzTegNepX7oB-Ajfm7p3K8pjXX9i7dlAl76Ee2Z4zAqfB0U=w500-h350-k-no"
   },
   {
     "name": "Nghĩa trang Hàng Dương",
@@ -363,7 +377,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–00:00 | Chủ Nhật: 07:00–00:00 | Thứ Hai: 07:00–00:00 | Thứ Ba: 07:00–00:00 | Thứ Tư: 07:00–00:00 | Thứ Năm: 07:00–00:00 | Thứ Sáu: 07:00–00:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeb1vnB6ZE-9t3rKKmlBXZF0aCoOPRTZ7ewsvf_BStq4yLUsLDo-zIQrOIam_rMf18mZGkZziD-EZRsrEz72XlYyt3hoQ4mlVfcheB86gqkv6RBQT_9xNxV_0doYYqS3YICBBY=w500-h350-k-no",
+    "photo_url": "assets/su-kien/0891d89ad732.jpg",
     "website": "",
     "description": "",
     "latitude": 8.694696,
@@ -372,7 +386,8 @@
     "place_id": "ChIJbV1QIyWpmDER13V9u8jlhlM",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Di tích lịch sử & Tâm linh",
-    "score": 12.99
+    "score": 12.99,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeb1vnB6ZE-9t3rKKmlBXZF0aCoOPRTZ7ewsvf_BStq4yLUsLDo-zIQrOIam_rMf18mZGkZziD-EZRsrEz72XlYyt3hoQ4mlVfcheB86gqkv6RBQT_9xNxV_0doYYqS3YICBBY=w500-h350-k-no"
   },
   {
     "name": "Khu Vực Bệ Đá Bà Chúa Xứ Ngự",
@@ -388,7 +403,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfaNA5vig-NxZo9l8DJKxy-8A5p3kZM4g-aeIaFOIxOFkRZ1KQMxaOoh9dLcbr-xWI2iw2x8rljy1bZNeUt2xgUX6pbXRvY-jc5DiPvpsqb9U8TzxL2QZ_6eZSFGL6N3Xk8mwh48Q=w500-h350-k-no",
+    "photo_url": "assets/su-kien/4a472c3848a3.jpg",
     "website": "",
     "description": "",
     "latitude": 10.677396,
@@ -397,7 +412,8 @@
     "place_id": "ChIJYTZm-U4hCjERqrq4eSin8sU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội tâm linh",
-    "score": 12.9
+    "score": 12.9,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfaNA5vig-NxZo9l8DJKxy-8A5p3kZM4g-aeIaFOIxOFkRZ1KQMxaOoh9dLcbr-xWI2iw2x8rljy1bZNeUt2xgUX6pbXRvY-jc5DiPvpsqb9U8TzxL2QZ_6eZSFGL6N3Xk8mwh48Q=w500-h350-k-no"
   },
   {
     "name": "Ecolodge Kê Nênh",
@@ -413,7 +429,7 @@
     "phone": "+84 876 983 983",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdNhtANYG5JWCqCpwrxiYP2EjvQgPCYq9oXth2penGUOychWOU-JYkY710xxkNEz6cAmQKxu_PigdBLrxr2E_5Ub49lVkr532GSBnGMppqfmpBQCzvp1mZRL5kvZYtXk20GNoq1=w500-h350-k-no",
+    "photo_url": "assets/su-kien/55b06994c34a.jpg",
     "website": "https://www.facebook.com/profile.php?id=100082214295559",
     "description": "",
     "latitude": 21.388115,
@@ -422,7 +438,8 @@
     "place_id": "ChIJSwjy95oJLTERpMTcdRsT3YI",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 12.66
+    "score": 12.66,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdNhtANYG5JWCqCpwrxiYP2EjvQgPCYq9oXth2penGUOychWOU-JYkY710xxkNEz6cAmQKxu_PigdBLrxr2E_5Ub49lVkr532GSBnGMppqfmpBQCzvp1mZRL5kvZYtXk20GNoq1=w500-h350-k-no"
   },
   {
     "name": "Đảo Lý Sơn",
@@ -438,7 +455,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcV-MHHkVqZDQbLD76Gi1JcFZJbNCkwgkUzZtKy32n7w_sdupFkKZRYKSG7W7gfJ5c_A835PrkGq3oRdza6eDSchTfnoZJ0QTO4nW1twO_JXd4j3p3491xOu9r3W8m--Au_euqA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/7fd684b01e42.jpg",
     "website": "",
     "description": "Hòn đảo có núi lửa và chùa",
     "latitude": 15.382307,
@@ -447,7 +464,8 @@
     "place_id": "ChIJ08w1RJQ-aDERBpeZIfKquBY",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội di sản quốc gia",
-    "score": 12.56
+    "score": 12.56,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcV-MHHkVqZDQbLD76Gi1JcFZJbNCkwgkUzZtKy32n7w_sdupFkKZRYKSG7W7gfJ5c_A835PrkGq3oRdza6eDSchTfnoZJ0QTO4nW1twO_JXd4j3p3491xOu9r3W8m--Au_euqA=w500-h350-k-no"
   },
   {
     "name": "Đền Voi Phục",
@@ -463,7 +481,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLevQAMDWL_Q6X0uGJ6ACCtwzQs_y9A8lD0TIO0pAPVl982z3wUrPl9n912S8pY2VvTsfOUNQAvO72gohxvhMxcF8O3o0MivUf_4t9q1iUyOS4Z9Vy5bbYT1I5eJSZ74eqbGH5K6=w500-h350-k-no",
+    "photo_url": "assets/su-kien/363301f074ae.jpg",
     "website": "",
     "description": "",
     "latitude": 21.030661,
@@ -472,7 +490,8 @@
     "place_id": "ChIJMciE-GmrNTERfjkshGzwPNE",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 12.38
+    "score": 12.38,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLevQAMDWL_Q6X0uGJ6ACCtwzQs_y9A8lD0TIO0pAPVl982z3wUrPl9n912S8pY2VvTsfOUNQAvO72gohxvhMxcF8O3o0MivUf_4t9q1iUyOS4Z9Vy5bbYT1I5eJSZ74eqbGH5K6=w500-h350-k-no"
   },
   {
     "name": "Điểm bán vé Chùa Bái Đính",
@@ -488,7 +507,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 6:00",
     "opening_schedule": "Thứ Bảy: 06:00–22:00 | Chủ Nhật: 06:00–22:00 | Thứ Hai: 06:00–22:00 | Thứ Ba: 06:00–22:00 | Thứ Tư: 06:00–22:00 | Thứ Năm: 06:00–22:00 | Thứ Sáu: 06:00–22:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeUWKNZnp-rruJRW9GqxJANnd9VawlWx3p6NmcUhV7yQ7ZyRfwMpOnS3iRYK19iBE5Xzie1Jc-1TBXgRfzjcFDw0N32jeKc0LxK_PorgNjJ6xTRBooRKRSMO0BK5c27HEB3KBBWj2TZN3d7=w500-h350-k-no",
+    "photo_url": "assets/su-kien/a82744a52060.jpg",
     "website": "",
     "description": "",
     "latitude": 20.268377,
@@ -497,7 +516,8 @@
     "place_id": "ChIJ6bclfwB_NjERnzKWACtv4jk",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 12.07
+    "score": 12.07,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeUWKNZnp-rruJRW9GqxJANnd9VawlWx3p6NmcUhV7yQ7ZyRfwMpOnS3iRYK19iBE5Xzie1Jc-1TBXgRfzjcFDw0N32jeKc0LxK_PorgNjJ6xTRBooRKRSMO0BK5c27HEB3KBBWj2TZN3d7=w500-h350-k-no"
   },
   {
     "name": "Chợ Co Sàu",
@@ -513,7 +533,7 @@
     "phone": "+84 914 141 090",
     "status": "Đã đóng cửa · Mở cửa lúc 9:00",
     "opening_schedule": "Thứ Bảy: 09:00–17:00 | Chủ Nhật: Đóng cửa | Thứ Hai: Đóng cửa | Thứ Ba: Đóng cửa | Thứ Tư: Đóng cửa | Thứ Năm: Đóng cửa | Thứ Sáu: Đóng cửa",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLce_kXfLcskcyA-_zHbSq7AuowfsPXRcyLrT_BIz-WsL7zEAG7Gznp15ssH0Do4l7F7nsi1cCCmkayvOB47R7fEK31cuebea8SshhvH4jNUkcG-usgfQ1pI0GlFB2rNbVqNp2VcuA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/bc8de8a883d9.jpg",
     "website": "https://www.facebook.com/groups/chotrungkhanhcaobang",
     "description": "",
     "latitude": 22.835107,
@@ -522,7 +542,8 @@
     "place_id": "ChIJ21ARGYN1yjYRS_A4KmF00oM",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Chợ phiên & Văn hóa",
-    "score": 12.04
+    "score": 12.04,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLce_kXfLcskcyA-_zHbSq7AuowfsPXRcyLrT_BIz-WsL7zEAG7Gznp15ssH0Do4l7F7nsi1cCCmkayvOB47R7fEK31cuebea8SshhvH4jNUkcG-usgfQ1pI0GlFB2rNbVqNp2VcuA=w500-h350-k-no"
   },
   {
     "name": "Quảng trường Tình Yêu Núi Sam",
@@ -538,7 +559,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfgp5EusM8JhB5YIqEgHwp20TKEg2Bo_1hEp89oGTPu32hXCD0IW7FLGBChxWkxceFkhrDUrqgKuTo7hPv1aLFBTJdZgAFw_y7uX2bSmfjr4ZY7pBYxcd36WiVbYdocI05eshZaYQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/282ac671a99f.jpg",
     "website": "",
     "description": "",
     "latitude": 10.678135,
@@ -547,7 +568,8 @@
     "place_id": "ChIJS6Pw75whCjERUUKAPCUHfUk",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội tâm linh",
-    "score": 11.91
+    "score": 11.91,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfgp5EusM8JhB5YIqEgHwp20TKEg2Bo_1hEp89oGTPu32hXCD0IW7FLGBChxWkxceFkhrDUrqgKuTo7hPv1aLFBTJdZgAFw_y7uX2bSmfjr4ZY7pBYxcd36WiVbYdocI05eshZaYQ=w500-h350-k-no"
   },
   {
     "name": "Mộ AHLLVTNDVN Võ Thị Sáu",
@@ -563,7 +585,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–21:00 | Chủ Nhật: 07:00–21:00 | Thứ Hai: 07:00–21:00 | Thứ Ba: 07:00–21:00 | Thứ Tư: 07:00–21:00 | Thứ Năm: 07:00–21:00 | Thứ Sáu: 07:00–21:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeLZ74UZBJvMekXBG-KBouWML7-DPRQlxB1_lUzq3S4QxZ2YTklNYtaZBxgH45Nu0Dm9Dy4xTpfwB5dv2lZ7YpjEGog4ZcIjP7v-Kvo1XmzETBA706PWAX1gdIUttI4hzlFMEUp=w500-h350-k-no",
+    "photo_url": "assets/su-kien/560049661105.jpg",
     "website": "",
     "description": "",
     "latitude": 8.693981,
@@ -572,7 +594,8 @@
     "place_id": "ChIJx_L1HyWpmDERXjpmavegT7U",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Di tích lịch sử & Tâm linh",
-    "score": 11.73
+    "score": 11.73,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeLZ74UZBJvMekXBG-KBouWML7-DPRQlxB1_lUzq3S4QxZ2YTklNYtaZBxgH45Nu0Dm9Dy4xTpfwB5dv2lZ7YpjEGog4ZcIjP7v-Kvo1XmzETBA706PWAX1gdIUttI4hzlFMEUp=w500-h350-k-no"
   },
   {
     "name": "Đền thờ Anh hùng Liệt sĩ Võ Thị Sáu",
@@ -588,7 +611,7 @@
     "phone": "+84 978 299 428",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00",
     "opening_schedule": "Thứ Bảy: 08:00–11:30 | Chủ Nhật: 08:00–11:30 | Thứ Hai: 08:00–11:30 | Thứ Ba: 08:00–11:30 | Thứ Tư: 08:00–11:30 | Thứ Năm: 08:00–11:30 | Thứ Sáu: 08:00–11:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc-z-x2OdXVpSfLB0S8WpvYqk_tyAfHff9SuB9wA6KOEFhvuU0Gozo2FJy96K4zmtcl2fAz5K7TZf2Xl215XPmgJbkrKh-LMed_V3gJ-w4wtTHsi1AoUqaUxh5U0h_UOr6xB_O1=w500-h350-k-no",
+    "photo_url": "assets/su-kien/f67a14edb44f.jpg",
     "website": "",
     "description": "",
     "latitude": 10.489696,
@@ -597,7 +620,8 @@
     "place_id": "ChIJu3jFDEl1dTERxTeZYZorU3k",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ kỷ niệm & Tâm linh",
-    "score": 10.95
+    "score": 10.95,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc-z-x2OdXVpSfLB0S8WpvYqk_tyAfHff9SuB9wA6KOEFhvuU0Gozo2FJy96K4zmtcl2fAz5K7TZf2Xl215XPmgJbkrKh-LMed_V3gJ-w4wtTHsi1AoUqaUxh5U0h_UOr6xB_O1=w500-h350-k-no"
   },
   {
     "name": "Thành Bản Phủ",
@@ -613,7 +637,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00 Thứ 2",
     "opening_schedule": "Thứ Bảy: Đóng cửa | Chủ Nhật: Đóng cửa | Thứ Hai: 07:00–11:00 | Thứ Ba: 07:00–11:00 | Thứ Tư: 07:00–11:00 | Thứ Năm: 07:00–11:00 | Thứ Sáu: 07:00–11:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLedl0Vz1aVcPEXf_1_8MmU3-J9rwsn4YU3dK5elhyxBixpHawcX3latZP3fFI25vN6T3weWVPvkTbdgs1x6uGc3TIYQ2cn1nQxmKafp_zeeBfrImj1oP0t9RuUfVm40wW-0eWhBiA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/023133c7ab79.jpg",
     "website": "",
     "description": "",
     "latitude": 21.316695,
@@ -622,7 +646,8 @@
     "place_id": "ChIJpWJxH8SnLTERQIGyk-_f4go",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 10.9
+    "score": 10.9,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLedl0Vz1aVcPEXf_1_8MmU3-J9rwsn4YU3dK5elhyxBixpHawcX3latZP3fFI25vN6T3weWVPvkTbdgs1x6uGc3TIYQ2cn1nQxmKafp_zeeBfrImj1oP0t9RuUfVm40wW-0eWhBiA=w500-h350-k-no"
   },
   {
     "name": "Hội Nhà Báo Việt Nam",
@@ -638,7 +663,7 @@
     "phone": "+84 24 3825 3608",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00 Thứ 2",
     "opening_schedule": "Thứ Bảy: Đóng cửa | Chủ Nhật: Đóng cửa | Thứ Hai: 08:00–12:00 | Thứ Ba: 08:00–12:00 | Thứ Tư: 08:00–12:00 | Thứ Năm: 08:00–12:00 | Thứ Sáu: 08:00–12:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcmRKn3uL9p4IqxR-VMXLxrPBSMNW1cIq2diAyp9XOX-3NKYDMvkr0ie0orERLGhhNibtu-_kuGQ4eBrsEuvHJu2BOJs9GZx-hYeZY3K3rwS5VacIhBddebyisNUHGrHCUU-Uo3ww=w500-h350-k-no",
+    "photo_url": "assets/su-kien/0d35271b6fff.jpg",
     "website": "http://www.vja.org.vn/",
     "description": "",
     "latitude": 21.021001,
@@ -647,7 +672,8 @@
     "place_id": "ChIJr_RnllOrNTERKUAS8Ta9BTw",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 10.89
+    "score": 10.89,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcmRKn3uL9p4IqxR-VMXLxrPBSMNW1cIq2diAyp9XOX-3NKYDMvkr0ie0orERLGhhNibtu-_kuGQ4eBrsEuvHJu2BOJs9GZx-hYeZY3K3rwS5VacIhBddebyisNUHGrHCUU-Uo3ww=w500-h350-k-no"
   },
   {
     "name": "Nghĩa trang Mai Dịch",
@@ -663,7 +689,7 @@
     "phone": "+84 24 3828 8100",
     "status": "Đã đóng cửa · Mở cửa lúc 6:00",
     "opening_schedule": "Thứ Bảy: 06:00–22:00 | Chủ Nhật: 06:00–22:00 | Thứ Hai: 06:00–22:00 | Thứ Ba: 06:00–22:00 | Thứ Tư: 06:00–22:00 | Thứ Năm: 06:00–22:00 | Thứ Sáu: 06:00–22:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeNR-FGsJfmCITRHK4vdElwMnJeoR2arLlXLeI9sil5qw865ft4T4NoY8BWaPqbUBJv8oUQ47ea8CHvaCu-TZ-ccZmB6q5wOGZPM8ArBFruXMmyFr9O1ywXLCB2TLdQs6tgQJM7=w500-h350-k-no",
+    "photo_url": "assets/su-kien/22ba4d061d7f.jpg",
     "website": "http://banphucvuletanghanoi.vn/nghia-trang-mai-dich/",
     "description": "",
     "latitude": 21.04013,
@@ -672,7 +698,8 @@
     "place_id": "ChIJMXTj3MdUNDER8AhKfIABPno",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 10.79
+    "score": 10.79,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeNR-FGsJfmCITRHK4vdElwMnJeoR2arLlXLeI9sil5qw865ft4T4NoY8BWaPqbUBJv8oUQ47ea8CHvaCu-TZ-ccZmB6q5wOGZPM8ArBFruXMmyFr9O1ywXLCB2TLdQs6tgQJM7=w500-h350-k-no"
   },
   {
     "name": "Quảng trường 7 - 5",
@@ -688,7 +715,7 @@
     "phone": "+84 979 007 299",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcTY9rs9K7v2aPojfjuOD484rBsxaq6gz3eBtbyC7eEc1M47kswlu0ik9v5QzUL_ayWyDqFRjS4pxajWBr5AKUCt79HVsiaRtdFQjfudeLnH3wL32rKf_UGylnML6pnZil44ZC7=w500-h350-k-no",
+    "photo_url": "assets/su-kien/54ea494d9407.jpg",
     "website": "",
     "description": "",
     "latitude": 21.388288,
@@ -697,7 +724,8 @@
     "place_id": "ChIJnYphiF4ILTERvK40Y3EpXq0",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 10.57
+    "score": 10.57,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcTY9rs9K7v2aPojfjuOD484rBsxaq6gz3eBtbyC7eEc1M47kswlu0ik9v5QzUL_ayWyDqFRjS4pxajWBr5AKUCt79HVsiaRtdFQjfudeLnH3wL32rKf_UGylnML6pnZil44ZC7=w500-h350-k-no"
   },
   {
     "name": "Sân vận động tỉnh Điện Biên",
@@ -713,7 +741,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeeo6gjjWRtbJ0nSA_kjpRInAlZ_IXwu1ojCw-SLgePKIl2Cq4aW28xNRbVoyXAEvOx9B2mjbmCoR9k7QbK2w6T3w33qI2fX6KPEeKoja65-fEXf8T8bHc0FQXN2oS4Ynj1TpWB=w500-h350-k-no",
+    "photo_url": "assets/su-kien/f718e8218b42.jpg",
     "website": "",
     "description": "",
     "latitude": 21.38706,
@@ -722,7 +750,8 @@
     "place_id": "ChIJscpPgFkILTERKUntfWm_2hY",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 10.34
+    "score": 10.34,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeeo6gjjWRtbJ0nSA_kjpRInAlZ_IXwu1ojCw-SLgePKIl2Cq4aW28xNRbVoyXAEvOx9B2mjbmCoR9k7QbK2w6T3w33qI2fX6KPEeKoja65-fEXf8T8bHc0FQXN2oS4Ynj1TpWB=w500-h350-k-no"
   },
   {
     "name": "Đảo hoa anh đào",
@@ -738,7 +767,7 @@
     "phone": "+84 912 370 835",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–19:00 | Chủ Nhật: 07:00–19:00 | Thứ Hai: 07:00–19:00 | Thứ Ba: 07:00–19:00 | Thứ Tư: 07:00–19:00 | Thứ Năm: 07:00–19:00 | Thứ Sáu: 07:00–19:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe8fCckxC_z66hXNAR-65wiMMG7arusZgMhWeC2q2khRHNyKeGkfCpIbLuDJ2LBOrgskUyPDfA1-3QkeyE0Qp5IpUvaS6XOHd9ubTg-EBgVmDxaRUdDHkiu-Qo_2kEZFWvUjCnE=w500-h350-k-no",
+    "photo_url": "assets/su-kien/09c3bf428d0d.jpg",
     "website": "",
     "description": "",
     "latitude": 21.431856,
@@ -747,7 +776,8 @@
     "place_id": "ChIJq6qqqlUILTERpGK_3S0G9Uo",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 9.82
+    "score": 9.82,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLe8fCckxC_z66hXNAR-65wiMMG7arusZgMhWeC2q2khRHNyKeGkfCpIbLuDJ2LBOrgskUyPDfA1-3QkeyE0Qp5IpUvaS6XOHd9ubTg-EBgVmDxaRUdDHkiu-Qo_2kEZFWvUjCnE=w500-h350-k-no"
   },
   {
     "name": "Bản Văn Hóa Du Lịch Phiêng Lơi",
@@ -763,7 +793,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcSsTg0UXT-iFrjPptyGEg02PuXdGrTYlwHbFcyiclRT8vtq84ZjqlOQSbD_vlcuyUaGFDwrk5L96XaxjgYK4hdMK17ZQOWR6KU-NzIJ5j1OSx30EcpJNd5v_wzSpSaRjFkJ8jZ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/d299f91a7d46.jpg",
     "website": "",
     "description": "",
     "latitude": 21.428067,
@@ -772,7 +802,8 @@
     "place_id": "ChIJy6yWTsoJLTERPJhhOnqB4x0",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 9.77
+    "score": 9.77,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcSsTg0UXT-iFrjPptyGEg02PuXdGrTYlwHbFcyiclRT8vtq84ZjqlOQSbD_vlcuyUaGFDwrk5L96XaxjgYK4hdMK17ZQOWR6KU-NzIJ5j1OSx30EcpJNd5v_wzSpSaRjFkJ8jZ=w500-h350-k-no"
   },
   {
     "name": "Netin Travel - Tour Du lịch Quảng Bình",
@@ -788,7 +819,7 @@
     "phone": "+84 911 366 567",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeOnuknG9UAG5-HzgasFG7w4m2YJv1LNDowrlpCz5f5obmzatRgNgwM_W8CBLTNWarMBqZ46uFhaA0PoGGDgwfZg4Go_3dbZi6caK9CC0LEWREVm1Ogui_e2pPzuVitVsfoUz5D=w500-h350-k-no",
+    "photo_url": "assets/su-kien/93163b236365.jpg",
     "website": "https://netintravel.com/",
     "description": "",
     "latitude": 17.472308,
@@ -797,7 +828,8 @@
     "place_id": "ChIJnThxJiZXRzERbEj07BnYtfM",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 9.58
+    "score": 9.58,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeOnuknG9UAG5-HzgasFG7w4m2YJv1LNDowrlpCz5f5obmzatRgNgwM_W8CBLTNWarMBqZ46uFhaA0PoGGDgwfZg4Go_3dbZi6caK9CC0LEWREVm1Ogui_e2pPzuVitVsfoUz5D=w500-h350-k-no"
   },
   {
     "name": "Cánh đồng Mường Thanh",
@@ -813,7 +845,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeTAgtsDGhYnafMC70WvSxZ5WYVRGmyoR8dsjt2YQEUpfek3mMp40NxrtjFRtv0Aj6PnacfX8FUjfjsilquU2DqVwjFu57KafN7SZFfcr7A08Ll1h7Q1gKtRQOrUzyAY-a6n5Nu=w500-h350-k-no",
+    "photo_url": "assets/su-kien/0e4787167615.jpg",
     "website": "",
     "description": "",
     "latitude": 21.366279,
@@ -822,7 +854,8 @@
     "place_id": "ChIJUaQwZvQJLTERt-dZQDyOQl8",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 9.52
+    "score": 9.52,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeTAgtsDGhYnafMC70WvSxZ5WYVRGmyoR8dsjt2YQEUpfek3mMp40NxrtjFRtv0Aj6PnacfX8FUjfjsilquU2DqVwjFu57KafN7SZFfcr7A08Ll1h7Q1gKtRQOrUzyAY-a6n5Nu=w500-h350-k-no"
   },
   {
     "name": "Chợ phiên vùng cao",
@@ -838,7 +871,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeRGH3yCdTly6haZOz0FUs9UOXWYxIIhCjG9XpeZizmAzVlbj1bw_RtaaQImrLZxE0kkMJzWH848VNrYajCJ7-LDO9HlKK6vSTze3pxqlISe6nSuo4tpnT5nhyiDkUkP13J4XI=w500-h350-k-no",
+    "photo_url": "assets/su-kien/23a71e0ae87b.jpg",
     "website": "https://www.facebook.com/dulichbanlangdantoc",
     "description": "",
     "latitude": 21.041937,
@@ -847,7 +880,8 @@
     "place_id": "ChIJLdcbvSlcNDERB_eWT2ccXiI",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Chợ phiên văn hóa",
-    "score": 9.17
+    "score": 9.17,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeRGH3yCdTly6haZOz0FUs9UOXWYxIIhCjG9XpeZizmAzVlbj1bw_RtaaQImrLZxE0kkMJzWH848VNrYajCJ7-LDO9HlKK6vSTze3pxqlISe6nSuo4tpnT5nhyiDkUkP13J4XI=w500-h350-k-no"
   },
   {
     "name": "Regal Legend Đồng Hới",
@@ -863,7 +897,7 @@
     "phone": "+84 899 224 888",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00",
     "opening_schedule": "Thứ Bảy: 08:00–23:30 | Chủ Nhật: 08:00–23:30 | Thứ Hai: 08:00–23:00 | Thứ Ba: 08:00–23:30 | Thứ Tư: 08:00–23:30 | Thứ Năm: 08:00–23:30 | Thứ Sáu: 08:00–23:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfcOf1E_Y6XJp_B2qYwQYtdwaIx56fyzLyFPiKvhZB_YAxuK3AUxECXfNY6iYQzHziBETjWWrOdqrxqk685Rnkp-pLxvDClOkCvc4Becf0z_yekwWKqWKFEHPg2fcNadc73E4L8RTL9_ZI=w500-h350-k-no",
+    "photo_url": "assets/su-kien/00d51f8c8f17.jpg",
     "website": "",
     "description": "",
     "latitude": 17.457474,
@@ -872,7 +906,8 @@
     "place_id": "ChIJD-gVSuRRRzER0FvASZwl48o",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 9.06
+    "score": 9.06,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfcOf1E_Y6XJp_B2qYwQYtdwaIx56fyzLyFPiKvhZB_YAxuK3AUxECXfNY6iYQzHziBETjWWrOdqrxqk685Rnkp-pLxvDClOkCvc4Becf0z_yekwWKqWKFEHPg2fcNadc73E4L8RTL9_ZI=w500-h350-k-no"
   },
   {
     "name": "Thế Giới Hải Sản - 36 Điện Biên Phủ",
@@ -888,7 +923,7 @@
     "phone": "+84 1900 636061",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00",
     "opening_schedule": "Thứ Bảy: 08:00–22:00 | Chủ Nhật: 08:00–22:00 | Thứ Hai: 08:00–22:00 | Thứ Ba: 08:00–22:00 | Thứ Tư: 08:00–22:00 | Thứ Năm: 08:00–22:00 | Thứ Sáu: 08:00–22:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLexjD-dcLdFl99SdxaB2UTGILiIMy6rVbG8DEz6nYlNKhDbwVzbal8MSGAWaHbG5WDBiWpRGymP7zSzpMas2Tj9mIEGSo_PofFweDfdmHzqBYNOG7q-Vcb29WaMAVeHmYZXQLL1vryW8n0T=w500-h350-k-no",
+    "photo_url": "assets/su-kien/6c4e727d7ad3.jpg",
     "website": "https://thegioihaisan.vn/",
     "description": "",
     "latitude": 21.03422,
@@ -897,7 +932,8 @@
     "place_id": "ChIJVRB3gzGrNTERFBJE2vJzCPY",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 8.91
+    "score": 8.91,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLexjD-dcLdFl99SdxaB2UTGILiIMy6rVbG8DEz6nYlNKhDbwVzbal8MSGAWaHbG5WDBiWpRGymP7zSzpMas2Tj9mIEGSo_PofFweDfdmHzqBYNOG7q-Vcb29WaMAVeHmYZXQLL1vryW8n0T=w500-h350-k-no"
   },
   {
     "name": "Nghĩa Trang Hàng Dương",
@@ -913,7 +949,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeYm7f63JttwXs2JymAlWsoMm-DRBDL9keBTByAkc2IBGOkw6CJlC_Qr5hPaXLUqVbiCHUbax3iZOW1GjgRevDnYFH2DkthAw6GYAiU6-CR4HTggN16qycCK8aiP-8QGcEBG5MRj_e0q_4=w500-h350-k-no",
+    "photo_url": "assets/su-kien/35e99d36cccd.jpg",
     "website": "",
     "description": "",
     "latitude": 8.692622,
@@ -922,7 +958,8 @@
     "place_id": "ChIJt5gTOgCpmDEREL7A15KtjVA",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Di tích lịch sử & Tâm linh",
-    "score": 8.78
+    "score": 8.78,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeYm7f63JttwXs2JymAlWsoMm-DRBDL9keBTByAkc2IBGOkw6CJlC_Qr5hPaXLUqVbiCHUbax3iZOW1GjgRevDnYFH2DkthAw6GYAiU6-CR4HTggN16qycCK8aiP-8QGcEBG5MRj_e0q_4=w500-h350-k-no"
   },
   {
     "name": "Chợ Đêm Tủa Chùa",
@@ -938,7 +975,7 @@
     "phone": "+84 943 343 214",
     "status": "Đã đóng cửa · Mở cửa lúc 15:30",
     "opening_schedule": "Thứ Bảy: 15:30–00:00 | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Đóng cửa | Thứ Ba: Đóng cửa | Thứ Tư: Đóng cửa | Thứ Năm: Đóng cửa | Thứ Sáu: Đóng cửa",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe_Mu9RhpZmlly50w_HsxO0n8ShTzhVc_37sLiXfYeenDvqIqo_5D-Z-MF17hPFWAvJudQU0EzSDXE9kDj2bZA51hPElahPj04YovQGhdnclLn9utEDrqhZTQkgtwmMbNIBYQNvQBXq2ACk=w500-h350-k-no",
+    "photo_url": "assets/su-kien/353983efacf1.jpg",
     "website": "",
     "description": "",
     "latitude": 21.856972,
@@ -947,7 +984,8 @@
     "place_id": "ChIJ_bYGVQlFLTERRX-gy1gPf9o",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Chợ phiên văn hóa",
-    "score": 8.76
+    "score": 8.76,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLe_Mu9RhpZmlly50w_HsxO0n8ShTzhVc_37sLiXfYeenDvqIqo_5D-Z-MF17hPFWAvJudQU0EzSDXE9kDj2bZA51hPElahPj04YovQGhdnclLn9utEDrqhZTQkgtwmMbNIBYQNvQBXq2ACk=w500-h350-k-no"
   },
   {
     "name": "Chợ Pò Tấu",
@@ -963,7 +1001,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 5:00",
     "opening_schedule": "Thứ Bảy: 05:00–12:00 | Chủ Nhật: 05:00–12:00 | Thứ Hai: 05:00–12:00 | Thứ Ba: 05:00–12:00 | Thứ Tư: 05:00–12:00 | Thứ Năm: 05:00–12:00 | Thứ Sáu: 05:00–12:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc8cNFDIDhxvQ0EvZIpDomvT6pAuJOou272b9DEiHHWC48wpOLGJRVETe0KmaDYHdQuDGXGQt4qxtE1kQsochxz85BRMsfrC4c6XsPU9fZzbec6tICTWJitUlyBbDq9NNxd2DINow=w500-h350-k-no",
+    "photo_url": "assets/su-kien/3eb1f3a43592.jpg",
     "website": "",
     "description": "",
     "latitude": 22.819589,
@@ -972,7 +1010,8 @@
     "place_id": "ChIJdVfBAoWLtTYROl-YSxJwU64",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Chợ phiên & Văn hóa",
-    "score": 8.65
+    "score": 8.65,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc8cNFDIDhxvQ0EvZIpDomvT6pAuJOou272b9DEiHHWC48wpOLGJRVETe0KmaDYHdQuDGXGQt4qxtE1kQsochxz85BRMsfrC4c6XsPU9fZzbec6tICTWJitUlyBbDq9NNxd2DINow=w500-h350-k-no"
   },
   {
     "name": "Đền thờ Côn Đảo",
@@ -988,7 +1027,7 @@
     "phone": "+84 254 3830 517",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–11:30 | Chủ Nhật: 07:00–11:30 | Thứ Hai: 07:00–11:30 | Thứ Ba: 07:00–11:30 | Thứ Tư: 07:00–11:30 | Thứ Năm: 07:00–11:30 | Thứ Sáu: 07:00–11:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeV62LU_rJLv-Dt_CYxVqHR8_hWDUZbuH1N8Vz2SBl8fk1yWlszQ6ncYXF6o1ktCPLgzPuLVCeQ40ZvPwM6gAA0LW6jYGM-8nTAbLmZS6p59jjVDiDnC9q58A0kt4mMBY2XSQMzUihhNYY=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b56690886e7f.jpg",
     "website": "",
     "description": "",
     "latitude": 8.692964,
@@ -997,7 +1036,8 @@
     "place_id": "ChIJqWsM9CSpmDERPnn6d5tKvz8",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ kỷ niệm & Tâm linh",
-    "score": 8.58
+    "score": 8.58,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeV62LU_rJLv-Dt_CYxVqHR8_hWDUZbuH1N8Vz2SBl8fk1yWlszQ6ncYXF6o1ktCPLgzPuLVCeQ40ZvPwM6gAA0LW6jYGM-8nTAbLmZS6p59jjVDiDnC9q58A0kt4mMBY2XSQMzUihhNYY=w500-h350-k-no"
   },
   {
     "name": "Chợ Trung Tâm Bảo Lạc (Chợ phiên Bảo Lạc)",
@@ -1013,7 +1053,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00",
     "opening_schedule": "Thứ Bảy: 08:00–17:00 | Chủ Nhật: 08:00–17:00 | Thứ Hai: 08:00–17:00 | Thứ Ba: 08:00–17:00 | Thứ Tư: 08:00–17:00 | Thứ Năm: 08:00–17:00 | Thứ Sáu: 08:00–17:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeaxUtftSs0PKl8tzyQAxmMlu6DYBDuBoogI2Vu-ojMpAW2oGY_BAtDC39wyAaXRxYfimY9KhE7wi5rnBpuc9Oad5wc0dNGg9n68NikJiMIX5i6AjC4reYmpiKlJFLkEQ-vjQeS=w500-h350-k-no",
+    "photo_url": "assets/su-kien/47e8668d4e78.jpg",
     "website": "",
     "description": "",
     "latitude": 22.947133,
@@ -1022,7 +1062,8 @@
     "place_id": "ChIJxSqeFHO2yzYRXl4uUNBncis",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Chợ phiên & Văn hóa",
-    "score": 8.51
+    "score": 8.51,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeaxUtftSs0PKl8tzyQAxmMlu6DYBDuBoogI2Vu-ojMpAW2oGY_BAtDC39wyAaXRxYfimY9KhE7wi5rnBpuc9Oad5wc0dNGg9n68NikJiMIX5i6AjC4reYmpiKlJFLkEQ-vjQeS=w500-h350-k-no"
   },
   {
     "name": "Mộ Cô Sáu",
@@ -1038,7 +1079,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdaLnz6aKjU8FM7q9Czp9Icxs_pqNfy5XmUoK0stvbaYNUSTMOOVqQkqkC08ui887dG33mIXkpBMwIXxl1shi3XGqEEkjOmVB1prOtncldqY5jeZi7vzXtbzcEjhem_WW7-SiUDq98QPmH7=w500-h350-k-no",
+    "photo_url": "assets/su-kien/303e7bbfa2e3.jpg",
     "website": "",
     "description": "",
     "latitude": 8.692537,
@@ -1047,7 +1088,8 @@
     "place_id": "ChIJ_bO6RQCpmDERn8iRMHEu0fE",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ kỷ niệm & Tâm linh",
-    "score": 8.5
+    "score": 8.5,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdaLnz6aKjU8FM7q9Czp9Icxs_pqNfy5XmUoK0stvbaYNUSTMOOVqQkqkC08ui887dG33mIXkpBMwIXxl1shi3XGqEEkjOmVB1prOtncldqY5jeZi7vzXtbzcEjhem_WW7-SiUDq98QPmH7=w500-h350-k-no"
   },
   {
     "name": "Sông Kiến Giang",
@@ -1063,7 +1105,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc67-Igh7xxCrKcn-SN1afE1POHfTheyVYgwPxA5DrgjkZKU7PPrqyuzp0CA83t-0Omg92x2ZTcUhGyGThAYcxNx-ES9vAd7qJDfpg5WJPMFfXr3yTWkDeJyvLLPY3-HV5QnzLj=w500-h350-k-no",
+    "photo_url": "assets/su-kien/4a90b1d5ea76.jpg",
     "website": "",
     "description": "",
     "latitude": 17.249916,
@@ -1072,7 +1114,8 @@
     "place_id": "ChIJy_4t-jlTRzERCtwgn5RFkIc",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Thể thao",
-    "score": 8.07
+    "score": 8.07,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc67-Igh7xxCrKcn-SN1afE1POHfTheyVYgwPxA5DrgjkZKU7PPrqyuzp0CA83t-0Omg92x2ZTcUhGyGThAYcxNx-ES9vAd7qJDfpg5WJPMFfXr3yTWkDeJyvLLPY3-HV5QnzLj=w500-h350-k-no"
   },
   {
     "name": "Nhà Hàng Hatoyama - 36 Điện Biên Phủ",
@@ -1088,7 +1131,7 @@
     "phone": "+84 1900 636061",
     "status": "Đã đóng cửa · Mở cửa lúc 10:00",
     "opening_schedule": "Thứ Bảy: 10:00–14:00 | Chủ Nhật: 10:00–14:00 | Thứ Hai: 10:00–14:00 | Thứ Ba: 10:00–14:00 | Thứ Tư: 10:00–14:00 | Thứ Năm: 10:00–14:00 | Thứ Sáu: 10:00–14:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd-gDJ_nnN60RNwkYVzTnA_byqbS1AgTJ-3HMogp2s1W7Dp8DCaeiHOygwpGx7aqI6NLYHhL29qKTCKQsvaMhadiZONpdH_JHJ10W-ZH5W8OeBBG54gRk_beoHpWa9zZZNZay2iz2-SSwC1=w500-h350-k-no",
+    "photo_url": "assets/su-kien/ca63e4eb54be.jpg",
     "website": "https://hatoyama.vn/",
     "description": "",
     "latitude": 21.034298,
@@ -1097,7 +1140,8 @@
     "place_id": "ChIJU0avB3irNTERWT_H6z-xDWQ",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 7.76
+    "score": 7.76,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLd-gDJ_nnN60RNwkYVzTnA_byqbS1AgTJ-3HMogp2s1W7Dp8DCaeiHOygwpGx7aqI6NLYHhL29qKTCKQsvaMhadiZONpdH_JHJ10W-ZH5W8OeBBG54gRk_beoHpWa9zZZNZay2iz2-SSwC1=w500-h350-k-no"
   },
   {
     "name": "Nghĩa Trang Hàng Keo",
@@ -1113,7 +1157,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdsBTV9TRjiZaIqbLPGowlwugadmBrtiD4sHK48Je1cvTmRD2ut-uBO-4sqEDIeUELbP-R9BTLvdQe_yO68OzOG1AWSOA19bs2wzGQr8JMpgqQ4fyobElnsefjvirBNCQF6eOVRjQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/940ac61ad4c8.jpg",
     "website": "",
     "description": "",
     "latitude": 8.68944,
@@ -1122,7 +1166,8 @@
     "place_id": "ChIJwVW2UC-pmDERu7qfeZjNhQs",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Di tích lịch sử & Tâm linh",
-    "score": 7.63
+    "score": 7.63,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdsBTV9TRjiZaIqbLPGowlwugadmBrtiD4sHK48Je1cvTmRD2ut-uBO-4sqEDIeUELbP-R9BTLvdQe_yO68OzOG1AWSOA19bs2wzGQr8JMpgqQ4fyobElnsefjvirBNCQF6eOVRjQ=w500-h350-k-no"
   },
   {
     "name": "Cột Cờ Hà Nội - Số 28 Điện Biên Phủ",
@@ -1138,7 +1183,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeb3i1jSFSiREQ4a84HDqsZqdlcxPqlW7kKoLn4VbciAoxafAzGWJmXqRv4hHZEyveJ8ddoZ_DAyrfE7TpHLX33PgVsnOuBfoPsQaRK7rLY5ClfEqcf8WL7YLgED4M7HBsHg87r=w500-h350-k-no",
+    "photo_url": "assets/su-kien/7cad82d1903e.jpg",
     "website": "",
     "description": "",
     "latitude": 21.032007,
@@ -1147,7 +1192,8 @@
     "place_id": "ChIJc-fXpaKrNTERHLSNRHel4BY",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 7.16
+    "score": 7.16,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeb3i1jSFSiREQ4a84HDqsZqdlcxPqlW7kKoLn4VbciAoxafAzGWJmXqRv4hHZEyveJ8ddoZ_DAyrfE7TpHLX33PgVsnOuBfoPsQaRK7rLY5ClfEqcf8WL7YLgED4M7HBsHg87r=w500-h350-k-no"
   },
   {
     "name": "TOUR DU LỊCH QUẢNG BÌNH",
@@ -1163,7 +1209,7 @@
     "phone": "+84 232 6528 868",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeJlEhDQXLM7rzbNiHPHvMqw2gzuGrmnlLJJAKyMLfmh4jSyfzTkZEpT2xB7m-2MNVr9xodb3mEqRz01N70LcanPPeIXR4APuavWQh4yj_0q1UrSrBKG-keYfNh_aqAEZ5CZViR5w=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b54386820bad.jpg",
     "website": "https://phongnhaexplorer.com/tour-phong-nha-tron-goi/quang-binh-manh-dat-di-san-4n3d.html",
     "description": "",
     "latitude": 17.477996,
@@ -1172,7 +1218,8 @@
     "place_id": "ChIJty7R9DBXRzERZdVhravGOV0",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 7.07
+    "score": 7.07,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeJlEhDQXLM7rzbNiHPHvMqw2gzuGrmnlLJJAKyMLfmh4jSyfzTkZEpT2xB7m-2MNVr9xodb3mEqRz01N70LcanPPeIXR4APuavWQh4yj_0q1UrSrBKG-keYfNh_aqAEZ5CZViR5w=w500-h350-k-no"
   },
   {
     "name": "Chợ Phiên Tả Sìn Thàng",
@@ -1188,7 +1235,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeJ8qvJzDpxg8hiaFhlOfowU37wfknry_H1QRphv0RU9uaHZNMIWNcq8IQSpBX72Xw_hAMg6qATQHJUQOZkqqabjMNxAjOcAFTatQu3tJeZjT2VnUzHk4TvnhHdubrHU52c6o53pw=w500-h350-k-no",
+    "photo_url": "assets/su-kien/a2a42369ba5f.jpg",
     "website": "",
     "description": "",
     "latitude": 22.02724,
@@ -1197,7 +1244,8 @@
     "place_id": "ChIJH5IZBs5NLTERD4PTM9H6VcU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Chợ phiên văn hóa",
-    "score": 6.94
+    "score": 6.94,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeJ8qvJzDpxg8hiaFhlOfowU37wfknry_H1QRphv0RU9uaHZNMIWNcq8IQSpBX72Xw_hAMg6qATQHJUQOZkqqabjMNxAjOcAFTatQu3tJeZjT2VnUzHk4TvnhHdubrHU52c6o53pw=w500-h350-k-no"
   },
   {
     "name": "UYÊN TRẦN FOOD - CHUYÊN SỈ BÁNH DÂN GIAN NAM BỘ",
@@ -1213,7 +1261,7 @@
     "phone": "+84 924 321 606",
     "status": "Đã đóng cửa · Mở cửa lúc 9:00",
     "opening_schedule": "Thứ Bảy: 09:00–17:00 | Chủ Nhật: Đóng cửa | Thứ Hai: 09:00–17:00 | Thứ Ba: 09:00–17:00 | Thứ Tư: 09:00–17:00 | Thứ Năm: 09:00–17:00 | Thứ Sáu: 09:00–17:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfNRraLgzeAffmA1KKw-rspcyOqf0PD8oCReLa_DClILMZ9YbCcR_B1OoOKem6OdWghAiuk64fAaaRMaY7OmE8xGOGiZhjx9tc_-ysaK9m_9BzFTraEGPhjyaN-dnmlcH5h3sualOnw_reE=w500-h350-k-no",
+    "photo_url": "assets/su-kien/6163ca16543c.jpg",
     "website": "https://www.facebook.com/uyentranfood.ct0924321606?mibextid=LQQJ4d",
     "description": "",
     "latitude": 10.026094,
@@ -1222,7 +1270,8 @@
     "place_id": "ChIJV3UEpkiJoDER1pSamKCFf2c",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội ẩm thực",
-    "score": 6.77
+    "score": 6.77,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfNRraLgzeAffmA1KKw-rspcyOqf0PD8oCReLa_DClILMZ9YbCcR_B1OoOKem6OdWghAiuk64fAaaRMaY7OmE8xGOGiZhjx9tc_-ysaK9m_9BzFTraEGPhjyaN-dnmlcH5h3sualOnw_reE=w500-h350-k-no"
   },
   {
     "name": "Lễ vật cúng Bà Chúa Xứ Châu Đốc - Văn Nhiều",
@@ -1238,7 +1287,7 @@
     "phone": "+84 944 650 007",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày | Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfGDn5EIxAWhTGarRX1HqKODlVW83JzBVB0QZmAhrlbQzHwp2u1SiWJ1OVrKn-c5jA7lgtmYoI1r-RT6VUD0mHLtmeNAKXHsvEwdHEPFeXsrufN_kP4z9IUmxO7rZ5piWvhvEXrHA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/3bb8baf10bc5.jpg",
     "website": "",
     "description": "",
     "latitude": 10.681956,
@@ -1247,7 +1296,8 @@
     "place_id": "ChIJJaVkfuwhCjER7IziW0MS0D4",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội tâm linh",
-    "score": 4.9
+    "score": 4.9,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfGDn5EIxAWhTGarRX1HqKODlVW83JzBVB0QZmAhrlbQzHwp2u1SiWJ1OVrKn-c5jA7lgtmYoI1r-RT6VUD0mHLtmeNAKXHsvEwdHEPFeXsrufN_kP4z9IUmxO7rZ5piWvhvEXrHA=w500-h350-k-no"
   },
   {
     "name": "Lò bánh Minh Thư ( Bánh dân gian chợ nổi cái răng CT)",
@@ -1263,7 +1313,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–17:00 | Chủ Nhật: 07:00–17:00 | Thứ Hai: 07:00–17:00 | Thứ Ba: 07:00–17:00 | Thứ Tư: 07:00–17:00 | Thứ Năm: 07:00–17:00 | Thứ Sáu: 07:00–17:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeTDvyoH6rNpPeHaQVv4CyaB63S6VN3_8noFzcTb3Ngyl9ytvrGROEzFdhzlIXBoWx4nM9mEpmMyYvfTDlIzRyGgQm8jvKLeTGFvxPz8rmzYZRt55kx3I4ZetbedH3qRoxdvoyleA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c1c267418135.jpg",
     "website": "",
     "description": "",
     "latitude": 10.014559,
@@ -1272,7 +1322,8 @@
     "place_id": "ChIJ311SU9-JoDERnETrIvMfK_I",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội ẩm thực",
-    "score": 4.68
+    "score": 4.68,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeTDvyoH6rNpPeHaQVv4CyaB63S6VN3_8noFzcTb3Ngyl9ytvrGROEzFdhzlIXBoWx4nM9mEpmMyYvfTDlIzRyGgQm8jvKLeTGFvxPz8rmzYZRt55kx3I4ZetbedH3qRoxdvoyleA=w500-h350-k-no"
   },
   {
     "name": "Sông Kiến Giang",
@@ -1288,7 +1339,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdTs_J85FxEq3oAiQ7zxr0K0PqfOy2V32rvN3obH9_7Ip0KacABuWIrdi6fTg4RLnL-vZv7JBGiVvICaHCGmsLTxGWNqykMieruUpITFcQKpOPvKP0oOMXDE82SJTfBSu4x7Q9h6A=w500-h350-k-no",
+    "photo_url": "assets/su-kien/a59cfa351df5.jpg",
     "website": "",
     "description": "",
     "latitude": 17.148965,
@@ -1297,7 +1348,8 @@
     "place_id": "ChIJ02obQqOwQDER8wKRq9Lsevw",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Thể thao",
-    "score": 4.68
+    "score": 4.68,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdTs_J85FxEq3oAiQ7zxr0K0PqfOy2V32rvN3obH9_7Ip0KacABuWIrdi6fTg4RLnL-vZv7JBGiVvICaHCGmsLTxGWNqykMieruUpITFcQKpOPvKP0oOMXDE82SJTfBSu4x7Q9h6A=w500-h350-k-no"
   },
   {
     "name": "Phố đi bộ Mường Thanh",
@@ -1313,7 +1365,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLesWXs_sqIJ4nkR7NenvJzVfpm7e0zhx2P8sQD0zpuDFy9y15ySxaMRXf7iBNE1Xk7N82XoAOtrDZSVOYY8ikdkhQi6y_RwRHJlcit0YsJl1m8ap2QvA78t0kLE5F-mQjv8_9rz1X-veT17=w500-h350-k-no",
+    "photo_url": "assets/su-kien/09062c50706e.jpg",
     "website": "",
     "description": "",
     "latitude": 21.387325,
@@ -1322,7 +1374,8 @@
     "place_id": "ChIJ81yaLgAJLTERv-L6DF4ndCU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 4.4
+    "score": 4.4,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLesWXs_sqIJ4nkR7NenvJzVfpm7e0zhx2P8sQD0zpuDFy9y15ySxaMRXf7iBNE1Xk7N82XoAOtrDZSVOYY8ikdkhQi6y_RwRHJlcit0YsJl1m8ap2QvA78t0kLE5F-mQjv8_9rz1X-veT17=w500-h350-k-no"
   },
   {
     "name": "Du lịch Quảng Bình, những trải nghiệm khác biệt",
@@ -1338,7 +1391,7 @@
     "phone": "+84 232 3822 078",
     "status": "Đã đóng cửa · Mở cửa lúc 7:00",
     "opening_schedule": "Thứ Bảy: 07:00–20:30 | Chủ Nhật: 07:00–20:30 | Thứ Hai: 07:00–20:30 | Thứ Ba: 07:00–20:30 | Thứ Tư: 07:00–20:30 | Thứ Năm: 07:00–20:30 | Thứ Sáu: 07:00–20:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcP4WpxaG8O99MsR7UxGb6-PO7cVsm5_ZR0uNaPKtKdcLIrpEAXEmOHwHqG7YMz_p_U7aM2vNijhU-oryd6GU7Awy-ofGU9glhDLyugGMIgJVJp5fYRSNdFvHJv3FRF_1nunE0eeUnus1k-=w500-h350-k-no",
+    "photo_url": "assets/su-kien/44f622c69bf5.jpg",
     "website": "http://www.quangbinhtourism.vn/",
     "description": "",
     "latitude": 17.463029,
@@ -1347,7 +1400,8 @@
     "place_id": "ChIJKQJmvwxXRzER6h2LKP6R30c",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 3.58
+    "score": 3.58,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcP4WpxaG8O99MsR7UxGb6-PO7cVsm5_ZR0uNaPKtKdcLIrpEAXEmOHwHqG7YMz_p_U7aM2vNijhU-oryd6GU7Awy-ofGU9glhDLyugGMIgJVJp5fYRSNdFvHJv3FRF_1nunE0eeUnus1k-=w500-h350-k-no"
   },
   {
     "name": "Huyện Đảo Lý Sơn",
@@ -1363,7 +1417,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd6Dg8NGWO6MQAK8wTzt6llLUPVOkwIENn98HG3FjpUwXR5R97c99a6iSdDtvLOYMqML8P8l8X1FVVwIjhX3LGq9PhUcY3cbtkY7tVm6O19W-6ygC89kLci-DaGeeoQIRAGVXaS=w500-h350-k-no",
+    "photo_url": "assets/su-kien/1246c81c34a5.jpg",
     "website": "",
     "description": "",
     "latitude": 15.383361,
@@ -1372,7 +1426,8 @@
     "place_id": "ChIJRw4aJ8E_aDERY4H-Ueaqi1I",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội di sản quốc gia",
-    "score": 1.51
+    "score": 1.51,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLd6Dg8NGWO6MQAK8wTzt6llLUPVOkwIENn98HG3FjpUwXR5R97c99a6iSdDtvLOYMqML8P8l8X1FVVwIjhX3LGq9PhUcY3cbtkY7tVm6O19W-6ygC89kLci-DaGeeoQIRAGVXaS=w500-h350-k-no"
   },
   {
     "name": "Nhà hát Lớn Hà Nội",
@@ -1388,7 +1443,7 @@
     "phone": "+84 24 3933 0113",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfbW_lK6D2Zhom21w_lbOxrkgsQfahu7kiZZOQkpb1gzKv-7gfbP4-zk9soKRUeoFIvRJqUfSwxu8GIpCIW8a3vrnr0BzdXlEURdKCYfZP4egGurdnu9u8FECEtRPCaPhnVCkfbwQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/ad8dd7e21d4b.jpg",
     "website": "https://ticket-stations.com/ha-noi-hop-on-hop-off",
     "description": "Nhà hát lớn biểu diễn nhạc cổ điển xây năm 1911",
     "latitude": 21.02425,
@@ -1396,7 +1451,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJEQB--OurNTERK41Q2gDyemQ",
     "place_id": "ChIJEQB--OurNTERK41Q2gDyemQ",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfbW_lK6D2Zhom21w_lbOxrkgsQfahu7kiZZOQkpb1gzKv-7gfbP4-zk9soKRUeoFIvRJqUfSwxu8GIpCIW8a3vrnr0BzdXlEURdKCYfZP4egGurdnu9u8FECEtRPCaPhnVCkfbwQ=w500-h350-k-no"
   },
   {
     "name": "Nhà hát Thành phố Hồ Chí Minh",
@@ -1412,7 +1468,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcog7S_9KWeT3tANCGFAy1leZSJBacJaKZl5bSdFlEyKHw9idysU9p9hmP-VQyk20vnhf6_gNZs8VLr_vKdKXa3xKkmjDo-vbXZK0ykcG_0kEXfCDwMa2zGtQ4lQm1q6fsA5CmOJA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b576cc2b5d31.jpg",
     "website": "https://ticket-stations.com/a-o-show",
     "description": "Phòng hòa nhạc & sân khấu ba lê",
     "latitude": 10.776613,
@@ -1420,7 +1476,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJKcrnSUYvdTERO64MErYx9VU",
     "place_id": "ChIJKcrnSUYvdTERO64MErYx9VU",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcog7S_9KWeT3tANCGFAy1leZSJBacJaKZl5bSdFlEyKHw9idysU9p9hmP-VQyk20vnhf6_gNZs8VLr_vKdKXa3xKkmjDo-vbXZK0ykcG_0kEXfCDwMa2zGtQ4lQm1q6fsA5CmOJA=w500-h350-k-no"
   },
   {
     "name": "Chùa Hương",
@@ -1436,7 +1493,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc0XWBoZDWm86g-ZgoAtuWRk8nqmTVuYuy8-Y_BqQCk7qtXejtVYFphCttx9T7MvHMUKnyjhrb6VQJoJSGVfSwLk4HY5_COoHCfpcTlnKqTJa2AVd9TZ0h3ZuawmGK4L4PkQxPjtw=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c1ec7c59af4a.jpg",
     "website": "",
     "description": "Khu phức hợp chùa chiền & điện thờ Phật",
     "latitude": 20.619617,
@@ -1444,7 +1501,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJlcuEuA0zNDER9Hxtioalcgs",
     "place_id": "ChIJlcuEuA0zNDER9Hxtioalcgs",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc0XWBoZDWm86g-ZgoAtuWRk8nqmTVuYuy8-Y_BqQCk7qtXejtVYFphCttx9T7MvHMUKnyjhrb6VQJoJSGVfSwLk4HY5_COoHCfpcTlnKqTJa2AVd9TZ0h3ZuawmGK4L4PkQxPjtw=w500-h350-k-no"
   },
   {
     "name": "Grand World Phú Quốc",
@@ -1460,7 +1518,7 @@
     "phone": "+84 24 3911 8899",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLee_DYqV_Howg4Zn2_zD9uCW5QeFp35cLmhl1nFoRbytQFVX9fohQk4MTgYhYkQAY0id8r0pzp5K4CyfsdBJJ2Do4dV4Ahge7hq1Pgz8WomWDPaOQ_0UIRJXNbd_HlsTK9QOmuE=w500-h350-k-no",
+    "photo_url": "assets/su-kien/1fc96a45ed52.jpg",
     "website": "https://ticket-stations.com/grand-world-phu-quoc",
     "description": "",
     "latitude": 10.328316,
@@ -1468,7 +1526,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJbUZGsQEfCDERXgX4I2SUCsI",
     "place_id": "ChIJbUZGsQEfCDERXgX4I2SUCsI",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLee_DYqV_Howg4Zn2_zD9uCW5QeFp35cLmhl1nFoRbytQFVX9fohQk4MTgYhYkQAY0id8r0pzp5K4CyfsdBJJ2Do4dV4Ahge7hq1Pgz8WomWDPaOQ_0UIRJXNbd_HlsTK9QOmuE=w500-h350-k-no"
   },
   {
     "name": "Đảo Ký ức Hội An",
@@ -1484,7 +1543,7 @@
     "phone": "+84 904 636 600",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdmewxvT4jPnbbaqOOZrjTM5ch9EvG9Mbb_6zU0t8wvxOWkqIay8KTeLbXvfoMuWy_1mdVPKx2HomsYe39xaf4-UaMuuTBCkIBBcESX2pDuRwwdM_kSCMk17evNZmL9mxOqxU9O=w500-h350-k-no",
+    "photo_url": "assets/su-kien/e3b86a344c4f.jpg",
     "website": "http://hoianmemoriesland.com/",
     "description": "",
     "latitude": 15.874976,
@@ -1492,7 +1551,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJly5aDdMNQjERiCUtZVu1Brc",
     "place_id": "ChIJly5aDdMNQjERiCUtZVu1Brc",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdmewxvT4jPnbbaqOOZrjTM5ch9EvG9Mbb_6zU0t8wvxOWkqIay8KTeLbXvfoMuWy_1mdVPKx2HomsYe39xaf4-UaMuuTBCkIBBcESX2pDuRwwdM_kSCMk17evNZmL9mxOqxU9O=w500-h350-k-no"
   },
   {
     "name": "Nhà hát Đó - Đó Theatre",
@@ -1508,7 +1568,7 @@
     "phone": "+84 886 776 996",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfMX0Xqi2vRmbt2zrQlg9R-Ya6XAZyT7ie_Ygt-zlxUs76olbt27WuVW6i0WY22gJy2Nn8Nl96GILdace9z4U_Tbv4LW89RIXFLX5gssKIjD1mZjKVqDZk9Rma-vcwSrQrzz4mQig=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b93514e2472a.jpg",
     "website": "https://dotheatre.vn/",
     "description": "",
     "latitude": 12.300555,
@@ -1516,7 +1576,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJp8iiG7NncDERp_X1ob6DTWI",
     "place_id": "ChIJp8iiG7NncDERp_X1ob6DTWI",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfMX0Xqi2vRmbt2zrQlg9R-Ya6XAZyT7ie_Ygt-zlxUs76olbt27WuVW6i0WY22gJy2Nn8Nl96GILdace9z4U_Tbv4LW89RIXFLX5gssKIjD1mZjKVqDZk9Rma-vcwSrQrzz4mQig=w500-h350-k-no"
   },
   {
     "name": "Chợ Sa Pa",
@@ -1532,7 +1593,7 @@
     "phone": "",
     "status": "Đang mở cửa · Đóng cửa vào 23:30",
     "opening_schedule": "Thứ Năm: 18:30–23:30 | Thứ Sáu: 18:30–23:30 | Thứ Bảy: 18:30–23:30 | Chủ Nhật: 18:30–23:30 | Thứ Hai: 18:30–23:30 | Thứ Ba: 18:30–23:30 | Thứ Tư: 18:30–23:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfMiKQM6cpQ_TjEo4p5urb4nDtO3Je6ts0Y86gSs-Tbmm_mG1JzVLFPQewnE9lPNaCaAXUxXZgefbat70gDQ0HaeL_HnQ1esyW0Cx3YhTVlsD97gibotNkH3wBahv3X6B39EVJC=w500-h350-k-no",
+    "photo_url": "assets/su-kien/baa61ca00f8b.jpg",
     "website": "https://www.chodemsapa.com/",
     "description": "",
     "latitude": 22.338536,
@@ -1540,7 +1601,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ0w1AyjFBzTYR65RF_mf0eF8",
     "place_id": "ChIJ0w1AyjFBzTYR65RF_mf0eF8",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfMiKQM6cpQ_TjEo4p5urb4nDtO3Je6ts0Y86gSs-Tbmm_mG1JzVLFPQewnE9lPNaCaAXUxXZgefbat70gDQ0HaeL_HnQ1esyW0Cx3YhTVlsD97gibotNkH3wBahv3X6B39EVJC=w500-h350-k-no"
   },
   {
     "name": "Du Lịch Chùa Hương",
@@ -1556,7 +1618,7 @@
     "phone": "+84 945 009 001",
     "status": "Đã đóng cửa · Mở cửa lúc 6:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 06:00–20:00 | Thứ Sáu: 06:00–19:00 | Thứ Bảy: 06:00–19:00 | Chủ Nhật: 06:30–18:30 | Thứ Hai: 06:00–18:00 | Thứ Ba: 06:00–20:00 | Thứ Tư: 06:00–18:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfOR465pWnkx2BzNgZC4Uz0hUoawpQ9dHHySpkVU_Ekte282Q8Ta2urfI0GOjDtDblN62UeGAOXbaPk6zJKhx1WwAYuoNG1U1mWSzwehyglZZqXHrDzn2xPGHUFxRozWOnZMPfQpA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/1e196af89b60.jpg",
     "website": "http://dulichchuahuong.com.vn/",
     "description": "",
     "latitude": 20.60778,
@@ -1564,7 +1626,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJnxw3hTIzNDER9-RBKX8hWAg",
     "place_id": "ChIJnxw3hTIzNDER9-RBKX8hWAg",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfOR465pWnkx2BzNgZC4Uz0hUoawpQ9dHHySpkVU_Ekte282Q8Ta2urfI0GOjDtDblN62UeGAOXbaPk6zJKhx1WwAYuoNG1U1mWSzwehyglZZqXHrDzn2xPGHUFxRozWOnZMPfQpA=w500-h350-k-no"
   },
   {
     "name": "Chùa Thiên Trù",
@@ -1580,7 +1643,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLem0PdajsebweJtTuwKzW2zRDQaziteEWrYmUwi9iLYS3kDtaxCkemWLzYV5GV87CQrTjtvxw2faNNHD7aPs93jCgxe_OIvm1kf4b1Rb15eXXbrMec_zYCiCWFhsGI2PeW1WghQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/d37757d4a49b.jpg",
     "website": "",
     "description": "Ngôi chùa Phật giáo xây vào thế kỷ 15",
     "latitude": 20.618484,
@@ -1588,7 +1651,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ8S--CRIzNDER4EBfws0rMNU",
     "place_id": "ChIJ8S--CRIzNDER4EBfws0rMNU",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLem0PdajsebweJtTuwKzW2zRDQaziteEWrYmUwi9iLYS3kDtaxCkemWLzYV5GV87CQrTjtvxw2faNNHD7aPs93jCgxe_OIvm1kf4b1Rb15eXXbrMec_zYCiCWFhsGI2PeW1WghQ=w500-h350-k-no"
   },
   {
     "name": "Sân khấu thực cảnh Tinh hoa Việt Nam",
@@ -1604,7 +1668,7 @@
     "phone": "+84 1900 6677 ext. 7",
     "status": "Đã đóng cửa · Mở cửa lúc 9:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 09:00–21:30 | Thứ Sáu: 09:00–21:30 | Thứ Bảy: 09:00–21:30 | Chủ Nhật: 09:00–21:30 | Thứ Hai: 09:00–21:30 | Thứ Ba: 09:00–21:30 | Thứ Tư: 09:00–21:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcq3Zeil8gXytkfAUt4q5cR2LmhhBl8pPM8o0Affo10R-vXrwb6LddAq8Iu6dx2HTPewxYNB4LEenI7yR9yNOoYRojjK3cYjwOu-cVbd9QEhJZ9uQP2eDkhEfPGVLbUNROBq9VY=w500-h350-k-no",
+    "photo_url": "assets/su-kien/45ab39737257.jpg",
     "website": "https://booking.vinwonders.com/en-USD/search?code=PQGW1&usingDate=31-12-2025&style=a&VinWonderTagGroupCode=bestseller&tab=bestseller&utm_medium=Website&utm_campaign=En__VW_PhuQuoc__THVN__yennt90&utm_id=&utm_content=",
     "description": "",
     "latitude": 10.327982,
@@ -1612,7 +1676,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJs--3wCwfCDERp__HpB7bQt0",
     "place_id": "ChIJs--3wCwfCDERp__HpB7bQt0",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcq3Zeil8gXytkfAUt4q5cR2LmhhBl8pPM8o0Affo10R-vXrwb6LddAq8Iu6dx2HTPewxYNB4LEenI7yR9yNOoYRojjK3cYjwOu-cVbd9QEhJZ9uQP2eDkhEfPGVLbUNROBq9VY=w500-h350-k-no"
   },
   {
     "name": "Tinh Hoa Bắc Bộ",
@@ -1628,7 +1693,7 @@
     "phone": "+84 966 870 827",
     "status": "Đã đóng cửa · Mở cửa lúc 16:30 Thứ 7",
     "opening_schedule": "Thứ Năm: Đóng cửa | Thứ Sáu: Đóng cửa | Thứ Bảy: 16:30–22:00 | Chủ Nhật: 16:30–22:00 | Thứ Hai: Đóng cửa | Thứ Ba: Đóng cửa | Thứ Tư: 16:30–22:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdk4anx9I6zvB14rqjAxkO7tSIb_ZDwsvrGYrxnf1DZAneWOQH-WC9vclC3VNiZbG4A2vlA-wn3wWh37KPm-qSNKtYQE_lKZ6v9t6WeoGcZLscBvACxkQ2-8nOQbO0rpXwpOp0ArA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/67df479b6a31.jpg",
     "website": "https://ticket-stations.com/show-tinh-hoa-bac-bo",
     "description": "",
     "latitude": 21.019578,
@@ -1636,7 +1701,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ80M1sJarNTERYW7sPpUxEDE",
     "place_id": "ChIJ80M1sJarNTERYW7sPpUxEDE",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdk4anx9I6zvB14rqjAxkO7tSIb_ZDwsvrGYrxnf1DZAneWOQH-WC9vclC3VNiZbG4A2vlA-wn3wWh37KPm-qSNKtYQE_lKZ6v9t6WeoGcZLscBvACxkQ2-8nOQbO0rpXwpOp0ArA=w500-h350-k-no"
   },
   {
     "name": "A O Show - Lune Production",
@@ -1652,7 +1718,7 @@
     "phone": "+84 845 181 188",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLflLZoMOthHRh8k1o_6dOFSLgdm6fH93zK8F-nKCOtuYZUKlPww-elj4p-KsFTPIoGWvgZpsXNZSQLyfyv8Dvh8gsVIo9pJOnon97hQZ5sIGWlbW1GVacMfFLY_3XYgxVw96A7j=w500-h350-k-no",
+    "photo_url": "assets/su-kien/e05f74786189.jpg",
     "website": "https://www.luneproduction.com/",
     "description": "",
     "latitude": 10.776563,
@@ -1660,7 +1726,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ63PnLZ8vdTER7I2i6l3lWM8",
     "place_id": "ChIJ63PnLZ8vdTER7I2i6l3lWM8",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLflLZoMOthHRh8k1o_6dOFSLgdm6fH93zK8F-nKCOtuYZUKlPww-elj4p-KsFTPIoGWvgZpsXNZSQLyfyv8Dvh8gsVIo9pJOnon97hQZ5sIGWlbW1GVacMfFLY_3XYgxVw96A7j=w500-h350-k-no"
   },
   {
     "name": "Trung tâm Giao lưu Văn hóa Phố cổ Hà Nội",
@@ -1676,7 +1743,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 08:00–17:30 | Thứ Sáu: 08:00–17:30 | Thứ Bảy: 08:00–17:30 | Chủ Nhật: 08:00–17:30 | Thứ Hai: 08:00–17:30 | Thứ Ba: 08:00–17:30 | Thứ Tư: 08:00–17:30",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeTmfgnwz4VJ_-ZO1QBSh04msP2rWpV7Rgt7JKC9dMtxG_irk890ZYdpDFhkEP1stQuE-Tnl7PhUOM6UNQFvlgHhbVyXJvbl1WYwgNk-nkYH8Akj0AuD6EKKiMiU5kquoKVO3RD=w500-h350-k-no",
+    "photo_url": "assets/su-kien/856deb1f455a.jpg",
     "website": "",
     "description": "Khu triển lãm & sự kiện văn hóa Việt Nam",
     "latitude": 21.035588,
@@ -1684,7 +1751,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJfy-VVMerNTERfzjQOJoipXk",
     "place_id": "ChIJfy-VVMerNTERfzjQOJoipXk",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeTmfgnwz4VJ_-ZO1QBSh04msP2rWpV7Rgt7JKC9dMtxG_irk890ZYdpDFhkEP1stQuE-Tnl7PhUOM6UNQFvlgHhbVyXJvbl1WYwgNk-nkYH8Akj0AuD6EKKiMiU5kquoKVO3RD=w500-h350-k-no"
   },
   {
     "name": "Chùa Bái Đính Cổ",
@@ -1700,7 +1768,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc_0qvAkGNacq8Kms9o2dskFh78Y0WiZ6BMyekqOYv0KMo6WGkDZQF0yvIVxPRZeNBBLJHVcWtpKTDm8_nOZ3EJCS0NetoX0yEMcGLjNC9-syWlMeHJUct-spLAqnnB-NuepQ7z=w500-h350-k-no",
+    "photo_url": "assets/su-kien/bfdccf2091c0.jpg",
     "website": "",
     "description": "",
     "latitude": 20.269993,
@@ -1708,7 +1776,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJp9PWhRF_NjERXHpcSYb8c2Y",
     "place_id": "ChIJp9PWhRF_NjERXHpcSYb8c2Y",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc_0qvAkGNacq8Kms9o2dskFh78Y0WiZ6BMyekqOYv0KMo6WGkDZQF0yvIVxPRZeNBBLJHVcWtpKTDm8_nOZ3EJCS0NetoX0yEMcGLjNC9-syWlMeHJUct-spLAqnnB-NuepQ7z=w500-h350-k-no"
   },
   {
     "name": "Trung tâm Văn hóa Nghệ thuật 22 Hàng Buồm",
@@ -1724,7 +1793,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 08:00–12:00 | Thứ Sáu: 08:00–12:00 | Thứ Bảy: 08:00–12:00 | Chủ Nhật: 08:00–12:00 | Thứ Hai: 08:00–12:00 | Thứ Ba: 08:00–12:00 | Thứ Tư: 08:00–12:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcO8UXP6wGDSomOtTJU0FJiDq5jRXr1IKuMIHpEilIlwwbBgbPec6fHhnmbbDtWMzgffU1awmKu3y1udC2Exmm7zKOaGf2eNvhSJp5VOc7FQTtlB4ppiHUGepNnTQN2FbQdGClFDg=w500-h350-k-no",
+    "photo_url": "assets/su-kien/8ca4cf73da20.jpg",
     "website": "",
     "description": "",
     "latitude": 21.036128,
@@ -1732,7 +1801,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJJ5KJ-sGrNTER1Fm3MjGmnNA",
     "place_id": "ChIJJ5KJ-sGrNTER1Fm3MjGmnNA",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcO8UXP6wGDSomOtTJU0FJiDq5jRXr1IKuMIHpEilIlwwbBgbPec6fHhnmbbDtWMzgffU1awmKu3y1udC2Exmm7zKOaGf2eNvhSJp5VOc7FQTtlB4ppiHUGepNnTQN2FbQdGClFDg=w500-h350-k-no"
   },
   {
     "name": "Vietnam Tuong Theatre and Cultural Exhibition",
@@ -1748,7 +1818,7 @@
     "phone": "+84 984 545 228",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc011cPrV4tWoMZBBKBbDmsYrvFnDEmx-Kx99-0gPhDumrV06QYJV3Uft-sX7gpW7A03egP89vw0oQe1NTgoP0decx037mBhbeBccNB819P8sWJT0yC_ysA0YuK26mW9hmlkaE=w500-h350-k-no",
+    "photo_url": "assets/su-kien/f1f6a0cad1d8.jpg",
     "website": "https://www.vietnamtuongtheatre.com/",
     "description": "",
     "latitude": 21.031492,
@@ -1756,7 +1826,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ5W88Bb6rNTERS1bmOSwQuwQ",
     "place_id": "ChIJ5W88Bb6rNTERS1bmOSwQuwQ",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc011cPrV4tWoMZBBKBbDmsYrvFnDEmx-Kx99-0gPhDumrV06QYJV3Uft-sX7gpW7A03egP89vw0oQe1NTgoP0decx037mBhbeBccNB819P8sWJT0yC_ysA0YuK26mW9hmlkaE=w500-h350-k-no"
   },
   {
     "name": "Sắc màu Venice",
@@ -1772,7 +1843,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfBNep4u8dRRnXDsALh2F6ZrbpCvnNISmHUzfCD3bsWwIWQZ2xa44ApUc5dnxDWUGB2DZHlDZo7-MlGSnH0p_whsg7Rf3AE1QtK3QhqnzjWoQFG3l5vQDMvsLXrcKpvscrxpudiZg=w500-h350-k-no",
+    "photo_url": "assets/su-kien/07733e0e85bd.jpg",
     "website": "https://vinpearl.com/vi/show-dien-grand-world-phu-quoc-lich-bieu-dien-gia-ve-chi-tiet",
     "description": "",
     "latitude": 10.325997,
@@ -1780,7 +1851,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJz1nppyYfCDERaqbBL2mv-Zc",
     "place_id": "ChIJz1nppyYfCDERaqbBL2mv-Zc",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfBNep4u8dRRnXDsALh2F6ZrbpCvnNISmHUzfCD3bsWwIWQZ2xa44ApUc5dnxDWUGB2DZHlDZo7-MlGSnH0p_whsg7Rf3AE1QtK3QhqnzjWoQFG3l5vQDMvsLXrcKpvscrxpudiZg=w500-h350-k-no"
   },
   {
     "name": "Đền Trình",
@@ -1796,7 +1868,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeoAmoMyaDJOS3SlzGiI_SRMBGZIyMviWeWA20XAgeujTJn2pVhoYZwb_AHk5dRhlNXzcK6hdWtKf3fZhgLofD90BNmMMMScBY2zonJjocVD5K7ghl9dSOnBXiWhVqG9-vc5Jk4=w500-h350-k-no",
+    "photo_url": "assets/su-kien/68b3f8acdedc.jpg",
     "website": "http://lehoichuahuong.vn/gioi-thieu-den-trinh--ngu-nhac-linh-tu--_dmtt183_cttt72_vn.aspx",
     "description": "",
     "latitude": 20.605365,
@@ -1804,7 +1876,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJqyWx5S4zNDER3AJjKiTyGEM",
     "place_id": "ChIJqyWx5S4zNDER3AJjKiTyGEM",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeoAmoMyaDJOS3SlzGiI_SRMBGZIyMviWeWA20XAgeujTJn2pVhoYZwb_AHk5dRhlNXzcK6hdWtKf3fZhgLofD90BNmMMMScBY2zonJjocVD5K7ghl9dSOnBXiWhVqG9-vc5Jk4=w500-h350-k-no"
   },
   {
     "name": "Nam Thiên Đệ Nhất Động",
@@ -1820,7 +1893,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcJOAb5hcsMKShNxPTGOEAcgzNVQoIMVKmNO4SayCWbC-YsacWOn1VXIiWjNTS6p5CtdXH6No_dT5Cmb-Ba4E3jixTI91oWIOF05C2U9ercEO-kcpcdlC9NV_s3MSPkPwbGQUpjsiPoS28F=w500-h350-k-no",
+    "photo_url": "assets/su-kien/9afe7103b77e.jpg",
     "website": "",
     "description": "",
     "latitude": 20.614427,
@@ -1828,7 +1901,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJL507EQAzNDERG_2AcxrUM40",
     "place_id": "ChIJL507EQAzNDERG_2AcxrUM40",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcJOAb5hcsMKShNxPTGOEAcgzNVQoIMVKmNO4SayCWbC-YsacWOn1VXIiWjNTS6p5CtdXH6No_dT5Cmb-Ba4E3jixTI91oWIOF05C2U9ercEO-kcpcdlC9NV_s3MSPkPwbGQUpjsiPoS28F=w500-h350-k-no"
   },
   {
     "name": "Life Puppets show - Rối Mơ",
@@ -1844,7 +1918,7 @@
     "phone": "+84 886 776 996",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfaBbxv9ryKZ7seAozE3-YJSAcY3tufAj-wBAg2wKkNyHMFSRZ30n6WrpE56OizC4dDqptCjLak5EM9LGS_TLgEFCRLdMOgEpMzvC-22DC7xHltz43DPDbW8kZMNMbt2fyx3jZCN61YRPjP=w500-h350-k-no",
+    "photo_url": "assets/su-kien/d06619290abe.jpg",
     "website": "https://lifepuppets.show/",
     "description": "",
     "latitude": 12.300627,
@@ -1852,7 +1926,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ6RJHMZRdcDERqbBeCK3Somc",
     "place_id": "ChIJ6RJHMZRdcDERqbBeCK3Somc",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfaBbxv9ryKZ7seAozE3-YJSAcY3tufAj-wBAg2wKkNyHMFSRZ30n6WrpE56OizC4dDqptCjLak5EM9LGS_TLgEFCRLdMOgEpMzvC-22DC7xHltz43DPDbW8kZMNMbt2fyx3jZCN61YRPjP=w500-h350-k-no"
   },
   {
     "name": "Chợ Tình Sa Pa",
@@ -1868,7 +1943,7 @@
     "phone": "+84 393 260 879",
     "status": "Sắp đóng cửa · 22:00 · Mở cửa lúc 6:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 06:00–22:00 | Thứ Sáu: 06:00–22:00 | Thứ Bảy: 06:00–22:00 | Chủ Nhật: 06:00–22:00 | Thứ Hai: 06:00–22:00 | Thứ Ba: 06:00–22:00 | Thứ Tư: 06:00–22:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfr_q4QGJo-DpIySbPSICdWYgxu939r6Lq-mWKPc4Kxwly0kb5X1y-7kSynTsv0zlbcghpndch6e6RNxJKFLnCe4ESIOQPfGwT36o5whni5wSjstALdfDvXBXHpK1gKIz45ha_9LA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/9be698e04f6d.jpg",
     "website": "http://sapa-tourism.com/",
     "description": "",
     "latitude": 22.335448,
@@ -1876,7 +1951,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJEeQ1_aJBzTYRrP3ejnkyubc",
     "place_id": "ChIJEeQ1_aJBzTYRrP3ejnkyubc",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfr_q4QGJo-DpIySbPSICdWYgxu939r6Lq-mWKPc4Kxwly0kb5X1y-7kSynTsv0zlbcghpndch6e6RNxJKFLnCe4ESIOQPfGwT36o5whni5wSjstALdfDvXBXHpK1gKIz45ha_9LA=w500-h350-k-no"
   },
   {
     "name": "Trường Cao Đẳng Nghệ Thuật Hà Nội",
@@ -1892,7 +1968,7 @@
     "phone": "+84 24 3825 1808",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcgahiVLtZB42ohMbPnN4FUSLIHz0LkZCoGYgMp-K_uqkDRXUglNThePnFnXziQyuVwGMur_87r3-GCQKjIhPar0Pnm0bCWgu1NlNL3uMot9jDCkD9wNIqK7TYdO88MIPcEUJl4Mg=w500-h350-k-no",
+    "photo_url": "assets/su-kien/bac2083fb3c0.jpg",
     "website": "https://nghethuathanoi.edu.vn/",
     "description": "",
     "latitude": 21.023034,
@@ -1900,7 +1976,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJvwEwEfKrNTERUqFaGtacmpU",
     "place_id": "ChIJvwEwEfKrNTERUqFaGtacmpU",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcgahiVLtZB42ohMbPnN4FUSLIHz0LkZCoGYgMp-K_uqkDRXUglNThePnFnXziQyuVwGMur_87r3-GCQKjIhPar0Pnm0bCWgu1NlNL3uMot9jDCkD9wNIqK7TYdO88MIPcEUJl4Mg=w500-h350-k-no"
   },
   {
     "name": "Nhà đò Thúy Nga - Chùa Hương",
@@ -1916,7 +1993,7 @@
     "phone": "+84 981 306 698",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: 05:00–22:30 | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcL_-z7_hHARiDpvIG_hhvmeXUsQTfiu__5OwSIaNvQGP6i-nxJ96v5KNMFI5Zp49tsUWVDI4QtnCpXc98HMXIgTX0_MTYv8FUNuZf4RkYVhPL2KwfrOY2NSsAvDMpx8wNE7_s_=w500-h350-k-no",
+    "photo_url": "assets/su-kien/00df40607e55.jpg",
     "website": "https://outing.vn/nha-do-thuy-nga",
     "description": "",
     "latitude": 20.609302,
@@ -1924,7 +2001,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJIb_jAn2rNTERTNmG5WwEfa4",
     "place_id": "ChIJIb_jAn2rNTERTNmG5WwEfa4",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcL_-z7_hHARiDpvIG_hhvmeXUsQTfiu__5OwSIaNvQGP6i-nxJ96v5KNMFI5Zp49tsUWVDI4QtnCpXc98HMXIgTX0_MTYv8FUNuZf4RkYVhPL2KwfrOY2NSsAvDMpx8wNE7_s_=w500-h350-k-no"
   },
   {
     "name": "suối Yến",
@@ -1940,7 +2018,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcY-XyMNluVYzY1EFWI6y4DSWp0bPoRNFqreUHSNuPGHFbZsl4fAVlX2LM7MyfQNih7WtznaIAeCESXbZlM5IMgYTzzVPYXqSzFAyfABv3BSx2WQKM6g5SgHQmREKj_NeymK2oF=w500-h350-k-no",
+    "photo_url": "assets/su-kien/29e137d961d4.jpg",
     "website": "",
     "description": "",
     "latitude": 20.61077,
@@ -1948,7 +2026,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJSzhNVz0zNDER9JjYDH01D_M",
     "place_id": "ChIJSzhNVz0zNDER9JjYDH01D_M",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcY-XyMNluVYzY1EFWI6y4DSWp0bPoRNFqreUHSNuPGHFbZsl4fAVlX2LM7MyfQNih7WtznaIAeCESXbZlM5IMgYTzzVPYXqSzFAyfABv3BSx2WQKM6g5SgHQmREKj_NeymK2oF=w500-h350-k-no"
   },
   {
     "name": "Grand World Nightly Light Show",
@@ -1964,7 +2043,7 @@
     "phone": "",
     "status": "Đang mở cửa · Đóng cửa vào 0:00",
     "opening_schedule": "Thứ Năm: 21:30–00:00 | Thứ Sáu: 21:30–00:00 | Thứ Bảy: 21:30–00:00 | Chủ Nhật: 21:30–00:00 | Thứ Hai: 21:30–00:00 | Thứ Ba: 21:30–00:00 | Thứ Tư: 21:30–00:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeeRCqBQCEV_xCLARYhiip1zO7LC-b0jiBn6-a_hyrPUncmf9ePbsb7oGj40ej3wOYvtkGMDushX1MXmwNbOHGLWa68FPI6slW_NLC9PbD-Jroj_J23uW4_nRO0Nfy1pcA3P4lh2POQnbVK=w500-h350-k-no",
+    "photo_url": "assets/su-kien/d936b8c09ef2.jpg",
     "website": "http://vinwonders.com/",
     "description": "",
     "latitude": 10.326211,
@@ -1972,7 +2051,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJI4NcVKIfCDER11Wf3MaQuO4",
     "place_id": "ChIJI4NcVKIfCDER11Wf3MaQuO4",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeeRCqBQCEV_xCLARYhiip1zO7LC-b0jiBn6-a_hyrPUncmf9ePbsb7oGj40ej3wOYvtkGMDushX1MXmwNbOHGLWa68FPI6slW_NLC9PbD-Jroj_J23uW4_nRO0Nfy1pcA3P4lh2POQnbVK=w500-h350-k-no"
   },
   {
     "name": "Tam Thế Phật Điện",
@@ -1988,7 +2068,7 @@
     "phone": "+84 984 818 230",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdEOmuudNbr2tnzFVZelR_zEIJs4SVK6Ml6iE3tYFKxfc7RXR4v6lgO5HUSt_yHIT68mohV2Ybgn-JxfC3htwJYM4tOXtRSckkQS8NJnAx95FuK9ZLy9f4TWd4lvr8Ewi8i74KDLw=w500-h350-k-no",
+    "photo_url": "assets/su-kien/dc766f92a56d.jpg",
     "website": "http://chuabaidinhninhbinh.vn/",
     "description": "",
     "latitude": 20.273763,
@@ -1996,7 +2076,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ7aKBhq9-NjERSoNz9XKOQSo",
     "place_id": "ChIJ7aKBhq9-NjERSoNz9XKOQSo",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdEOmuudNbr2tnzFVZelR_zEIJs4SVK6Ml6iE3tYFKxfc7RXR4v6lgO5HUSt_yHIT68mohV2Ybgn-JxfC3htwJYM4tOXtRSckkQS8NJnAx95FuK9ZLy9f4TWd4lvr8Ewi8i74KDLw=w500-h350-k-no"
   },
   {
     "name": "Chùa Giải Oan",
@@ -2012,7 +2093,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc-jKZi8j1D0SRKQ7m7bPn7dfEhQSecNzIiktahuCBits2ZFwum7j3x91ykY3ZLaq7RFztRl_4RzJHpmTKD704T8O2rDfExWBoVHs2yjz1yzAjzJ9q09iT1UTyhLztxjCQ5tV2e=w500-h350-k-no",
+    "photo_url": "assets/su-kien/0e079ec4c840.jpg",
     "website": "",
     "description": "",
     "latitude": 20.616111,
@@ -2020,7 +2101,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJCcQhxg4zNDERt_GD_sRuINk",
     "place_id": "ChIJCcQhxg4zNDERt_GD_sRuINk",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc-jKZi8j1D0SRKQ7m7bPn7dfEhQSecNzIiktahuCBits2ZFwum7j3x91ykY3ZLaq7RFztRl_4RzJHpmTKD704T8O2rDfExWBoVHs2yjz1yzAjzJ9q09iT1UTyhLztxjCQ5tV2e=w500-h350-k-no"
   },
   {
     "name": "Núi Chùa Bái Đính",
@@ -2036,7 +2118,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcYts0rwFqJvVrgqvamJuGdVCOpj0glBBreUziWsjw_o75TcEvnvCrQJzqVCKEGk5XrCoy3ZHmjkQJPp_PM51-7Dt5ymPuIkJY86JU9r5CMBJp_xIU1eL28NYi0jv-d_m5FqmcspSTERL8o=w500-h350-k-no",
+    "photo_url": "assets/su-kien/61ab04c2992c.jpg",
     "website": "",
     "description": "",
     "latitude": 20.270253,
@@ -2044,7 +2126,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJA9bnW8V_NjERW1WAJcgJ5W0",
     "place_id": "ChIJA9bnW8V_NjERW1WAJcgJ5W0",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcYts0rwFqJvVrgqvamJuGdVCOpj0glBBreUziWsjw_o75TcEvnvCrQJzqVCKEGk5XrCoy3ZHmjkQJPp_PM51-7Dt5ymPuIkJY86JU9r5CMBJp_xIU1eL28NYi0jv-d_m5FqmcspSTERL8o=w500-h350-k-no"
   },
   {
     "name": "Chùa Thanh Sơn",
@@ -2060,7 +2143,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdS3kzQ4knsVyo5GoGWyZYjiCLqAAw3PsdzI-INcQq5CSNoS8hdoP5bPPRcYMcqj1aXXmPBV32sor4VAvs89ctbI1VLPhTGbRBQY50kSRHmz7w10xSKA5v8dDT3N3ZhowpQfyJABg=w500-h350-k-no",
+    "photo_url": "assets/su-kien/3216b261f510.jpg",
     "website": "",
     "description": "",
     "latitude": 20.601407,
@@ -2068,7 +2151,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJMdGYVSAzNDERtG5wa0aVyIk",
     "place_id": "ChIJMdGYVSAzNDERtG5wa0aVyIk",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdS3kzQ4knsVyo5GoGWyZYjiCLqAAw3PsdzI-INcQq5CSNoS8hdoP5bPPRcYMcqj1aXXmPBV32sor4VAvs89ctbI1VLPhTGbRBQY50kSRHmz7w10xSKA5v8dDT3N3ZhowpQfyJABg=w500-h350-k-no"
   },
   {
     "name": "Không Gian Văn Hoá - Sa Pa Tinh Hoa Hội Tụ",
@@ -2084,7 +2168,7 @@
     "phone": "+84 982 189 000",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeNiTZFVn3QaEgtFItFiihxf0mVT0PmgifWdVy3J69zT38pLntM_4n2csUc9y_RoJ-Ub8jpSKjenALNN15mcyfkW0jUzfd0ebLBpbBRjHrV6qm5Hru0dm344MI1lhfT9BJmy1KRwP-GwLU=w500-h350-k-no",
+    "photo_url": "assets/su-kien/56379b03dad1.jpg",
     "website": "http://sapacore.com/",
     "description": "",
     "latitude": 22.335621,
@@ -2092,7 +2176,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ1dIHLQBBzTYRPivq9rlFZsI",
     "place_id": "ChIJ1dIHLQBBzTYRPivq9rlFZsI",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeNiTZFVn3QaEgtFItFiihxf0mVT0PmgifWdVy3J69zT38pLntM_4n2csUc9y_RoJ-Ub8jpSKjenALNN15mcyfkW0jUzfd0ebLBpbBRjHrV6qm5Hru0dm344MI1lhfT9BJmy1KRwP-GwLU=w500-h350-k-no"
   },
   {
     "name": "Chùa Long Vân",
@@ -2108,7 +2193,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeuC-oz7LylFu7bXa9vGeEEkmqJeTj_4EZYzctzI1eUeASNLi5xu91O79UkX911pIKftSIRxxuDf4bimr7iFFVKRC09jqZS0yWm5NrrhxcIGISqoBfe81vrinN1QZrRqbewr3_S=w500-h350-k-no",
+    "photo_url": "assets/su-kien/6fc433d24de6.jpg",
     "website": "",
     "description": "",
     "latitude": 20.592107,
@@ -2116,7 +2201,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJmToxJNwyNDERIc4tCxvhWzw",
     "place_id": "ChIJmToxJNwyNDERIc4tCxvhWzw",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLeuC-oz7LylFu7bXa9vGeEEkmqJeTj_4EZYzctzI1eUeASNLi5xu91O79UkX911pIKftSIRxxuDf4bimr7iFFVKRC09jqZS0yWm5NrrhxcIGISqoBfe81vrinN1QZrRqbewr3_S=w500-h350-k-no"
   },
   {
     "name": "Tượng Phật Di Lặc",
@@ -2132,7 +2218,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLem3JZWu0C2uk4_FoDnXKgPaQIdU-U3ho6azdlda-1JayCXaQ_M_-8MbAJkJbQOMFH4Ftx6T8jgEYuOOsLmazGtU7_0nNxM5OkBRALtnuaNDQdQ0Kf7IFy8lCp9CM3VwU1UnEE-IA=w500-h350-k-no",
+    "photo_url": "assets/su-kien/f25d52f586eb.jpg",
     "website": "",
     "description": "",
     "latitude": 20.274418,
@@ -2140,7 +2226,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJNVpPZaV-NjER1F-8WFR9n30",
     "place_id": "ChIJNVpPZaV-NjER1F-8WFR9n30",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLem3JZWu0C2uk4_FoDnXKgPaQIdU-U3ho6azdlda-1JayCXaQ_M_-8MbAJkJbQOMFH4Ftx6T8jgEYuOOsLmazGtU7_0nNxM5OkBRALtnuaNDQdQ0Kf7IFy8lCp9CM3VwU1UnEE-IA=w500-h350-k-no"
   },
   {
     "name": "Chum show - Nhà hát Đó",
@@ -2156,7 +2243,7 @@
     "phone": "+84 886 776 996",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdlNfY4dAymAHlNvh8RaCQeOiTYGd122hTknBAouYZ5qk-SxMqzUHXEZPZjH48JEvBZtdnYNDVi-oSXHQTDaLOtjIs_gFEkGY359yyqAz6-B85k5FkyJkXBpAUsl11eLoRLji_xPJQ8ei0=w500-h350-k-no",
+    "photo_url": "assets/su-kien/90a769bc5744.jpg",
     "website": "https://lifepuppets.show/",
     "description": "",
     "latitude": 12.300596,
@@ -2164,7 +2251,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJJbFuzUdpcDERiRxWy0KJbnA",
     "place_id": "ChIJJbFuzUdpcDERiRxWy0KJbnA",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdlNfY4dAymAHlNvh8RaCQeOiTYGd122hTknBAouYZ5qk-SxMqzUHXEZPZjH48JEvBZtdnYNDVi-oSXHQTDaLOtjIs_gFEkGY359yyqAz6-B85k5FkyJkXBpAUsl11eLoRLji_xPJQ8ei0=w500-h350-k-no"
   },
   {
     "name": "Chùa Bảo Đài",
@@ -2180,7 +2268,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfgJBNfxItHa4D_i0NPRFn0xwzwU9Be-iH772g5sIJig8v3XsFVaJ2gHiuFpBpQyQE3dc6krn1N-wVC0OVKq0TvCgnQFENs-B6OGB_ya7SX2ErYeSLJFZbYNi0p_L8A_CDLw90j=w500-h350-k-no",
+    "photo_url": "assets/su-kien/caf568d9f7b2.jpg",
     "website": "",
     "description": "",
     "latitude": 20.582576,
@@ -2188,7 +2276,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ9bsyojrNNTERX2wZXiX4qOQ",
     "place_id": "ChIJ9bsyojrNNTERX2wZXiX4qOQ",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfgJBNfxItHa4D_i0NPRFn0xwzwU9Be-iH772g5sIJig8v3XsFVaJ2gHiuFpBpQyQE3dc6krn1N-wVC0OVKq0TvCgnQFENs-B6OGB_ya7SX2ErYeSLJFZbYNi0p_L8A_CDLw90j=w500-h350-k-no"
   },
   {
     "name": "Đền Cửa Võng (Trấn Song)",
@@ -2204,7 +2293,7 @@
     "phone": "",
     "status": "Mở cả ngày",
     "opening_schedule": "Thứ Năm: Mở cửa cả ngày | Thứ Sáu: Mở cửa cả ngày | Thứ Bảy: Mở cửa cả ngày | Chủ Nhật: Mở cửa cả ngày | Thứ Hai: Mở cửa cả ngày | Thứ Ba: Mở cửa cả ngày | Thứ Tư: Mở cửa cả ngày",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLciF6wInzCF3dZhYz1kNbBjiOUZBPKSR1ck_1tYwGLKtL_d9WZQ3ge1CcCb1EemLhlfmjJUrYaYcAEkNdpT5iGa47tWgTS_h4sH3nACQXG10TaKkYVCzwHfeTns2XFeti_Kcy8=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b1275caa19ac.jpg",
     "website": "",
     "description": "",
     "latitude": 20.613149,
@@ -2212,7 +2301,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJr04ZbwgzNDERzTCs6VJ-Lrk",
     "place_id": "ChIJr04ZbwgzNDERzTCs6VJ-Lrk",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLciF6wInzCF3dZhYz1kNbBjiOUZBPKSR1ck_1tYwGLKtL_d9WZQ3ge1CcCb1EemLhlfmjJUrYaYcAEkNdpT5iGa47tWgTS_h4sH3nACQXG10TaKkYVCzwHfeTns2XFeti_Kcy8=w500-h350-k-no"
   },
   {
     "name": "Ga Cáp Treo Chùa Hương Quỳnh",
@@ -2228,7 +2318,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 5:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 05:00–21:00 | Thứ Sáu: 05:00–21:00 | Thứ Bảy: 05:00–21:00 | Chủ Nhật: Đóng cửa | Thứ Hai: 05:00–21:00 | Thứ Ba: 05:00–21:00 | Thứ Tư: 05:00–21:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc3vfEilXUkxgiSVNKRRzBJex6aVDqVLUnHRn8ArmIasMnFlCuXA3HKfRfz-C-oCTGl9dXitZUGyJSe9MX6mmRimpyCuAlh6i6zSHXpxzbvZ4DNhocXrWLMizNqCvEAKwY86IfJ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/f08534556218.jpg",
     "website": "http://mailamhotel.com/",
     "description": "",
     "latitude": 20.618824,
@@ -2236,7 +2326,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJVwpPxw0zNDERXmbd28mAhM0",
     "place_id": "ChIJVwpPxw0zNDERXmbd28mAhM0",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc3vfEilXUkxgiSVNKRRzBJex6aVDqVLUnHRn8ArmIasMnFlCuXA3HKfRfz-C-oCTGl9dXitZUGyJSe9MX6mmRimpyCuAlh6i6zSHXpxzbvZ4DNhocXrWLMizNqCvEAKwY86IfJ=w500-h350-k-no"
   },
   {
     "name": "Chùa Bái Đính Cổ - Thung Thuốc",
@@ -2252,7 +2343,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc9DhotQNlipJXsZAoerGYUScccxo9qD6xDBzzyNIYqtxTn0iFC9PELy8QrpgKr8zvWHW3_r6w1TFoOJ9pf5V1JW6yYm9haTajx07aMY4D7EwjNLzTwHj4TPbdZ1gF4myDbHA4QKXirR_o=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b6a5616742da.jpg",
     "website": "http://qr.chuabaidinh.com.vn/locations/13?language=vn",
     "description": "",
     "latitude": 20.273826,
@@ -2260,7 +2351,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJvfMrGgB_NjER7qJ0KuI4sbU",
     "place_id": "ChIJvfMrGgB_NjER7qJ0KuI4sbU",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLc9DhotQNlipJXsZAoerGYUScccxo9qD6xDBzzyNIYqtxTn0iFC9PELy8QrpgKr8zvWHW3_r6w1TFoOJ9pf5V1JW6yYm9haTajx07aMY4D7EwjNLzTwHj4TPbdZ1gF4myDbHA4QKXirR_o=w500-h350-k-no"
   },
   {
     "name": "Trung tâm hội nghị quốc tế Bái Đính",
@@ -2276,7 +2368,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdLVglhlKLppaiu5PB1XHv7FNXH37OxGrGeqqDr7RD_N7Aimtz2tXDcP9kis7j-BN7ViRXujxdo-cUx0scXlVQGxEOfzsYTpfh9rRstS-NfiyTPXL_0eCQEqD8KTWS2biMa4Wt6=w500-h350-k-no",
+    "photo_url": "assets/su-kien/c45cfaaaca99.jpg",
     "website": "",
     "description": "",
     "latitude": 20.277928,
@@ -2284,7 +2376,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJPfxELgB_NjERd9Xfcxg4hRU",
     "place_id": "ChIJPfxELgB_NjERd9Xfcxg4hRU",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdLVglhlKLppaiu5PB1XHv7FNXH37OxGrGeqqDr7RD_N7Aimtz2tXDcP9kis7j-BN7ViRXujxdo-cUx0scXlVQGxEOfzsYTpfh9rRstS-NfiyTPXL_0eCQEqD8KTWS2biMa4Wt6=w500-h350-k-no"
   },
   {
     "name": "Chùa Hương Chản",
@@ -2300,7 +2393,7 @@
     "phone": "",
     "status": "Đã đóng cửa · Mở cửa lúc 8:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 08:00–18:00 | Thứ Sáu: 08:00–18:00 | Thứ Bảy: 08:00–18:00 | Chủ Nhật: 08:00–18:00 | Thứ Hai: 08:00–18:00 | Thứ Ba: 08:00–18:00 | Thứ Tư: 08:00–18:00",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdlW0mG_R4mMEZJgnirYI_F22O4xiz_KW5HAaDr_q_NaK2kZq7IbzfPEwgN8XUEijCHEB5n0ZlM2L_EJTtspHWMvHHz6xM6HvCD6AFr8jlKYjnO3Ywb54t_50qE-Ii8G0Ru78EISQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/42b5ce6b894a.jpg",
     "website": "",
     "description": "",
     "latitude": 20.616434,
@@ -2308,7 +2401,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJUwhNGcvMNTERwtCWYGOGBGA",
     "place_id": "ChIJUwhNGcvMNTERwtCWYGOGBGA",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdlW0mG_R4mMEZJgnirYI_F22O4xiz_KW5HAaDr_q_NaK2kZq7IbzfPEwgN8XUEijCHEB5n0ZlM2L_EJTtspHWMvHHz6xM6HvCD6AFr8jlKYjnO3Ywb54t_50qE-Ii8G0Ru78EISQ=w500-h350-k-no"
   },
   {
     "name": "Đền Mẫu Thượng",
@@ -2324,7 +2418,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcde0aRMAU4UyVGTfqASFCSSsfDXbFTQlWKY_O6kkR-NQ7WIwwc8B5KehJtkLpo7fngWeOt0KPBFYDyUbNb1NeBD7mo4NEDuKiGz80BDNiVa0N7XNvRlz8f6nAXfx7e_qD688Y0=w500-h350-k-no",
+    "photo_url": "assets/su-kien/6ee7ebfaa8e3.jpg",
     "website": "",
     "description": "",
     "latitude": 20.590856,
@@ -2332,7 +2426,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJo-3Bv9QyNDERvHzENm84_HE",
     "place_id": "ChIJo-3Bv9QyNDERvHzENm84_HE",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcde0aRMAU4UyVGTfqASFCSSsfDXbFTQlWKY_O6kkR-NQ7WIwwc8B5KehJtkLpo7fngWeOt0KPBFYDyUbNb1NeBD7mo4NEDuKiGz80BDNiVa0N7XNvRlz8f6nAXfx7e_qD688Y0=w500-h350-k-no"
   },
   {
     "name": "Cảnh Bảo Tháp Chùa Bái Đính",
@@ -2348,7 +2443,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdTp9ZFSu1-wRoIDWXxUebUzw_A3TVdSfhx1ZrKY9nx-GUS_IGhk9WfTB3zqZfWpTs7U3IUcMOyfQRMlpZ0KEdjSdHQ-uXunSAY4-e7dYP4kmF3QSnfOLhkgZo6mgVbuuARdaOTStsmecY=w500-h350-k-no",
+    "photo_url": "assets/su-kien/fe853b8a956a.jpg",
     "website": "",
     "description": "",
     "latitude": 20.289167,
@@ -2356,7 +2451,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJR9W3unV5NjERdbF092EmbAQ",
     "place_id": "ChIJR9W3unV5NjERdbF092EmbAQ",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLdTp9ZFSu1-wRoIDWXxUebUzw_A3TVdSfhx1ZrKY9nx-GUS_IGhk9WfTB3zqZfWpTs7U3IUcMOyfQRMlpZ0KEdjSdHQ-uXunSAY4-e7dYP4kmF3QSnfOLhkgZo6mgVbuuARdaOTStsmecY=w500-h350-k-no"
   },
   {
     "name": "Cổng chính chùa Bái Đính",
@@ -2372,7 +2468,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLff8p7IV0rI6vNEEbdIGfWXPQATpmKm0qIX88GvO2S__gxH9qVrjDF_pG-xZGSo1leutXN5IAXXQDbPVF3r5lAvC6vrGcIBbtgkQQOrfnAZhailPxi9eJn2yc5ptx6O7Z32TOyIB18lbdAY=w500-h350-k-no",
+    "photo_url": "assets/su-kien/6cdbe98c30cb.jpg",
     "website": "",
     "description": "",
     "latitude": 20.274518,
@@ -2380,7 +2476,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJOyFRQAB_NjER7yxUHphKU68",
     "place_id": "ChIJOyFRQAB_NjER7yxUHphKU68",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLff8p7IV0rI6vNEEbdIGfWXPQATpmKm0qIX88GvO2S__gxH9qVrjDF_pG-xZGSo1leutXN5IAXXQDbPVF3r5lAvC6vrGcIBbtgkQQOrfnAZhailPxi9eJn2yc5ptx6O7Z32TOyIB18lbdAY=w500-h350-k-no"
   },
   {
     "name": "CHỢ TÌNH SAPA",
@@ -2396,7 +2493,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLePYZmbWKFwdQ2x_OtshY_hoSyZPE9_UXqkI83wdN8rqMFcVDF2w4TXPJ9L9Q2IXXt4zroD_YBpWKtyyLo1KBGjsQ4Lf0sbYO2dopwQ6flIsXHRWzkbe1P8Pw0YRNcNYd-OJ3PdLZUX7ZGv=w500-h350-k-no",
+    "photo_url": "assets/su-kien/6a14561b192f.jpg",
     "website": "",
     "description": "",
     "latitude": 22.339203,
@@ -2404,7 +2501,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJmXynIQBBzTYRV5jhuhNHlOg",
     "place_id": "ChIJmXynIQBBzTYRV5jhuhNHlOg",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLePYZmbWKFwdQ2x_OtshY_hoSyZPE9_UXqkI83wdN8rqMFcVDF2w4TXPJ9L9Q2IXXt4zroD_YBpWKtyyLo1KBGjsQ4Lf0sbYO2dopwQ6flIsXHRWzkbe1P8Pw0YRNcNYd-OJ3PdLZUX7ZGv=w500-h350-k-no"
   },
   {
     "name": "Tuấn Chùa Hương",
@@ -2420,7 +2518,7 @@
     "phone": "+84 974 796 756",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=tKa6riA_h8ZT6_LF1onHiA&cb_client=search.gws-prod.grass&w=86&h=86&yaw=297.2257&pitch=0&thumbfov=100",
+    "photo_url": "assets/su-kien/5c5c6b5b0321.jpg",
     "website": "",
     "description": "",
     "latitude": 20.608742,
@@ -2428,7 +2526,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJB2yithQzNDERMpsBFNgPFko",
     "place_id": "ChIJB2yithQzNDERMpsBFNgPFko",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=tKa6riA_h8ZT6_LF1onHiA&cb_client=search.gws-prod.grass&w=86&h=86&yaw=297.2257&pitch=0&thumbfov=100"
   },
   {
     "name": "Vé Tinh Hoa Bắc Bộ",
@@ -2444,7 +2543,7 @@
     "phone": "+84 567 389 888",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfobphtR3djfpYF1ltGXZauDdHiBMzcE4Nj9EcYONxg7rZU6-3uK90CVjiZTe-2xu_iglhuawymV4sWCA7bP-P6tLoHsRUb4le9lZ6Op54XBu4c86E8miKKUprm12tqJHZBacwqHr7DIbKk=w500-h350-k-no",
+    "photo_url": "assets/su-kien/5b1875359f4c.jpg",
     "website": "https://showtinhhoabacbo.com/Noi_dung_show",
     "description": "",
     "latitude": 21.022511,
@@ -2452,7 +2551,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJLcaE1L9RNDERzjK8_eyz1ic",
     "place_id": "ChIJLcaE1L9RNDERzjK8_eyz1ic",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLfobphtR3djfpYF1ltGXZauDdHiBMzcE4Nj9EcYONxg7rZU6-3uK90CVjiZTe-2xu_iglhuawymV4sWCA7bP-P6tLoHsRUb4le9lZ6Op54XBu4c86E8miKKUprm12tqJHZBacwqHr7DIbKk=w500-h350-k-no"
   },
   {
     "name": "Huy Anh - Ký Ức Hội An",
@@ -2468,7 +2568,7 @@
     "phone": "+84 983 257 730",
     "status": "Sắp đóng cửa · 22:00 · Mở cửa lúc 16:00 Thứ 6",
     "opening_schedule": "Thứ Năm: 16:00–22:00 | Thứ Sáu: 16:00–22:00 | Thứ Bảy: 16:00–22:00 | Chủ Nhật: 16:00–22:30 | Thứ Hai: 16:00–22:00 | Thứ Ba: Đóng cửa | Thứ Tư: 16:00–22:00",
-    "photo_url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=rv1Pdcee7mL3EsNvfpQcag&cb_client=search.gws-prod.grass&w=86&h=86&yaw=264.8928&pitch=0&thumbfov=100",
+    "photo_url": "assets/su-kien/0faf23d11c28.jpg",
     "website": "https://kyuchoian.com/",
     "description": "",
     "latitude": 15.872689,
@@ -2476,7 +2576,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJVbkM3uYNQjERmcIfm6ktrcU",
     "place_id": "ChIJVbkM3uYNQjERmcIfm6ktrcU",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=rv1Pdcee7mL3EsNvfpQcag&cb_client=search.gws-prod.grass&w=86&h=86&yaw=264.8928&pitch=0&thumbfov=100"
   },
   {
     "name": "Chùa Bái Đính Ninh Bình",
@@ -2492,7 +2593,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=lGg1WWb4Ml09TmD0-t1PVw&cb_client=search.gws-prod.grass&w=86&h=86&yaw=236.5902&pitch=0&thumbfov=100",
+    "photo_url": "assets/su-kien/aef0afc46281.jpg",
     "website": "",
     "description": "",
     "latitude": 20.271852,
@@ -2500,7 +2601,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJxfiKCKR-NjERunFfseupFAY",
     "place_id": "ChIJxfiKCKR-NjERunFfseupFAY",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Lễ hội & Văn hóa"
+    "sub_type": "Lễ hội & Văn hóa",
+    "photo_remote": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=lGg1WWb4Ml09TmD0-t1PVw&cb_client=search.gws-prod.grass&w=86&h=86&yaw=236.5902&pitch=0&thumbfov=100"
   },
   {
     "name": "Trung Tâm Văn Hóa Nghệ Thuật Hà Nội",
@@ -2516,7 +2618,7 @@
     "phone": "+84 24 3825 5303",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcA_pIjBEySRi2fuCWXyI__Cuum1EPWe_9I2yjZSjklPhpOLmJKnEKSOy2fY4-5SZ-rl9ao_HNZ3B4rOW9MkZ3bX3_zFdGVh0VD3JeZgjqWFGu2oAAL3yUtnXZHQOeCUjiXkxhLyQ=w500-h350-k-no",
+    "photo_url": "assets/su-kien/b0678b1787a3.jpg",
     "website": "",
     "description": "",
     "latitude": 21.033999,
@@ -2524,7 +2626,8 @@
     "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJb5nw_r6rNTERoP6Fj1Lvqsw",
     "place_id": "ChIJb5nw_r6rNTERoP6Fj1Lvqsw",
     "custom_group": "Sự kiện / Lễ hội",
-    "sub_type": "Sự kiện & Show diễn"
+    "sub_type": "Sự kiện & Show diễn",
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLcA_pIjBEySRi2fuCWXyI__Cuum1EPWe_9I2yjZSjklPhpOLmJKnEKSOy2fY4-5SZ-rl9ao_HNZ3B4rOW9MkZ3bX3_zFdGVh0VD3JeZgjqWFGu2oAAL3yUtnXZHQOeCUjiXkxhLyQ=w500-h350-k-no"
   },
   {
     "name": "Lăng Ông Nam Hải",
@@ -2540,7 +2643,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=0YUwJyO6AyzUblDDH1YG2g&cb_client=search.gws-prod.grass&w=86&h=86&yaw=154.6998&pitch=0&thumbfov=100",
+    "photo_url": "assets/su-kien/3e09d36e796a.jpg",
     "website": "",
     "description": "",
     "latitude": 13.610446,
@@ -2549,7 +2652,8 @@
     "place_id": "ChIJJ7PTRABzbzERQ8P-hXOPLDU",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội truyền thống",
-    "score": 0
+    "score": 0,
+    "photo_remote": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=0YUwJyO6AyzUblDDH1YG2g&cb_client=search.gws-prod.grass&w=86&h=86&yaw=154.6998&pitch=0&thumbfov=100"
   },
   {
     "name": "Điện Biên",
@@ -2565,7 +2669,7 @@
     "phone": "",
     "status": "",
     "opening_schedule": "",
-    "photo_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf4lzt3KYZ_fYxuARTWzWm4hzMdeT7T-bec6WPk1Su1tX50DdR9UYiVzo99_Hv0vgrrr9TkVOePHMGqaNMAN_75HR8aFcPLKfoV3_OhAc6O9eHlXLjw44Ffll-5mwVV0hE0Jbaf=w500-h350-k-no",
+    "photo_url": "assets/su-kien/003bb8e0df55.jpg",
     "website": "",
     "description": "",
     "latitude": 21.809171,
@@ -2574,7 +2678,8 @@
     "place_id": "ChIJ8_vR4A4fLTER9A7fYoWMcUg",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Văn hóa",
-    "score": 0
+    "score": 0,
+    "photo_remote": "https://lh3.googleusercontent.com/grass-cs/AABkmLf4lzt3KYZ_fYxuARTWzWm4hzMdeT7T-bec6WPk1Su1tX50DdR9UYiVzo99_Hv0vgrrr9TkVOePHMGqaNMAN_75HR8aFcPLKfoV3_OhAc6O9eHlXLjw44Ffll-5mwVV0hE0Jbaf=w500-h350-k-no"
   },
   {
     "name": "Làng hương Thủy Xuân",
@@ -2590,7 +2695,7 @@
     "phone": "+84 914 123 456",
     "status": "Mở cả ngày",
     "opening_schedule": "Hằng ngày: 07:00–19:00",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipN3_thuyxuan=w500-h350-k-no",
+    "photo_url": "assets/su-kien/121f2b9fa760.jpg",
     "website": "",
     "description": "Làng nghề làm hương trầm truyền thống rực rỡ sắc màu dưới chân đồi Vọng Cảnh.",
     "latitude": 16.4385,
@@ -2599,7 +2704,9 @@
     "place_id": "ChIJ_thuyxuan_hue",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Làng nghề & Văn hóa",
-    "score": 18.5
+    "score": 18.5,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipN3_thuyxuan=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Ca Huế trên sông Hương",
@@ -2615,7 +2722,7 @@
     "phone": "+84 234 3822 555",
     "status": "Mở cửa lúc 18:30",
     "opening_schedule": "Hằng ngày: 18:30–21:30",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipO_cahue=w500-h350-k-no",
+    "photo_url": "assets/su-kien/35dd84484fb3.jpg",
     "website": "",
     "description": "Thưởng thức làn điệu dân ca Huế và thả hoa đăng cầu may trên dòng sông Hương thơ mộng.",
     "latitude": 16.4682,
@@ -2624,7 +2731,9 @@
     "place_id": "ChIJ_cahue_songhuong",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Di sản & Âm nhạc",
-    "score": 17.5
+    "score": 17.5,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipO_cahue=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Show Áo Dài Huế & Biểu diễn Cung đình",
@@ -2640,7 +2749,7 @@
     "phone": "+84 935 888 123",
     "status": "Mở cửa lúc 19:30",
     "opening_schedule": "Hằng ngày: 19:30–21:00",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipP_aodaishow=w500-h350-k-no",
+    "photo_url": "assets/su-kien/8d430c0e489c.jpg",
     "website": "",
     "description": "Không gian biểu diễn nghệ thuật áo dài, nhã nhạc cung đình và vũ khúc hoàng cung Huế.",
     "latitude": 16.468,
@@ -2649,7 +2758,9 @@
     "place_id": "ChIJ_aodaishow_hue",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Sự kiện & Show diễn",
-    "score": 16.5
+    "score": 16.5,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipP_aodaishow=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Festival Huế & Đại Nội về đêm",
@@ -2665,7 +2776,7 @@
     "phone": "+84 234 3501 101",
     "status": "Mở cửa lúc 19:00",
     "opening_schedule": "Hằng ngày: 19:00–22:00",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipQ_festivalhue=w500-h350-k-no",
+    "photo_url": "assets/su-kien/71c0c15ad2ea.jpg",
     "website": "https://festivalhue.com",
     "description": "Chuỗi sự kiện văn hóa nghệ thuật bốn mùa tôn vinh tinh hoa di sản Cố đô.",
     "latitude": 16.469,
@@ -2674,7 +2785,9 @@
     "place_id": "ChIJ_festival_hue",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Lễ hội & Di sản",
-    "score": 19.5
+    "score": 19.5,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipQ_festivalhue=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Làng gốm Thanh Hà & Công viên Đất nung",
@@ -2690,7 +2803,7 @@
     "phone": "+84 235 3922 472",
     "status": "Mở cửa lúc 08:00",
     "opening_schedule": "Hằng ngày: 08:00–17:30",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipR_thanhha=w500-h350-k-no",
+    "photo_url": "assets/su-kien/d5f9ba1f2d81.jpg",
     "website": "",
     "description": "Làng nghề gốm cổ truyền 500 năm bên bờ sông Thu Bồn, trải nghiệm tự tay xoay gốm.",
     "latitude": 15.8752,
@@ -2699,7 +2812,9 @@
     "place_id": "ChIJ_thanhha_hoian",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Làng nghề & Gốm",
-    "score": 16.8
+    "score": 16.8,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipR_thanhha=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Xưởng làm Đèn lồng thủ công Hội An",
@@ -2715,7 +2830,7 @@
     "phone": "+84 905 123 789",
     "status": "Mở cửa lúc 08:30",
     "opening_schedule": "Hằng ngày: 08:30–18:00",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipS_denlong=w500-h350-k-no",
+    "photo_url": "assets/su-kien/551aa833ca00.jpg",
     "website": "",
     "description": "Tự tay uốn nan tre, dán lụa Hà Đông tạo nên chiếc đèn lồng truyền thống Hội An.",
     "latitude": 15.8778,
@@ -2724,7 +2839,9 @@
     "place_id": "ChIJ_denlong_hoian",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Trải nghiệm & Workshop",
-    "score": 16.9
+    "score": 16.9,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipS_denlong=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Sun World Ba Na Hills & Cầu Vàng",
@@ -2740,7 +2857,7 @@
     "phone": "+84 905 766 777",
     "status": "Mở cửa lúc 08:00",
     "opening_schedule": "Hằng ngày: 08:00–17:00",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipT_banahills=w500-h350-k-no",
+    "photo_url": "assets/su-kien/ab49c7ff9e1e.jpg",
     "website": "https://banahills.sunworld.vn",
     "description": "Tổ hợp giải trí trên đỉnh núi Chúa với Cầu Vàng nổi tiếng thế giới và làng cổ tích Pháp.",
     "latitude": 15.9992,
@@ -2749,7 +2866,9 @@
     "place_id": "ChIJ_banahills_danang",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Khu vui chơi & Cáp treo",
-    "score": 22
+    "score": 22,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipT_banahills=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Di tích Danh thắng Ngũ Hành Sơn",
@@ -2765,7 +2884,7 @@
     "phone": "+84 236 3847 444",
     "status": "Mở cửa lúc 07:00",
     "opening_schedule": "Hằng ngày: 07:00–17:30",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipU_nguhanhson=w500-h350-k-no",
+    "photo_url": "assets/su-kien/a3544451521e.jpg",
     "website": "",
     "description": "Quần thể 5 ngọn núi đá vôi với hệ thống hang động huyền ảo và chùa chiền cổ kính.",
     "latitude": 16.004,
@@ -2774,7 +2893,9 @@
     "place_id": "ChIJ_nguhanhson_danang",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Danh thắng & Hang động",
-    "score": 19.8
+    "score": 19.8,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipU_nguhanhson=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Nhà hát Múa rối nước Rồng Vàng TP.HCM",
@@ -2790,7 +2911,7 @@
     "phone": "+84 28 3930 2196",
     "status": "Mở cửa lúc 17:00",
     "opening_schedule": "Hằng ngày: 17:00–20:30",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipN_rongvang_hcm=w500-h350-k-no",
+    "photo_url": "assets/su-kien/e38b3e729aff.jpg",
     "website": "",
     "description": "Nghệ thuật múa rối nước dân gian độc đáo với các tích trò cổ truyền và dàn nhạc cụ dân tộc sống động.",
     "latitude": 10.7748,
@@ -2799,7 +2920,9 @@
     "place_id": "ChIJ_muaroi_rongvang_hcm",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Sân khấu & Múa rối nước",
-    "score": 17.2
+    "score": 17.2,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipN_rongvang_hcm=w500-h350-k-no",
+    "photo_ai": true
   },
   {
     "name": "Địa đạo Củ Chi (Khu di tích Bến Dược & Bến Đình)",
@@ -2815,7 +2938,7 @@
     "phone": "+84 28 3794 8830",
     "status": "Mở cửa lúc 07:00",
     "opening_schedule": "Hằng ngày: 07:00–17:00",
-    "photo_url": "https://lh3.googleusercontent.com/p/AF1QipM_cuchi_tunnels=w500-h350-k-no",
+    "photo_url": "assets/su-kien/77c8e9a3b2b4.jpg",
     "website": "http://diadaocuchi.com.vn",
     "description": "Hệ thống đường hầm ngầm kỳ vĩ hơn 250 km trong lòng đất, điểm tham quan trải nghiệm nổi tiếng nhất của Sài Gòn.",
     "latitude": 11.1432,
@@ -2824,6 +2947,8 @@
     "place_id": "ChIJ_cuchi_tunnels_hcm",
     "custom_group": "Sự kiện / Lễ hội",
     "sub_type": "Di tích & Trải nghiệm",
-    "score": 19.8
+    "score": 19.8,
+    "photo_remote": "https://lh3.googleusercontent.com/p/AF1QipM_cuchi_tunnels=w500-h350-k-no",
+    "photo_ai": true
   }
 ]

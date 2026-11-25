@@ -332,6 +332,8 @@ async function lap(p, { deep = false, must = null, onStep = () => {} } = {}) {
   return { ...p, deep, doc: dau, plan: { ...plan, thich: p.soThich }, lich, stops: lich.map((L) => L.refs), id: String(Date.now()) };
 }
 
+let MEM = null;                         // điều đã hiểu từ các tin trước trong cuộc trò chuyện
+
 async function gui(text) {
   const t = String(text || "").trim();
   if ((!t && !ATT.length) || busy || ATT.some((x) => x.busy)) return;
@@ -345,10 +347,25 @@ async function gui(text) {
   const dungBuoc = (i) => { if (deep) { tp.step = i; setTyping(tp); } };
   const full = [t, ...att.map((a) => a.text)].join("\n").slice(0, 12_000);
   const zones = Object.keys(C.S.prices || {});
-  const p = hieuYeuCau(full, { zoneCur: C.S.zone, zones });
+  /* Nhớ cuộc trò chuyện: điều người dùng đã nói ở tin trước (nơi đi, số ngày, ngân sách, sở thích)
+     giữ nguyên cho tới khi họ nói điều khác. Tin chỉ nói "ngân sách 3tr" vẫn là kế hoạch Hà Nội cũ. */
+  const p = hieuYeuCau(full, { zoneCur: MEM?.zone || C.S.zone, zones });
+  if (MEM) {
+    if (p.doan.includes("zone")) p.zone = MEM.zone;
+    if (p.zone === MEM.zone) {
+      if (p.doan.includes("days")) p.days = MEM.days;
+      else if (/(^|\s)(thêm|them|more|another|extra|nữa)(\s|$)/i.test(t)) p.days = Math.min(7, MEM.days + p.days);   // "thêm 1 ngày" cộng vào số ngày cũ
+      if (p.doan.includes("thich")) p.soThich = MEM.soThich;
+      if (!p.budgetVnd) p.budgetVnd = MEM.budgetVnd;
+      if (p.people === 1 && MEM.people > 1) p.people = MEM.people;
+    }
+  }
   const geo = C.S.maps?.[p.zone];
-  const must = att.length ? docMucTieu(full, { landmarks: geo?.landmarks || [], dishes: C.S.dishes || [], items: C.S.prices?.[p.zone]?.items || {} }) : null;
-  const kq = await lap(p, { deep, must, onStep: dungBuoc });
+  const moi = docMucTieu(full, { landmarks: geo?.landmarks || [], dishes: C.S.dishes || [], items: C.S.prices?.[p.zone]?.items || {} });
+  const cu = MEM && MEM.zone === p.zone ? MEM.must : { sights: [], dishes: [] };
+  const must = { sights: [...new Set([...cu.sights, ...moi.sights])].slice(0, 8), dishes: [...new Set([...cu.dishes, ...moi.dishes])].slice(0, 8) };
+  MEM = { zone: p.zone, days: p.days, budgetVnd: p.budgetVnd || null, soThich: p.soThich, people: p.people, must };
+  const kq = await lap(p, { deep, must: must.sights.length || must.dishes.length ? must : null, onStep: dungBuoc });
   MSG = MSG.filter((m) => !m.typing);
   MSG.push({ role: "ai", plan: kq });
   busy = false;
@@ -418,7 +435,7 @@ function wire() {
     if (!b) return;
     const k = b.dataset.kh;
     if (k === "close") return close();
-    if (k === "reset") { if (!busy) { MSG = []; renderMsgs(); } return; }
+    if (k === "reset") { if (!busy) { MSG = []; MEM = null; renderMsgs(); } return; }
     if (k === "attach") return $("#khFile")?.click();
     if (k === "deep") { DEEP = !DEEP; b.setAttribute("aria-pressed", String(DEEP)); return; }
     if (k === "rmatt") { const i = ATT.findIndex((a) => a.id === b.dataset.i); if (i >= 0) { if (ATT[i].url) URL.revokeObjectURL(ATT[i].url); ATT.splice(i, 1); renderAtt(); } return; }

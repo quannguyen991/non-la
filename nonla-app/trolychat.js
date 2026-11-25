@@ -69,7 +69,7 @@ export function mount({ host, zone, zoneName }) {
      mở tab — thì cuộn không báo gì. Kiểm lại sau mỗi cú chạm, và một lần nhẹ
      mỗi 1,5 giây (chỉ đọc toạ độ vài chục nút, không vẽ lại gì). */
   document.addEventListener("click", () => { henTranhDe(); setTimeout(tranhDe, 1200); }, true);
-  setInterval(() => { if (!document.hidden) tranhDe(); }, 1500);
+  setInterval(() => { if (!document.hidden) (window.requestIdleCallback || setTimeout)(tranhDe); }, 4000);
   host.querySelector("#tlClose").onclick = () => mo(false);
   host.querySelector("#tlLog").addEventListener("click", (e) => {
     const r = e.target.closest("[data-retry]");
