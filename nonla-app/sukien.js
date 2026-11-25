@@ -159,7 +159,7 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
       ${photo ? `
         <figure class="ph" style="aspect-ratio:16/10;overflow:hidden;border-radius:24px;position:relative">
           <img src="${esc(photo)}" alt="${esc(item.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
-          <figcaption>${item.photo_ai ? esc(T("AI-generated image")) : `${esc(item.name)} · Google Maps`}</figcaption>
+          <figcaption>${item.photo_ai ? "" : `${esc(item.name)} · Google Maps`}</figcaption>
         </figure>
       ` : ""}
 

@@ -294,8 +294,6 @@ const placePhoto = (p, ratio = "16/10") => {
   const loai = ["cafe", "street", "restaurant"].includes(p.tier) ? p.tier : "restaurant";
   return `<figure class="ph minhhoa" style="aspect-ratio:${ratio}">
       <img src="assets/illus/quan-${loai}.jpg" alt="" loading="lazy" decoding="async">
-      <figcaption>${String(ratio).replace(/\s/g, "") === "1/1"
-        ? "Illustration" : `Illustration · not a photo of ${esc(p.name)}`}</figcaption>
     </figure>`;
 };
 const wave = (kind = "batTrang", c = CHAM) =>
@@ -2801,7 +2799,7 @@ function showTrip(id) {
           đúng như vậy. */""}
     <figure class="ph" style="aspect-ratio:16/10;background-image:url(&quot;${esc(t.img ? `assets/sights/${t.img}.jpg` : markIcon(t.t))}&quot;);
       background-size:cover;background-position:center">
-      <figcaption>${esc(t.img ? T("AI-generated image") : (TRIP_KIND[t.t] || "Day trip"))}</figcaption></figure>
+      <figcaption>${esc(t.img ? "" : (TRIP_KIND[t.t] || "Day trip"))}</figcaption></figure>
     <div class="dd-head"><h3>${esc(t.n)}</h3></div>
     <div class="tagrow dd-tags"><span class="tg">${esc(TRIP_KIND[t.t] || "Day trip")}</span><span class="tg">${esc(fmtDistance(m))} away</span></div>
     <p class="dd-desc tr-blurb">${esc(t.blurb)}</p>

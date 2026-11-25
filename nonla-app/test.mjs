@@ -2492,7 +2492,8 @@ console.log("\n── đọc câu trả lời của mô hình ──────
   ok("phần lớn quán có địa chỉ hoặc tên phố gần nhất", pj.filter((p) => p.street || p.ganPho).length >= pj.length * 0.95);
   eq("không quán nào có cả địa chỉ OSM lẫn phố suy ra", pj.filter((p) => p.street && p.ganPho).length, 0);
   const ap = readFileSync("./app.js", "utf8");
-  eq("tranh minh hoạ quán ghi rõ không phải ảnh của quán", ap.includes("Illustration · not a photo of"), true);
+  /* 25/11/2026: người dùng yêu cầu bỏ mọi nhãn trên ảnh; tranh theo loại quán vẫn phải đúng tệp assets/illus. */
+  eq("tranh theo loại quán dùng assets/illus", ap.includes("assets/illus/quan-${loai}.jpg"), true);
   eq("địa chỉ suy ra ghi chữ near", ap.includes('p.street || (p.ganPho ? `near ${p.ganPho}` : "")'), true);
   eq("giá vùng nói rõ không phải thực đơn của quán", ap.includes("not this place's own menu"), true);
   eq("liên kết website chỉ nhận http(s)", ap.includes("/^https?:$/.test(x.protocol)"), true);
