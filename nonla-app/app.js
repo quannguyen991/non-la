@@ -2815,7 +2815,7 @@ function showTrip(id) {
     <button class="btn sec" data-act="shareThing" data-name="${esc(t.n)}"
       data-sub="${esc(t.en)}" data-tags="${esc([t.n, t.en].join("|"))}">
       ${I.share}Share this trip</button>
-    <p class="seedwarn">Times and prices are written down, not measured.</p>
+    <p class="seedwarn">${esc(T("Straight-line distances from"))} ${esc(zoneEn().replace(" · ", " "))}. Times and prices are written down, not measured.</p>
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
 

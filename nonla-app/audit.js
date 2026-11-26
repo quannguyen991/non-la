@@ -710,7 +710,7 @@ export async function run({ verbose = true } = {}) {
       ck("thẻ chuyến đi khai rõ khoảng cách là đường chim bay",
         /straight-line/i.test($$("#sheetBody .seedwarn").map((e) => e.textContent).join(" ")));
       ck("thẻ chuyến đi có cách đi và điều nên biết",
-        $$("#sheetBody .todo > div").length >= 2);
+        $$("#sheetBody .tr-row").length >= 2);
       click("[data-act='close']"); await wait(320);
     }
   }
