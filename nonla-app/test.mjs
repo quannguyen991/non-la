@@ -3930,6 +3930,7 @@ console.log("\n── Plan with AI: lịch chi tiết theo buổi, chỉ dữ li
   ok("lưới dịch: tiếng Anh thì không đổi gì", dichChuoi("Hoi An · Old Town") === null);
   const { diaChiGon } = await import("./kehoach-chitiet.js");
   ok("địa chỉ gọn: bỏ tên quán lặp và Việt Nam, giữ số nhà/phố/thành phố", diaChiGon("Cao Lầu Hồng", "Cao Lầu Hồng, 18 Thái Phiên, Hội An, Đà Nẵng, Việt Nam") === "18 Thái Phiên, Hội An, Đà Nẵng" && diaChiGon("X", "1 Phố A, Hội An") === "1 Phố A, Hội An");
+  ok("địa chỉ gọn: bỏ mã bưu chính cuối địa chỉ", diaChiGon("X", "280 Hoàng Diệu, Hải Châu, Đà Nẵng 550000, Việt Nam") === "280 Hoàng Diệu, Hải Châu, Đà Nẵng" && diaChiGon("X", "5 Phố B, Hà Nội 10000") === "5 Phố B, Hà Nội");
   setLang("ko");
   ok("lưới dịch: tên mốc có chứa tên vùng (Hoi An Market) không bị dịch từng mảnh", dichChuoi("Hoi An Market") === null && dichChuoi("Quan Cao Lau Ba Le") === null);
   setLang("en");

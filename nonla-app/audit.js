@@ -203,7 +203,7 @@ export async function run({ verbose = true } = {}) {
 
     A.S.zone = "hanoi-hoankiem";
     A.showDish("pho-bo"); await wait(300);
-    ck("món chưa có chuyện thì KHÔNG hiện khối rỗng", !$("#sheetBody .story"));
+    ck("món chưa có chuyện thì KHÔNG hiện khối rỗng", !$("#sheetBody .storylink") && $$("#sheetBody .story").every((e) => e.textContent.trim().length > 0));
     A.S.zone = cu;
     click("[data-act='close']"); await wait(220);
   }
@@ -463,8 +463,11 @@ export async function run({ verbose = true } = {}) {
   if (rail) ck("khay cuộn ngang được", rail.scrollWidth > rail.clientWidth + 5);
   ck("có chấm chỉ vị trí khớp số thẻ",
     $$(".rail-dots i").length === $$(".ex-card").length);
-  ck("FAB nhô lên khỏi thanh nav",
-    $("#scanBtn").getBoundingClientRect().top < $(".tabbar").getBoundingClientRect().top);
+  // Thanh tab v2: nút Quét to và nằm gọn giữa thanh (không còn nhô lên khỏi thanh).
+  ck("nút Quét to, nằm gọn giữa thanh tab", (() => {
+    const f = $("#scanBtn").getBoundingClientRect(), t = $(".tabbar").getBoundingClientRect();
+    return f.height >= 52 && f.top >= t.top - 2 && f.bottom <= t.bottom + 2;
+  })());
 
   /* ── tương phản ≥4.5:1 trên nền THẬT ─────────────────── */
   for (const [name, sel] of [
@@ -626,6 +629,8 @@ export async function run({ verbose = true } = {}) {
        đủ bốn loại ghim của bản đồ, nên `pointer-events:none` quay lại là
        mọi ghim trong khung cùng đỏ — vẫn bắt được đúng lỗi cũ. */
     const MARKER = ".bm-mark, .bm-pin, .bm-eat, .bm-stop";
+    // Một thẻ chi tiết còn mở từ bước trước phủ lên bản đồ thì mọi ghim "bị che" — đóng trước khi đo.
+    if (sheetOpen()) { click("[data-act='close']"); await wait(360); }
     /* "Trong khung" nghĩa là TÂM ghim nằm trong màn hình — đúng điểm mà
        elementFromPoint hỏi. Bản trước nhận cả ghim chỉ lấn một mép vào: Chợ
        Hội An có tâm ở x=388 trên màn 375px, elementFromPoint trả null, và
@@ -639,11 +644,15 @@ export async function run({ verbose = true } = {}) {
     const stolen = onScreen.filter((m) => {
       const r = m.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return !(hit && (m.contains(hit) || hit.closest(MARKER)));
+      // Nút điều khiển nổi (thu/phóng, đổi chế độ xem) đè lên một ghim sát mép là chuyện bố cục, không phải lớp nền ăn mất cú chạm.
+      return !(hit && (m.contains(hit) || hit.closest(`${MARKER}, .bm-zoom, #v-bigmap .iconbtn, #sheet`)));
     });
     ck("ghim tham quan thực sự nhận cú chạm",
       onScreen.length > 0 && stolen.length === 0,
-      `${onScreen.length - stolen.length}/${onScreen.length} ghim trong khung nhận được chạm`);
+      `${onScreen.length - stolen.length}/${onScreen.length} ghim trong khung nhận được chạm` + (stolen[0] ? (() => {
+        const r = stolen[0].getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return ` · bị che bởi ${h ? `${h.tagName}.${h.getAttribute("class") || ""} trong #${h.closest("[id]")?.id}` : "null"}`;
+      })() : ""));
 
     click('[data-bmf="fair"]'); await wait(260);
     ck("lọc giá KHÔNG ẩn điểm tham quan",

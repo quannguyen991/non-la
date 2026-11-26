@@ -38,7 +38,8 @@ export function diaChiGon(name, addr) {
   let a = String(addr || "").replace(/\s+/g, " ").trim();
   const n = String(name || "").trim();
   if (n && a.toLowerCase().startsWith(n.toLowerCase())) a = a.slice(n.length).replace(/^[\s,–-]+/, "");
-  return a.replace(/,?\s*(Việt Nam|Vietnam)\s*$/i, "").trim();
+  a = a.replace(/,?\s*(Việt Nam|Vietnam)\s*$/i, "").trim();
+  return a.replace(/[\s,]+\d{5,6}$/, "").trim();      // bỏ mã bưu chính cuối địa chỉ ("Đà Nẵng 550000")
 }
 const dangQuan = (p, match) => ({
   id: p.id, name: p.name, street: diaChiGon(p.name, p.googleAddress || p.street), rating: Number(p.rating) || null,
