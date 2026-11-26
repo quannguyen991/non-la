@@ -1,6 +1,6 @@
 # Nón Lá — tiến độ (26/11/2026)
 
-Thay cho bản 24/11. Đã **commit** (`8fd3645`, sau đó phiên khác thêm `e81be88`) và **deploy** lên `https://nonla-etm.pages.dev` (Cloudflare Pages, dự án `nonla`, bản `a808088d`). Chưa push GitHub. `node test.mjs`: **1434 pass, 0 fail** (lần chạy cuối trước deploy).
+Thay cho bản 24/11. Đã **commit** (`8fd3645`, sau đó phiên khác thêm `e81be88`) và **deploy** lên `https://nonla-etm.pages.dev` (Cloudflare Pages, dự án `nonla`, bản `a808088d`). Chưa push GitHub. `node test.mjs`: **1435 pass, 0 fail**. `audit.js` ở 375×812: **233/233**. Cache service worker `nonla-v150`.
 
 ## Đã xong từ 24/11
 - **Plan with AI nâng cấp** (`kehoach-chat.js`, `kehoach-chitiet.js`, `kehoach-parse.js`, `khungchi.js`, `api/ke-hoach.js`):
@@ -30,8 +30,8 @@ Thay cho bản 24/11. Đã **commit** (`8fd3645`, sau đó phiên khác thêm `e
 ## Còn lại
 1. **16 quán thiếu ảnh** — phải là ảnh thật (không AI); cần Antigravity tải tiếp theo `docs/prompt-antigravity-anh-quan.md`. Hiện hiện ô chữ cái đầu.
 2. **Soát ảnh:** ảnh quán Google Maps mới (có ảnh người rõ mặt, vài ảnh kém); 22 ảnh sự kiện + 48 ảnh mốc do AI sinh mới xem thử vài tấm.
-3. **Chưa thử trên bản sống:** Deep research, đọc ảnh bằng OCR, nhớ ngữ cảnh Plan (mới thử bằng test/phân tích, chưa gõ thật).
+3. **Đã thử thật (26/11):** Deep research (~8 s, có khối kiểm tra), đọc ảnh bằng OCR, nhớ ngữ cảnh Plan; địa chỉ quán đã bỏ mã bưu chính. Còn lại: Deep research dùng ~52% ngân sách ở ca Hội An 2 ngày/2 triệu.
 4. Dịch: câu mô tả điểm tham quan và câu lý do của model vẫn tiếng Anh; "Day" ở tiếng Hàn, đơn vị trong `biengia.js`, bài đăng mẫu Community chưa dịch; bản dịch do máy soạn, chưa người bản ngữ duyệt.
 5. `premium.json` (22 nơi cao cấp) chưa có trường ảnh nên app không hiện ảnh cho chúng.
 6. Nội dung: số mô phỏng "34 scans nearby" ở Welcome; 11/29 bài mẫu Community lệch khoảng giá.
-7. Chạy lại `audit.js` ở 375×812; đẩy GitHub; thử quay Reels/quét bằng camera thật (Browser pane chặn camera).
+7. Đẩy GitHub; thử quay Reels/quét bằng camera thật (Browser pane chặn camera).
