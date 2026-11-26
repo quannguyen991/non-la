@@ -826,3 +826,36 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 
 /* Thẻ chuyến đi trong ngày: ảnh phủ kín thẻ (chuyendi.css đặt .trip-ico.ph thành ô vuông 64px, đè lên) */
 .trip-card .trip-ico.ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:172/232;border-radius:0;background-size:cover;background-position:center}
+
+/* ── Màn chào v2: ảnh tràn đỉnh màn, tờ trắng bo góc đè lên ảnh ── */
+#v-welcome .wc-page{padding:0}
+#v-welcome .wc-brand{position:absolute;z-index:5;top:0;left:0;right:0;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 28px;
+  background:linear-gradient(rgba(6,24,44,.55),rgba(6,24,44,0))}
+#v-welcome .wc-brand b{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+#v-welcome .wc-brand img{border-radius:7px}
+#v-welcome .wc-art{order:1;margin:0;border-radius:0;box-shadow:none;min-height:38vh}
+#v-welcome .wc-art>img{transform:none;object-position:center 45%}
+#v-welcome .wc-copy{order:2;position:relative;z-index:4;margin-top:-34px;background:#fff;
+  border-radius:34px 34px 0 0;padding:26px var(--wc-pad) 4px;box-shadow:0 -10px 30px -12px rgba(11,42,74,.35)}
+#v-welcome .wc-foot{order:3;margin:0;background:#fff;padding:6px var(--wc-pad) calc(env(safe-area-inset-bottom,0px) + 14px)}
+#v-welcome .wc-title{max-width:none;font-size:clamp(28px,8vw,36px)}
+#v-welcome .wc-text{max-width:none}
+#v-welcome .wc-dots{justify-content:flex-start;padding-bottom:14px}
+#v-welcome .wc-strip{bottom:44px}
+#v-welcome .wc-stats{bottom:46px}
+#v-welcome .wc-tag.tl{top:calc(env(safe-area-inset-top,0px) + 64px);left:var(--wc-pad)}
+#v-welcome .wc-tag.br{right:var(--wc-pad)}
+#v-welcome .wc-phone{top:56px;height:118%}
+/* tài khoản: dải ảnh đầu màn + tờ form */
+#v-welcome .wc-round{order:1;width:auto;aspect-ratio:auto;height:27vh;min-height:170px;margin:0;flex:0 0 auto}
+#v-welcome .wc-round img{border-radius:0;border:0;box-shadow:none}
+#v-welcome .wc-round::after{left:auto;right:22px;translate:0 0;bottom:42px}
+#v-welcome .wc-form{order:2;position:relative;z-index:4;margin-top:-34px;background:#fff;
+  border-radius:34px 34px 0 0;padding:24px var(--wc-pad) 6px;box-shadow:0 -10px 30px -12px rgba(11,42,74,.35)}
+@media (max-height:680px){#v-welcome .wc-round{height:22vh;min-height:120px}}
+#v-welcome .wc-phone{left:0;translate:none;top:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;padding:0;background:none;box-shadow:none}
+#v-welcome .wc-screen{border-radius:0}
+#v-welcome .wc-menu{top:30%}
+#v-welcome .wc-recticle{top:26%;height:34%}
+#v-welcome .wc-tag.br{top:auto;bottom:62px}

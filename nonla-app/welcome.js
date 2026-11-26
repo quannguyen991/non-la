@@ -164,7 +164,7 @@ function decoPrice() {
   return `
     <div class="wc-phone">
       <div class="wc-screen">
-        <img src="assets/food-tile/cao-lau.jpg" alt="A bowl of cao lầu, seen through the camera"
+        <img src="assets/dishes/cao-lau.jpg" alt="A bowl of cao lầu, seen through the camera"
              decoding="async" onerror="this.style.visibility='hidden'">
         <div class="wc-recticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="wc-menu">
@@ -235,7 +235,7 @@ function decoPeople() {
    "cái này có đắt không" thì có. */
 const SLIDES = [
   {
-    art: "assets/sights/chua-cau.jpg", alt: "The Japanese covered bridge in Hội An",
+    art: "assets/sights/dt-ba-na-hills.jpg", alt: "The Golden Bridge held by two stone hands near Da Nang",
     title: "Travel without guessing",
     text: "Know what locals pay. Works offline.",
   },
@@ -254,7 +254,7 @@ const SLIDES = [
     deco: decoMap,
   },
   {
-    art: "assets/sights/nha-co-tan-ky.jpg", alt: "An old merchant house in Hội An",
+    art: "assets/sights/bien-my-khe.jpg", alt: "My Khe beach in Da Nang",
     title: "Prices come from people",
     text: "Each scan you share helps the next traveller.",
     deco: decoPeople,
@@ -338,7 +338,7 @@ function accountHtml() {
     <div class="wc-page">
       ${brandHtml("bell")}
       <div class="wc-round">
-        <img src="assets/sights/chua-cau.jpg" alt="" decoding="async"
+        <img src="assets/sights/cau-rong.jpg" alt="" decoding="async"
              onerror="this.closest('.wc-round').hidden=true">
       </div>
       <div class="wc-form">

@@ -161,7 +161,7 @@
 // v131: danh sách quán Google tải sau khi vẽ xong (napQuanGoogle) — app.js đổi.
 // v130: cài đặt dùng cache:"no-cache" (304 cho tệp không đổi) thay vì "reload".
 // v138: su_kien_vietnam.json và vui_choi_vietnam.json vào SHELL, loại bỏ từ cấm ở social_travel_insights.json.
-const CACHE = "nonla-v150";
+const CACHE = "nonla-v154";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
