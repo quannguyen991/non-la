@@ -166,7 +166,7 @@
 // v189: gỡ web/homestay-qr.html khỏi SHELL.
 // v190: precache web/web.css, web/ui-kit-web.css, web/web.js; chặn install hỏng cache cũ & chỉ fallback index.html cho navigation.
 // v191: thêm data/_crawl/quan_an_mo_rong.json vào SHELL để đủ ảnh quán khi offline.
-const CACHE = "nonla-v191";
+const CACHE = "nonla-v192";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

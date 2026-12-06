@@ -2386,7 +2386,7 @@ details.compass summary small{opacity:.7}
   color:var(--muc);font-size:12.5px;font-weight:600;cursor:pointer;
   transition:transform .18s cubic-bezier(.22,.61,.36,1),background .18s}
 .eat-diet:active{transform:scale(.96)}
-.eat-diet[aria-pressed="true"]{background:var(--then);border-color:var(--then);color:#F6F2E6}
+.eat-diet[aria-pressed="true"]{background:var(--then);border-color:var(--then);color:#fff}
 .eat-diet.allergy-btn{border-color:rgba(176,32,26,.35);color:var(--son-dam,#8E1C17);background:#FDF2EF}
 .eat-diet.allergy-btn svg{width:15px;height:15px;flex:0 0 auto}
 .diet-note{margin:6px 0 8px}

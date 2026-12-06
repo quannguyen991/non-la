@@ -957,39 +957,12 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .ex-head h1,.ex-head .ex-title{font-size:clamp(30px,2.6vw,42px)}
 }
 
-/* ═══ MÁY TÍNH — bảng màu "Giấy & Mực" (26/11): nền giấy ấm, thanh bên xanh mực, nhấn vàng + ngọc ═══ */
+/* ═══ MÁY TÍNH — giữ trọn tông "Trời Sông" thống nhất: viền mảnh xanh nhạt, giữ nền sáng & thanh bên trắng ═══ */
 @media (min-width:1100px){
-  :root{
-    --sea-1:#F3E8D2; --sea-2:#F6EEDD; --sea-3:#FAF5EA;
-    --sea:#1F8A70;
-    --ngoc-nhat:#F6F0E3; --diep:#F6F0E3; --kem:#F1E8D6; --giay:#FFFFFF;
-    --line:#E7DDC8; --vien-in:rgba(60,40,10,.08);
-    --dong:#E3B046; --vang-la:#E3B046; --cham:#1F8A70;
-    --muc-nhat:#5B6670;
-    --sh-card:0 1px 0 rgba(255,255,255,.9) inset,0 12px 30px -18px rgba(72,48,10,.35);
-  }
-  body{background:#EFE7D6}
-  #app{background:radial-gradient(900px 520px at 85% -8%,#FFF9EA 0,transparent 62%),#F6F0E3}
-  /* thanh bên xanh mực */
-  .tabbar{background:linear-gradient(180deg,#0E3158 0,#0B2A4A 55%,#071C33 100%);border-right:0;
-    box-shadow:14px 0 44px -26px rgba(7,28,51,.7)}
-  .tabbar::before{color:#fff;background-image:url(icon-192.png)}
-  .tab{color:rgba(255,255,255,.7)}
-  .tab:hover,.scanbtn:hover{background:rgba(255,255,255,.1);color:#fff}
-  .tab[aria-current="page"]{background:#E3B046;color:#0B2A4A;box-shadow:0 10px 20px -12px rgba(227,176,70,.9)}
-  .tab[aria-current="page"] svg{stroke:#0B2A4A}
-  .scanbtn{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.22)}
-  .scanbtn:hover{background:rgba(255,255,255,.2)}
-  /* khối ảnh đầu trang + nút nhấn vàng */
-  #mapBody>.ex-head{background-image:linear-gradient(95deg,rgba(11,30,52,.9) 0%,rgba(11,30,52,.62) 45%,rgba(11,30,52,.05) 100%),var(--hero,linear-gradient(#0B2A4A,#0B2A4A))!important}
-  #mapBody>.ex-head .plan-entry{background:#E3B046;color:#0B2A4A;border:0}
-  #mapBody>.ex-head .plan-entry b,#mapBody>.ex-head .plan-entry .pe-go{color:#0B2A4A}
-  #mapBody>.ex-head .plan-entry .pe-ic{background:#0B2A4A;color:#E3B046}
-  /* thẻ: trắng ấm, viền giấy */
-  .ex-stat,.ex-sheet,.card,.dish-card,.zone-chip,.iconbtn,.nb-bell{border:1px solid #EADFC9}
+  .ex-stat,.ex-sheet,.card,.dish-card,.zone-chip,.iconbtn,.nb-bell,.ex-map,
+  .fares-fold,.banknote-fold,.emergency-fold,.pf-pass,.banknote-card{border:1px solid var(--line)}
   .ex-sheet{background:#fff}
-  .ex-map{border:1px solid #EADFC9}
-  .sect-row h2,.ex-head .nb-h1{color:#0B2A4A}
+  .sect-row h2,.ex-head .nb-h1{color:var(--sea-deep)}
   .deskhint{display:none}
 }
 
@@ -1002,7 +975,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   /* lớp lót làm mờ 16px phía sau bản đồ: bản đồ đã đúng tỉ lệ tranh nên không còn chỗ hở để lót */
   .ex-canvas::before{display:none}
   /* bóng nhẹ hơn: 77 thẻ món × bóng 30px là nhiều điểm ảnh phải tô */
-  :root{--sh-card:0 6px 16px -10px rgba(72,48,10,.32)}
+  :root{--sh-card:0 8px 20px -12px rgba(25,90,160,.26)}
   /* phần ngoài màn hình không dựng/vẽ */
   .dish-card,.trip-card,.sight-art,.fb-post,.cpost,.kh-day,.mini-grid,.prem-list>li{content-visibility:auto;contain-intrinsic-size:auto 320px}
   .dk-sights,.dk-trips,.ev-section,.cb-teaser,.prem-list{content-visibility:auto;contain-intrinsic-size:auto 360px}
@@ -1017,3 +990,20 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 @keyframes trInFast{from{opacity:.7}to{opacity:1}}
 .view.tr-in{animation:trInFast .14s ease-out both}
 .view.tr-in>.pad>*,.view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat){animation:none!important}
+
+/* ═══ Wave 1–3 ("Trời Sông"): đồng bộ bo góc, bóng xanh & nền phụ ═══ */
+.eat-diet{background:rgba(255,255,255,.88);border:1px solid var(--line);color:var(--sea-deep);
+  box-shadow:0 6px 16px -10px rgba(25,90,160,.24)}
+.eat-diet[aria-pressed="true"]{background:var(--sea-deep);border-color:var(--sea-deep);color:#fff;
+  box-shadow:0 8px 18px -10px rgba(11,42,74,.65)}
+.eat-diet.allergy-btn{background:#FFF2F2;border-color:rgba(176,32,26,.28);color:#A42420}
+.fares-fold,.banknote-fold,.emergency-fold,.pf-pass,.banknote-card{
+  background:#fff;border:0;border-radius:26px;box-shadow:var(--sh-card)}
+.bn-pair,.em-num,.em-hosp,.pf-item{background:#F4F9FF;border:1px solid var(--line);border-radius:18px}
+.bn-pair.is-match{background:#EAF4FF;border-color:var(--sea)}
+.pf-item.on{background:#EAF7F2;border-color:rgba(31,154,116,.38)}
+.pf-item.on .pf-box{background:#1F9A74;border-color:#1F9A74}
+.pf-dates input{border:1px solid var(--line);border-radius:14px;background:#F4F9FF;color:var(--sea-deep)}
+.em-call{background:var(--sea-deep);color:#fff}
+.em-hosp-tags span{background:#EAF4FF;color:var(--dong-chu)}
+.fare-amt{color:#0F7A5C}
