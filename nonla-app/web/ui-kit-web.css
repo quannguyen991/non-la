@@ -16,8 +16,9 @@
 body{
   background:radial-gradient(120% 50% at 20% -5%,rgba(255,255,255,.75) 0,transparent 60%),
     linear-gradient(180deg,#8FC9FF 0,#C6E4FF 360px,#F2F8FF 800px,#fff 100%);
-  background-attachment:fixed;font-feature-settings:normal
+  background-attachment:scroll;font-feature-settings:normal
 }
+html,body{overflow-x:clip}
 h1,h2{font-weight:800;letter-spacing:-.03em;color:var(--sea-deep)}
 :focus-visible{outline:2px solid var(--sea);outline-offset:2px}
 .top{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
@@ -52,7 +53,14 @@ h1,h2{font-weight:800;letter-spacing:-.03em;color:var(--sea-deep)}
 .chatbox .msg.me{background:var(--sea-deep);color:#fff}
 .chatbox .send{background:var(--sea-deep);color:#fff}
 .chatbox .send:hover{background:#12406E}
-.foot{border-top:1px solid var(--line);background:rgba(244,249,255,.72)}
+.foot{border-top:1px solid var(--line);background:rgba(244,249,255,.72);padding-bottom:92px}
 .foot-links{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
 .foot-links a{color:var(--dong-chu);font-weight:600}
 .foot-links a:hover{text-decoration:underline}
+.lang-pick select{min-width:98px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--sea-deep);font-size:13px;font-weight:600}
+@media (max-width:820px){
+  .top .wrap{gap:10px}
+  .top-cta{width:100%;flex-wrap:wrap;gap:8px}
+  .top-cta .btn{padding:8px 12px;font-size:13px}
+  .foot{padding-bottom:96px}
+}

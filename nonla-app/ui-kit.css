@@ -195,7 +195,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .you-stat .ic[data-t="c"]{background:#E3EEFF;color:#2F7DE1}
 
 /* thanh tab chỉ còn icon; nhãn vẫn nằm trong DOM cho trình đọc màn hình */
-.tab span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tab span,.scanbtn span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabbar{height:64px}
 .tab{min-width:52px;min-height:48px;padding:0}
 .tab svg{width:25px;height:25px}
@@ -445,7 +445,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   border:1px solid rgba(255,255,255,.96);
   box-shadow:0 22px 40px -18px rgba(8,38,78,.55),0 2px 8px rgba(8,38,78,.10),inset 0 1px 0 #fff}
 .tab{width:52px;height:52px;border-radius:50%;color:#4C6278}
-.tab svg{width:26px;height:26px;stroke-width:1.9}
+.tab svg{width:26px;height:26px;stroke-width:1.9;stroke:currentColor}
 .tab[aria-current="page"]{width:52px;height:52px;border-radius:50%;color:#fff;
   background:linear-gradient(160deg,#1E4166,#0B1F33);
   box-shadow:0 10px 18px -8px rgba(11,31,51,.8),inset 0 1px 0 rgba(255,255,255,.2)}
@@ -676,23 +676,18 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   /* 2) màn toàn màn hình (Plan, Chuyến đi, xoay ngược, khảo sát, bảng khai, phiếu, ghi kèo, Tin/Reels): trượt từ dưới lên */
   @keyframes ovIn{from{opacity:0;transform:translateY(7%) scale(.97)}to{opacity:1;transform:none}}
   #v-kehoach:not([hidden]),#v-chuyendi:not([hidden]),#v-show:not([hidden]),#v-survey:not([hidden]),
-  #v-hochieu:not([hidden]),#v-phieu:not([hidden]),#v-ghikeo:not([hidden]),#v-foodmap:not([hidden]){animation:ovIn .46s var(--ease-out) both}
-  #v-bigmap:not([hidden]){animation:ovIn .5s var(--ease-out) both}
+  #v-hochieu:not([hidden]),#v-phieu:not([hidden]),#v-ghikeo:not([hidden]),#v-foodmap:not([hidden]){animation:ovIn .2s var(--ease-out) both}
+  #v-bigmap:not([hidden]){animation:ovIn .2s var(--ease-out) both}
 
-  /* 3) ngăn kéo: bật lên kiểu lò xo, nội dung hiện lần lượt */
-  .sheet{transition:transform .5s var(--ease-spring)}
-  @keyframes shIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .sheet.open .inner>*{animation:shIn .5s var(--ease-out) both}
-  .sheet.open .inner>:nth-child(2){animation-delay:.04s}.sheet.open .inner>:nth-child(3){animation-delay:.08s}
-  .sheet.open .inner>:nth-child(4){animation-delay:.12s}.sheet.open .inner>:nth-child(5){animation-delay:.16s}
-  .sheet.open .inner>:nth-child(n+6){animation-delay:.2s}
+  /* 3) ngăn kéo: mở nhanh, không giật trễ từng dòng */
+  .sheet{transition:transform .24s cubic-bezier(.22,1,.36,1)}
 
-  /* 4) dock: ô chọn nảy lên, icon bật, nút quét thở nhẹ */
-  .tab{transition:background .3s var(--ease-out),color .25s,transform .3s var(--ease-spring),box-shadow .3s}
+  /* 4) dock: chuyển màu gọn, tắt animation thở vô hạn để tránh vẽ lại liên tục */
+  .tab{transition:background-color .16s,color .16s,transform .18s var(--ease-spring)}
   @keyframes tabPop{0%{transform:scale(.7) translateY(4px)}60%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
-  .tab[aria-current="page"] svg{animation:tabPop .5s var(--ease-spring)}
+  .tab[aria-current="page"] svg{animation:tabPop .32s var(--ease-spring)}
   @keyframes scanBreath{0%,100%{box-shadow:0 14px 22px -8px rgba(47,125,225,.75),0 0 0 0 rgba(47,125,225,.35)}50%{box-shadow:0 14px 22px -8px rgba(47,125,225,.75),0 0 0 9px rgba(47,125,225,0)}}
-  .scanbtn{animation:scanBreath 3.2s ease-in-out infinite}
+  .scanbtn{animation:none}
 
   /* 5) thẻ/chip: xếp lớp khi hiện, nhún khi chạm */
   @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
@@ -721,8 +716,8 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .kh-orb{animation:msgIn .5s var(--ease-out) both,orbFloat 4s ease-in-out .6s infinite}
   .kh-send:not(:disabled){animation:chipPop .4s var(--ease-spring)}
 
-  /* 7) cuộn danh sách trơn */
-  .view,.sheet .inner,#v-kehoach .kh-main{scroll-behavior:smooth}
+  /* 7) cuộn ngăn kéo & chat trơn; view chính nhảy ngay về đầu khi chuyển tab */
+  .sheet .inner,#v-kehoach .kh-main{scroll-behavior:smooth}
 }
 
 /* ═══ Quét — khi camera lỗi: bỏ khung ngắm, thông báo gọn trong một thẻ kính ═══ */
@@ -799,6 +794,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 
 /* ── mượt: bỏ phần ngoài màn khỏi việc vẽ ── */
 .kh-day,.cpost,.fb-post{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.dish-card,.trip-card,.sight-art,.prem-list>li{content-visibility:auto;contain-intrinsic-size:auto 240px}
 .kh-main,.sheet .inner,#pmGrid{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
 /* ── Mượt hơn: bỏ làm mờ nền (backdrop-filter) ở các chi tiết lặp lại trong danh sách.
@@ -807,7 +803,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .mode,.scanpick,.hint,#camFallback p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .trip-card .trip-meta,.stv-tag,.rls-tag{background:rgba(20,28,24,.42)!important}
 .fb-act.on-img .fb-ab,.fb-act.on-img .fb-more summary,.rls-a b{background:rgba(20,28,24,.45)!important}
-.mode,.scanpick,.hint{background:rgba(20,28,24,.5)!important}
+.mode:not([aria-pressed="true"]),.scanpick,.hint{background:rgba(20,28,24,.55)!important}
 #camFallback p{background-color:rgba(20,28,24,.62)!important}
 
 /* Thẻ chuyến đi trong ngày: ảnh phủ kín thẻ (chuyendi.css đặt .trip-ico.ph thành ô vuông 64px, đè lên) */
@@ -894,9 +890,10 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .tab svg{width:24px;height:24px;flex:0 0 auto}
   .tab span,.scanbtn span{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;
     font-size:15px;font-weight:700;letter-spacing:0;color:inherit}
-  .scanbtn{order:-1;margin-bottom:10px;background:var(--sea-deep);color:#fff;gap:12px;padding:0 14px;
-    box-shadow:0 12px 22px -12px rgba(11,42,74,.8)}
-  .scanbtn:hover{background:#12406f}
+  .scanbtn{order:-1;margin-bottom:10px;background:#EAF4FF;color:var(--sea-deep);gap:12px;padding:0 14px;box-shadow:none}
+  .scanbtn:hover{background:#DCEEFF}
+  .scanbtn[aria-current="page"]{background:var(--sea-deep);color:#fff;box-shadow:0 12px 22px -12px rgba(11,42,74,.8)}
+  .scanbtn[aria-current="page"]:hover{background:#12406f}
   .scanbtn img{width:30px;height:30px;border:0;border-radius:8px}
   .scanbtn:active{transform:scale(.98)}
   /* nội dung: nới rộng, kẹp độ dài dòng */
@@ -945,7 +942,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .dk-trips .trip-list>*{width:auto!important;min-width:0}
   .dk-trips .trip-list>:nth-child(n+3){display:none}
   /* đầu trang: ảnh thành phố làm nền */
-  #mapBody>.ex-head{min-height:230px;padding:22px 28px 26px!important;border-radius:32px;overflow:hidden;color:#fff;
+  #mapBody>.ex-head{min-height:230px;padding:22px 28px 26px!important;border-radius:32px;overflow:visible;position:relative;z-index:12;color:#fff;
     background-color:#0B2A4A!important;background-image:linear-gradient(95deg,rgba(7,28,52,.92) 0%,rgba(7,28,52,.7) 42%,rgba(7,28,52,.1) 100%),var(--hero,linear-gradient(#0B2A4A,#0B2A4A))!important;background-size:cover;background-position:center;
     box-shadow:0 24px 50px -28px rgba(8,38,78,.7)!important;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
   #mapBody>.ex-head .nb-topbar{position:static;align-self:stretch;padding-right:120px}

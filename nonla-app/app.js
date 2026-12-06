@@ -5482,6 +5482,11 @@ function renderTabs() {
     if (b.dataset.tab === S.tab) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
+  const sb = $("#scanBtn");
+  if (sb) {
+    if (S.tab === "scan") sb.setAttribute("aria-current", "page");
+    else sb.removeAttribute("aria-current");
+  }
 }
 function renderCommunity() {
   Community.open({
@@ -6024,17 +6029,19 @@ function go(tab) {
   const prev = S.tab;
   S.tab = tab;
   for (const t of ["scan", "eat", "map", "journal", "community", "me"]) $("#v-" + t).hidden = t !== tab;
-  // Chuyển tab: trượt theo đúng chiều thứ tự thanh tab (sang phải thì trượt từ phải vào).
-  // Lớp hoạt ảnh được gỡ khi chạy xong để lần sau có thể chạy lại.
+  // Chuyển tab: đặt lại cuộn đầu trang ngay, trượt theo chiều thứ tự tab mà không ép layout reflow.
   if (prev && prev !== tab) {
     const order = ["scan", "eat", "map", "journal", "community", "me"];
     const v = $("#v-" + tab);
+    v.scrollTop = 0;
+    window.scrollTo(0, 0);
     v.style.setProperty("--dir", order.indexOf(tab) > order.indexOf(prev) ? 1 : -1);
-    v.classList.remove("tr-in", "tr-cards"); void v.offsetWidth; v.classList.add("tr-in", "tr-cards");
+    v.classList.remove("tr-in", "tr-cards");
+    requestAnimationFrame(() => {
+      v.classList.add("tr-in");
+    });
     const xong = (e) => { if (e.target === v) { v.classList.remove("tr-in"); v.removeEventListener("animationend", xong); } };
     v.addEventListener("animationend", xong);
-    // Thẻ chỉ hiện lần lượt khi VỪA vào màn; vẽ lại sau đó (gõ tìm kiếm, đổi bộ lọc) không chạy lại hiệu ứng.
-    clearTimeout(v._trCards); v._trCards = setTimeout(() => v.classList.remove("tr-cards"), 900);
   }
   renderTabs();
   TroLy.syncTab(tab);

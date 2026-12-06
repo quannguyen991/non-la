@@ -102,7 +102,7 @@
           "seed": true,
           "source": "reference-estimate",
           "confidence": "estimate-only",
-          "note": "Aligned with prices.json nuoc-dua reference band for hoian-oldtown (p25=30k, p50=40k, p95=60k)."
+          "note": "Street stalls are usually in the lower range; sit-down cafes and tourist squares charge more."
         },
         "laundry-per-kg": {
           "name": "Giặt ủi tính theo kg",
@@ -216,7 +216,7 @@
           "seed": true,
           "source": "reference-estimate",
           "confidence": "estimate-only",
-          "note": "Aligned with prices.json nuoc-dua reference band for hanoi-hoankiem (p25=30k, p50=35k, p95=70k)."
+          "note": "Street stalls are usually in the lower range; sit-down cafes and tourist squares charge more."
         },
         "laundry-per-kg": {
           "name": "Giặt ủi tính theo kg",
@@ -444,7 +444,7 @@
           "seed": true,
           "source": "reference-estimate",
           "confidence": "estimate-only",
-          "note": "Aligned with prices.json nuoc-dua reference band for danang-hanriver (p25=30k, p50=35k, p95=70k)."
+          "note": "Street stalls are usually in the lower range; sit-down cafes and tourist squares charge more."
         },
         "laundry-per-kg": {
           "name": "Giặt ủi tính theo kg",
@@ -558,7 +558,7 @@
           "seed": true,
           "source": "reference-estimate",
           "confidence": "estimate-only",
-          "note": "Aligned with prices.json nuoc-dua reference band for danang-mykhe (p25=35k, p50=50k, p95=90k)."
+          "note": "Street stalls are usually in the lower range; sit-down cafes and tourist squares charge more."
         },
         "laundry-per-kg": {
           "name": "Giặt ủi tính theo kg",

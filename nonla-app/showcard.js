@@ -194,6 +194,9 @@ export function open({ host, dish = null, band = "", say, onClose, t: tr, extraP
         }))
     : [];
 
+  const extraShorts = new Set(extras.map((x) => String(x.short || "").trim().toLowerCase()).filter(Boolean));
+  const dedupBase = base.filter((x) => !extraShorts.has(String(x.short || x.en || "").trim().toLowerCase()));
+
   /* Câu của MÓN ĐANG XEM lên đầu. Người mở màn này từ một món cụ thể
      đang muốn gọi đúng món đó — bắt họ lướt qua mười câu chung để tìm nó
      là làm hỏng cả lý do có màn này. */
@@ -203,8 +206,8 @@ export function open({ host, dish = null, band = "", say, onClose, t: tr, extraP
             chuỗi ĐỘNG và không làm khoá dịch được. Bỏ tên ra: tên món đã
             nằm ngay trên kia bằng chữ cỡ lớn, nhắc lại ở dòng nghĩa chỉ
             tốn chỗ mà không thêm thông tin gì. */
-         en: "Order this dish", short: dish.vi }, ...extras, ...base]
-    : [...extras, ...base];
+         en: "Order this dish", short: dish.vi }, ...extras, ...dedupBase]
+    : [...extras, ...dedupBase];
 
   if (pickId) {
     const idx = M.list.findIndex((x) => x.id === pickId);

@@ -109,7 +109,7 @@
   background:linear-gradient(#F4F9FF,#E4F1FF);box-shadow:0 -8px 14px -10px rgba(25,90,160,.28);
 }
 .nk-pocket::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#F4F9FF}
-.nk-st.s-plane{left:4%;top:1%;width:18%;rotate:-14deg}
+.nk-st.s-plane{left:2%;top:7%;width:16%;rotate:-14deg}
 .nk-st.s-spark{left:26%;top:12%;width:7%}
 .nk-st.s-tem{right:3%;bottom:6%;width:26%;rotate:9deg}
 .nk-st.s-lantern{right:3%;top:1%;width:13%;rotate:8deg}
