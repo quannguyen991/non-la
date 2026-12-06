@@ -79,6 +79,14 @@ export function matchZone(item, zoneId) {
     if (/hội an|cẩm thanh|thừa thiên/i.test(text)) return false;
     return /đà nẵng|da nang|sơn trà|mỹ khê|ngũ hành sơn|hải vân|bà nà|sông hàn|hòa vang|hải châu|liên chiểu/.test(text);
   }
+  if (zoneId === "dalat-center") return /đà lạt|da lat|lâm đồng|lam dong|hồ xuân hương|langbiang|tuyền lâm/.test(text);
+  if (zoneId === "nhatrang-beach") return /nha trang|khánh hòa|khanh hoa|tháp bà|vinpearl|hòn chồng/.test(text);
+  if (zoneId === "phuquoc-duongdong") return /phú quốc|phu quoc|dương đông|bãi sao|hàm ninh|hòn thơm/.test(text);
+  if (zoneId === "ninhbinh-tamcoc") return /ninh bình|ninh binh|tràng an|tam cốc|hang múa|bái đính|hoa lư/.test(text);
+  if (zoneId === "halong-baichay") return /hạ long|ha long|bãi cháy|tuần châu|quảng ninh|hòn gai/.test(text);
+  if (zoneId === "quynhon-center") return /quy nhơn|quy nhon|bình định|eo gió|kỳ co|ghềnh ráng/.test(text);
+  if (zoneId === "cantho-ninhkieu") return /cần thơ|can tho|ninh kiều|cái răng|cồn sơn|bình thủy/.test(text);
+  if (zoneId === "sapa-town") return /sa pa|sapa|lào cai|fansipan|cát cát|tả van|hàm rồng/.test(text);
   return false;
 }
 

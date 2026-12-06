@@ -17,8 +17,8 @@ export function shim(handler) {
     const url = new URL(request.url);
     const headers = {};
     for (const [k, v] of request.headers) headers[k.toLowerCase()] = v;
-    // quaTai() đọc x-forwarded-for; Cloudflare đưa IP thật trong cf-connecting-ip.
-    if (!headers["x-forwarded-for"] && headers["cf-connecting-ip"]) headers["x-forwarded-for"] = headers["cf-connecting-ip"];
+    // Cloudflare đưa IP thật trong cf-connecting-ip — luôn ghi đè để client không giả mạo x-forwarded-for.
+    if (headers["cf-connecting-ip"]) headers["x-forwarded-for"] = headers["cf-connecting-ip"];
 
     let body;
     if (request.method === "POST") {

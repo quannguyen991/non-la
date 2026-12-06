@@ -20,6 +20,7 @@
    Không gọi mạng ở đây; mạng chỉ có ở anhmap.js (tile) và ở hàm tải bài (cloud.js).
    ═══════════════════════════════════════════════════════════════ */
 import * as AnhMap from "./anhmap.js";
+import { ART } from "./stickers.js";
 import { CATEGORIES, CATEGORY_COLOR, categoryLabel, muaAnh } from "./posts.js";
 import { distance } from "./geo.js";
 import { t as T } from "./i18n.js";
@@ -59,6 +60,12 @@ function html({ showDots, chips, kicker, placeholder }) {
       </label>
     </div>
     <div class="pm-sub"><button id="pmPlaces" class="pm-pill" type="button" aria-pressed="${showDots}">${esc(T("Places & sights"))}</button></div>
+    ${chips.some((c) => c.img) ? `<div class="pm-dock" role="group" aria-label="${esc(T("Type of place"))}">
+      ${[{ k: "", label: "All", img: "s:lantern" }, ...chips.filter((c) => c.img)].map((c) =>
+        `<button type="button" data-ccat="${esc(c.k)}" aria-pressed="${c.k === "" ? "true" : "false"}">${
+          c.img.startsWith("s:") ? `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[c.img.slice(2)] || ""}</svg>`
+            : `<img src="${esc(c.img)}" alt="" onerror="this.remove()">`}<span>${esc(T(c.label))}</span></button>`).join("")}
+    </div>` : ""}
     <div id="photoMap" class="pmap"></div>
     <div class="pm-loading" id="pmLoading" role="status"><i></i>Loading map…</div>
     <button id="pmArea" class="pm-area" type="button" hidden>${I.search}<span>${esc(T("Search this area"))}</span></button>
@@ -75,7 +82,7 @@ function html({ showDots, chips, kicker, placeholder }) {
         <div class="pm-chips" role="group" aria-label="${esc(T("Type of place"))}">
           <button type="button" data-ccat="" aria-pressed="true">${esc(T("All"))}</button>
           ${chips.map((c) =>
-            `<button type="button" data-ccat="${esc(c.k)}" aria-pressed="false">${c.color ? `<i style="background:${c.color}"></i>` : ""}${esc(c.label)}</button>`).join("")}
+            `<button type="button" data-ccat="${esc(c.k)}" aria-pressed="false">${c.color ? `<i style="background:${c.color}"></i>` : ""}${esc(T(c.label))}</button>`).join("")}
         </div>
         <div class="pm-grid" id="pmGrid"></div>
       </div>
@@ -312,6 +319,16 @@ function bind(root) {
     const order = ["peek", "half", "full"], i = order.indexOf(root.dataset.detent);
     snap(order[(i + 1) % 3]);
   };
+
+  /* Hai nơi chọn loại — dải nhãn dán trên bản đồ và chip ở bảng dưới — dùng chung một trạng thái. */
+  root.querySelector(".pm-dock")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ccat]");
+    if (!b) return;
+    U.cat = b.dataset.ccat || "";
+    for (const x of root.querySelectorAll("[data-ccat]")) x.setAttribute("aria-pressed", String(x.dataset.ccat === U.cat));
+    b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    refreshMap(); renderList();
+  });
 
   $("#pmSheet").addEventListener("click", (e) => {
     const chip = e.target.closest("[data-ccat]");

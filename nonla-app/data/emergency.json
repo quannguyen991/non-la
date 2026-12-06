@@ -1,0 +1,331 @@
+{
+  "_note": "Offline emergency directory for Vietnam travel zones: public emergency numbers, nearby hospitals/clinics, and pharmacy guidance. Reference directory only; verify hours and phone lines locally when possible.",
+  "_updated": "2026-12",
+  "verifiedAt": "2026-12",
+  "source": "reference-directory",
+  "provenance": "Public hospital directory reference — confirm local phone numbers or dial 115 for national ambulance",
+  "defaultPharmacyTip": "Look for marked chain pharmacies (Pharmacity, Long Châu, An Khang) for clear boxed pricing and expiration dates; bring photos of prescriptions or active ingredient names.",
+  "zones": {
+    "hoian-oldtown": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Hội An",
+          "en": "Hoi An General Hospital",
+          "address": "04 Trần Hưng Đạo, Sơn Phong, Hội An",
+          "phone": "0235 3861 364",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Đa khoa Thái Bình Dương Hội An",
+          "en": "Pacific Hospital Hoi An",
+          "address": "06 Phan Đình Phùng, Cẩm Châu, Hội An",
+          "phone": "0235 3921 888",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Pharmacies cluster along Hai Bà Trưng, Trần Hưng Đạo, and Lý Thường Kiệt just outside the pedestrian Old Town; major emergencies often transfer 30 km north to Da Nang."
+    },
+    "hanoi-hoankiem": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Hữu nghị Việt Đức",
+          "en": "Viet Duc University Hospital",
+          "address": "40 Tràng Thi, Hoàn Kiếm, Hà Nội",
+          "phone": "024 3825 3531",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Việt Pháp Hà Nội",
+          "en": "Hanoi French Hospital (HFH)",
+          "address": "1 Phương Mai, Đống Đa, Hà Nội",
+          "phone": "024 3577 1100",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Long Châu and Pharmacity branches operate around Hàng Bông, Tràng Tiền, and Phố Huế; check active ingredient names because brand names differ."
+    },
+    "hcmc-district1": {
+      "hospitals": [
+        {
+          "name": "Family Medical Practice (Quận 1)",
+          "en": "Family Medical Practice District 1",
+          "address": "34 Lê Duẩn, Bến Nghé, Quận 1, TP.HCM",
+          "phone": "028 3822 7848",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Đa khoa Sài Gòn",
+          "en": "Saigon General Hospital",
+          "address": "125 Lê Lợi, Bến Thành, Quận 1, TP.HCM",
+          "phone": "028 3829 1711",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Several Long Châu and Pharmacity outlets in District 1 stay open late near Bến Thành and Hai Bà Trưng; keep your passport photo ready for insurance receipts."
+    },
+    "danang-hanriver": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đà Nẵng",
+          "en": "Da Nang Hospital",
+          "address": "124 Hải Phòng, Thạch Thang, Hải Châu, Đà Nẵng",
+          "phone": "0236 3821 118",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Hoàn Mỹ Đà Nẵng",
+          "en": "Hoan My Da Nang Hospital",
+          "address": "291 Nguyễn Văn Linh, Thanh Khê, Đà Nẵng",
+          "phone": "0236 3650 676",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Chain pharmacies line Hải Phòng, Nguyễn Văn Linh, and Lê Duẩn near Han River; hospital pharmacies operate 24/7 for urgent prescriptions."
+    },
+    "danang-mykhe": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Quốc tế Vinmec Đà Nẵng",
+          "en": "Vinmec Da Nang International Hospital",
+          "address": "Đường 30 Tháng 4, Hòa Cường Bắc, Hải Châu, Đà Nẵng",
+          "phone": "0236 3711 111",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện 199 - Bộ Công An",
+          "en": "199 Hospital Da Nang",
+          "address": "216 Nguyễn Công Trứ, An Hải Đông, Sơn Trà, Đà Nẵng",
+          "phone": "1900 986 868",
+          "feeNote": "Paid 1900 hotline",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Pharmacies along Võ Văn Kiệt, Hồ Nghinh, and Ngô Quyền serve the beach area; keep ORS packets and sunscreen handy in hot months."
+    },
+    "hue-citadel": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Trung ương Huế - Khoa Quốc tế",
+          "en": "Hue Central Hospital - International Center",
+          "address": "16 Lê Lợi, Vĩnh Ninh, TP. Huế",
+          "phone": "0234 3890 888",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Pharmacies are concentrated along Lê Lợi and Nguyễn Huệ south of the Perfume River, close to Hue Central Hospital."
+    },
+    "dalat-center": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Tỉnh Lâm Đồng",
+          "en": "Lam Dong General Hospital",
+          "address": "01 Phạm Ngọc Thạch, Phường 6, Đà Lạt",
+          "phone": "0263 3822 154",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Hoàn Mỹ Đà Lạt",
+          "en": "Hoan My Da Lat Hospital",
+          "address": "Đồi Long Thọ, Đường Mimosa, Phường 10, Đà Lạt",
+          "phone": "0263 3577 633",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Central pharmacies cluster near Da Lat Market and Phan Đình Phùng; evenings turn chilly quickly, so carry basic cold and motion-sickness medicine on hill passes."
+    },
+    "nhatrang-beach": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Quốc tế Vinmec Nha Trang",
+          "en": "Vinmec Nha Trang International Hospital",
+          "address": "42A Trần Phú, Vĩnh Nguyên, Nha Trang",
+          "phone": "0258 3900 168",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Đa khoa Tỉnh Khánh Hòa",
+          "en": "Khanh Hoa General Hospital",
+          "address": "19 Yersin, Lộc Thọ, Nha Trang",
+          "phone": "0258 3822 175",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Pharmacies along Nguyễn Thiện Thuật, Hùng Vương, and Yersin serve beach visitors; rinse jellyfish stings with vinegar or seawater rather than fresh water before seeking care."
+    },
+    "phuquoc-duongdong": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Quốc tế Vinmec Phú Quốc",
+          "en": "Vinmec Phu Quoc International Hospital",
+          "address": "Bãi Dài, Gành Dầu, Phú Quốc",
+          "phone": "0297 3985 588",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Trung tâm Y tế Thành phố Phú Quốc",
+          "en": "Phu Quoc Medical Center",
+          "address": "128 Đường 30 Tháng 4, Dương Đông, Phú Quốc",
+          "phone": "0297 3846 074",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Chain pharmacies are located on Đường 30 Tháng 4 and Trần Hưng Đạo in Dương Đông; stock up on personal prescriptions before heading to southern or northern beaches."
+    },
+    "ninhbinh-tamcoc": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Tỉnh Ninh Bình",
+          "en": "Ninh Binh Provincial General Hospital",
+          "address": "Đường Tuệ Tĩnh, Nam Thành, TP. Ninh Bình",
+          "phone": "0229 3871 030",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Tam Cốc village has small local pharmacies; larger chain pharmacies and full 24/7 emergency care are 15–20 minutes away in Ninh Bình city center."
+    },
+    "halong-baichay": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Bãi Cháy",
+          "en": "Bai Chay Hospital",
+          "address": "Giếng Đáy, TP. Hạ Long, Quảng Ninh",
+          "phone": "0203 3846 566",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Đa khoa Quốc tế Vinmec Hạ Long",
+          "en": "Vinmec Ha Long International Hospital",
+          "address": "10A Lê Thánh Tông, Hồng Gai, TP. Hạ Long",
+          "phone": "0203 3828 188",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Pick up motion-sickness medicine and regular prescriptions along Hạ Long Street or Cái Dăm before boarding an overnight bay cruise."
+    },
+    "quynhon-center": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Tỉnh Bình Định",
+          "en": "Binh Dinh Provincial General Hospital",
+          "address": "106 Nguyễn Huệ, Trần Phú, Quy Nhơn",
+          "phone": "0256 3822 184",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Đa khoa Hòa Bình Quy Nhơn",
+          "en": "Hoa Binh General Hospital Quy Nhon",
+          "address": "355 Trần Hưng Đạo, Quy Nhơn",
+          "phone": "0256 3829 666",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Pharmacies line Nguyễn Huệ, Tăng Bạt Hổ, and Trần Hưng Đạo; bring a Vietnamese translation or active ingredient name since fewer staff speak English."
+    },
+    "cantho-ninhkieu": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Thành phố Cần Thơ",
+          "en": "Can Tho City General Hospital",
+          "address": "04 Châu Văn Liêm, Tân An, Ninh Kiều, Cần Thơ",
+          "phone": "0292 3820 071",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        },
+        {
+          "name": "Bệnh viện Đa khoa Quốc tế S.I.S Cần Thơ",
+          "en": "S.I.S Can Tho International Hospital",
+          "address": "397 Nguyễn Văn Cừ nối dài, An Bình, Ninh Kiều, Cần Thơ",
+          "phone": "1800 1115",
+          "englishSupport": true,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Chain pharmacies are easy to find along 30 Tháng 4, Nguyễn Văn Cừ, and Hòa Bình near Ninh Kiều Wharf; carry insect repellent for early-morning river boat trips."
+    },
+    "sapa-town": {
+      "hospitals": [
+        {
+          "name": "Bệnh viện Đa khoa Thị xã Sa Pa",
+          "en": "Sa Pa Town General Hospital",
+          "address": "Đường Điện Biên Phủ, Sa Pa, Lào Cai",
+          "phone": "0214 3871 217",
+          "englishSupport": false,
+          "open24h": true,
+          "source": "public-directory-reference",
+          "verifiedAt": "2026-12"
+        }
+      ],
+      "pharmacyTip": "Town pharmacies sit near Xuân Viên and Thạch Sơn; pack blister care and personal prescriptions before trekking into outer valleys, as severe cases transfer down to Lào Cai city."
+    }
+  }
+}

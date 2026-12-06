@@ -21,6 +21,8 @@ import { nhomCuaDanhMuc } from "./monla.js";
 import { diemTroLy } from "./tro-ly.js";
 import * as CD from "./chuyendi.js";
 import { lichNgay, lapNganSach } from "./kehoach-chitiet.js";
+import { giaiNgay } from "./lotrinh.js";
+import { distance } from "./geo.js";
 
 let C = null;
 let onTrips = null;
@@ -53,6 +55,8 @@ const P = {
   star: '<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8 9.5 9Z"/>',
   clip: '<path d="M20 11.5 12.2 19.3a5 5 0 0 1-7-7l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  flame: '<path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2 2 2.2C11 8.5 11.2 5.5 12 3Z"/>',
+  route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
   fish: '<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2Z"/><circle cx="8" cy="11" r=".6"/>',
 };
 const ic = (k, c = "") => `<svg class="kh-i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || ""}</svg>`;
@@ -203,13 +207,34 @@ function quanHtml(q, them = []) {
   </div>`;
 }
 
-function itemHtml(it) {
+/* ── check-in: chỉ lưu trên máy (localStorage), không gửi đi đâu ── */
+const CI_KEY = "nl.checkins";
+const ciAll = () => { try { return JSON.parse(localStorage.getItem(CI_KEY) || "{}") || {}; } catch { return {}; } };
+const ciSave = (k, v) => { try { const a = ciAll(); if (v) a[k] = v; else delete a[k]; localStorage.setItem(CI_KEY, JSON.stringify(a)); } catch { /* chế độ riêng tư */ } };
+const hhmm = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const khoang = (m) => (m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1)} km`);
+const dirLink = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${a[0]},${a[1]}&destination=${b[0]},${b[1]}&travelmode=walking`;
+const ciKey = (zone, it) => (it.kind === "sight" ? `${zone}:${it.ref}` : it.kind === "eat" && it.quan?.id ? `${zone}:place:${it.quan.id}` : "");
+const ciBtn = (key, at) => {
+  if (!key) return "";
+  const v = ciAll()[key];
+  return `<button type="button" class="kh-ci${v ? " on" : ""}" data-kh="ci" data-k="${esc(key)}"${at ? ` data-at="${at[0]},${at[1]}"` : ""}>${ic("check")}<span>${esc(T(v ? "Checked in" : "Check in"))}</span>${v ? `<em>${esc(hhmm(v.t))}${v.near ? ` · ${esc(T("on site"))}` : ""}</em>` : ""}</button>`;
+};
+const dayKeys = (zone, L) => L.buoi.flatMap((b) => [...b.stops, ...b.meals]).map((it) => ciKey(zone, it)).filter(Boolean);
+const progHtml = (keys) => { const a = ciAll(); const n = keys.filter((k) => a[k]).length; return `${n}/${keys.length} ${esc(T("checked in"))}`; };
+
+function itemHtml(it, x = {}) {
+  const at = it.kind === "sight" ? it.at : it.quan?.at;
+  const dir = x.prev && at ? `<a class="kh-dir" href="${esc(dirLink(x.prev, at))}" target="_blank" rel="noopener noreferrer">${ic("route")}${esc(T("Directions"))}</a>` : "";
   if (it.kind === "sight") {
+    const idx = Number(String(it.ref).slice(6));
     return `<li class="kh-it sight">
-      ${it.walkMin ? `<span class="kh-wk">${ic("walk")}${it.walkMin} ${esc(T("min walk"))}</span>` : ""}
-      <b>${it.star ? ic("star", "kh-st") : ""}${esc(it.name)}</b>
+      <div class="kh-lk">${it.walkMin ? `<span class="kh-wk">${ic("walk")}${it.walkMin} ${esc(T("min walk"))}</span>` : ""}${dir}</div>
+      <button type="button" class="kh-nm" data-kh="sight" data-z="${esc(x.zone || "")}" data-n="${idx}"><b>${it.star ? ic("flame", "kh-hot") : ""}${esc(it.name)}</b></button>
+      ${it.star ? `<span class="kh-badge">${esc(T("Must-see"))}</span>` : ""}
       ${it.en && it.en !== it.name ? `<small>${esc(it.en)}</small>` : ""}
       ${it.note ? `<p>${esc(it.note)}</p>` : ""}
+      <div class="kh-row">${ciBtn(ciKey(x.zone, it), it.at)}</div>
     </li>`;
   }
   if (it.kind === "premium") {
@@ -220,11 +245,38 @@ function itemHtml(it) {
     </li>`;
   }
   const img = foodImg(it.dishId);
+  const hot = it.quan && it.quan.rating >= 4.5 && (it.quan.reviews || 0) >= 300;
   return `<li class="kh-it eat">
     <div class="kh-eh">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<b>${esc(dishName(it.dishId))}</b>
       <span>${it.gia ? `${esc(vnd(it.gia.lo))}–${esc(vnd(it.gia.hi))}` : "—"}</span></div>
     ${quanHtml(it.quan, it.them || [])}
+    <div class="kh-row">${hot ? `<span class="kh-badge hot">${ic("flame", "kh-hot")}${esc(T("Hot spot"))}</span>` : ""}${dir}${ciBtn(ciKey(x.zone, it), at)}</div>
   </li>`;
+}
+
+/** Gợi ý gần ngày này: mốc chưa có trong kế hoạch (mốc nổi bật trước) và quán sao cao ở gần các điểm dừng. */
+function nearbyHtml(p, i) {
+  const geo = C.S.maps?.[p.zone];
+  const L = p.lich?.[i];
+  if (!geo || !L) return "";
+  const pts = L.buoi.flatMap((b) => b.stops).map((s) => s.at).filter(Boolean);
+  if (!pts.length) return "";
+  const gan = (at) => Math.min(...pts.map((a) => distance(a, at)));
+  const trongKH = new Set(p.lich.flatMap((x) => x.refs));
+  const rac = /(\bkm$|^Hướng đi|^Vòng xoay)/i;
+  const moc = (geo.landmarks || []).map((l, k) => ({ ref: `sight:${k}`, l })).filter((x) => x.l.at && !x.l.an && !trongKH.has(x.ref) && !rac.test(x.l.n))
+    .map((x) => ({ ...x, d: gan(x.l.at) })).filter((x) => x.d <= 900)
+    .sort((a, b) => (Number(!!b.l.star) - Number(!!a.l.star)) || a.d - b.d).slice(0, 4);
+  const dung = new Set(p.lich.flatMap((x) => x.buoi.flatMap((b) => b.meals.flatMap((m) => (m.quan ? [m.quan.id, ...(m.them || []).map((t) => t.id)] : [])))));
+  const quan = (C.S.places || []).filter((q) => q.zone === p.zone && q.at && !dung.has(q.id) && Number(q.rating) >= 4.4 && (q.reviews || 0) >= 150)
+    .map((q) => ({ q, d: gan(q.at) })).filter((x) => x.d <= 450).sort((a, b) => (b.q.rating - a.q.rating) || (b.q.reviews - a.q.reviews)).slice(0, 3);
+  if (!moc.length && !quan.length) return "";
+  return `<div class="kh-near"><h4>${ic("pin")}${esc(T("Also close by"))}</h4>
+    ${moc.length ? `<div class="kh-nbl">${moc.map((x) => `<button type="button" class="kh-nb" data-kh="addstop" data-i="${esc(p.id)}" data-d="${i}" data-ref="${esc(x.ref)}">
+      <b>${x.l.star ? ic("flame", "kh-hot") : ""}${esc(x.l.n)}</b><small>${esc(khoang(x.d))} · + ${esc(T("Add to this day"))}</small></button>`).join("")}</div>` : ""}
+    ${quan.length ? `<div class="kh-nbl">${quan.map((x) => `<a class="kh-nb eat" href="${esc(mapsLink({ name: x.q.name, street: x.q.street, mapsUrl: x.q.mapsUrl }))}" target="_blank" rel="noopener noreferrer">
+      <b>${esc(x.q.name)}</b><small>${ic("star", "kh-st")}${Number(x.q.rating).toFixed(1)} · ${esc(khoang(x.d))}</small></a>`).join("")}</div>` : ""}
+  </div>`;
 }
 
 function checksHtml(p) {
@@ -252,11 +304,21 @@ function planHtml(p) {
   const items = C.S.prices?.[p.zone]?.items || {};
   const dias = (p.lich || []).map((L, i) => {
     lo += L.lo; hi += L.hi; seed = seed || conSeed(items, L.co);
+    let prev = null;
+    const keys = dayKeys(p.zone, L);
+    const bu = L.buoi.map((b) => {
+      const arr = b.key === "afternoon" ? [...b.stops, ...b.meals] : [...b.meals, ...b.stops];
+      const li = arr.map((it) => { const h = itemHtml(it, { zone: p.zone, prev }); const at = it.kind === "sight" ? it.at : it.quan?.at; if (at) prev = at; return h; }).join("");
+      return `<section class="kh-bu"><h4>${ic(BUOI_ICON[b.key])}${esc(T(BUOI_NHAN[b.key]))}</h4><ul class="kh-tl">${li}</ul></section>`;
+    }).join("");
+    const coTuyen = (p.plan.days[i]?.stops || []).length >= 2;
     return `<div class="kh-day">
       <div class="kh-dh"><b>${esc(T("Day"))} ${i + 1}</b><span>${L.hi > 0 ? `${esc(vnd(L.lo))}–${esc(vnd(L.hi))}` : "—"}</span></div>
+      <div class="kh-dtool"><span class="kh-prog" data-keys="${esc(keys.join("|"))}">${progHtml(keys)}</span>
+        ${coTuyen ? `<button type="button" class="kh-rt2" data-kh="route" data-i="${esc(p.id)}" data-d="${i}">${ic("route")}${esc(T("Route on map"))}</button>` : ""}</div>
       ${p.plan.days[i]?.why ? `<p class="kh-why">${esc(p.plan.days[i].why)}</p>` : ""}
-      ${L.buoi.map((b) => `<section class="kh-bu"><h4>${ic(BUOI_ICON[b.key])}${esc(T(BUOI_NHAN[b.key]))}</h4>
-        <ul class="kh-tl">${[...(b.key === "afternoon" ? [...b.stops, ...b.meals] : [...b.meals, ...b.stops])].map(itemHtml).join("")}</ul></section>`).join("")}
+      ${bu}
+      ${nearbyHtml(p, i)}
     </div>`;
   }).join("");
   let fit = "";
@@ -287,7 +349,7 @@ const refsDe = (zone) => (C.S.maps?.[zone]?.landmarks || [])
 
 async function lap(p, { deep = false, must = null, onStep = () => {} } = {}) {
   const items = C.S.prices?.[p.zone]?.items || {};
-  const tatCa = refsDe(p.zone).slice(0, 12);
+  const tatCa = refsDe(p.zone).slice(0, 40);
   const cho = monCuaVung(p.zone, items, C.S.dishes || []);
   const geo = C.S.maps?.[p.zone];
   // Nơi người dùng đã nhắc trong tệp/tin nhắn được cho vào tập hợp lệ để kế hoạch dùng được.
@@ -313,12 +375,12 @@ async function lap(p, { deep = false, must = null, onStep = () => {} } = {}) {
   const dau = [];
   for (const r of must?.sights || []) {
     if (days.some((d) => d.stops.includes(r))) continue;
-    const d = days.filter((x) => x.stops.length < 5).sort((a, b) => a.stops.length - b.stops.length)[0];
+    const d = days.filter((x) => x.stops.length < 8).sort((a, b) => a.stops.length - b.stops.length)[0];
     if (d) { d.stops.push(r); dau.push(sightName(p.zone, r)); }
   }
   for (const id of must?.dishes || []) {
     if (days.some((d) => d.meals.includes(id)) || !items[id]) continue;
-    const d = days.filter((x) => x.meals.length < 5).sort((a, b) => a.meals.length - b.meals.length)[0];
+    const d = days.filter((x) => x.meals.length < 7).sort((a, b) => a.meals.length - b.meals.length)[0];
     if (d) { d.meals.push(id); dau.push(dishName(id)); }
   }
   // Có ngân sách: thêm món/bữa cao cấp cho tới khi cận trên tiền ăn gần ngân sách (không vượt).
@@ -426,6 +488,64 @@ async function chiaSe(id) {
   } catch { /* người dùng huỷ chia sẻ */ }
 }
 
+/* ═════════ liên kết: tuyến, thêm điểm gần, check-in ═════════ */
+const planOf = (id) => MSG.find((x) => x.plan?.id === id)?.plan || null;
+
+function lichCho(p) {
+  const items = C.S.prices?.[p.zone]?.items || {};
+  const dung = new Set();
+  return p.plan.days.map((d) => lichNgay({ meals: d.meals, stops: d.stops || [], zone: p.zone, geo: C.S.maps?.[p.zone], items, dishes: C.S.dishes || [],
+    nhomOf: nhomCuaDanhMuc(C.S.dishes || []), places: C.S.places || [], famous: C.S.famous || [], dung, premium: d.premium || null, soQuan: p.deep ? 3 : 1 }));
+}
+
+function moTuyen(id, d) {
+  const p = planOf(id);
+  const geo = p && C.S.maps?.[p.zone];
+  const r = geo && giaiNgay(p.plan.days[d]?.stops || [], geo, C.S.places, `${T("Day")} ${d + 1}`);
+  if (r) C.openRoute?.(p.zone, r);
+}
+
+function themDiem(id, d, ref) {
+  const p = planOf(id);
+  if (!p || !p.plan.days[d] || (p.plan.days[d].stops || []).includes(ref)) return;
+  p.plan.days[d] = { ...p.plan.days[d], stops: [...(p.plan.days[d].stops || []), ref] };
+  p.lich = lichCho(p);
+  p.stops = p.lich.map((L) => L.refs);
+  const m = $("#khMain"); const st = m?.scrollTop || 0;
+  renderMsgs();
+  if (m) m.scrollTop = st;
+  C.toast(T("Added to this day"));
+}
+
+function capNhatTienDo() {
+  for (const el of document.querySelectorAll("#v-kehoach .kh-prog")) el.innerHTML = progHtml((el.dataset.keys || "").split("|").filter(Boolean));
+}
+
+function diemDanh(b) {
+  const k = b.dataset.k;
+  if (!k) return;
+  const dang = ciAll()[k];
+  if (dang) ciSave(k, null); else ciSave(k, { t: Date.now() });
+  const at = (b.dataset.at || "").split(",").map(Number);
+  const moi = !dang;
+  b.classList.toggle("on", moi);
+  b.querySelector("span").textContent = T(moi ? "Checked in" : "Check in");
+  b.querySelector("em")?.remove();
+  if (moi) b.insertAdjacentHTML("beforeend", `<em>${esc(hhmm(Date.now()))}</em>`);
+  capNhatTienDo();
+  if (moi) C.toast(T("Checked in"));
+  // Có định vị và đang ở trong 400 m thì ghi thêm "on site"; không có thì thôi, không hỏi lại.
+  if (moi && at.length === 2 && at.every(Number.isFinite) && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      if (!ciAll()[k]) return;
+      if (distance([pos.coords.latitude, pos.coords.longitude], at) > 400) return;
+      ciSave(k, { ...ciAll()[k], near: true });
+      b.querySelector("em")?.remove();
+      b.insertAdjacentHTML("beforeend", `<em>${esc(hhmm(ciAll()[k].t))} · ${esc(T("on site"))}</em>`);
+    }, () => {}, { timeout: 4000, maximumAge: 60000 });
+  }
+}
+
 /* ═════════ nối sự kiện (một lần) ═════════ */
 function wire() {
   if (wired) return;
@@ -442,6 +562,10 @@ function wire() {
     if (k === "sug") { const g = GOI_Y[Number(b.dataset.i)]; if (g) gui(g.text); return; }
     if (k === "use") return dungKeHoach(b.dataset.i);
     if (k === "share") return chiaSe(b.dataset.i);
+    if (k === "sight") return C.openSight?.(b.dataset.z, Number(b.dataset.n));
+    if (k === "route") return moTuyen(b.dataset.i, Number(b.dataset.d));
+    if (k === "addstop") return themDiem(b.dataset.i, Number(b.dataset.d), b.dataset.ref);
+    if (k === "ci") return diemDanh(b);
   });
   document.addEventListener("input", (ev) => {
     if (ev.target.id !== "khIn") return;

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy — Nón Lá</title>
+<meta name="description" content="How Nón Lá handles on-device OCR, local browser storage, EXIF metadata stripping on community photos, and Supabase public keys with Row Level Security.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="ui-kit-web.css">
+<style>
+  .legal{max-width:860px;margin:10px auto 48px}
+  .legal h1{font-size:clamp(32px,3.4vw,44px);margin-top:8px}
+  .legal .lede{color:var(--muc-nhat);margin-top:12px;max-width:66ch}
+  .legal h2{font-size:21px;margin:26px 0 10px}
+  .legal p,.legal li{color:var(--muc);font-size:15px;line-height:1.65;max-width:74ch}
+  .legal p+p{margin-top:10px}
+  .legal ul{margin:8px 0 0 20px;display:grid;gap:8px}
+  .legal a.link{color:var(--dong-chu);font-weight:600}
+  .legal a.link:hover{text-decoration:underline}
+  .legal-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .legal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main class="wrap" id="main">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="index.html">Explore</a>
+    <span aria-hidden="true">/</span>
+    <span>Privacy Policy</span>
+  </nav>
+
+  <article class="panel pad legal">
+    <p class="kicker">Privacy by architecture</p>
+    <h1>Privacy Policy</h1>
+    <p class="lede">Nón Lá is built as an offline-first reference tool with no build step and no account requirement for core maps, price ranges, or phrase cards.</p>
+    <p class="small muted">Effective date: December 2026</p>
+    <div class="legal-meta">
+      <span class="pill ok soft">On-device OCR fallback</span>
+      <span class="pill tag">EXIF stripped before upload</span>
+      <span class="pill tag">Supabase RLS enforced</span>
+    </div>
+
+    <h2>1. Camera scanning, cloud reader &amp; on-device OCR</h2>
+    <p>When you scan a <strong>Menu</strong>, <strong>Cash</strong>, or <strong>Bill</strong>:</p>
+    <ul>
+      <li><strong>Cash scan</strong> first tries the offline note recognizer inside your browser.</li>
+      <li>When your device is online and the optional AI reader is active, Menu, Cash (if offline note matching did not match), and Bill scans compress the captured canvas frame as JPEG and send it to Nón Lá’s stateless serverless endpoint (<code>/api/doc-anh</code>) for structured reading. Images sent to <code>/api/doc-anh</code> are not stored in any database or file bucket.</li>
+      <li>Whenever you are offline, rate-limited, or disable cloud reading, optical character recognition (Tesseract.js) runs locally on your own device without sending camera frames off the phone.</li>
+    </ul>
+    <p>Your saved spots, pre-arrival checklist, currency preference, personal journal entries, local scan history, language choice, and active area selection are stored locally in your browser (<code>localStorage</code> and IndexedDB). You can erase them at any time by clearing site data in your browser.</p>
+
+    <h2>2. Location &amp; GPS coordinates</h2>
+    <p>If you grant browser location permission or select a photo that contains GPS EXIF tags, Nón Lá reads those coordinates locally on your device to calculate distance to nearby places or choose the closest area—those lookup coordinates are not uploaded.</p>
+    <p>However, if you explicitly publish a Community post with location pinning or submit a new place, Nón Lá uploads latitude and longitude rounded to roughly 30 metres to Supabase so the pin can be displayed publicly on the Community photo map.</p>
+
+    <h2>3. EXIF stripping on Community photo uploads</h2>
+    <p>If you choose to publish a photo to the Community feed, Nón Lá re-draws the image onto an HTML <code>&lt;canvas&gt;</code> element before upload. Because canvas re-encoding copies only pixel data, all EXIF metadata—including GPS coordinates, device model, and original capture timestamp—is stripped before any file is transmitted.</p>
+
+    <h2>4. Optional online AI &amp; third-party services</h2>
+    <ul>
+      <li><strong>Vision &amp; translation endpoints:</strong> Menu reading (<code>/api/doc-anh</code>), dish identification (<code>/api/nhan-mon</code>), and cloud menu translation (<code>/api/dichthucdon</code>) forward the submitted image payload over HTTPS to configured OpenAI-compatible AI providers via stateless Cloudflare Pages / Vercel serverless functions and return the parsed result without persisting images.</li>
+      <li><strong>Price &amp; trip assistant:</strong> Questions sent to the optional area or itinerary assistants (<code>/api/tro-ly</code>, <code>/api/ke-hoach</code>) are forwarded statelessly to the configured AI model provider without server-side conversation history storage.</li>
+      <li><strong>Typography CDN:</strong> App and documentation pages request the Plus Jakarta Sans stylesheet from Google Fonts (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>) when online, which is cached by your browser and service worker for subsequent offline visits.</li>
+    </ul>
+
+    <h2>5. Supabase public key &amp; Row Level Security (RLS)</h2>
+    <p>Optional Community features (accounts, posts, and moderation reports) connect to Supabase. The Supabase project URL and publishable/anon key shipped in client configuration are <strong>public by design</strong>; no private <code>service_role</code> key is ever included in the client app.</p>
+    <p>Access control is enforced server-side in PostgreSQL using Row Level Security (RLS) policies: public readers can view visible posts and profiles, while creating, editing, or reporting records is restricted to authenticated sessions matching <code>auth.uid()</code>.</p>
+
+    <h2>6. Reference data &amp; non-official status</h2>
+    <p>Price ranges, foreign currency conversions, emergency reference directories, and shared bilingual slips are informational reference tools only and are not official invoices, receipts, medical advice, or binding contracts. See our <a class="link" href="terms.html">Terms of Use</a> for details.</p>
+
+    <h2>7. Operator contact &amp; data deletion</h2>
+    <p>Nón Lá is maintained by the Nón Lá open project (<a class="link" href="https://github.com/quannguyen991/non-la" target="_blank" rel="noopener">github.com/quannguyen991/non-la</a>).</p>
+    <ul>
+      <li><strong>Local data:</strong> Clear site storage / cookies for this origin in your browser settings to delete all local scans, journal entries, and saved places immediately.</li>
+      <li><strong>Account or Community posts:</strong> You can delete your own Community posts directly from the feed while signed in, or submit a data/account deletion request via <a class="link" href="https://github.com/quannguyen991/non-la/issues" target="_blank" rel="noopener">project issues</a>.</li>
+    </ul>
+
+    <div class="legal-actions">
+      <a class="btn pri" href="../index.html">Open phone app</a>
+      <a class="btn sec" href="terms.html">Read Terms of Use</a>
+      <a class="btn ghost" href="index.html">Back to Explore</a>
+    </div>
+  </article>
+</main>
+
+<script type="module">
+import { chrome, paintZoneName } from "./web.js";
+
+chrome("");
+paintZoneName();
+</script>
+</body>
+</html>

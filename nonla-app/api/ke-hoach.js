@@ -14,7 +14,7 @@
    api/_chan.js.
    ═══════════════════════════════════════════════════════════════ */
 
-import { NGUON, cauHinh, cors, quaTai, goiModel } from "./_chan.js";
+import { nguonHopLe, cauHinh, cors, kiemTraThan, quaTai, goiModel } from "./_chan.js";
 import { SO_THICH, kiemAI, loiNhacKeHoach, monCuaVung, WHY_MAX_SAU } from "../khungchi.js";
 
 export const config = { maxDuration: 60 };
@@ -29,8 +29,10 @@ export default async function handler(req, res) {
   const bat = !!(cfg.key && cfg.base && cfg.model);
   if (req.method === "GET") return res.status(200).json({ on: bat });
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  if (!NGUON.test(req.headers.origin || "")) return res.status(403).json({ error: "origin" });
+  if (!nguonHopLe(req.headers.origin || "")) return res.status(403).json({ error: "origin" });
   if (!bat) return res.status(503).json({ error: "off" });
+  const than = kiemTraThan(req, 100_000);
+  if (!than.ok) return res.status(than.status).json({ error: than.error });
   const sau = req.body?.deep === true;      // "Deep research": suy luận kỹ hơn, tốn hơn → hạn mức riêng, chặt hơn
   if (quaTai(req, sau ? "ke-hoach-sau" : "ke-hoach", sau ? 3 : 8)) return res.status(429).json({ error: "rate" });
 

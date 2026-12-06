@@ -176,10 +176,10 @@ async function trim() {
   if (n <= MAX_EVENTS) return;
   let left = n - MAX_EVENTS;
   const doomed = await scan("ts", "next", (v, out) => {
-    if (v.sync === 1) { out.push(v.id); left--; }
+    if (v.sync === 1) { out.push(v.rid); left--; }
     return left > 0;
   });
-  if (doomed.length) await tx("readwrite", (s) => { for (const id of doomed) s.delete(id); });
+  if (doomed.length) await tx("readwrite", (s) => { for (const rid of doomed) s.delete(rid); });
 }
 
 /** Hoạt động, mới nhất trước. */
@@ -223,6 +223,29 @@ export function markSynced(rids) {
 }
 
 export const clear = () => tx("readwrite", (s) => s.clear());
+
+/** Nhập các bản ghi kéo từ máy chủ về IndexedDB, chống trùng và đánh dấu đã đồng bộ. */
+export async function importRemote(rows = []) {
+  if (!Array.isArray(rows) || !rows.length) return 0;
+  const existing = await scan(null, "next", (v, out) => { out.push(v); return true; });
+  const keyOf = (r) => `${r.kind}|${Number(r.ts) || 0}|${r.id ?? ""}|${r.zone ?? ""}`;
+  const seen = new Set(existing.map(keyOf));
+  const toAdd = [];
+  for (const r of rows) {
+    if (!r || !KINDS.includes(r.kind)) continue;
+    const k = keyOf(r);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const { rid: _boQua, clientId: _cid, ...sach } = r;
+    toAdd.push({ ts: Number(r.ts) || Date.now(), ...sach, kind: r.kind, sync: 1 });
+  }
+  if (!toAdd.length) return 0;
+  await tx("readwrite", (s) => {
+    for (const item of toAdd) s.add(item);
+  });
+  await trim();
+  return toAdd.length;
+}
 
 /** Toàn bộ lịch sử để người dùng tải về. Không giới hạn — đây là DỮ LIỆU
  *  CỦA HỌ, cắt bớt lúc xuất là giữ lại một phần mà không nói. */

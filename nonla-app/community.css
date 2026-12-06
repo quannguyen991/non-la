@@ -677,3 +677,16 @@
 .fbtool-ph:hover { background: rgba(14, 74, 60, .12); }
 .fbtool-ph svg { width: 22px; height: 22px; }
 .fbtool-ph:focus-within { outline: 2px solid var(--dong); outline-offset: 2px; }
+
+/* ── Dải loại nhãn dán trên bản đồ (quán ăn, cà phê, điểm tham quan…) ── */
+.pm-dock{position:absolute;z-index:6;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 112px);
+  display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}
+.pm-dock::-webkit-scrollbar{display:none}
+.pm-dock button{flex:0 0 auto;display:grid;justify-items:center;gap:2px;min-width:58px;padding:6px 8px 5px;
+  border:0;border-radius:16px;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);
+  box-shadow:0 4px 12px -4px rgba(40,25,8,.35);font:inherit;font-size:11px;font-weight:600;color:var(--then);cursor:pointer}
+.pm-dock svg{width:36px;height:36px;overflow:visible;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+.pm-dock img{width:34px;height:34px;object-fit:contain;border-radius:50%;
+  filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+.pm-dock button[aria-pressed="true"]{background:var(--then);color:#fff;box-shadow:0 6px 14px -4px rgba(11,42,74,.6)}
+.pm-dock button:active{transform:scale(.95)}

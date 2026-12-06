@@ -2345,3 +2345,136 @@ details.compass summary small{opacity:.7}
 .ph.food img{object-fit:contain;padding:3.5%;box-sizing:border-box;
   filter:drop-shadow(0 7px 7px rgba(70,45,10,.20))}
 .ph.food figcaption,.ph.food::after{display:none}
+
+/* ── Bản đồ kiểu nhãn dán: icon món/mốc là ký hiệu, viền trắng die-cut ──
+   Viền dựng từ bốn bóng đổ lệch 1.5px theo bốn hướng, bóng thật nằm cuối.
+   Chỉ bật khi có icon (.stk); thiếu icon thì ghim/chấm cũ vẫn hiện. */
+.bm-pin .stkimg,.bm-mark.stk .dot img{
+  object-fit:contain;pointer-events:none;
+  filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff)
+         drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 4px rgba(40,25,8,.35))}
+.bm-pin.stk{margin-top:-22px;align-content:center}
+.bm-pin.stk .glyph{display:none}
+.bm-pin.stk::before{display:none}
+.bm-pin.stk .stkimg{display:block;width:38px;height:38px;margin:0 auto}
+.bm-pin.stk.dot .stkimg{width:28px;height:28px}
+/* Viền màu theo mức giá, vẽ dưới nhãn dán */
+.bm-pin.stk[data-lvl="ok"] .stkimg{filter:drop-shadow(0 0 0 #0E4A3C) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
+  drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 0 3px #1F8A70) drop-shadow(0 3px 4px rgba(40,25,8,.3))}
+.bm-pin.stk[data-lvl="bad"] .stkimg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
+  drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 0 3px #B0201A) drop-shadow(0 3px 4px rgba(40,25,8,.3))}
+.bm-pin.stk.sel .stkimg{scale:1.25}
+.bm-mark.stk{margin-top:-22px;align-content:center}
+.bm-mark.stk .dot{width:40px;height:40px;border:0;background:none;border-radius:0;box-shadow:none;display:block}
+.bm-mark.stk .dot svg{display:none}
+.bm-mark.stk .dot img{position:static;width:100%;height:100%;margin:0}
+.bm-mark.stk.minor .dot{width:30px;height:30px}
+.bm-mark.stk.must .dot::after{ /* sao vàng báo must-see */
+  content:"★";position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;
+  display:grid;place-items:center;font-size:11px;line-height:1;color:#fff;
+  background:var(--dong,#D9A227);border:1.5px solid #fff;box-shadow:0 2px 4px rgba(40,25,8,.3)}
+.bm-mark.stk.sel .dot{transform:scale(1.25);border:0}
+
+/* ── bộ lọc ăn kiêng / dị ứng & thẻ chìa (tab Eat + ShowCard) ── */
+.eat-diets{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;
+  padding:8px var(--pad-x) 4px;margin:2px calc(-1 * var(--pad-x)) 0;
+  scrollbar-width:none;overscroll-behavior-x:contain}
+.eat-diets::-webkit-scrollbar{display:none}
+.eat-diet{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  min-height:40px;padding:0 13px;border-radius:var(--pill);white-space:nowrap;
+  background:rgba(255,255,255,.88);border:1.5px solid var(--line);
+  color:var(--muc);font-size:12.5px;font-weight:600;cursor:pointer;
+  transition:transform .18s cubic-bezier(.22,.61,.36,1),background .18s}
+.eat-diet:active{transform:scale(.96)}
+.eat-diet[aria-pressed="true"]{background:var(--then);border-color:var(--then);color:#F6F2E6}
+.eat-diet.allergy-btn{border-color:rgba(176,32,26,.35);color:var(--son-dam,#8E1C17);background:#FDF2EF}
+.eat-diet.allergy-btn svg{width:15px;height:15px;flex:0 0 auto}
+.diet-note{margin:6px 0 8px}
+
+.sc-kicker{margin:0 0 10px;font-size:clamp(13px,3.6vw,15px);font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--dong)}
+.sc-warn{margin-top:8px;text-align:center;font-size:11.5px;line-height:1.45;
+  color:rgba(245,240,228,.74)}
+.sc-chip.allergy{border-color:rgba(232,163,61,.55)}
+
+/* ── giá tham khảo di chuyển & sinh hoạt thiết yếu (Nearby) ── */
+.fares-fold{background:var(--giay);margin-top:16px}
+.fares-fold summary{font-weight:700;font-size:14.5px;color:var(--then)}
+.fares-list{display:grid;gap:8px;margin-top:6px}
+.fare-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:8px 0;border-top:1px solid var(--line)}
+.fare-row:first-child{border-top:0}
+.fare-info{min-width:0;display:grid;gap:2px}
+.fare-nm{font-size:13.5px;font-weight:600;color:var(--then);line-height:1.3}
+.fare-unit{font-size:11.5px;color:var(--muc-nhat)}
+.fare-note{font-size:11px;color:var(--muc-nhat);line-height:1.4;margin-top:2px}
+.fare-amt{flex:0 0 auto;text-align:right;font-size:13px;font-weight:700;
+  color:#16624C;font-variant-numeric:tabular-nums}
+.fare-amt .fx{display:block;font-weight:500;color:var(--muc-nhat);font-size:11px}
+
+/* ── tiền tệ & liên kết pháp lý / QR (tab You) ── */
+.you-list .fx-note{margin:0;padding:0 15px 11px;font-size:11.5px;color:var(--muc-nhat)}
+.you-legal a.you-row{text-decoration:none;color:inherit}
+
+/* ── Wave 3: tờ tiền dễ nhầm, khẩn cấp ngoại tuyến, kiểm tra trước bay ── */
+.banknote-fold{background:var(--giay);margin-top:12px}
+.banknote-fold summary{font-weight:700;font-size:14px;color:var(--then)}
+.banknote-card{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.banknote-card .sect{margin-top:0}
+.bn-pairs{display:grid;gap:8px;margin-top:6px}
+.bn-pair{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.bn-pair.is-match{border-color:var(--dong-chu);background:#FFFBEB}
+.bn-sws{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.bn-sw{display:inline-flex;align-items:center;justify-content:center;
+  min-width:42px;padding:3px 9px;border-radius:var(--pill);
+  background:var(--sw,var(--then));color:#fff;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bn-vs{font-size:11px;font-weight:600;color:var(--muc-nhat)}
+.bn-hint{flex:1 1 180px;font-size:12px;line-height:1.4;color:var(--muc)}
+.bn-tip{margin-top:8px;font-size:12px;line-height:1.45;color:var(--muc-nhat)}
+
+.emergency-fold{background:var(--giay);margin-top:14px}
+.emergency-fold summary{font-weight:700;font-size:14.5px;color:var(--then)}
+.em-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.em-num{display:flex;flex-direction:column;gap:2px;padding:9px 11px;
+  border-radius:12px;background:#fff;border:1px solid var(--line);
+  text-decoration:none;color:var(--then)}
+.em-num b{font-size:15px;font-weight:700;color:var(--son-dam);font-variant-numeric:tabular-nums}
+.em-num span{font-size:11.5px;color:var(--muc-nhat);line-height:1.3}
+.em-hosps{display:grid;gap:8px;margin-top:10px}
+.em-hosp{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:9px 11px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.em-hosp-info{min-width:0;display:grid;gap:3px}
+.em-hosp-nm{font-size:13px;font-weight:700;color:var(--then);line-height:1.35}
+.em-hosp-addr{font-size:11.5px;color:var(--muc-nhat);line-height:1.35}
+.em-hosp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.em-hosp-tags span{font-size:10.5px;font-weight:600;padding:2px 7px;
+  border-radius:var(--pill);background:var(--kem);color:var(--then)}
+.em-call{flex:0 0 auto;padding:6px 10px;border-radius:var(--pill);
+  background:var(--then);color:var(--giay);font-size:11.5px;font-weight:600;
+  text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.em-tip{margin-top:10px;font-size:12px;line-height:1.45;color:var(--muc)}
+
+.pf-pass{margin-top:10px;padding:12px;border-radius:14px;background:var(--giay);border:1px solid var(--line)}
+.pf-pass .sect{margin-top:0}
+.pf-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 10px}
+.pf-dates label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muc-nhat)}
+.pf-dates input{width:100%;min-height:40px;padding:6px 10px;border-radius:11px;
+  border:1px solid var(--line);background:#fff;color:var(--then);font-size:13px}
+.pf-list{display:grid;gap:8px;margin-top:8px}
+.pf-item{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px}
+.pf-item.on{background:#F2F8F5;border-color:rgba(31,138,112,.35)}
+.pf-check{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left}
+.pf-box{flex:0 0 auto;width:20px;height:20px;margin-top:1px;border-radius:6px;
+  border:1.5px solid var(--muc-nhat);display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;background:#fff}
+.pf-item.on .pf-box{background:var(--ngoc);border-color:var(--ngoc)}
+.pf-box svg{width:13px;height:13px}
+.pf-txt{min-width:0;display:grid;gap:3px}
+.pf-tl{font-size:13.5px;font-weight:700;color:var(--then);line-height:1.35}
+.pf-dt{font-size:12px;color:var(--muc-nhat);line-height:1.45}
+.pf-link{display:inline-block;margin:6px 0 0 30px;font-size:12px;font-weight:600;color:var(--cham)}
+@media (max-width:420px){
+  .em-nums,.pf-dates{grid-template-columns:1fr}
+}

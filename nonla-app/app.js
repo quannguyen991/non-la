@@ -4,7 +4,10 @@
    Không gửi ảnh đi đâu. Chạy được khi không có mạng.
    ═══════════════════════════════════════════════════════════════ */
 import { parseMenu, matchDish, verdict, readNotes, zeroSlip,
-         parsePrice, pickZone, fmtVND, fmtFX } from "./match.js";
+         parsePrice, pickZone, fmtVND, fmtFX as matchFmtFX } from "./match.js";
+import { CURRENCY_LIST, FX_META, getCurrency, defaultCurrencyForLang,
+         convertFromVnd, formatForeign } from "./tiente.js";
+import { DIET_PROFILES, getDietProfile, assessDishDiet, filterDishesByDiet, buildAllergyCard } from "./diung.js";
 import { birdFlying, birdStanding, deer,
          FRIEZE, dataURI, wrap } from "./motifs.js";
 import * as BigMap from "./bigmap.js";
@@ -17,7 +20,7 @@ import { SUPABASE_URL, SUPABASE_ANON } from "./config.js";
 import * as Community from "./community.js";
 import * as Cloud from "./cloud.js";
 import * as Outbox from "./outbox.js";
-import { validate as validatePost, farFrom, summarise, priceBand, quanGanToaDo, lamTronToaDo } from "./posts.js";
+import { validate as validatePost, farFrom, summarise, priceBand, quanGanToaDo, lamTronToaDo, icoDiaDiem } from "./posts.js";
 import { luatBaiDang, quyetDinh, diemKiemDuyet } from "./kiemduyet.js";
 import { layDanhGia, nhan as nhanDanhGia } from "./danhgia.js";
 import { compress, readExifGps } from "./photo.js";
@@ -67,8 +70,12 @@ import * as DiaDiemMoi from "./diadiemmoi.js";
 import * as TroLy from "./trolychat.js";
 import * as KeHoach from "./kehoach-chat.js";
 import * as ChuyenDi from "./chuyendiui.js";
+import { state as tripState } from "./chuyendi.js";
 import * as CanhBao from "./canhbao.js";
 import * as SuKien from "./sukien.js";
+import { PREFLIGHT_ITEMS, checkPassportValidity, loadChecklist, toggleChecklistItem } from "./truockhibay.js";
+import { EMERGENCY_NUMBERS, EMERGENCY_PHRASES, emergencyForZone } from "./khancap.js";
+import { LOOKALIKE_PAIRS, detectLookalikeNotes, inspectBillExtras } from "./hoadon-phu.js";
 
 /* Icon mốc tham quan: ưu tiên bản AI nếu người dùng đã sinh, không thì
    dùng bản vẽ tay trong sights.js. Trước đây truyền thẳng Img.iconOf —
@@ -81,6 +88,42 @@ import * as SuKien from "./sukien.js";
 /* Giá kèm quy đổi. Tiền đồng vẫn là con số CHÍNH — đó là thứ người dùng
    sẽ trả và sẽ nhìn thấy trên thực đơn; ngoại tệ nhỏ hơn, có dấu ≈, chỉ
    để họ ước lượng. Đảo thứ tự đó là app tự nhận mình biết tỉ giá quầy. */
+const CURRENCY_KEY = "nl.currency";
+function loadCurrency() {
+  try {
+    const saved = localStorage.getItem(CURRENCY_KEY);
+    if (saved && getCurrency(saved)) return getCurrency(saved).code;
+  } catch { /* riêng tư */ }
+  return defaultCurrencyForLang(curLang()) || "USD";
+}
+const activeCurrencyCode = () => (S.currency && getCurrency(S.currency) ? S.currency : loadCurrency());
+
+function fmtFX(vnd, fx = S.fx) {
+  try {
+    if (!(Number(vnd) > 0)) return "";
+    const code = activeCurrencyCode();
+    if (code === "VND") return "";
+    if (getCurrency(code)) {
+      const custom = fx && typeof fx === "object" && String(fx.code || "").toUpperCase() === code ? fx : null;
+      const amt = convertFromVnd(vnd, code, custom);
+      if (amt != null) {
+        const out = formatForeign(amt, code);
+        if (out) return out;
+      }
+    }
+    return matchFmtFX(vnd, fx) || "";
+  } catch {
+    return "";
+  }
+}
+
+function fmtBand(a, b) {
+  const vnd = a === b ? fmtVND(a) : `${fmtVND(a)}–${fmtVND(b)}`;
+  const fa = fmtFX(a, S.fx), fb = fmtFX(b, S.fx);
+  if (!fa || !fb) return vnd;
+  return `${vnd} (≈ ${fa === fb ? fa : `${fa}–${fb}`})`;
+}
+
 const money = (vnd) => {
   const fx = fmtFX(vnd, S.fx);
   return `${fmtVND(vnd)}${fx ? `<small class="fx">≈ ${esc(fx)}</small>` : ""}`;
@@ -123,10 +166,45 @@ const dishPhoto = (d, ratio = "1/1") => {
 };
 import { resolveRoute } from "./route.js";
 
+const DIETS_KEY = "nl.diets";
+const PF_DATES_KEY = "nl.preflight.dates";
+function loadDiets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DIETS_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return [...new Set(raw.map((id) => getDietProfile(id)?.id).filter(Boolean))];
+  } catch { return []; }
+}
+function saveDiets(list) {
+  try { localStorage.setItem(DIETS_KEY, JSON.stringify(list || [])); } catch { /* riêng tư */ }
+}
+function loadPfDates() {
+  const defArrival = new Date().toISOString().slice(0, 10);
+  try {
+    const raw = JSON.parse(localStorage.getItem(PF_DATES_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      return {
+        arrival: typeof raw.arrival === "string" && raw.arrival ? raw.arrival : defArrival,
+        expiry: typeof raw.expiry === "string" ? raw.expiry : "",
+      };
+    }
+  } catch { /* riêng tư */ }
+  return { arrival: defArrival, expiry: "" };
+}
+function savePfDates(pf) {
+  try { localStorage.setItem(PF_DATES_KEY, JSON.stringify(pf || {})); } catch { /* riêng tư */ }
+}
+
 /* ── trạng thái ───────────────────────────────────────────── */
 const S = {
   dishes: [], prices: {}, places: [], maps: {},
   zone: localStorage.getItem("nl.zone") || "hoian-oldtown",
+  currency: null,
+  eatDiets: loadDiets(),
+  fares: null,
+  emergency: null,
+  lastBillRaw: "",
+  pf: loadPfDates(),
   mode: "menu",
   tab: "scan",
   session: [],                       // món đã gọi trong phiên, cho Bill Check
@@ -565,15 +643,10 @@ export async function syncData({ quiet: silent = true } = {}) {
  *  không có bước này thì "đăng nhập để giữ lịch sử" chỉ đúng một chiều. */
 export async function pullHistory() {
   if (!canSync()) return 0;
-  const have = new Set(S.history.map((r) => r.id));
   const rows = await Cloud.pullActivity({ limit: 1000 });
-  let added = 0;
-  for (const r of rows) {
-    if (r.kind !== "scan" || have.has(r.id)) continue;
-    S.history.push(r);
-    added++;
-  }
-  S.history.sort((a, b) => b.ts - a.ts);
+  const added = await History.importRemote(rows).catch(() => 0);
+  S.history = await History.list({ kind: "scan", limit: 2000 }).catch(() => S.history);
+  S.taxLog = await History.list({ kind: "tax", limit: 500 }).catch(() => S.taxLog);
   return added;
 }
 
@@ -1270,6 +1343,39 @@ function setMode(mode) {
     dish: "Point at the food itself — needs a connection" }[mode] || "";
 }
 
+const LOOKALIKE_HINTS = {
+  "20k-500k": () => T("Both look cool blue in dim light — check the extra zero and larger size of 500k."),
+  "10k-200k": () => T("Yellow-brown 10k and red-brown 200k look alike at night — count the zeros."),
+  "50k-500k": () => T("Both start with 5 — fold 500k notes into a separate pocket."),
+};
+
+function lookalikeGuideHTML(notes = [], { fold = false } = {}) {
+  const matched = new Set(detectLookalikeNotes(notes).map((p) => p.id));
+  const body = `
+    <div class="bn-pairs">
+      ${LOOKALIKE_PAIRS.map((p) => `
+        <div class="bn-pair${notes.length && matched.has(p.id) ? " is-match" : ""}">
+          <span class="bn-sws">
+            <span class="bn-sw" style="--sw:${esc(p.loColor)}">${Math.round(p.lo / 1000)}k</span>
+            <span class="bn-vs" aria-hidden="true">vs</span>
+            <span class="bn-sw" style="--sw:${esc(p.hiColor)}">${Math.round(p.hi / 1000)}k</span>
+          </span>
+          <span class="bn-hint">${esc(LOOKALIKE_HINTS[p.id] ? LOOKALIKE_HINTS[p.id]() : p.hint)}</span>
+        </div>`).join("")}
+    </div>
+    <p class="bn-tip">${esc(T("Keep 500k notes in a separate pocket from 20k and 50k bills."))}</p>`;
+  if (fold) {
+    return `<details class="fold banknote-fold">
+      <summary>${esc(T("Lookalike banknotes"))}</summary>
+      <div class="foldin">${body}</div>
+    </details>`;
+  }
+  return `<div class="banknote-fold banknote-card">
+    <h2 class="sect">${esc(T("Lookalike banknotes"))}</h2>
+    ${body}
+  </div>`;
+}
+
 function showCashResult(text, { tuHinh = null } = {}) {
   const notes = readNotes(text);
 
@@ -1289,6 +1395,7 @@ function showCashResult(text, { tuHinh = null } = {}) {
     return openSheet(`<h3>${esc(T("No banknotes recognised"))}</h3>
       <p class="src">${esc(T("Lay the notes flat with the big number facing the camera, then scan again."))}</p>
       ${manualBlock("cash")}
+      ${lookalikeGuideHTML([])}
       <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
   }
   const total = notes.reduce((a, b) => a + b, 0);
@@ -1316,6 +1423,7 @@ function showCashResult(text, { tuHinh = null } = {}) {
         ${slip ? `Your bill is ${fmtVND(expected)}. That's ${slip.factor}× less — one zero more in your hand. Check before you hand it over.`
                : `Your bill is ${fmtVND(expected)}. This looks right.`}</div>`
       : `<div class="warnbox infobox">${esc(T("Scan a menu or a bill first and Nón Lá will check this against what you owe."))}</div>`}
+    ${lookalikeGuideHTML(notes)}
     <button class="btn pri" data-act="chOpen">${I.coins}${esc(T("Check my change"))}</button>
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 }
@@ -1611,6 +1719,8 @@ function renderChange() {
     ${v && v.level !== "ok"
       ? sayBlock("Cho tôi xem lại tiền thối ạ", "chaw toy sem lai tien toy ah") : ""}
 
+    ${lookalikeGuideHTML([...g.paid, ...g.got], { fold: true })}
+
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
 
   const bi = $("#chBill");
@@ -1693,6 +1803,26 @@ const doiChieuAIHTML = anToan(function () {
     <br>${fmtVND(d.tinhRa)} read · ${fmtVND(d.tong)} printed</div>`;
 });
 
+const EXTRA_LABELS = {
+  "Wet wipes · khăn lạnh": () => T("Wet wipes"),
+  "Iced tea · trà đá": () => T("Iced tea"),
+  "Peanuts · đậu phộng": () => T("Peanuts"),
+};
+
+function billExtrasHTML(rows, rawText) {
+  const ex = inspectBillExtras(rows, rawText);
+  if (!ex.hasAny) {
+    return `<div class="warnbox infobox">${I.alertDot}<span>${esc(T("Check whether VAT (8–10%), service charge (5%), or wet wipes/tea are added separately."))}</span></div>`;
+  }
+  const found = [];
+  if (ex.hasVat) found.push(`${T("VAT / tax line")}${ex.vatRate ? ` (${ex.vatRate})` : ""}`);
+  if (ex.hasService) found.push(`${T("Service charge")}${ex.serviceRate ? ` (${ex.serviceRate})` : ""}`);
+  for (const item of ex.tableExtras) {
+    found.push(EXTRA_LABELS[item] ? EXTRA_LABELS[item]() : item);
+  }
+  return `<div class="warnbox infobox">${I.alertDot}<div><b>${esc(T("Extras spotted on this bill"))}</b><br>${found.map((x) => esc(x)).join(" · ")}</div></div>`;
+}
+
 function showBillResult(rows) {
   // Giữ lại để nút "Split this bill" dựng được màn chia mà không phải quét lại.
   S.billRows = rows;
@@ -1717,6 +1847,7 @@ function showBillResult(rows) {
         : `Every line matches what you ordered.`}</div>` : ""}
     ${doiChieuPhieuHTML(rows)}
     ${doiChieuAIHTML()}
+    ${billExtrasHTML(rows, S.lastBillRaw)}
     ${rows.length > 1 ? `<button class="btn pri" data-act="splitOpen">${I.coins}${esc(T("Split this bill"))}</button>` : ""}
     <button class="btn sec" data-act="chOpen">${esc(T("Check my change"))}</button>
     ${extra.length ? sayBlock("Cho tôi xem lại hoá đơn", "chaw toy sem lai hwa dun") : ""}
@@ -1985,7 +2116,7 @@ function handleText(text, conf) {
      phần đuôi "/100g" đi để lấy được cặp tên-giá, nên tới rows thì thông
      tin đơn vị không còn nữa. Đây là chỗ duy nhất còn giữ nguyên dòng gốc. */
   const traps = Units.scanTraps(String(text || "").split(/\r?\n/));
-  if (S.mode === "bill") { showBillResult(rows); logScan(rows, "bill"); }
+  if (S.mode === "bill") { S.lastBillRaw = String(text || ""); showBillResult(rows); logScan(rows, "bill"); }
   else { showMenuResult(rows, conf, traps); logScan(rows, "menu"); }
 }
 
@@ -2168,6 +2299,14 @@ function eatCatOf(id) {
   if (/^(mi-|pho-|bun-|hu-tieu|cao-lau|hoanh-thanh|banh-canh)/.test(id)) return "noodle";
   return "snack";
 }
+const EAT_DIET_CHIPS = [
+  { id: "no-pork", label: "No pork" },
+  { id: "vegetarian", label: "Vegetarian" },
+  { id: "no-seafood", label: "No seafood" },
+  { id: "no-peanut", label: "No peanuts" },
+  { id: "no-spicy", label: "No spicy" },
+];
+
 function eatHeroImg(zoneId) {
   const lm = (S.maps[zoneId]?.landmarks || []).filter((l) => l.img);
   const pick = lm.find((l) => l.star) || lm[0];
@@ -2181,17 +2320,38 @@ function renderEat(filter = "") {
   const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
   const nq = norm(filter.trim());
 
-  // Quán ăn khớp từ khoá (Google Maps / Báo chí & OSM)
+  const eatCat = S.eatCat || "all";
+  const eatDiets = Array.isArray(S.eatDiets) ? S.eatDiets : [];
+
+  // Lọc cả hero, dải món đặc trưng và kết quả quán theo bộ lọc dị ứng đang bật.
+  const heroDish = f ? dishById(f.dishId) : null;
+  const heroStat = f ? stat(f.dishId) : null;
+  const showHero = Boolean(
+    f && (!eatDiets.length || !heroDish || assessDishDiet(heroDish, eatDiets).status !== "avoid"),
+  );
+  const sigKnown = showHero
+    ? (eatDiets.length
+        ? f.place.known.filter((k) => {
+            const kd = dishById(k);
+            return !kd || assessDishDiet(kd, eatDiets).status !== "avoid";
+          })
+        : f.place.known)
+    : [];
+
   const matchFamous = nq
     ? (S.famous || []).filter((fm) => {
+        if (eatDiets.length && fm.dish) {
+          const fd = dishById(fm.dish);
+          if (fd && assessDishDiet(fd, eatDiets).status === "avoid") return false;
+        }
         const text = norm(`${fm.name} ${fm.street || ""} ${fm.note || ""} ${fm.source || ""}`);
         return text.includes(nq);
       }).sort((a, b) => Number(b.zone === S.zone) - Number(a.zone === S.zone))
     : [];
   const matchedDishIds = new Set(matchFamous.map((fm) => fm.dish).filter(Boolean));
 
-  // Món khác trong vùng: bỏ những món đã nằm ở hàng Signature phía trên
-  const shown = new Set(f ? f.place.known : []);
+  // Món khác trong vùng: chỉ bỏ qua món đã hiển thị ở hàng Signature phía trên
+  const shown = new Set(sigKnown);
   const rest = !nq
     ? S.dishes.filter((d) => (z.items && z.items[d.id]) && !shown.has(d.id))
     : S.dishes.filter((d) => {
@@ -2205,10 +2365,8 @@ function renderEat(filter = "") {
         return inB - inA;
       });
 
-  const heroDish = f ? dishById(f.dishId) : null;
-  const heroStat = f ? stat(f.dishId) : null;
-  const eatCat = S.eatCat || "all";
-  const restShown = eatCat === "all" ? rest : rest.filter((d) => eatCatOf(d.id) === eatCat);
+  let restShown = eatCat === "all" ? rest : rest.filter((d) => eatCatOf(d.id) === eatCat);
+  if (eatDiets.length) restShown = filterDishesByDiet(restShown, eatDiets);
 
   $("#eatBody").innerHTML = `
     ${/* Ăn gì là một tab GỐC, nó không có chỗ nào để "quay lại" — mũi tên ở đây
@@ -2237,6 +2395,11 @@ function renderEat(filter = "") {
           : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.ico}</svg>`}
         <span>${esc(T(c.label))}</span></button>`).join("")}
     </div>
+    <div class="eat-diets" role="group" aria-label="${esc(T("Dietary & allergy filters"))}">
+      <button class="eat-diet" data-eatdiet="all" aria-pressed="${String(eatDiets.length === 0)}">${esc(T("All"))}</button>
+      ${EAT_DIET_CHIPS.map((c) => `<button class="eat-diet" data-eatdiet="${esc(c.id)}" aria-pressed="${String(eatDiets.includes(c.id))}">${esc(T(c.label))}</button>`).join("")}
+      <button class="eat-diet allergy-btn" data-act="allergyShow">${I.speech}<span>${esc(T("Allergy card"))}</span></button>
+    </div>
 
     ${/* Ngày chay: MỘT dòng, và chỉ hai hôm mỗi tháng âm.
           Đây là chỗ nó có ích nhất — người dùng đang duyệt danh sách món để
@@ -2245,7 +2408,7 @@ function renderEat(filter = "") {
           để người ta tự chọn là đúng nếp của cả sản phẩm này. */""}
     ${chayLineHTML()}
 
-    ${f ? `
+    ${showHero ? `
     <section class="eat-hero">
       <span class="avwrap">
         ${placePhoto(f.place, "1/1")}
@@ -2280,18 +2443,19 @@ function renderEat(filter = "") {
 
     ${priceCheckHTML(f.place, f.dishId)}
 
+    ${sigKnown.length ? `
     <div class="sect-row">
       <span class="spark" aria-hidden="true">${I.spark}</span>
       <h2>${esc(T("Signature dishes"))}</h2>
       <span class="rule" aria-hidden="true"></span>
     </div>
     <div class="dish-rail">
-      ${f.place.known.map((k) => dishCardHTML(k, daQuetTai(f.place.id, k)?.gia)).join("")}
-    </div>
+      ${sigKnown.map((k) => dishCardHTML(k, daQuetTai(f.place.id, k)?.gia)).join("")}
+    </div>` : ""}
 
     <button class="btn save" data-act="save">${I.bookmark}Save trusted spot</button>
     <p class="savenote">${esc(T("Saved places stay on this device and are easy to find later."))}</p>
-    ` : `<p class="muted" style="margin-top:18px">${esc(T("No badged place for this area yet — Nón Lá needs 20 independent scans before it will recommend one."))}</p>`}
+    ` : (f && eatDiets.length ? "" : `<p class="muted" style="margin-top:18px">${esc(T("No badged place for this area yet — Nón Lá needs 20 independent scans before it will recommend one."))}</p>`)}
 
     <div class="sect-row">
       <span class="spark" aria-hidden="true">${I.spark}</span>
@@ -2323,10 +2487,13 @@ function renderEat(filter = "") {
 
     ${giaCongBoHTML(publishedPrices(S.publishedPrices, S.zone, filter), !!q)}
 
+    ${eatDiets.length ? `<p class="src diet-note">${esc(T("Dietary filter active — confirm ingredients with the seller."))}</p>` : ""}
+
     <div class="dish-list">
       ${restShown.length
         ? restShown.map((d) => dishCardHTML(d.id)).join("")
-        : (!matchFamous.length && !publishedPrices(S.publishedPrices, S.zone, filter).length ? `<p class="muted">Nothing matches “${esc(filter)}”.</p>` : "")}
+        : (!matchFamous.length && !publishedPrices(S.publishedPrices, S.zone, filter).length
+          ? `<p class="muted">${filter ? `Nothing matches “${esc(filter)}”.` : esc(T("No dishes match your current filters."))}</p>` : "")}
     </div>
 
     <p class="seedwarn">${esc(T("Prices shown are the local typical range, not what any one place charges. Scan a menu to check a real one."))}</p>`;
@@ -2367,9 +2534,9 @@ const storyHTML = anToan(function (d) {
   const coGia = Object.entries(S.prices || {}).filter(([, z]) => z.items?.[d.id]);
   const tong = Object.keys(S.prices || {}).length;
   const neo = coGia.length === 1
-    ? T("Priced in one of the six zones only.")
+    ? T("Priced in one covered zone only.")
     : coGia.length && coGia.length < tong
-      ? `${coGia.length} ${T("of the six zones have a measured range for it.")}`
+      ? `${coGia.length}/${tong} ${T("covered zones have a measured range for it.")}`
       : "";
 
   return gioiThieu(`
@@ -2383,6 +2550,7 @@ function showDish(id) {
   const d = dishById(id); if (!d) return;
   History.add("place", { id: d.id, label: d.vi, of: "dish", zone: S.zone }).then(scheduleSync);
   const st = stat(id);
+  const dietRes = (S.eatDiets?.length) ? assessDishDiet(d, S.eatDiets) : null;
   const tagCls = (t) => /shrimp paste|soy|peanut|gluten|egg|dairy|alcohol|charged/i.test(t) ? "alert"
     : /veg|vegan/i.test(t) ? "veg" : "";
   openSheet(`
@@ -2393,6 +2561,7 @@ function showDish(id) {
         <p class="dd-en">${esc(d.en)}</p>
       </div>
       <div class="tagrow dd-tags">${d.spice !== "none" ? `<span class="tg heat">${esc(d.spice)} heat</span>` : ""}${d.tags.map((t) => `<span class="tg ${tagCls(t)}">${esc(t)}</span>`).join("")}${d.spice === "hot" ? `<span class="tg hot">${esc(T("Spicy"))}</span>` : ""}</div>
+      ${dietRes && dietRes.status !== "safe" ? `<div class="warnbox${dietRes.status === "ask" ? " infobox" : ""}" style="margin-top:10px">${I.alert}<span><b>${esc(T("Dietary check"))}:</b> ${esc(T(dietRes.status === "ask" ? "May need vendor confirmation" : "May conflict with your dietary filter"))}${dietRes.reasons.length ? ` (${esc(dietRes.reasons.join("; "))})` : ""}</span></div>` : ""}
       ${st ? `<div class="dd-price"><p class="kicker">${esc(T("Local price"))}</p>
         <p class="dd-range">${moneyRange(st.p25, st.p75)}</p>
         <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? " · dữ liệu cũ, hãy hỏi giá tại quán" : ""}</p></div>` : ""}
@@ -2841,6 +3010,71 @@ function canhBaoTeaserHTML(alerts) {
   return CanhBao.canhBaoTeaserHTML(alerts, curLang(), T, esc);
 }
 
+function faresSectionHTML() {
+  const zFares = S.fares?.zones?.[S.zone];
+  const items = zFares?.items ? Object.values(zFares.items) : [];
+  if (!items.length) return "";
+  const isVi = curLang() === "vi";
+  return `<details class="fold fares-fold">
+    <summary>${esc(T("Local fares & essentials (estimate)"))}</summary>
+    <div class="foldin">
+      <p class="src" style="margin:4px 0 8px">${esc(T("Reference estimate only — not an official tariff or live fare."))}</p>
+      <div class="fares-list">
+        ${items.map((it) => `
+          <div class="fare-row">
+            <div class="fare-info">
+              <span class="fare-nm">${esc(isVi ? (it.name || it.en) : (it.en || it.name))}</span>
+              <span class="fare-unit">${esc(isVi ? (it.unit || it.unitEn || "") : (it.unitEn || it.unit || ""))}</span>
+              ${it.note && !isVi ? `<span class="fare-note">${esc(it.note)}</span>` : ""}
+            </div>
+            <div class="fare-amt">${moneyRange(it.lowVnd, it.highVnd)}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+  </details>`;
+}
+
+function emergencySectionHTML() {
+  const em = emergencyForZone(S.zone, S.emergency);
+  const isVi = curLang() === "vi";
+  const emNumLabel = {
+    "113": T("Police"),
+    "114": T("Fire & Rescue"),
+    "115": T("Ambulance"),
+    "112": T("Search & Rescue"),
+  };
+  return `<details class="fold emergency-fold">
+    <summary>${esc(T("Offline emergency & hospitals"))}</summary>
+    <div class="foldin">
+      <p class="src" style="margin:4px 0 8px">${esc(T("Works offline — verify local hours when possible."))}</p>
+      <div class="em-nums">
+        ${(em.numbers || EMERGENCY_NUMBERS).map((n) => `
+          <a class="em-num" href="tel:${esc(n.code.replace(/\s+/g, ""))}">
+            <b>${esc(n.code)}</b>
+            <span>${esc(isVi ? n.vi : (emNumLabel[n.code] || n.label))}</span>
+          </a>`).join("")}
+      </div>
+      ${em.hospitals.length ? `<div class="em-hosps">
+        ${em.hospitals.map((h) => `
+          <div class="em-hosp">
+            <div class="em-hosp-info">
+              <span class="em-hosp-nm">${esc(isVi ? (h.name || h.en) : (h.en || h.name))}</span>
+              ${h.address ? `<span class="em-hosp-addr">${esc(h.address)}</span>` : ""}
+              ${(h.open24h || h.englishSupport || h.feeNote) ? `<span class="em-hosp-tags">
+                ${h.open24h ? `<span>24h</span>` : ""}
+                ${h.englishSupport ? `<span>${esc(T("English support"))}</span>` : ""}
+                ${h.feeNote ? `<span>${esc(T(h.feeNote))}</span>` : ""}
+              </span>` : ""}
+            </div>
+            ${h.phone ? `<a class="em-call" href="tel:${esc(h.phone.replace(/[^\d+]/g, ""))}">${esc(h.phone)}</a>` : ""}
+          </div>`).join("")}
+      </div>` : ""}
+      ${em.pharmacyTip ? `<p class="em-tip"><b>${esc(T("Pharmacy tip"))}:</b> ${esc(em.pharmacyTip)}</p>` : ""}
+      <button class="btn sec" data-act="emPhrases">${esc(T("Emergency Vietnamese card (180°)"))}</button>
+    </div>
+  </details>`;
+}
+
 function renderMap() {
   S.exMap?.destroy();
   S.exMap = null;
@@ -2856,8 +3090,9 @@ function renderMap() {
   const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
   const hasAlerts = alerts.length > 0;
 
+  const heroImg = (S.maps?.[S.zone]?.landmarks || []).find((l) => l.img)?.img;
   $("#mapBody").innerHTML = `
-    <div class="ex-head">
+    <div class="ex-head"${heroImg ? ` style="--hero:url(assets/sights/${esc(heroImg)}.jpg)"` : ""}>
       <div class="nb-topbar">
         <button class="hd-av" data-gotab="me" aria-label="${esc(T("You"))}">${meInitial()}</button>
         <details class="eat-zone nb-zonepick">
@@ -2939,13 +3174,17 @@ function renderMap() {
     <div class="mini-grid">${rest.slice(0, REST_CAP).map(miniCardHTML).join("")}</div>
     ${rest.length > REST_CAP ? `<p class="ex-empty">${I.clock}${rest.length - REST_CAP} more OpenStreetMap eateries here — open the full map to see them.</p>` : ""}` : ""}
 
-    ${sightsRailHTML()}
+    <div class="dk-sights">${sightsRailHTML()}</div>
 
-    ${tripsSectionHTML()}
+    <div class="dk-trips">${tripsSectionHTML()}</div>
 
     ${eventsRailHTML()}
 
     ${canhBaoTeaserHTML(alerts)}
+
+    ${faresSectionHTML()}
+
+    ${emergencySectionHTML()}
 
     ${/* Quán vốn ở bậc giá khác nằm CUỐI màn: người dùng muốn thấy điểm tham quan
           và chuyến đi trong ngày trước, bảng quán cao cấp là thứ tra cứu khi cần. */""}
@@ -3797,7 +4036,134 @@ function showWalkWarn(p, m) {
 /* Mở màn xoay ngược. `band` dựng ở ĐÂY chứ không trong showcard.js: cách
    viết số tiền là việc của app, còn màn kia chỉ biết nhận một chuỗi đã
    xong và đặt nó vào đúng nửa màn hình của người dùng. */
-function openShow(dishId = null) {
+function allergyExtraPhrases(dish = null, includeAll = false) {
+  const diets = Array.isArray(S.eatDiets) ? S.eatDiets : [];
+  const out = [];
+  if (includeAll) {
+    if (diets.length > 1) {
+      const active = buildAllergyCard(diets, { dish });
+      if (!active.empty) {
+        out.push({
+          id: "allergy-active",
+          headlineVi: active.headlineVi,
+          vi: active.sentenceVi,
+          ph: active.ph,
+          en: active.headlineEn,
+          short: "Active allergy card",
+          disclaimerEn: active.disclaimerEn,
+          isAllergy: true,
+        });
+      }
+    }
+    for (const p of DIET_PROFILES) {
+      const c = buildAllergyCard([p.id], { dish });
+      out.push({
+        id: `allergy-${p.id}`,
+        headlineVi: c.headlineVi,
+        vi: c.sentenceVi,
+        ph: c.ph,
+        en: p.label,
+        short: p.short,
+        disclaimerEn: c.disclaimerEn,
+        isAllergy: true,
+      });
+    }
+    return out;
+  }
+  if (diets.length > 0) {
+    const active = buildAllergyCard(diets, { dish });
+    if (!active.empty) {
+      out.push({
+        id: "allergy-active",
+        headlineVi: active.headlineVi,
+        vi: active.sentenceVi,
+        ph: active.ph,
+        en: active.headlineEn,
+        short: diets.length === 1 ? (DIET_PROFILES.find((p) => p.id === diets[0])?.short || "Allergy card") : "Active allergy card",
+        disclaimerEn: active.disclaimerEn,
+        isAllergy: true,
+      });
+    }
+  }
+  return out;
+}
+
+function passportStatusHTML(expiry, arrival) {
+  if (!expiry) {
+    return `<div class="warnbox infobox"><span>${esc(T("Enter your arrival and passport expiry dates to check the 6-month entry rule."))}</span></div>`;
+  }
+  const r = checkPassportValidity(expiry, arrival);
+  if (r.status === "ok") {
+    return `<div class="warnbox okbox"><span>${esc(T("Passport meets the 6-month entry rule"))} (${r.monthsLeft} ${esc(T("months remaining"))})</span></div>`;
+  }
+  if (r.status === "warn") {
+    return `<div class="warnbox"><span>${esc(T("Less than 6 months left from arrival"))} (${r.monthsLeft} ${esc(T("months remaining"))}) — ${esc(T("renew before flying."))}</span></div>`;
+  }
+  if (r.status === "expired") {
+    return `<div class="warnbox"><span>${esc(T("Passport expires on or before arrival — renew before flying."))}</span></div>`;
+  }
+  return `<div class="warnbox"><span>${esc(T("Enter valid arrival and expiry dates."))}</span></div>`;
+}
+
+const PREFLIGHT_TEXT = {
+  "passport-6m": () => [T("6-month passport validity + 2 blank pages"), T("Vietnam entry requires a passport valid at least 6 months past arrival and at least 2 blank pages for stamps.")],
+  "evisa-official": () => [T("Apply on the official e-visa portal only"), T("Submit e-visa applications directly at evisa.gov.vn and double-check every passport digit and date.")],
+  "esim-preinstall": () => [T("Install your Vietnam eSIM before boarding"), T("Add the eSIM profile while on home Wi-Fi so data connects immediately on landing; Viettel and Vinaphone cover best outside cities.")],
+  "ride-app": () => [T("Set up Grab or Xanh SM and verify the plate"), T("Install and add a card before arrival; at airports, walk to the marked ride-hailing lane and confirm the license plate before getting in.")],
+  "atm-cash": () => [T("Use VPBank/TPBank ATMs & split 500k notes"), T("Check ATM fees on screen before confirming (VPBank/TPBank often waive or lower local ATM fees for foreign cards, subject to bank policy). Keep 500k notes in a separate pocket from 20k/50k bills.")],
+  "seasonal-check": () => [T("Check Tet closures & Oct–Mar Northern air"), T("Many independent shops close during Lunar New Year / Tet. From Oct to Mar, pack N95 masks for Northern cities if PM2.5 rises.")],
+  "offline-ready": () => [T("Open Nón Lá on Wi-Fi to cache offline pack"), T("Opening the app once while online caches menus, zone references, emergency contacts, and phrase cards for offline street use.")],
+};
+
+function openPreflight() {
+  const done = new Set(loadChecklist());
+  openSheet(`
+    <h3>${esc(T("Before you fly (72h checklist)"))}</h3>
+    <p class="src">${esc(T("Passport 6-month check, official e-visa, eSIM, ATMs"))}</p>
+    ${wave()}
+    <div class="pf-pass">
+      <h2 class="sect">${esc(T("6-month passport check"))}</h2>
+      <div class="pf-dates">
+        <label><span>${esc(T("Arrival date"))}</span>
+          <input id="pfArrival" type="date" value="${esc(S.pf.arrival)}"></label>
+        <label><span>${esc(T("Passport expiry"))}</span>
+          <input id="pfExpiry" type="date" value="${esc(S.pf.expiry)}"></label>
+      </div>
+      <div id="pfStatus">${passportStatusHTML(S.pf.expiry, S.pf.arrival)}</div>
+    </div>
+    <h2 class="sect">${esc(T("Pre-arrival checklist"))}</h2>
+    <div class="pf-list">
+      ${PREFLIGHT_ITEMS.map((it) => {
+        const on = done.has(it.id);
+        const [title, detail] = PREFLIGHT_TEXT[it.id] ? PREFLIGHT_TEXT[it.id]() : [it.title, it.detail];
+        return `<div class="pf-item${on ? " on" : ""}">
+          <button type="button" class="pf-check" data-pf-toggle="${esc(it.id)}" aria-pressed="${on}">
+            <span class="pf-box" aria-hidden="true">${on ? I.check : ""}</span>
+            <span class="pf-txt">
+              <span class="pf-tl">${esc(title)}</span>
+              <span class="pf-dt">${esc(detail)}</span>
+            </span>
+          </button>
+          ${it.linkUrl ? `<a class="pf-link" href="${esc(it.linkUrl)}" target="_blank" rel="noopener">${esc(it.linkLabel || it.linkUrl)}</a>` : ""}
+        </div>`;
+      }).join("")}
+    </div>
+    <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
+
+  const syncPf = () => {
+    const arr = $("#pfArrival"), exp = $("#pfExpiry"), st = $("#pfStatus");
+    if (arr) S.pf.arrival = arr.value;
+    if (exp) S.pf.expiry = exp.value;
+    savePfDates(S.pf);
+    if (st) st.innerHTML = passportStatusHTML(S.pf.expiry, S.pf.arrival);
+  };
+  $("#pfArrival")?.addEventListener("input", syncPf);
+  $("#pfArrival")?.addEventListener("change", syncPf);
+  $("#pfExpiry")?.addEventListener("input", syncPf);
+  $("#pfExpiry")?.addEventListener("change", syncPf);
+}
+
+function openShow(dishId = null, opts = {}) {
   const d = dishId ? dishById(dishId) : null;
   const st = dishId ? stat(dishId) : null;
   closeSheet();
@@ -3805,11 +4171,23 @@ function openShow(dishId = null) {
     host: $("#v-show"),
     dish: d,
     t: T,
-    band: st ? `${d ? d.vi + " · " : ""}${T("Usual price here")}: `
-      + `${fmtVND(st.p25)}–${fmtVND(st.p75)}` : "",
+    band: st ? `${d ? d.vi + " · " : ""}${T("Usual price here")}: ${fmtBand(st.p25, st.p75)}` : "",
+    extraPhrases: opts.extraPhrases || allergyExtraPhrases(d, Boolean(opts.includeAllAllergies)),
+    pickId: opts.pickId || null,
+    flip: typeof opts.flip === "boolean" ? opts.flip : null,
     say,
     onClose: () => { if (S.tab !== "scan") return; },
   });
+}
+
+function openShowAllergy() {
+  const diets = Array.isArray(S.eatDiets) ? S.eatDiets : [];
+  const pickId = diets.length > 1
+    ? "allergy-active"
+    : diets.length === 1
+      ? `allergy-${diets[0]}`
+      : `allergy-${DIET_PROFILES[0]?.id || "no-pork"}`;
+  openShow(null, { includeAllAllergies: true, pickId, flip: true });
 }
 
 /* Đếm quán trong vùng gợi ra từng món, từ chính tên quán (eaterydish.js).
@@ -4406,6 +4784,8 @@ function renderMe() {
   const nm = (p?.name || Local.name() || "").trim();
   const c = Img.counts();
   const earned = BADGES.filter((b) => st[b.of] != null && st[b.of] >= b.need).length;
+  const activeCur = activeCurrencyCode();
+  const curSpec = getCurrency(activeCur);
 
   const record = st.scans === 0
     ? `Nothing scanned yet — every number here starts moving the first time you
@@ -4512,6 +4892,14 @@ function renderMe() {
         </select>` })}
       ${curLang() === "en" ? "" : `<p class="src" style="margin:-2px 0 8px 4px">${esc(LANG_NOTE)}</p>`}
 
+      ${youRow({ icon: I.coins, label: T("Currency"), tag: "div",
+        value: esc(curSpec ? `${curSpec.code} (${curSpec.symbol})` : activeCur),
+        extra: `<select id="currencySel" aria-label="${esc(T("Currency"))}">
+          ${CURRENCY_LIST.map((cur) => `<option value="${cur.code}"${cur.code === activeCur ? " selected" : ""}
+            >${esc(cur.code)} · ${esc(cur.symbol)} — ${esc(cur.name)}</option>`).join("")}
+        </select>` })}
+      <p class="src fx-note">${esc(T("Reference estimate only — not bank rate"))} (${esc(S.fx?.asOf || FX_META.asOf)})</p>
+
       ${youRow({ icon: I.clock, label: T("Scan history"), act: "openJournal",
         sub: "Every scan you make, saved on this phone",
         value: st.scans ? `${st.scans} entr${st.scans === 1 ? "y" : "ies"}` : "Empty" })}
@@ -4551,7 +4939,11 @@ function renderMe() {
         value: `<span id="storeUse">Checking…</span>` })}
 
       ${youRow({ icon: I.play, label: "Replay the tour", act: "replayIntro",
-        sub: "The four screens from the first launch" })}
+        sub: "The six screens from the first launch" })}
+
+      ${youRow({ icon: I.check, label: T("Before you fly (72h checklist)"), act: "preflightOpen",
+        sub: T("Passport 6-month check, official e-visa, eSIM, ATMs"),
+        value: `${loadChecklist().length}/${PREFLIGHT_ITEMS.length}` })}
 
       ${/* Xưởng icon dài hơn tất cả phần còn lại của màn cộng lại. Mở sẵn
            thì tài khoản và cách đọc phán quyết rơi khỏi tầm cuộn. */""}
@@ -4588,10 +4980,37 @@ function renderMe() {
     </div>
     ${dataHTML()}
 
+    <div class="sect-row">
+      <span class="spark" aria-hidden="true">${I.spark}</span>
+      <h2>${esc(T("Legal & privacy"))}</h2>
+      <span class="rule" aria-hidden="true"></span>
+    </div>
+    <div class="you-list you-legal">
+      <a class="you-row" href="web/privacy.html" target="_blank" rel="noopener">
+        ${I.shield}
+        <span><span class="lb">${esc(T("Privacy Policy"))}</span></span>
+        <span class="val">${I.chevron}</span>
+      </a>
+      <a class="you-row" href="web/terms.html" target="_blank" rel="noopener">
+        ${I.spark}
+        <span><span class="lb">${esc(T("Terms of Use"))}</span></span>
+        <span class="val">${I.chevron}</span>
+      </a>
+    </div>
+
     <p class="seedwarn">Reference prices shipping with this build are seed data, not a completed field survey. Replace <code>data/prices.json</code> with surveyed figures before using this with real travellers.</p>`;
 
   const ls = $("#langSel");
   if (ls) ls.onchange = () => setLang(ls.value);
+
+  const cs = $("#currencySel");
+  if (cs) cs.onchange = () => {
+    const picked = getCurrency(cs.value)?.code || "USD";
+    S.currency = picked;
+    try { localStorage.setItem(CURRENCY_KEY, picked); } catch { /* riêng tư */ }
+    toast(`${T("Currency")}: ${picked}`);
+    renderMe();
+  };
 
   const sel = $("#zoneSel");
   sel.onchange = () => { S.zone = sel.value; localStorage.setItem("nl.zone", S.zone); toast("Zone set to " + zoneEn()); renderMe(); };
@@ -4661,29 +5080,47 @@ function exploreData() {
 async function openExplore(geo) {
   const { sightPosts, placePosts } = exploreData();
   const zname = (zid) => S.maps[zid]?.name || zid;
+  const NATURE_TYPES = new Set(["nature", "lake", "beach", "pier", "island", "mountain"]);
   const keep = {
     all: () => true,
     fair: (x) => x.kind === "place" && x.muc === "fair",
     over: (x) => x.kind === "place" && x.muc === "high",
     food: (x) => x.kind === "place",
+    street: (x) => x.kind === "place" && x.place.tier === "street",
     cafe: (x) => x.kind === "place" && (x.place.known || []).some((k) => /^ca-phe/.test(k)),
+    sights: (x) => x.kind === "sight",
     culture: (x) => x.kind === "sight" && CULTURAL_TYPES.has(x.lm.t),
+    market: (x) => x.kind === "sight" && x.lm.t === "market",
+    nature: (x) => x.kind === "sight" && NATURE_TYPES.has(x.lm.t),
     gem: (x) => x.kind === "sight" && !x.lm.star,
   };
-  // Mốc là KHUNG ĐỊNH HƯỚNG: lọc theo giá thì giữ nguyên chúng trên bản đồ (xem KEEP_MARK
-  // của bigmap.js); chỉ hai bộ lọc nói VỀ mốc mới thu hẹp chúng.
-  const keepPin = (x, k) => (k === "culture" || k === "gem" ? keep[k](x) : true);
+  // Mốc là KHUNG ĐỊNH HƯỚNG: lọc theo giá thì giữ nguyên ảnh mốc trên bản đồ; lọc loại MỐC thì
+  // thu hẹp chúng; lọc loại QUÁN (ăn, cà phê) thì ảnh mốc ẩn đi để chỉ còn nhãn dán quán.
+  const PIN_THEO_MOC = new Set(["sights", "culture", "market", "nature", "gem"]);
+  const PIN_AN = new Set(["food", "street", "cafe"]);
+  const keepPin = (x, k) => (PIN_THEO_MOC.has(k) ? keep[k](x) : !PIN_AN.has(k));
   const keepRow = (x, k) => (keep[k] || keep.all)(x);
-  const MAU_CHIP = { fair: "#1F8A70", over: "#B0201A", food: "#D9822B", culture: "#C2437B", cafe: "#8C6D46", gem: "#17A398" };
-  const chips = BigMap.FILTERS.filter((f) => f.k !== "all").map((f) => ({ k: f.k, label: f.label, color: MAU_CHIP[f.k] }));
+  /* Loại nhãn dán (img) hiện thành dải nút trên bản đồ; chip không có img chỉ ở bảng dưới. */
+  const chips = [
+    { k: "food", label: "Eat", img: "s:pho" },
+    { k: "street", label: "Street food", img: "assets/food/banh-mi.webp" },
+    { k: "cafe", label: "Cafés", img: "s:ca-phe" },
+    { k: "sights", label: "Sights", img: "s:sight" },
+    { k: "culture", label: "Culture", img: "s:pagoda" },
+    { k: "market", label: "Markets", img: "s:market" },
+    { k: "nature", label: "Nature", img: "s:nature" },
+    { k: "fair", label: "In range", color: "#1F8A70" },
+    { k: "over", label: "Above range", color: "#B0201A" },
+    { k: "gem", label: "Hidden gems", color: "#17A398" },
+  ];
 
   const pins = sightPosts.filter((x) => x.lm.img).map((x) => ({ id: x.id, at: x.at, post: x }));
   const rows = [...pins, ...sightPosts.filter((x) => !x.lm.img).map((x) => ({ id: x.id, at: x.at, post: x })),
     ...placePosts.map((x) => ({ id: x.id, at: x.at, post: x }))];
 
   const dotOf = (x) => x.kind === "place"
-    ? { id: x.id, name: x.place.name, at: x.at, kind: "place", cat: "", color: MUC_MAU[x.muc] || "#8E8A7E", lvl: x.muc || "" }
-    : { id: x.id, name: x.lm.n, en: x.lm.en || "", at: x.at, kind: "sight", cat: "", color: "#D9A227" };
+    ? { id: x.id, name: x.place.name, at: x.at, kind: "place", cat: "", color: MUC_MAU[x.muc] || "#8E8A7E", lvl: x.muc || "", ico: icoDiaDiem(x.place) }
+    : { id: x.id, name: x.lm.n, en: x.lm.en || "", at: x.at, kind: "sight", cat: "", color: "#D9A227", ico: icoDiaDiem(x.lm) };
   const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
   const dotsFor = (k, qq) => {
     const kk = norm(qq).trim();
@@ -4998,7 +5435,7 @@ async function khOcrAnh(file) {
   bm.close?.();
   return (await ocr(c)).text || "";
 }
-const khCtx = () => ({ ...cdCtx(), tenNguoi: () => (Auth.profile()?.name || Local.name() || ""), ocrImage: khOcrAnh });
+const khCtx = () => ({ ...cdCtx(), openSight: (zid, i) => { const lm = (S.maps[zid]?.landmarks || [])[i]; if (lm) showMark(lm, S.me ? distance(S.me, lm.at) : null); }, tenNguoi: () => (Auth.profile()?.name || Local.name() || ""), ocrImage: khOcrAnh });
 
 function closeBigMap() {
   BigMap.close();
@@ -5034,10 +5471,10 @@ function renderTabs() {
      thay DOM + tải lại biểu tượng, và nó nằm ngay trên đường đi của mọi cú
      chạm. Chỉ dựng khi nhãn đổi (đổi ngôn ngữ); còn lại chỉ đổi aria-current. */
   const bar = $("#tabbar");
-  const khoa = TABS.map((t) => T(t.label)).join("|");
+  const khoa = TABS.map((t) => T(t.label)).join("|") + T("Scan");
   if (bar.dataset.khoa !== khoa) {
     bar.innerHTML = TABS.map((t) => t.id === "scan"
-      ? `<button class="scanbtn" id="scanBtn" aria-label="Scan"><img src="icon-192.png" alt="" width="68" height="68" decoding="async"></button>`
+      ? `<button class="scanbtn" id="scanBtn" aria-label="Scan"><img src="icon-192.png" alt="" width="68" height="68" decoding="async"><span>${esc(T("Scan"))}</span></button>`
       : `<button class="tab" data-tab="${t.id}"><svg viewBox="0 0 20 20" aria-hidden="true">${t.icon}</svg><span>${esc(T(t.label))}</span></button>`).join("");
     bar.dataset.khoa = khoa;
   }
@@ -5627,6 +6064,15 @@ function go(tab) {
    vẽ lại đầu tiên, và người dùng gõ giá thứ hai xong bấm Enter thì không
    có gì xảy ra. */
 document.addEventListener("keydown", (ev) => { SurveyUI.handleKey(ev); });
+/* Phím tắt cho máy tính: 1–5 đổi tab, Esc đóng thẻ chi tiết. Bỏ qua khi đang gõ chữ. */
+document.addEventListener("keydown", (ev) => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || !matchMedia("(min-width:1100px)").matches) return;
+  const el = ev.target;
+  if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+  if (ev.key === "Escape") { $("#sheet.open .sheetx")?.click(); return; }
+  const k = ev.key >= "1" && ev.key <= "5" ? TABS[Number(ev.key) - 1] : null;
+  if (k && $("#v-welcome").hidden && !$("#sheet")?.classList.contains("open")) go(k.id);
+});
 
 /* Ô chọn tệp nằm trong tấm sheet, mà sheet bị dựng lại bằng innerHTML
    sau mỗi lần mở — một listener gắn thẳng vào ô sẽ chết ở lần mở thứ
@@ -5706,6 +6152,7 @@ document.addEventListener("click", async (ev) => {
      trước thì chạm vào chỉ mở lại đúng cái thẻ đang mở. */
   const shw = el("[data-act='show']");
   if (shw) return openShow(shw.dataset.showdish || null);
+  if (el("[data-act='allergyShow']")) return openShowAllergy();
 
   /* Đếm tiền thối. Mọi nhánh đều đọc ô hoá đơn về state trước khi vẽ
      lại — người dùng thường gõ số hoá đơn rồi chạm thẳng vào mệnh giá mà
@@ -5737,6 +6184,19 @@ document.addEventListener("click", async (ev) => {
   if (el("[data-act='pcSave']")) return savePostcard();
   if (el("[data-act='taxStart']")) return taxStart(S.taxRows || []);
   if (el("[data-act='taxSwap']")) { S.tax.swapped = !S.tax.swapped; return renderTax(); }
+  if (el("[data-act='emPhrases']")) {
+    return openShow(null, { extraPhrases: EMERGENCY_PHRASES, pickId: "em-hosp", flip: true });
+  }
+  if (el("[data-act='preflightOpen']")) return openPreflight();
+  const pfBtn = el("[data-pf-toggle]");
+  if (pfBtn) {
+    const pfId = pfBtn.dataset.pfToggle;
+    toggleChecklistItem(pfId);
+    openPreflight();
+    if (S.tab === "me") renderMe();
+    document.querySelector(`[data-pf-toggle="${CSS.escape(pfId)}"]`)?.focus();
+    return;
+  }
   if (el("[data-act='chOpen']")) {
     const total = (S.billRows || S.session).reduce((a, r) => a + r.price, 0);
     return openChange(total);
@@ -6114,7 +6574,20 @@ document.addEventListener("click", async (ev) => {
     }
   }
 
-  if (el("[data-act='save']")) return toast(T("Saved to this device"));
+  if (el("[data-act='save']")) {
+    const pid = featured()?.place?.id;
+    if (pid) {
+      try {
+        const cur = JSON.parse(localStorage.getItem("nl.saved") || "[]");
+        const list = Array.isArray(cur) ? cur : [];
+        if (!list.includes(pid)) {
+          list.unshift(pid);
+          localStorage.setItem("nl.saved", JSON.stringify(list));
+        }
+      } catch { /* riêng tư */ }
+    }
+    return toast(T("Saved to this device"));
+  }
   if (el("[data-act='notif']") || el("[data-act='openAlerts']")) {
     const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
     if (!alerts.length) return toast(T("No alerts right now"));
@@ -6241,11 +6714,21 @@ document.addEventListener("click", async (ev) => {
       comments,                            // bình luận của các bài trên
       unsent: outbox.map((x) => x.draft),  // bài đang chờ gửi khi có mạng
       deals: GhiKeoUI.layDaLuu(),          // phiếu ghi kèo
+      trips: tripState?.trips || [],       // chuyến đi đã tạo trên máy
+      expenses: tripState?.expenses || [], // khoản chi của các chuyến đi
+      preflight: { checked: loadChecklist(), dates: S.pf },
+      currency: activeCurrencyCode(),
+      diets: S.eatDiets,
       placesAdded: json("nl-user-places", []), // quán tự thêm
-      saved: { spots: json("nl.saved.spots", []), food: json("nl.food.saved", []) },
+      saved: {
+        places: json("nl.saved", []),
+        spots: json("nl.saved.spots", []),
+        food: json("nl.food.saved", []),
+      },
       declarations: khai,                  // điều kiện giá đã khai
       counts: { history: rows.length, prices: (prices.rows || []).length, posts: posts.length,
-        comments: comments.length, unsent: outbox.length },
+        comments: comments.length, unsent: outbox.length, trips: (tripState?.trips || []).length,
+        expenses: (tripState?.expenses || []).length },
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -6313,9 +6796,26 @@ document.addEventListener("click", async (ev) => {
 
 document.addEventListener("click", (ev) => {
   const c = ev.target.closest?.("[data-eatcat]");
-  if (!c) return;
-  S.eatCat = c.dataset.eatcat;
-  renderEat($("#eatSearch")?.value || "");
+  if (c) {
+    S.eatCat = c.dataset.eatcat;
+    renderEat($("#eatSearch")?.value || "");
+    return;
+  }
+  const d = ev.target.closest?.("[data-eatdiet]");
+  if (d) {
+    const id = d.dataset.eatdiet;
+    if (id === "all") {
+      S.eatDiets = [];
+    } else {
+      const cur = Array.isArray(S.eatDiets) ? [...S.eatDiets] : [];
+      const i = cur.indexOf(id);
+      if (i >= 0) cur.splice(i, 1);
+      else cur.push(id);
+      S.eatDiets = cur;
+    }
+    saveDiets(S.eatDiets);
+    renderEat($("#eatSearch")?.value || "");
+  }
 });
 
 document.addEventListener("input", (ev) => {
@@ -6360,7 +6860,7 @@ async function boot() {
   // eateries.json là lớp "quanh đây có gì" lấy từ OpenStreetMap, KHÔNG phải
   // dữ liệu giá. Thiếu nó thì bản đồ vẫn chạy đủ — nên .catch về rỗng chứ
   // không để Promise.all đánh sập cả lượt khởi động vì một lớp phụ.
-  const [d, p, pl, mp, ea, ax, fm, tr, mr, pv, lc, giaCongBo] = await Promise.all([
+  const [d, p, pl, mp, ea, ax, fm, tr, mr, pv, lc, giaCongBo, fares, emergency] = await Promise.all([
     load("data/dishes.json"), load("data/prices.json"), load("data/places.json"),
     load("data/maps.json"),
     load("data/eateries.json").catch(() => ({ eateries: [] })),
@@ -6385,7 +6885,14 @@ async function boot() {
     // Danh sách quán Google (~950 KB) KHÔNG tải ở đây: nó không cần cho màn
     // đầu tiên. Xem napQuanGoogle() — tải sau khi app đã vẽ xong.
     load("data/_crawl/gia-mien-trung.json").catch(() => []),
+    // Giá tham khảo di chuyển & sinh hoạt thiết yếu theo vùng (estimate-only).
+    load("./data/fares.json").catch(() => null),
+    // Danh bạ bệnh viện & mẹo nhà thuốc ngoại tuyến theo vùng.
+    load("./data/emergency.json").catch(() => null),
   ]);
+  S.fares = fares && fares.zones ? fares : null;
+  S.emergency = emergency && emergency.zones ? emergency : null;
+  S.currency = loadCurrency();
   S.assets = { icons: new Set(ax.icons || []), photos: new Set(ax.photos || []), food: new Set(ax.food || []) };
   S.photoById = new Map((fm.places || []).filter(x => x.photo).map(x => [x.id, x.photo]));
   S.famous = (fm.places || []).filter(x => !String(x.id).startsWith("gmaps-"));
@@ -6539,6 +7046,9 @@ async function boot() {
 /* Vẽ lại đúng màn đang mở. Dùng khi dữ liệu nền vừa đến (danh sách quán
    Google) hoặc khi đổi ngôn ngữ — mọi màn đều dựng HTML từ đầu. */
 function veLaiManHienTai() {
+  try {
+    if (!localStorage.getItem(CURRENCY_KEY)) S.currency = defaultCurrencyForLang(curLang()) || "USD";
+  } catch { /* riêng tư */ }
   const again = { map: renderMap, eat: renderEat, journal: renderJournal,
     me: renderMe, community: renderCommunity };
   again[S.tab]?.();
@@ -6625,7 +7135,16 @@ Img.onChange(() => {
    sẽ mất kết quả quét đang hiện, mất vị trí cuộn, và mất cả phiên chia
    hoá đơn đang dở. Mọi màn đều dựng HTML từ đầu mỗi lần vẽ nên chỉ cần
    gọi lại đúng hàm vẽ của tab hiện tại. */
-onLang(() => veLaiManHienTai());
+onLang(() => {
+  try {
+    if (!localStorage.getItem(CURRENCY_KEY)) {
+      S.currency = defaultCurrencyForLang(curLang()) || "USD";
+    }
+  } catch {
+    S.currency = defaultCurrencyForLang(curLang()) || "USD";
+  }
+  veLaiManHienTai();
+});
 batDichDom();      // lưới an toàn: chuỗi viết thẳng bằng tiếng Anh vẫn đổi theo ngôn ngữ
 
 window.__nonla = { S, handleText, judgeRows, go, showDish, showPlace, ocr, doScan, Img,

@@ -781,20 +781,6 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
     bottom:20px;border-radius:32px;max-height:86%}
   .sheet .grab{display:none}
 }
-@media (min-width:1100px){
-  .tabbar{left:22px!important;right:auto!important;top:50%;bottom:auto;transform:translateY(-50%)!important;
-    width:76px;height:auto;max-width:none;padding:14px 0;gap:12px;
-    flex-direction:column;justify-content:center;border-radius:40px}
-  .tab,.tab[aria-current="page"]{width:54px;height:54px}
-  .scanbtn{order:0;margin:2px 0}
-  .view{padding-left:112px}
-  .view:not(.noscroll){padding-bottom:60px}
-  .pad{padding-bottom:40px}
-  .tlfab{bottom:28px}
-  #toast{left:calc(50% + 56px)}
-  /* nút trợ lý nổi không đè lên lưới món */
-  .view:not(.noscroll){padding-right:8px}
-}
 @media (min-width:768px){
   /* ảnh đầu thẻ chi tiết: thấp hơn để thấy giá mà không phải cuộn */
   .sheet .inner > .ph:first-child,.sheet .dd > .ph:first-child{aspect-ratio:2.4/1!important;max-height:240px}
@@ -859,3 +845,175 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 #v-welcome .wc-menu{top:30%}
 #v-welcome .wc-recticle{top:26%;height:34%}
 #v-welcome .wc-tag.br{top:auto;bottom:62px}
+
+/* ── Màn chào trên máy tính: một thẻ giữa màn, ảnh bên trái, nội dung bên phải ── */
+@media (min-width:900px){
+  #v-welcome{max-width:none;margin:0;display:grid;place-items:center;
+    background:radial-gradient(90% 70% at 18% 0%,#2C6BB0 0,transparent 60%),radial-gradient(80% 70% at 90% 100%,#16497F 0,transparent 60%),#0B2A4A}
+  #v-welcome .wc-page{position:relative;width:min(1080px,94vw);height:min(700px,90vh);min-height:560px;
+    display:grid;grid-template-columns:1.18fr 1fr;grid-template-rows:1fr auto auto 1fr;
+    background:#fff;border-radius:36px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.65)}
+  #v-welcome .wc-art,#v-welcome .wc-round{grid-column:1;grid-row:1/5;order:0;min-height:0;height:auto;margin:0;width:auto;aspect-ratio:auto}
+  #v-welcome .wc-round img{width:100%;height:100%}
+  #v-welcome .wc-round::after{right:auto;left:24px;bottom:24px}
+  #v-welcome .wc-copy,#v-welcome .wc-form{grid-column:2;margin:0;border-radius:0;box-shadow:none;background:transparent;
+    padding-left:44px;padding-right:44px}
+  #v-welcome .wc-copy{grid-row:2;padding-top:0}
+  #v-welcome .wc-form{grid-row:2/4;padding-top:0;padding-bottom:8px;max-height:100%;align-self:center}
+  #v-welcome .wc-foot{grid-column:2;grid-row:3;margin:0;background:transparent;padding:6px 44px 0}
+  #v-welcome .wc-form+.wc-foot{grid-row:4;align-self:start;padding-top:14px}
+  #v-welcome .wc-title{font-size:clamp(34px,3.2vw,44px)}
+  #v-welcome .wc-text{font-size:17px}
+  #v-welcome .wc-dots{padding-bottom:22px}
+  #v-welcome .wc-brand{right:auto;width:54.1%;padding:22px 28px 40px}
+  #v-welcome .wc-strip{bottom:24px}
+  #v-welcome .wc-stats{bottom:24px}
+  #v-welcome .wc-tag.br{bottom:24px}
+  #v-welcome .wc-tag.tl{top:84px}
+}
+
+/* ═══ MÁY TÍNH ≥1100px: toàn màn hình, thanh bên trái, thẻ chi tiết trượt từ phải (26/11) ═══ */
+@media (min-width:1100px){
+  :root{--rail:232px;--drawer:460px}
+  body{background:#EAF3FF}
+  #app{max-width:none;margin:0;box-shadow:none;padding-left:var(--rail);
+    background:radial-gradient(1000px 600px at 70% -10%,#DCEBFF 0,transparent 60%),#F4F9FF}
+  /* thanh bên */
+  .tabbar{position:fixed;left:0!important;top:0;bottom:0;right:auto!important;width:var(--rail);max-width:none;height:auto;transform:none!important;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
+    padding:92px 16px 20px;border-radius:0;border:0;border-right:1px solid rgba(11,42,74,.08);
+    background:#fff;box-shadow:12px 0 40px -28px rgba(11,42,74,.35);z-index:60}
+  .tabbar::before{content:"NÓN LÁ";position:absolute;top:30px;left:24px;right:16px;
+    font:800 13px/1.2 var(--body);letter-spacing:.14em;color:var(--sea-deep);
+    padding-left:42px;background:url(icon-192.png) no-repeat left center/32px;min-height:32px;display:flex;align-items:center}
+  .tab,.scanbtn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
+    width:auto;height:52px;min-width:0;padding:0 16px;margin:0;border-radius:16px;transform:none;
+    color:#4F6A82;background:transparent;border:0;box-shadow:none;position:relative}
+  .tab:hover,.scanbtn:hover{background:#EEF5FF}
+  .tab[aria-current="page"]{width:auto;height:52px;border-radius:16px;background:var(--sea-deep);color:#fff}
+  .tab svg{width:24px;height:24px;flex:0 0 auto}
+  .tab span,.scanbtn span{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible;
+    font-size:15px;font-weight:700;letter-spacing:0;color:inherit}
+  .scanbtn{order:-1;margin-bottom:10px;background:var(--sea-deep);color:#fff;gap:12px;padding:0 14px;
+    box-shadow:0 12px 22px -12px rgba(11,42,74,.8)}
+  .scanbtn:hover{background:#12406f}
+  .scanbtn img{width:30px;height:30px;border:0;border-radius:8px}
+  .scanbtn:active{transform:scale(.98)}
+  /* nội dung: nới rộng, kẹp độ dài dòng */
+  .dish-list{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .view:not(.noscroll){padding-bottom:40px}
+  .pad{max-width:1320px;margin:0 auto;padding:30px 40px 60px}
+  /* thẻ chi tiết: ngăn kéo bên phải */
+  .sheet,.sheet:not(.open){position:fixed;left:auto;right:0;top:0;bottom:0;width:var(--drawer);max-height:none;
+    border-radius:28px 0 0 28px;transform:translateX(104%);box-shadow:-24px 0 60px -20px rgba(8,38,78,.45)}
+  .sheet.open{transform:none}
+  .sheet .grab{display:none}
+  .view{padding-left:0;padding-right:0}
+  .tlfab{bottom:28px}
+  .sheet .inner{padding:26px 26px 40px}
+  #toast{position:fixed;bottom:28px;left:calc(50% + var(--rail) / 2)}
+  #walkwarn{left:var(--rail)}
+  /* lớp phủ toàn màn hình chừa chỗ cho thanh bên */
+  #v-bigmap,#v-foodmap{left:var(--rail)}
+}
+@media (min-width:1500px){:root{--rail:248px;--drawer:520px}}
+@media (min-width:1100px){
+  .ex-map{height:clamp(380px,54svh,580px)}
+  .ex-stats{max-width:720px}
+  .trip-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .prem-list{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+  .sight-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));overflow:visible}
+  .sight-rail>*{width:auto;min-width:0}
+}
+
+/* ── Tab Nearby trên máy tính: bản đồ lớn bên trái, thống kê + danh sách giá tốt bên phải ── */
+@media (min-width:1100px){
+  #mapBody{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:28px;row-gap:14px;align-items:start}
+  #mapBody>*{grid-column:1/-1;min-width:0}
+  #mapBody>.ex-head{grid-row:1}
+  #mapBody>.ex-chips{grid-column:1;grid-row:2}
+  #mapBody>.ex-stats{grid-column:2;grid-row:2;max-width:none;margin:0;align-self:center}
+  #mapBody>.ex-map{grid-column:1;grid-row:3;margin:0;height:auto;aspect-ratio:3/2;min-height:0;align-self:start}
+  #mapBody>.ex-sheet{grid-column:2;grid-row:3;margin:0}
+  #mapBody>.dk-sights{grid-column:1/-1;grid-row:5}
+  #mapBody>.dk-trips{grid-column:2;grid-row:4;align-self:start}
+  #mapBody>.ex-map{grid-row:3/5!important}
+  #mapBody>.ex-sheet{align-self:start}
+  .dk-sights .sight-rail{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .dk-sights .sight-rail>:nth-child(n+7){display:none}
+  .dk-trips .trip-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible}
+  .dk-trips .trip-list>*{width:auto!important;min-width:0}
+  .dk-trips .trip-list>:nth-child(n+3){display:none}
+  /* đầu trang: ảnh thành phố làm nền */
+  #mapBody>.ex-head{min-height:230px;padding:22px 28px 26px!important;border-radius:32px;overflow:hidden;color:#fff;
+    background-color:#0B2A4A!important;background-image:linear-gradient(95deg,rgba(7,28,52,.92) 0%,rgba(7,28,52,.7) 42%,rgba(7,28,52,.1) 100%),var(--hero,linear-gradient(#0B2A4A,#0B2A4A))!important;background-size:cover;background-position:center;
+    box-shadow:0 24px 50px -28px rgba(8,38,78,.7)!important;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+  #mapBody>.ex-head .nb-topbar{position:static;align-self:stretch;padding-right:120px}
+  #mapBody>.ex-head .nb-topbar .eat-zone{flex:0 1 320px}
+  #mapBody>.ex-head .t2 .l{color:rgba(255,255,255,.8)}
+  #mapBody>.ex-head .t2,#mapBody>.ex-head .t2 b{color:#fff;font-size:clamp(34px,3.4vw,52px);line-height:1.05}
+  #mapBody>.ex-head .plan-entry{width:auto;max-width:340px;margin-top:16px;box-shadow:0 14px 28px -12px rgba(0,0,0,.6)}
+  #mapBody>.ex-head .nb-bell{top:22px;background:rgba(255,255,255,.95)}
+  .ex-head h1,.ex-head .ex-title{font-size:clamp(30px,2.6vw,42px)}
+}
+
+/* ═══ MÁY TÍNH — bảng màu "Giấy & Mực" (26/11): nền giấy ấm, thanh bên xanh mực, nhấn vàng + ngọc ═══ */
+@media (min-width:1100px){
+  :root{
+    --sea-1:#F3E8D2; --sea-2:#F6EEDD; --sea-3:#FAF5EA;
+    --sea:#1F8A70;
+    --ngoc-nhat:#F6F0E3; --diep:#F6F0E3; --kem:#F1E8D6; --giay:#FFFFFF;
+    --line:#E7DDC8; --vien-in:rgba(60,40,10,.08);
+    --dong:#E3B046; --vang-la:#E3B046; --cham:#1F8A70;
+    --muc-nhat:#5B6670;
+    --sh-card:0 1px 0 rgba(255,255,255,.9) inset,0 12px 30px -18px rgba(72,48,10,.35);
+  }
+  body{background:#EFE7D6}
+  #app{background:radial-gradient(900px 520px at 85% -8%,#FFF9EA 0,transparent 62%),#F6F0E3}
+  /* thanh bên xanh mực */
+  .tabbar{background:linear-gradient(180deg,#0E3158 0,#0B2A4A 55%,#071C33 100%);border-right:0;
+    box-shadow:14px 0 44px -26px rgba(7,28,51,.7)}
+  .tabbar::before{color:#fff;background-image:url(icon-192.png)}
+  .tab{color:rgba(255,255,255,.7)}
+  .tab:hover,.scanbtn:hover{background:rgba(255,255,255,.1);color:#fff}
+  .tab[aria-current="page"]{background:#E3B046;color:#0B2A4A;box-shadow:0 10px 20px -12px rgba(227,176,70,.9)}
+  .tab[aria-current="page"] svg{stroke:#0B2A4A}
+  .scanbtn{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.22)}
+  .scanbtn:hover{background:rgba(255,255,255,.2)}
+  /* khối ảnh đầu trang + nút nhấn vàng */
+  #mapBody>.ex-head{background-image:linear-gradient(95deg,rgba(11,30,52,.9) 0%,rgba(11,30,52,.62) 45%,rgba(11,30,52,.05) 100%),var(--hero,linear-gradient(#0B2A4A,#0B2A4A))!important}
+  #mapBody>.ex-head .plan-entry{background:#E3B046;color:#0B2A4A;border:0}
+  #mapBody>.ex-head .plan-entry b,#mapBody>.ex-head .plan-entry .pe-go{color:#0B2A4A}
+  #mapBody>.ex-head .plan-entry .pe-ic{background:#0B2A4A;color:#E3B046}
+  /* thẻ: trắng ấm, viền giấy */
+  .ex-stat,.ex-sheet,.card,.dish-card,.zone-chip,.iconbtn,.nb-bell{border:1px solid #EADFC9}
+  .ex-sheet{background:#fff}
+  .ex-map{border:1px solid #EADFC9}
+  .sect-row h2,.ex-head .nb-h1{color:#0B2A4A}
+  .deskhint{display:none}
+}
+
+/* ═══ MÁY TÍNH — mượt hơn (26/11): bỏ những thứ buộc trình duyệt vẽ lại liên tục ═══ */
+@media (min-width:1100px){
+  /* mọi lớp kính mờ: mỗi cái là một lần làm mờ lại vùng phía sau mỗi khung hình khi cuộn/di chuột */
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* nút Quét "thở" bằng bóng đổ vô hạn: vẽ lại cả thanh bên 60 lần/giây */
+  .scanbtn{animation:none!important}
+  /* lớp lót làm mờ 16px phía sau bản đồ: bản đồ đã đúng tỉ lệ tranh nên không còn chỗ hở để lót */
+  .ex-canvas::before{display:none}
+  /* bóng nhẹ hơn: 77 thẻ món × bóng 30px là nhiều điểm ảnh phải tô */
+  :root{--sh-card:0 6px 16px -10px rgba(72,48,10,.32)}
+  /* phần ngoài màn hình không dựng/vẽ */
+  .dish-card,.trip-card,.sight-art,.fb-post,.cpost,.kh-day,.mini-grid,.prem-list>li{content-visibility:auto;contain-intrinsic-size:auto 320px}
+  .dk-sights,.dk-trips,.ev-section,.cb-teaser,.prem-list{content-visibility:auto;contain-intrinsic-size:auto 360px}
+  /* chỉ chuyển màu/nền, không chuyển mọi thuộc tính */
+  .tab,.scanbtn{transition:background-color .2s,color .2s}
+}
+
+/* ═══ Chuyển tab nhanh (26/11) ═══
+   Trước: tab trượt 0,46 s, các khối con trượt thêm 0,56 s (trễ tới 0,25 s), thẻ hiện lần lượt thêm 0,45 s
+   → gần 1 giây mới thấy đủ nội dung, người dùng đọc ra là "mở trang bị trễ". Nay: chỉ mờ nhẹ 0,14 s,
+   nội dung hiện ngay từ khung hình đầu (bắt đầu ở 70% độ rõ chứ không phải 0). */
+@keyframes trInFast{from{opacity:.7}to{opacity:1}}
+.view.tr-in{animation:trInFast .14s ease-out both}
+.view.tr-in>.pad>*,.view.tr-cards :is(.dish-card,.trip-card,.prem,.ex-card,.sight-card,.cpost,.st,.fb-reel,.eat-cat){animation:none!important}

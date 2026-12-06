@@ -26,6 +26,7 @@
    toạ độ chỉ ở trên máy này để cân bản đồ — không gửi đi đâu.
    ═══════════════════════════════════════════════════════════════ */
 import { gomCum, cellDeg, CATEGORY_COLOR, QUAN_DAO } from "./posts.js";
+import { svgDoc, ART } from "./stickers.js";
 
 const LIB = "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl";
 const STYLE = "https://tiles.openfreemap.org/styles/bright";
@@ -78,12 +79,93 @@ export function flyTo(at, zoom) {
 /** Xin vị trí người dùng (trình duyệt sẽ hỏi quyền). */
 export function locate() { geo?.trigger(); }
 
+/* ── NHÃN DÁN TRÊN BẢN ĐỒ ─────────────────────────────────────
+   Chấm tròn tô màu thay bằng icon món / loại mốc (assets/icons/<mã>.webp) có
+   viền trắng die-cut, như các bản đồ ăn uống. Mỗi chấm mang `ico` là danh sách
+   ứng viên; chọn cái đầu tiên có trong assets/index.json. Hình được vẽ viền
+   trên canvas rồi addImage, nên là một lớp symbol của MapLibre — vài nghìn
+   điểm vẫn chạy nhẹ và gom cụm như cũ. */
+let iconSet = null, foodSet = null;
+async function iconIds() {
+  if (iconSet) return;
+  try {
+    const j = await (await fetch("assets/index.json")).json();
+    iconSet = new Set(j.icons || []); foodSet = new Set(j.food || []);
+  } catch { iconSet = new Set(); foodSet = new Set(); }
+}
+/** "s:<mã>" = nhãn SVG vẽ tay (stickers.js) → sticker theo hình dáng;
+ *  "f:<mã>" = ảnh món đã xoá phông (assets/food) → sticker theo hình dáng;
+ *  "i:<mã>" = icon vuông (assets/icons) → sticker tròn. "" = không có hình nào. */
+const icoOf = (d) => {
+  for (const k of String(d.ico || "").split("|").filter(Boolean)) {
+    if (k.startsWith("s:")) { if (ART[k.slice(2)]) return k; continue; }
+    if (foodSet?.has(k)) return `f:${k}`;
+    if (iconSet?.has(k)) return `i:${k}`;
+  }
+  return "";
+};
+const MUC_VIEN = { fair: "#1F8A70", high: "#C0392B" };   // viền ngoài theo mức giá
+
+const STK = 72;   // cạnh canvas (px); hiển thị với pixelRatio 2 → 36px
+const stkCache = new Map();
+/** Vẽ nhãn dán: hình + viền trắng die-cut (+ viền màu theo mức giá) + bóng. */
+function stickerImage(ico, lvl) {
+  const key = `${ico}|${lvl}`;
+  if (stkCache.has(key)) return stkCache.get(key);
+  const [kind, id] = [ico[0], ico.slice(2)];
+  const p = new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas"); c.width = c.height = STK;
+      const x = c.getContext("2d");
+      const pad = 9, w = STK - pad * 2, r = Math.min(w / im.width, w / im.height);
+      const dw = im.width * r, dh = im.height * r, dx = (STK - dw) / 2, dy = (STK - dh) / 2;
+      const ring = MUC_VIEN[lvl];
+      x.shadowColor = "rgba(40,25,8,.4)"; x.shadowBlur = 4; x.shadowOffsetY = 2;
+      if (kind === "i") {            // icon vuông → sticker tròn
+        const R = w / 2;
+        if (ring) { x.fillStyle = ring; x.beginPath(); x.arc(STK / 2, STK / 2, R + 4.6, 0, 7); x.fill(); }
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(STK / 2, STK / 2, R + 2.4, 0, 7); x.fill();
+        x.shadowColor = "transparent";
+        x.save(); x.beginPath(); x.arc(STK / 2, STK / 2, R, 0, 7); x.clip();
+        x.drawImage(im, STK / 2 - R, STK / 2 - R, R * 2, R * 2); x.restore();
+      } else {                       // ảnh món có alpha → viền theo hình dáng
+        const sil = (col) => {
+          const k = document.createElement("canvas"); k.width = k.height = STK;
+          const kx = k.getContext("2d"); kx.drawImage(im, dx, dy, dw, dh);
+          kx.globalCompositeOperation = "source-in"; kx.fillStyle = col; kx.fillRect(0, 0, STK, STK); return k;
+        };
+        if (ring) { const k = sil(ring); for (let a = 0; a < 16; a++) x.drawImage(k, Math.cos(a * Math.PI / 8) * 4.6, Math.sin(a * Math.PI / 8) * 4.6); }
+        const w2 = sil("#fff"); for (let a = 0; a < 16; a++) x.drawImage(w2, Math.cos(a * Math.PI / 8) * 2.4, Math.sin(a * Math.PI / 8) * 2.4);
+        x.shadowColor = "transparent";
+        x.drawImage(im, dx, dy, dw, dh);
+      }
+      ok(x.getImageData(0, 0, STK, STK));
+    };
+    im.onerror = () => ok(null);
+    im.src = kind === "s" ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgDoc(id))}`
+      : kind === "f" ? `assets/food/${id}.webp` : `assets/icons/${id}.webp`;
+  });
+  stkCache.set(key, p);
+  return p;
+}
+const stkId = (d) => { const i = icoOf(d); return i ? `stk-${i}-${d.lvl || ""}` : ""; };
+async function loadStickers(dots) {
+  const need = new Map();
+  for (const d of dots) { const id = stkId(d); if (id) need.set(id, d); }
+  await Promise.all([...need].map(async ([id, d]) => {
+    if (!map || map.hasImage(id)) return;
+    const img = await stickerImage(icoOf(d), d.lvl || "");
+    if (img && map && !map.hasImage(id)) map.addImage(id, img, { pixelRatio: 2 });
+  }));
+}
+
 const featuresOf = (dots, cat) => ({
   type: "FeatureCollection",
   features: dots.filter((d) => !cat || d.cat === cat).map((d) => ({
     type: "Feature",
     geometry: { type: "Point", coordinates: [d.at[1], d.at[0]] },
-    properties: { id: d.id, name: d.name, kind: d.kind, cat: d.cat, en: d.en || "", note: d.note || "", img: d.img || "", color: d.color || "", lvl: d.lvl || "" },
+    properties: { id: d.id, name: d.name, kind: d.kind, cat: d.cat, stk: stkId(d), rank: d.kind === "sight" ? 0 : d.lvl ? 1 : 2, en: d.en || "", note: d.note || "", img: d.img || "", color: d.color || "", lvl: d.lvl || "" },
   })),
 });
 
@@ -158,8 +240,8 @@ export function update({ pins, dots, cat, showDots } = {}) {
   if (cat !== undefined) S.cat = cat || "";
   if (showDots !== undefined) S.showDots = !!showDots;
   const src = map.getSource?.("dots");
-  if (src) src.setData(featuresOf(S.dots, S.cat));
-  for (const id of ["dot-cluster", "dot-cluster-n", "dot-pt", "dot-name"]) {
+  if (src) loadStickers(S.dots).then(() => map && src.setData(featuresOf(S.dots, S.cat)));
+  for (const id of ["dot-cluster", "dot-cluster-n", "dot-pt", "dot-stk", "dot-name"]) {
     if (map.getLayer?.(id)) map.setLayoutProperty(id, "visibility", S.showDots ? "visible" : "none");
   }
   draw();
@@ -246,7 +328,10 @@ function doiTenBienDong() {
 }
 
 /* ── lớp chấm quán và mốc ───────────────────────────────────── */
-function addDots() {
+async function addDots() {
+  await iconIds();
+  if (!map || !S || map.getSource("dots")) return;
+  await loadStickers(S.dots);
   if (!map || !S || map.getSource("dots")) return;
   map.addSource("dots", {
     type: "geojson", data: featuresOf(S.dots, S.cat),
@@ -276,12 +361,20 @@ function addDots() {
     paint: { "text-color": "#1D2A24", "text-halo-color": "#FBF7EC", "text-halo-width": 1.6 },
   });
   const mau = Object.entries(CATEGORY_COLOR).flat();
+  /* Chấm màu chỉ còn cho điểm KHÔNG có nhãn dán (ảnh icon hỏng) — một lối lui. */
   map.addLayer({
-    id: "dot-pt", type: "circle", source: "dots", filter: ["!", ["has", "point_count"]],
+    id: "dot-pt", type: "circle", source: "dots", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "stk"], ""]],
     layout: { visibility: vis },
     paint: {
       "circle-color": ["case", ["!=", ["get", "color"], ""], ["get", "color"], ["match", ["get", "cat"], ...mau, "#777"]],
       "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 2,
+    },
+  });
+  map.addLayer({
+    id: "dot-stk", type: "symbol", source: "dots", filter: ["all", ["!", ["has", "point_count"]], ["!=", ["get", "stk"], ""]],
+    layout: {
+      visibility: vis, "icon-image": ["get", "stk"], "icon-allow-overlap": false, "icon-padding": 3, "symbol-sort-key": ["get", "rank"],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.7, 13, 0.95, 16, 1.15],
     },
   });
   map.on("click", "dot-cluster", async (e) => {
@@ -292,11 +385,11 @@ function addDots() {
       map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(zoom + 0.5, 19) });
     } catch { map.easeTo({ center: f.geometry.coordinates, zoom: map.getZoom() + 2 }); }
   });
-  map.on("click", "dot-pt", (e) => {
+  for (const id of ["dot-pt", "dot-stk"]) map.on("click", id, (e) => {
     const f = e.features?.[0];
     if (f) S.onDot?.({ ...f.properties });
   });
-  for (const id of ["dot-cluster", "dot-pt"]) {
+  for (const id of ["dot-cluster", "dot-pt", "dot-stk"]) {
     map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
   }

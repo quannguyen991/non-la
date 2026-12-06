@@ -513,10 +513,13 @@ function markFor(lm, i) {
   const url = M.iconOf?.(lm.t);
   const d = M.me ? fmtDistance(distance(M.me, lm.at)) : "";
   const name = lm.n + (lm.en && lm.en !== lm.n ? ` (${lm.en})` : "");
-  return `<button class="bm-mark ${must ? "must" : "minor"}" data-mark="${i}"
+  /* Có icon thì chính nhãn dán là ký hiệu (viền trắng die-cut, kiểu bản đồ
+     ăn uống); ngôi sao vàng báo mốc must-see. Icon hỏng thì gỡ lớp .stk và
+     ghim/sao cũ lộ lại. */
+  return `<button class="bm-mark ${must ? "must" : "minor"}${url ? " stk" : ""}" data-mark="${i}"
     aria-label="${esc(name)}${d ? `, ${d} away` : ""}">
     <span class="dot">${must ? MARK_PIN : MARK_STAR}${
-      url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
+      url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.closest('.bm-mark').classList.remove('stk');this.remove()">` : ""}</span>
     <span class="lbl">${esc(lm.n)}${d ? `<i>${esc(d)}</i>` : ""}</span>
   </button>`;
 }
@@ -658,9 +661,14 @@ function pinFor(p, ctx = M) {
      Nên quán chưa có nhãn là một chấm nhỏ (vẫn chạm được, vùng chạm 44px);
      ghim to dành cho quán có nhãn sinh từ lượt quét thật và quán đang chọn. */
   const cham = lvl === "unknown" && ctx.sel !== p.id;
-  return `<button class="bm-pin ${ctx.sel === p.id ? "sel" : ""}${cham ? " dot" : ""}" data-pin="${esc(p.id)}"
+  /* Nhãn dán món/loại quán: món đầu tiên quán nổi tiếng nếu có hình, không thì
+     hình theo loại (cà phê / nhà hàng). Viền màu theo mức giá giữ nguyên ý
+     nghĩa của ghim cũ; quán chưa có lượt quét là nhãn dán nhỏ, không viền. */
+  const icon = ctx.iconOf?.((p.known || []).find((k) => ctx.iconOf(k)) || (p.tier === "cafe" || isCafe(p) ? "cafe" : "restaurant"));
+  return `<button class="bm-pin ${ctx.sel === p.id ? "sel" : ""}${cham ? " dot" : ""}${icon ? " stk" : ""}" data-pin="${esc(p.id)}"
     data-lvl="${lvl}" aria-label="${esc(p.name)}${d ? `, ${d} away` : ""}">
-    <span class="glyph">${svg}</span>
+    <span class="glyph">${svg}</span>${
+      icon ? `<img class="stkimg" src="${esc(icon)}" alt="" loading="lazy" onerror="this.closest('.bm-pin').classList.remove('stk');this.remove()">` : ""}
     <span class="lbl">${esc(p.name)}${d ? `<i>${esc(d)}</i>` : ""}</span>
   </button>`;
 }

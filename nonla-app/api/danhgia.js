@@ -9,7 +9,7 @@
    GET luôn trả { on: true, mode: key ? "live" : "curated" }.
    ═══════════════════════════════════════════════════════════════ */
 
-import { NGUON, cors, quaTai } from "./_chan.js";
+import { nguonHopLe, cors, kiemTraThan, quaTai } from "./_chan.js";
 import { chonQuan, docQuan, BAN_KINH } from "../danhgia.js";
 import famousDoc from "../data/famous.json" with { type: "json" };
 import crawlDoc from "../data/_crawl/quan-an-google-maps.json" with { type: "json" };
@@ -67,8 +67,10 @@ export default async function handler(req, res) {
     });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  if (origin && !NGUON.test(origin)) return res.status(403).json({ error: "origin" });
+  if (origin && !nguonHopLe(origin)) return res.status(403).json({ error: "origin" });
   if (quaTai(req, "danhgia", TOI_DA_LUOT)) return res.status(429).json({ error: "rate" });
+  const than = kiemTraThan(req, 100_000);
+  if (!than.ok) return res.status(than.status).json({ error: than.error });
 
   const { name, lat, lng, addr } = req.body || {};
   if (typeof name !== "string" || !name.trim() || name.length > 120) return res.status(400).json({ error: "name" });

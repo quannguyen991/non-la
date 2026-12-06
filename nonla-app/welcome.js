@@ -53,6 +53,7 @@
 import * as Auth from "./auth.js";
 import * as Local from "./localdb.js";
 import { t as T } from "./i18n.js";
+import { SLIDES, titleHtml } from "./welcome-nhatky.js";
 
 const SEEN_KEY = "nl.seen.welcome";
 
@@ -114,13 +115,6 @@ export function identified() {
    thu xuống sẽ nhoè, mà nét vẽ tay của model thì không đối xứng nên nhoè
    ra rất rõ. Hình học thuần thì nét tự bám lưới điểm ảnh ở mọi cỡ. */
 const SVG = {
-  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 4.5 5.7v6c0 4.4 3.1 8.4 7.5 9.7
-    4.4-1.3 7.5-5.3 7.5-9.7v-6z"/><path d="m8.8 11.8 2.2 2.2 4.2-4.4"/></svg>`,
-  chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round"><path d="M5 19v-7"/><path d="M12 19V5.5"/><path d="M19 19v-5"/></svg>`,
-  tick: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"
-    stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.6 4.6L19 6.8"/></svg>`,
   arrow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
     stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h13.5"/><path d="m12 5.5 6.5 6.5-6.5 6.5"/></svg>`,
   bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -129,137 +123,9 @@ const SVG = {
   /* Ghim bản đồ vẽ CẢ hình giọt lẫn dấu bên trong trong cùng một <svg>:
      xếp chồng hai phần tử bằng CSS thì ở tỉ lệ màn hình lẻ chúng lệch nhau
      nửa điểm ảnh, và dấu kiểm trượt ra khỏi bụng ghim. */
-  pinOk: `<svg viewBox="0 0 26 34" fill="none"><path d="M13 1.5c-5.2 0-9.5 4.2-9.5 9.4 0 7 9.5 21.6 9.5 21.6
-    s9.5-14.6 9.5-21.6c0-5.2-4.3-9.4-9.5-9.4z" fill="#12483A" stroke="#D9BB55" stroke-width="1.4"/>
-    <path d="m8.9 10.9 2.9 2.9 5.3-5.5" stroke="#F6EFD9" stroke-width="2.2"
-    stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  pinWarn: `<svg viewBox="0 0 26 34" fill="none"><path d="M13 1.5c-5.2 0-9.5 4.2-9.5 9.4 0 7 9.5 21.6 9.5 21.6
-    s9.5-14.6 9.5-21.6c0-5.2-4.3-9.4-9.5-9.4z" fill="#C0421C" stroke="#F0C98A" stroke-width="1.4"/>
-    <path d="M13 6.4v6.3" stroke="#FFF1E4" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="13" cy="16.6" r="1.5" fill="#FFF1E4"/></svg>`,
 };
 
-/* ── nhãn dán nổi trên tranh ─────────────────────────────────
-   Mỗi hàm trả về phần HTML nằm ĐÈ lên tranh của màn đó, không phải phần
-   chữ. Tách ra vì chúng sống theo khung tranh: toạ độ tính bằng PHẦN TRĂM
-   của .wc-art, nên khung co lại trên máy thấp thì chúng đi theo. Neo bằng
-   px thì trên máy cao chúng trôi ra ngoài tranh, trên máy thấp thì đè lên
-   mặt người. */
-
-/* Màn giá. Thực đơn trong ống kính dùng đúng bốn món và bốn mức giá có
-   thật của vùng hoian-oldtown, và dòng đang soi là cao lầu 45.000₫ — nằm
-   giữa p25 40.000 và p75 60.000, nên phán quyết "giá thường gặp" ở nhãn
-   bên trái là một phép so sánh đúng chứ không phải một câu quảng cáo. */
-function decoPrice() {
-  /* BA dòng, không phải năm. Bộ mockup có chỗ cho một thực đơn dài vì ở đó
-     nó là ảnh dựng sẵn; ở đây thực đơn nằm trong một khung máy cao đúng
-     bằng chỗ mà tiêu đề và đoạn dẫn chừa lại, và mỗi dòng thêm vào là một
-     tấm nhãn giá bị đẩy ra khỏi khung. Ba dòng đủ để thấy cột giá thẳng
-     hàng — thứ duy nhất màn này cần cho thấy. */
-  const rows = [
-    ["Cao lầu", "Hội An noodle", "45.000₫", true],
-    ["Cơm gà", "Chicken rice", "40.000₫", false],
-    ["Bánh mì", "Baguette", "25.000₫", false],
-  ];
-  return `
-    <div class="wc-phone">
-      <div class="wc-screen">
-        <img src="assets/dishes/cao-lau.jpg" alt="A bowl of cao lầu, seen through the camera"
-             decoding="async" onerror="this.style.visibility='hidden'">
-        <div class="wc-recticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="wc-menu">
-          <h4>${esc(T("Hội An eatery"))}</h4>
-          ${rows.map(([vi, en, p, on]) => `
-            <div class="wc-mrow${on ? " on" : ""}">
-              <em>${esc(vi)}<small>${esc(en)}</small></em><b>${esc(p)}</b>
-            </div>`).join("")}
-        </div>
-      </div>
-    </div>
-    <div class="wc-tag tl">
-      <i class="gold">${SVG.shield}</i>
-      <span><b>${esc(T("Fair price"))}</b><span>34 scans nearby</span></span>
-    </div>
-    <div class="wc-tag br opt">
-      <i>${SVG.chart}</i>
-      <span><b>40 – 60k₫</b><span>usual for cao lầu</span></span>
-    </div>`;
-}
-
-/* Màn bản đồ. Ba thẻ dùng đúng tranh món ăn đã có trong assets/dishes/ —
-   sinh thêm ba tấm ảnh quán chỉ để nằm ở màn mở đầu là trả tiền cho một
-   bộ ảnh thứ hai vẽ cùng một thứ. Một ghim CAM đứng giữa những ghim xanh
-   là có chủ ý: app này báo cả chỗ giá vượt khoảng thường gặp, và giấu
-   điều đó ở màn giới thiệu rồi để người dùng gặp lần đầu ngoài phố là một
-   bất ngờ khó chịu. */
-function decoMap() {
-  const spots = [
-    ["Cao lầu", "cao-lau"],
-    ["Cơm gà Hội An", "com-ga-hoi-an"],
-    ["Chè bắp", "che"],
-  ];
-  const pins = [
-    ["ok", "24%", "20%"], ["ok", "60%", "13%"], ["ok", "79%", "31%"],
-    ["warn", "46%", "25%"], ["ok", "35%", "42%"],
-  ];
-  return `
-    ${pins.map(([k, l, t]) => `
-      <div class="wc-pin" style="left:${l};top:${t}" aria-hidden="true">
-        ${k === "ok" ? SVG.pinOk : SVG.pinWarn}</div>`).join("")}
-    <div class="wc-strip">
-      ${spots.map(([name, id]) => `
-        <div class="wc-spot">
-          <img src="assets/food-tile/${esc(id)}.jpg" alt="" decoding="async"
-               onerror="this.remove()">
-          <div><b>${esc(name)}</b>
-            <span>${SVG.tick} Fair price</span></div>
-        </div>`).join("")}
-    </div>`;
-}
-
-/* Màn cộng đồng. Ba con số ĐẾM ĐƯỢC từ dữ liệu đi kèm app, không phải ba
-   con số cho đẹp: 77 món trong dishes.json, 6 vùng trong maps.json, và
-   "0 vạch sóng" là sự thật về chỗ dữ liệu nằm — cả ba màn trước đều chạy
-   với chế độ máy bay đang bật. */
-function decoPeople() {
-  const stats = [["77", "dishes priced"], ["6", "areas mapped"], ["0", "bars of signal"]];
-  return `
-    <div class="wc-stats">
-      ${stats.map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}
-    </div>`;
-}
-
-/* ── nội dung bốn màn giới thiệu ──────────────────────────────
-   Mỗi màn nói ĐÚNG MỘT việc, bằng câu người dùng sẽ tự nói ra chứ không
-   phải tên tính năng. "Price Lens" không có nghĩa gì với người chưa dùng;
-   "cái này có đắt không" thì có. */
-const SLIDES = [
-  {
-    art: "assets/sights/dt-ba-na-hills.jpg", alt: "The Golden Bridge held by two stone hands near Da Nang",
-    title: "Travel without guessing",
-    text: "Know what locals pay. Works offline.",
-  },
-  {
-    /* Màn này không có tranh nền: cả khung là một cái điện thoại do CSS vẽ,
-       và tranh nằm TRONG màn hình máy đó. Nên hideArt. */
-    hideArt: true,
-    title: "Check the price before you order",
-    text: "Point the camera at a menu.",
-    deco: decoPrice,
-  },
-  {
-    art: "assets/maps/hoian-oldtown-osm.jpg", alt: "Illustrated map of Hội An old town, drawn from OpenStreetMap",
-    title: "Find trusted local spots",
-    text: "Maps of five Vietnamese cities.",
-    deco: decoMap,
-  },
-  {
-    art: "assets/sights/bien-my-khe.jpg", alt: "My Khe beach in Da Nang",
-    title: "Prices come from people",
-    text: "Each scan you share helps the next traveller.",
-    deco: decoPeople,
-  },
-];
+/* Nội dung sáu màn giới thiệu và nhãn dán: welcome-nhatky.js. */
 
 /* ── vẽ ───────────────────────────────────────────────────────
    Ảnh hỏng thì bỏ hẳn phần tử. onerror inline chứ không addEventListener:
@@ -283,7 +149,7 @@ function brandHtml(crest) {
 function copyHtml(s) {
   return `
     <div class="wc-copy">
-      <h1 class="wc-title">${esc(T(s.title))}</h1>
+      <h1 class="wc-title">${s.journal ? titleHtml(s, T) : esc(T(s.title))}</h1>
       <img class="wc-may" src="assets/motifs/may.webp" alt="" aria-hidden="true"
            onerror="this.hidden=true">
       <p class="wc-text">${esc(T(s.text))}</p>
@@ -304,13 +170,13 @@ function slideHtml(i) {
   const s = SLIDES[i];
   const last = i === SLIDES.length - 1;
   return `
-    <div class="wc-page">
+    <div class="wc-page${s.journal ? " nkp" : ""}${s.journal && last ? " nklast" : ""}">
       ${brandHtml("compass")}
       ${copyHtml(s)}
-      <div class="wc-art${s.fit ? " fit" : ""}">
-        ${s.hideArt ? "" : `<img src="${esc(s.art)}" alt="${esc(s.alt)}" decoding="async"
+      <div class="wc-art${s.fit ? " fit" : ""}${s.journal ? " nk" : ""}">
+        ${s.hideArt || s.journal ? "" : `<img src="${esc(s.art)}" alt="${esc(s.alt)}" decoding="async"
              onerror="this.remove()">`}
-        ${s.deco ? s.deco() : ""}
+        ${s.deco ? (s.journal ? `<div class="nk-stage">${s.deco()}</div>` : s.deco()) : ""}
       </div>
       <footer class="wc-foot">
         ${dotsHtml(i)}

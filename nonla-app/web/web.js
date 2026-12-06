@@ -268,7 +268,7 @@ export function chrome(current) {
       </div>
       <div class="wrap" style="margin-top:18px;gap:18px">
         <a class="btn sec" href="../index.html">${I.scan}${T("Open the phone app")}</a>
-        <p class="small muted" style="max-width:62ch">${T("Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).")}</p>
+        <p class="small muted" style="max-width:62ch">${T("Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).")}</p>
         <span class="small muted" style="margin-left:auto">${T("Nón Lá · web version")}</span>
       </div>
     </footer>`);

@@ -8,10 +8,10 @@
     "authorName": "Anna",
     "authorCountry": "Sweden",
     "dishId": "cao-lau",
-    "paidVnd": 45000,
+    "paidVnd": 60000,
     "stars": 5,
     "hoursAgo": 3,
-    "body": "Cao lầu here still 45k and the noodles have that chew you only get in Hội An. Cash only, and it gets busy right around noon."
+    "body": "Cao lầu here was 60k and the noodles have that chew you only get in Hội An. Cash only, and it gets busy right around noon."
    },
    {
     "id": "s-ha-2",
@@ -28,10 +28,10 @@
     "authorName": "Sophie",
     "authorCountry": "Australia",
     "dishId": "banh-mi",
-    "paidVnd": 25000,
+    "paidVnd": 30000,
     "stars": 4,
     "hoursAgo": 26,
-    "body": "25k for a bánh mì that took two hands to hold. They shut when the bread runs out, so go before 10am."
+    "body": "30k for a bánh mì that took two hands to hold. They shut when the bread runs out, so go before 10am."
    },
    {
     "id": "s-ha-4",
@@ -48,10 +48,10 @@
     "authorName": "David",
     "authorCountry": "Canada",
     "dishId": "com-ga-hoi-an",
-    "paidVnd": 45000,
+    "paidVnd": 50000,
     "stars": 4,
     "hoursAgo": 52,
-    "body": "Cơm gà at 45k, exactly what the app said to expect. Ask for the extra herbs, they bring a whole plate."
+    "body": "Cơm gà at 50k, exactly what the app said to expect. Ask for the extra herbs, they bring a whole plate."
    },
    {
     "id": "s-ha-6",
@@ -70,10 +70,10 @@
     "authorName": "Quang",
     "authorCountry": "Đà Nẵng",
     "dishId": "mi-quang",
-    "paidVnd": 40000,
+    "paidVnd": 45000,
     "stars": 5,
     "hoursAgo": 5,
-    "body": "Mì Quảng 40k. Locals eat it for breakfast, not lunch — by 1pm the good broth is gone."
+    "body": "Mì Quảng 45k. Locals eat it for breakfast, not lunch — by 1pm the good broth is gone."
    },
    {
     "id": "s-dn-2",
@@ -90,7 +90,7 @@
     "authorName": "Tuấn",
     "authorCountry": "Đà Nẵng",
     "dishId": "banh-trang-cuon-thit-heo",
-    "paidVnd": 95000,
+    "paidVnd": 100000,
     "stars": 5,
     "hoursAgo": 30,
     "body": "One portion of bánh tráng cuốn thịt heo feeds two. The price is per plate, not per person — worth knowing before you order two."
@@ -122,10 +122,10 @@
     "authorName": "Hà",
     "authorCountry": "Đà Nẵng",
     "dishId": "bun-cha-ca",
-    "paidVnd": 40000,
+    "paidVnd": 45000,
     "stars": 5,
     "hoursAgo": 7,
-    "body": "Breakfast bún chả cá two streets back from the beach — 40k instead of the seafront price, same fish."
+    "body": "Breakfast bún chả cá two streets back from the beach — 45k instead of the seafront price, same fish."
    },
    {
     "id": "s-mk-2",
@@ -216,10 +216,10 @@
     "authorName": "Sơn",
     "authorCountry": "Hà Nội",
     "dishId": "bun-cha",
-    "paidVnd": 45000,
+    "paidVnd": 50000,
     "stars": 5,
     "hoursAgo": 6,
-    "body": "Bún chả is a lunch food here — most of the good places stop serving by 2pm. 45k with the nem."
+    "body": "Bún chả is a lunch food here — most of the good places stop serving by 2pm. 50k with the nem."
    },
    {
     "id": "s-hn-2",
@@ -236,10 +236,10 @@
     "authorName": "Hương",
     "authorCountry": "Hà Nội",
     "dishId": "pho-ga",
-    "paidVnd": 45000,
+    "paidVnd": 50000,
     "stars": 4,
     "hoursAgo": 37,
-    "body": "Phở gà rather than bò, which is what the old quarter actually eats in the morning. 45k, quẩy on the side costs extra."
+    "body": "Phở gà rather than bò, which is what the old quarter actually eats in the morning. 50k, quẩy on the side costs extra."
    },
    {
     "id": "s-hn-4",
@@ -278,30 +278,30 @@
     "authorName": "Laura",
     "authorCountry": "Italy",
     "dishId": "goi-cuon",
-    "paidVnd": 40000,
+    "paidVnd": 45000,
     "stars": 4,
     "hoursAgo": 22,
-    "body": "Gỏi cuốn 40k a plate at the market stalls. Sit at the counter rather than the tables out front — same food, less noise."
+    "body": "Gỏi cuốn 45k a plate at the market stalls. Sit at the counter rather than the tables out front — same food, less noise."
    },
    {
     "id": "s-sg-3",
     "authorName": "Trí",
     "authorCountry": "Sài Gòn",
     "dishId": "oc-hut",
-    "paidVnd": 65000,
+    "paidVnd": 70000,
     "stars": 5,
     "hoursAgo": 45,
-    "body": "Ốc places open late and price per dish, not per kilo. 65k for a plate of ốc hút and it's a whole evening out."
+    "body": "Ốc places open late and price per dish, not per kilo. 70k for a plate of ốc hút and it's a whole evening out."
    },
    {
     "id": "s-sg-4",
     "authorName": "Yuki",
     "authorCountry": "Japan",
     "dishId": "hu-tieu",
-    "paidVnd": 45000,
+    "paidVnd": 50000,
     "stars": 4,
     "hoursAgo": 68,
-    "body": "Hủ tiếu 45k. Ask for it khô — dry, with the broth in a separate bowl. That's how the regulars order."
+    "body": "Hủ tiếu 50k. Ask for it khô — dry, with the broth in a separate bowl. That's how the regulars order."
    }
   ]
  },
@@ -312,7 +312,7 @@
     "authorName": "Minh",
     "authorCountry": "Hội An",
     "hoursAgo": 2,
-    "body": "45k is right for a bowl in the old town. Across the river it's closer to 35k."
+    "body": "60k is right for a bowl in the old town. Across the river it's often a bit less."
    },
    {
     "id": "sc-ha-1b",

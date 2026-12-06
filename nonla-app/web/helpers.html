@@ -69,6 +69,7 @@
 import { chrome, paintZoneName, load, zoneId, I, esc, photo, placePhoto, webArt,
          signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
+import { list as listHistory } from "../history.js";
 
 chrome("helpers.html");
 dichTrang();
@@ -113,8 +114,13 @@ if (!signedIn()) {
 
 /* ── huy hiệu: điều kiện mở khoá đọc từ hoạt động THẬT trong máy ── */
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
-const journal = read("nl.journal", "[]");
-const saved = read("nl.saved", "[]");
+const dbScans = await listHistory({ kind: "scan", limit: 500 }).catch(() => []);
+const journal = dbScans.length ? dbScans : read("nl.journal", "[]");
+const saved = [...new Set([
+  ...read("nl.saved", "[]"),
+  ...read("nl.saved.spots", "[]"),
+  ...read("nl.food.saved", "[]"),
+].map(String).filter(Boolean))];
 const notes = read("nl.notes", "[]");
 
 const BADGES = [

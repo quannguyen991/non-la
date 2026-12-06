@@ -7,8 +7,21 @@
    nhau, và bản lỏng hơn thành cửa sau.
    ═══════════════════════════════════════════════════════════════ */
 
-/** Chỉ các tên miền của app: Vercel (cố định và bản xem trước), GitHub Pages, máy dựng. */
-export const NGUON = /^(https:\/\/(nonla-etm.pages.dev|[a-z0-9-]+\.nonla-etm.pages.dev|nonla-app\.vercel\.app|nonla-[a-z0-9-]+-siu6\.vercel\.app|quannguyen991\.github\.io)|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+/** Chỉ các tên miền của app: Vercel (cố định và bản xem trước), GitHub Pages, máy dựng.
+ *  Dấu chấm được thoát (\.) để không khớp nhầm ký tự bất kỳ. */
+export const NGUON = /^(https:\/\/(nonla-etm\.pages\.dev|[a-z0-9-]+\.nonla-etm\.pages\.dev|nonla-app\.vercel\.app|nonla-[a-z0-9-]+-siu6\.vercel\.app|quannguyen991\.github\.io)|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+
+/** Kiểm tra Origin hợp lệ: khớp `NGUON` hoặc danh sách tên miền công khai tuỳ chọn
+ *  trong `ALLOWED_ORIGINS` (phân tách bằng dấu phẩy, ví dụ `https://nonla.vn`). */
+export function nguonHopLe(origin) {
+  if (!origin || typeof origin !== "string") return false;
+  if (NGUON.test(origin)) return true;
+  const extra = String(process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  return extra.includes(origin);
+}
 
 const jsonEnv = (ten) => { try { return JSON.parse(process.env[ten] || "{}") || {}; } catch { return {}; } };
 
@@ -33,33 +46,100 @@ export const cauHinh = (model = "NHAN_MON_MODEL") => ({
 
 /** Gắn CORS cho nguồn hợp lệ; trả true nếu là yêu cầu OPTIONS đã xử lý xong. */
 export function cors(req, res) {
-  const origin = req.headers.origin || "";
-  if (origin && NGUON.test(origin)) {
+  const origin = req.headers?.origin || "";
+  res.setHeader("Vary", "Origin");
+  if (origin && nguonHopLe(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Turnstile-Token");
   }
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") { res.status(204).end(); return true; }
   return false;
 }
 
-/* Giới hạn tần suất theo IP, nhớ trong bộ nhớ của từng phiên chạy hàm. Không
-   tuyệt đối (mỗi phiên chạy một bộ nhớ riêng), nhưng chặn được một vòng lặp
-   hay một trang lạ gọi dồn — đủ cho mục đích là không để hoá đơn chạy mất. */
-const BANG = new Map();
-export function quaTai(req, loai, toiDa, cuaSoMs = 10 * 60 * 1000) {
-  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
-  const k = `${loai}:${ip}`, now = Date.now();
-  const ds = (BANG.get(k) || []).filter((t) => now - t < cuaSoMs);
-  ds.push(now);
-  BANG.set(k, ds);
-  if (BANG.size > 5000) BANG.clear();
-  return ds.length > toiDa;
+/** Kiểm tra an toàn phần thân JSON trước khi xử lý tiếp (cỡ gói & kiểu dữ liệu).
+ *  Không chạm vào chữ ký cũ để mọi `api/*.js` hiện tại chạy nguyên vẹn; handler
+ *  mới hoặc handler muốn siết chặt hơn chỉ việc gọi:
+ *    const than = kiemTraThan(req, 1_800_000);
+ *    if (!than.ok) return res.status(than.status).json({ error: than.error });
+ */
+export function kiemTraThan(req, maxBytes = 2_000_000) {
+  const ct = String(req?.headers?.["content-type"] || "");
+  if (ct && !/\bapplication\/json\b/i.test(ct)) {
+    return { ok: false, status: 415, error: "type" };
+  }
+  const cl = Number(req?.headers?.["content-length"]);
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    return { ok: false, status: 413, error: "size" };
+  }
+  const body = req?.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, status: 400, error: "body" };
+  }
+  let bytes = 0;
+  try {
+    bytes = new TextEncoder().encode(JSON.stringify(body)).length;
+  } catch {
+    return { ok: false, status: 400, error: "body" };
+  }
+  if (maxBytes > 0 && bytes > maxBytes) {
+    return { ok: false, status: 413, error: "size" };
+  }
+  return { ok: true, bytes };
 }
 
+/* Giới hạn tần suất theo IP, nhớ trong bộ nhớ của từng phiên chạy hàm. Không
+   tuyệt đối (mỗi phiên chạy một bộ nhớ riêng), nhưng chặn được một vòng lặp
+   hay một trang lạ gọi dồn — đủ cho mục đích là không để hoá đơn chạy mất.
+   Giữ hàm đồng bộ để không phá vỡ các caller `api/*.js` đang gọi `if (quaTai(...))`. */
+const BANG = new Map();
+export function quaTai(req, loai, toiDa, cuaSoMs = 10 * 60 * 1000) {
+  const rawIp = req?.headers?.["cf-connecting-ip"]
+    || req?.headers?.["x-real-ip"]
+    || req?.headers?.["x-forwarded-for"]
+    || req?.socket?.remoteAddress
+    || "";
+  const ip = String(rawIp).split(",")[0].trim() || "?";
+  const k = `${loai}:${ip}`, now = Date.now();
+  const ds = (BANG.get(k) || []).filter((t) => now - t < cuaSoMs);
+  if (BANG.size > 5000) {
+    for (const [key, ts] of BANG) {
+      if (!ts.some((t) => now - t < cuaSoMs)) BANG.delete(key);
+    }
+    if (BANG.size > 5000) BANG.clear();
+  }
+  if (ds.length >= toiDa) {
+    BANG.set(k, ds);
+    return true;
+  }
+  ds.push(now);
+  BANG.set(k, ds);
+  return false;
+}
+
+/* ── HƯỚNG DẪN MỞ RỘNG (tên miền riêng, Turnstile, KV rate limit) ──────────
+   1. Tên miền công khai riêng (custom domain):
+      · Đặt biến môi trường `ALLOWED_ORIGINS=https://nonla.vn,https://www.nonla.vn`
+        để `cors()` và `nguonHopLe(origin)` cho phép mà không cần sửa regex `NGUON`.
+        (Nếu handler vẫn kiểm tra `NGUON.test(origin)`, thay dần sang `nguonHopLe(origin)`
+        và cập nhật hàm chọn endpoint ở client: `nhan-mon.js`, `docanh.js`, `tro-ly.js`,
+        `kiemduyet.js`, `danhgia.js`).
+   2. Cloudflare Turnstile tuỳ chọn (khi lưu lượng công khai tăng mạnh):
+      · Thêm hàm bất đồng bộ `kiemTraTurnstile(req)` đọc token từ header
+        `X-Turnstile-Token` (đã mở sẵn trong `Access-Control-Allow-Headers`) hoặc
+        `req.body?.turnstileToken`, gửi tới `https://challenges.cloudflare.com/turnstile/v0/siteverify`
+        với `process.env.TURNSTILE_SECRET`. Khi chưa đặt biến môi trường thì bỏ qua (no-op).
+   3. Giới hạn tần suất bền vững (Cloudflare KV / Upstash Redis):
+      · `quaTai()` dùng `Map` trong RAM theo từng isolate nên giữ nguyên kiểu đồng bộ.
+        Để đếm xuyên isolate, thêm một helper bất đồng bộ riêng (ví dụ `quaTaiKV(env, req, ...)`)
+        gọi sau `NGUON` / `nguonHopLe` và trước `goiModel()`, giữ `quaTai()` làm lớp dự phòng.
+   ───────────────────────────────────────────────────────────────────────── */
+
 async function mot(cfg, model, messages, henMs, maxTokens) {
+  if (!cfg?.base || !cfg?.key || !model) {
+    throw Object.assign(new Error("config"), { status: 503, noRetry: true });
+  }
   const ctl = new AbortController();
   const hen = setTimeout(() => ctl.abort(), henMs);
   try {
@@ -89,7 +169,7 @@ export async function goiModel(cfg, messages, { maxTokens = 700, henMs = 22_000 
   try {
     return await mot(cfg, cfg.model, messages, henMs, maxTokens);
   } catch (e) {
-    const thuLai = e.name === "AbortError" || (e.status >= 500) || e.status == null;
+    const thuLai = !e.noRetry && (e.name === "AbortError" || (e.status >= 500) || e.status == null);
     if (!thuLai) throw e;
     const hen2 = Math.max(30_000, Math.min(henMs, 40_000));
     if (cfg.duPhong) return mot(cfg.duPhong, cfg.duPhong.model, messages, hen2, maxTokens);

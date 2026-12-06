@@ -198,7 +198,7 @@ export async function run({ verbose = true } = {}) {
        đoạn văn và con số nói hai điều khác nhau trên cùng màn hình. */
     const soVung = Object.values(A.S.prices).filter((z) => z.items?.["cao-lau"]).length;
     ck("dòng nối khớp với số vùng thật có giá",
-      soVung !== 1 || /one of the six|một/i.test($("#sheetBody .storylink").textContent),
+      soVung !== 1 || /one covered zone|one of the six|một/i.test($("#sheetBody .storylink").textContent),
       `${soVung} vùng · "${$("#sheetBody .storylink")?.textContent}"`);
 
     A.S.zone = "hanoi-hoankiem";

@@ -51,6 +51,7 @@
 import { chrome, paintZoneName, load, I, esc, money, photo, placePhoto, dishPhoto,
          signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
+import { list as listHistory } from "../history.js";
 
 chrome("journal.html");
 dichTrang();
@@ -84,12 +85,16 @@ if (!signedIn()) {
     </section>`;
 } else {
 
-/* Ba khoá localStorage này do CHÍNH app ghi. Bản web đọc cùng khoá chứ
-   không dựng kho riêng: mở app trên điện thoại rồi mở web trên máy tính
-   cùng một trình duyệt thì phải thấy cùng một cuốn sổ. */
+/* Đọc từ CẢ IndexedDB nl-history lẫn các khoá localStorage của app chính + bản web. */
 const read = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k) || dflt); } catch { return JSON.parse(dflt); } };
-const savedIds = read("nl.saved", "[]");
-const journal = read("nl.journal", "[]");
+const savedIds = [...new Set([
+  ...read("nl.saved", "[]"),
+  ...read("nl.saved.spots", "[]"),
+  ...read("nl.food.saved", "[]"),
+].map(String).filter(Boolean))];
+const dbScans = await listHistory({ kind: "scan", limit: 200 }).catch(() => []);
+const legacyJournal = read("nl.journal", "[]");
+const journal = dbScans.length ? dbScans : legacyJournal;
 const notes = read("nl.notes", "[]");
 
 const TABS = [["all", "All", "grid"], ["saved", "Saved spots", "bookmark"],
@@ -133,15 +138,15 @@ const fmtWhen = (t) => {
 };
 document.getElementById("scans").innerHTML = journal.length
   ? `<div class="timeline">${journal.slice(0, 10).map((j) => {
-      const d = dishOf(j.dish || j.dishId);
+      const d = dishOf(j.id || j.dish || j.dishId);
       const lvl = j.level || j.verdict;
       return `<div class="tl">
-        <span class="when">${esc(fmtWhen(j.at || j.time))}</span>
+        <span class="when">${esc(fmtWhen(j.ts || j.at || j.time))}</span>
         <span class="ph">${d ? photo(dishPhoto(d.id), d.vi) : ""}</span>
-        <span><h4>${esc(d?.vi || j.title || T("Menu check"))}</h4>
-          <span class="small muted">${esc(j.place || "")}
+        <span><h4>${esc(j.label || d?.vi || j.title || T("Menu check"))}</h4>
+          <span class="small muted">${esc(j.place || j.zone || "")}
             ${j.price ? ` · ${money(j.price)}` : ""}</span></span>
-        ${lvl ? `<span class="pill ${lvl === "ok" ? "ok soft" : lvl === "bad" ? "bad" : "unknown"}"
+        ${lvl ? `<span class="pill ${lvl === "ok" || lvl === "low" ? "ok soft" : lvl === "bad" || lvl === "high" ? "bad" : "unknown"}"
           style="justify-self:end">${esc(lvl)}</span>` : ""}
       </div>`;
     }).join("")}</div>`

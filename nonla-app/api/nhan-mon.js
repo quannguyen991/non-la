@@ -20,7 +20,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import { loiNhacNhanMon, docKetQuaNhanMon } from "../nhan-mon.js";
-import { NGUON, cauHinh, cors, quaTai, goiModel } from "./_chan.js";
+import { nguonHopLe, cauHinh, cors, kiemTraThan, quaTai, goiModel } from "./_chan.js";
 
 /* Gói Vercel miễn phí cắt hàm sau 10 giây nếu không khai báo. Model thị giác
    thường trả trong ~5 giây nhưng proxy có lúc chậm hơn nhiều; bị cắt giữa chừng
@@ -43,9 +43,11 @@ export default async function handler(req, res) {
 
   /* Trình duyệt luôn gửi Origin cho POST khác nguồn và cho fetch cùng nguồn
      có body. Thiếu hoặc lạ là không phải app — từ chối trước khi tốn gì. */
-  if (!NGUON.test(origin)) return res.status(403).json({ error: "origin" });
+  if (!nguonHopLe(origin)) return res.status(403).json({ error: "origin" });
   if (!bat) return res.status(503).json({ error: "off" });
   if (quaTai(req, "nhan-mon", TOI_DA_LUOT)) return res.status(429).json({ error: "rate" });
+  const than = kiemTraThan(req, 2_000_000);
+  if (!than.ok) return res.status(than.status).json({ error: than.error });
 
   const image = req.body?.image;
   if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)) {

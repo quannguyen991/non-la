@@ -13,7 +13,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import { loiNhacKiemDuyet, docKetQuaKiemDuyet } from "../kiemduyet.js";
-import { NGUON, cauHinh, cors, quaTai, goiModel } from "./_chan.js";
+import { nguonHopLe, cauHinh, cors, kiemTraThan, quaTai, goiModel } from "./_chan.js";
 
 export const config = { maxDuration: 60 };
 
@@ -30,9 +30,11 @@ export default async function handler(req, res) {
   if (req.method === "GET") return res.status(200).json({ on: bat });
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
-  if (!NGUON.test(origin)) return res.status(403).json({ error: "origin" });
+  if (!nguonHopLe(origin)) return res.status(403).json({ error: "origin" });
   if (!bat) return res.status(503).json({ error: "off" });
   if (quaTai(req, "kiemduyet", TOI_DA_LUOT)) return res.status(429).json({ error: "rate" });
+  const than = kiemTraThan(req, 1_000_000);
+  if (!than.ok) return res.status(than.status).json({ error: than.error });
 
   const body = req.body?.body;
   const image = req.body?.image;

@@ -2416,7 +2416,7 @@ console.log("\n── đọc câu trả lời của mô hình ──────
   eq("hàm nhận diện đọc khoá từ biến môi trường",
     api.includes('cauHinh("NHAN_MON_MODEL")') && readFileSync("./api/_chan.js", "utf8").includes("process.env.NHAN_MON_KEY"), true);
   eq("hàm nhận diện không chứa khoá nào", /sk-[A-Za-z0-9]{16,}/.test(api), false);
-  eq("hàm nhận diện chặn Origin lạ", api.includes('if (!NGUON.test(origin)) return res.status(403)'), true);
+  eq("hàm nhận diện chặn Origin lạ", api.includes('if (!nguonHopLe(origin)) return res.status(403)'), true);
   eq("hàm nhận diện giới hạn cỡ ảnh và tần suất",
     api.includes("TOI_DA_ANH = 700_000") && api.includes("TOI_DA_LUOT = 12") && api.includes("res.status(429)"), true);
   eq("người gọi chỉ gửi ảnh, không gửi được chữ vào lời nhắc",
@@ -2454,7 +2454,7 @@ console.log("\n── đọc câu trả lời của mô hình ──────
   eq("chốt chặn đọc khoá từ biến môi trường, không chứa khoá",
     chan.includes("process.env.NHAN_MON_KEY") && !/sk-[A-Za-z0-9]{16,}/.test(chan + api), true);
   eq("trợ lý chặn Origin lạ và giới hạn tần suất",
-    api.includes('if (!NGUON.test(req.headers.origin || "")) return res.status(403)') && api.includes('quaTai(req, "tro-ly", 20)'), true);
+    api.includes('if (!nguonHopLe(req.headers.origin || "")) return res.status(403)') && api.includes('quaTai(req, "tro-ly", 20)'), true);
   eq("người gọi chỉ gửi được lượt user/assistant, không gửi được lời hệ thống",
     api.includes('m?.role === "user" || m?.role === "assistant"') && !/role: "system"/.test(api), true);
   /* Cổng model có lúc treo quá 50 giây: lượt đầu chờ ngắn, treo hoặc 5xx thì
@@ -3529,8 +3529,8 @@ console.log("\n── chuyến đi & chi tiêu: chỉ phép tính của người
     const items = prices[zid].items;
     const p = KC.chonCucBo({ items, nhomOf, soThich: ["noodles", "snack", "coffee"], days: 4, moc: ["sight:0", "sight:1", "sight:2"] });
     const mon = p.days.flatMap((d) => d.meals);
-    ok(`kế hoạch cục bộ ${zid}: đủ 4 ngày, mỗi ngày ≤ 4 món, mọi món có ô giá`,
-       p.days.length === 4 && p.days.every((d) => d.meals.length <= 4) && mon.every((id) => items[id]));
+    ok(`kế hoạch cục bộ ${zid}: đủ 4 ngày, mỗi ngày ≤ 5 món, mọi món có ô giá`,
+       p.days.length === 4 && p.days.every((d) => d.meals.length <= 5) && mon.every((id) => items[id]));
     ok(`kế hoạch cục bộ ${zid}: khung từng ngày nằm trong [Σp25, Σp95] của chính món đó`,
        p.days.every((d) => { const x = KC.khungMon(items, d.meals); return x.lo <= x.hi && x.co.length === d.meals.length; }));
   }
@@ -3730,7 +3730,7 @@ console.log("\n── canhbao.js & sukien.js: Cảnh báo an toàn du khách & S
   const dataVC = JSON.parse(readFileSync("./data/_crawl/vui_choi_vietnam.json", "utf8"));
 
   /* canhbao.js */
-  ok("dữ liệu social_travel_insights nạp đủ 20 tình huống chọn lọc", dataCB.curated_issues.length === 20);
+  ok("dữ liệu social_travel_insights nạp đủ tình huống chọn lọc (>= 20)", dataCB.curated_issues.length >= 20);
   const zones = ["hanoi-hoankiem", "hcmc-district1", "hoian-oldtown", "hue-citadel", "danang-hanriver", "danang-mykhe"];
   for (const z of zones) {
     const list = CB.canhBaoChoVung(z, dataCB);

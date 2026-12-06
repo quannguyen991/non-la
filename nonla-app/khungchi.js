@@ -30,7 +30,7 @@ export const SO_THICH = {
 };
 export const MAC_DINH = ["noodles", "snack", "coffee", "rice"];
 
-const MEAL_MAX = 6, STOP_MAX = 5, WHY_MAX = 120;
+const MEAL_MAX = 7, STOP_MAX = 7, WHY_MAX = 120;
 export const WHY_MAX_SAU = 260;
 
 const coGia = (it) => it && [it.p25, it.p50, it.p95].every((v) => Number.isFinite(v) && v > 0);
@@ -45,6 +45,14 @@ export const REGION_VUNG = {
   "danang-hanriver": ["danang", "hoian", "all"],
   "danang-mykhe": ["danang", "hoian", "all"],
   "hue-citadel": ["hue", "all"],
+  "dalat-center": ["danang", "saigon", "all"],
+  "nhatrang-beach": ["danang", "saigon", "all"],
+  "phuquoc-duongdong": ["saigon", "all"],
+  "ninhbinh-tamcoc": ["hanoi", "all"],
+  "halong-baichay": ["hanoi", "all"],
+  "quynhon-center": ["danang", "hoian", "hue", "all"],
+  "cantho-ninhkieu": ["saigon", "all"],
+  "sapa-town": ["hanoi", "all"],
 };
 
 /** Mã món có ô giá VÀ hợp vùng. Vùng lạ → mọi món có giá. */
@@ -96,7 +104,7 @@ export function chonCucBo({ items = {}, nhomOf = {}, soThich = [], days = 1, moc
   const mocN = Math.ceil(moc.length / n) || 0;
   for (let d = 0; d < n; d++) {
     const meals = [];
-    for (let s = 0; s < 4 && bes.length; s++) {
+    for (let s = 0; s < 5 && bes.length; s++) {
       const bi = (d + s) % bes.length;
       const b = bes[bi];
       let pick = null;
@@ -110,7 +118,7 @@ export function chonCucBo({ items = {}, nhomOf = {}, soThich = [], days = 1, moc
       }
       if (pick) { meals.push(pick); daDung.add(pick); }
     }
-    ngay.push({ meals, stops: moc.slice(d * mocN, (d + 1) * mocN).slice(0, 4), why: "" });
+    ngay.push({ meals, stops: moc.slice(d * mocN, (d + 1) * mocN).slice(0, 6), why: "" });
   }
   return { days: ngay, nguon: "local" };
 }
@@ -161,8 +169,8 @@ export function loiNhacKeHoach({ zoneName = "", days = 1, soThich = [], mon = []
 
 Rules:
 - Exactly ${days} day${days === 1 ? "" : "s"} in "days".
-- "meals": 3 or 4 dish ids per day, taken ONLY from the DISHES list. Mix breakfast, lunch, dinner and a drink. Do not repeat a dish across days if you can avoid it.
-- "stops": up to 4 ids per day, taken ONLY from the SIGHTS list, ordered so that neighbours in the list are close together.
+- "meals": 4 or 5 dish ids per day, taken ONLY from the DISHES list. Mix breakfast, lunch, dinner and a drink. Do not repeat a dish across days if you can avoid it.
+- "stops": 5 to 6 ids per day (never fewer than 4 if the list has enough), taken ONLY from the SIGHTS list, ordered so that neighbours in the list are close together.
 - "why": ${sau ? "two short sentences" : "one sentence"} in English about the shape of the day${sau ? " and why these stops and dishes belong together" : ""}. It must NOT contain any digit, price, currency or amount.
 - Never invent ids. Never write any price or number anywhere.
 ${sau ? `Think carefully before answering, but output only the JSON. Work in this order:

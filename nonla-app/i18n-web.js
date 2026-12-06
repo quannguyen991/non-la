@@ -22,8 +22,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "Mẹo từ du khách và người địa phương",
     "Always improving": "Luôn cải thiện",
     "Your feedback shapes the data": "Góp ý của bạn định hình dữ liệu",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "Giá là dữ liệu hạt giống chưa qua khảo sát thực địa, và tên cơ sở trong sáu vùng là tên mô tả chứ không phải tên quán có thật. Toạ độ, tên phố và điểm tham quan lấy từ OpenStreetMap (ODbL).",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "Giá là dữ liệu hạt giống chưa qua khảo sát thực địa, và tên cơ sở trong 14 vùng là tên mô tả chứ không phải tên quán có thật. Toạ độ, tên phố và điểm tham quan lấy từ OpenStreetMap (ODbL).",
     "Read a menu": "Đọc thực đơn",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "Chụp một tờ thực đơn. App đọc các món, dịch sang tiếng Hàn, Trung, Nhật, rồi kiểm tra giá. Gõ tay cũng được, không cần mạng.",
@@ -84,8 +84,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "여행자와 현지인의 팁",
     "Always improving": "계속 나아지는 중",
     "Your feedback shapes the data": "여러분의 의견이 데이터를 만들어요",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "여기 가격은 아직 현장 조사를 거치지 않은 시드 데이터예요. 여섯 지역의 장소 이름은 설명용이며 실제 가게 이름이 아니에요. 좌표, 도로명, 명소는 OpenStreetMap(ODbL)에서 가져왔어요.",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "여기 가격은 아직 현장 조사를 거치지 않은 시드 데이터예요. 14개 지역의 장소 이름은 설명용이며 실제 가게 이름이 아니에요. 좌표, 도로명, 명소는 OpenStreetMap(ODbL)에서 가져왔어요.",
     "Read a menu": "메뉴 읽기",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "메뉴판을 찍으세요. 앱이 음식 이름을 읽고 한국어·중국어·일본어로 번역한 뒤 가격을 확인합니다. 직접 입력도 되고, 인터넷이 없어도 돼요.",
@@ -146,8 +146,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "旅行者与本地人的小贴士",
     "Always improving": "持续改进",
     "Your feedback shapes the data": "你的反馈塑造数据",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "此处价格为尚未经实地调查的种子数据。六个区域的场所名称为描述性名称,并非真实店名。坐标、街道名和景点取自 OpenStreetMap(ODbL)。",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "此处价格为尚未经实地调查的种子数据。14 个区域的场所名称为描述性名称,并非真实店名。坐标、街道名和景点取自 OpenStreetMap(ODbL)。",
     "Read a menu": "读取菜单",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "拍下一张菜单。应用会读取菜品、翻译成韩语、中文和日语,然后核对价格。也可以手动输入,无需网络。",
@@ -208,8 +208,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "旅行者と地元の人からのヒント",
     "Always improving": "常に改善",
     "Your feedback shapes the data": "あなたのフィードバックがデータを形づくります",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "ここの価格はまだ現地調査を経ていないシードデータです。6つのエリアの店名は説明用の名称で、実在の店名ではありません。座標・道路名・名所は OpenStreetMap(ODbL)によるものです。",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "ここの価格はまだ現地調査を経ていないシードデータです。14のエリアの店名は説明用の名称で、実在の店名ではありません。座標・道路名・名所は OpenStreetMap(ODbL)によるものです。",
     "Read a menu": "メニューを読む",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "メニューを撮影してください。料理名を読み取り、韓国語・中国語・日本語に翻訳して、価格を確認します。手入力も可能で、通信も不要です。",
@@ -270,8 +270,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "Советы от путешественников и местных",
     "Always improving": "Постоянно улучшаем",
     "Your feedback shapes the data": "Ваши отзывы формируют данные",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "Цены здесь — стартовые данные, ещё не проверенные на месте. Названия заведений в шести районах описательные, а не настоящие названия магазинов. Координаты, названия улиц и достопримечательности — из OpenStreetMap (ODbL).",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "Цены здесь — стартовые данные, ещё не проверенные на месте. Названия заведений в 14 районах описательные, а не настоящие названия магазинов. Координаты, названия улиц и достопримечательности — из OpenStreetMap (ODbL).",
     "Read a menu": "Чтение меню",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "Сфотографируйте меню. Приложение прочитает блюда, переведёт их на корейский, китайский и японский и проверит цены. Можно и ввести вручную — связь не нужна.",
@@ -332,8 +332,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "Astuces de voyageurs et d'habitants",
     "Always improving": "Toujours en progrès",
     "Your feedback shapes the data": "Vos retours façonnent les données",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "Les prix ici sont des données de départ non encore vérifiées sur le terrain. Les noms d'établissements dans les six zones sont descriptifs, pas de vrais commerces. Coordonnées, rues et sites viennent d'OpenStreetMap (ODbL).",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "Les prix ici sont des données de départ non encore vérifiées sur le terrain. Les noms d'établissements dans les 14 zones sont descriptifs, pas de vrais commerces. Coordonnées, rues et sites viennent d'OpenStreetMap (ODbL).",
     "Read a menu": "Lire un menu",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "Prenez en photo un menu. L'application lit les plats, les traduit en coréen, chinois et japonais, puis vérifie les prix. La saisie manuelle fonctionne aussi, sans réseau.",
@@ -394,8 +394,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "เคล็ดลับจากนักเดินทางและคนท้องถิ่น",
     "Always improving": "พัฒนาอยู่เสมอ",
     "Your feedback shapes the data": "ข้อเสนอแนะของคุณช่วยสร้างข้อมูล",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "ราคาที่นี่เป็นข้อมูลตั้งต้นที่ยังไม่ได้ตรวจสอบในพื้นที่ ชื่อร้านในหกพื้นที่เป็นชื่อเชิงพรรณนา ไม่ใช่ชื่อร้านจริง พิกัด ชื่อถนน และสถานที่มาจาก OpenStreetMap (ODbL)",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "ราคาที่นี่เป็นข้อมูลตั้งต้นที่ยังไม่ได้ตรวจสอบในพื้นที่ ชื่อร้านใน 14 พื้นที่เป็นชื่อเชิงพรรณนา ไม่ใช่ชื่อร้านจริง พิกัด ชื่อถนน และสถานที่มาจาก OpenStreetMap (ODbL)",
     "Read a menu": "อ่านเมนู",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "ถ่ายรูปเมนูหนึ่งใบ แอปจะอ่านรายการอาหาร แปลเป็นภาษาเกาหลี จีน และญี่ปุ่น แล้วตรวจราคา พิมพ์เองก็ได้ ไม่ต้องมีสัญญาณ",
@@ -456,8 +456,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "Petua daripada pengembara dan penduduk tempatan",
     "Always improving": "Sentiasa bertambah baik",
     "Your feedback shapes the data": "Maklum balas anda membentuk data",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "Harga di sini ialah data permulaan yang belum disemak di lapangan. Nama tempat di enam kawasan ialah nama deskriptif, bukan nama kedai sebenar. Koordinat, nama jalan dan tempat menarik daripada OpenStreetMap (ODbL).",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "Harga di sini ialah data permulaan yang belum disemak di lapangan. Nama tempat di 14 kawasan ialah nama deskriptif, bukan nama kedai sebenar. Koordinat, nama jalan dan tempat menarik daripada OpenStreetMap (ODbL).",
     "Read a menu": "Baca menu",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "Ambil gambar menu. Aplikasi membaca hidangan, menterjemah ke bahasa Korea, Cina dan Jepun, kemudian menyemak harga. Taip tangan juga boleh, tanpa isyarat.",
@@ -518,8 +518,8 @@ export const DICH_WEB = {
     "Tips from travellers & locals": "Tipps von Reisenden und Einheimischen",
     "Always improving": "Wird ständig besser",
     "Your feedback shapes the data": "Dein Feedback prägt die Daten",
-    "Prices here are seed data not yet checked in the field. Place names in the six areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
-      "Die Preise hier sind Startdaten, die noch nicht vor Ort geprüft wurden. Ortsnamen in den sechs Gebieten sind beschreibend, keine echten Ladennamen. Koordinaten, Straßennamen und Sehenswürdigkeiten stammen aus OpenStreetMap (ODbL).",
+    "Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).":
+      "Die Preise hier sind Startdaten, die noch nicht vor Ort geprüft wurden. Ortsnamen in den 14 Gebieten sind beschreibend, keine echten Ladennamen. Koordinaten, Straßennamen und Sehenswürdigkeiten stammen aus OpenStreetMap (ODbL).",
     "Read a menu": "Speisekarte lesen",
     "Take a photo of a menu. The app reads the dishes, translates them into Korean, Chinese and Japanese, then checks the prices. Typing works too, and needs no signal.":
       "Fotografiere eine Speisekarte. Die App liest die Gerichte, übersetzt sie ins Koreanische, Chinesische und Japanische und prüft die Preise. Eingeben geht auch, ganz ohne Netz.",

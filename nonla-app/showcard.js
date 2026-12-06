@@ -101,6 +101,7 @@ function paint() {
     ${/* Khối của NGƯỜI BÁN. Trong này chỉ có câu tiếng Việt và số lượng.
          Không giá tham chiếu, không phán quyết, không cờ cảnh báo. */""}
     <div class="sc-face${M.flip ? " flip" : ""}" lang="vi">
+      ${p?.headlineVi ? `<p class="sc-kicker">${esc(p.headlineVi)}</p>` : ""}
       <p class="sc-vi">${esc(p?.vi || "")}</p>
       ${showQty && M.qty > 1 ? `<p class="sc-qty">×${M.qty}</p>` : ""}
     </div>
@@ -122,10 +123,11 @@ function paint() {
         </div>` : ""}
 
       ${M.band ? `<p class="sc-band">${esc(M.band)}</p>` : ""}
+      ${p?.disclaimerEn ? `<p class="sc-warn">${esc(t(p.disclaimerEn))}</p>` : ""}
 
       <div class="sc-chips">
-        ${M.list.map((x, i) => `<button class="sc-chip${i === M.pick ? " on" : ""}"
-          data-scpick="${i}">${esc(t(x.short || x.en))}</button>`).join("")}
+        ${M.list.map((x, i) => `<button class="sc-chip${x.isAllergy ? " allergy" : ""}${i === M.pick ? " on" : ""}"
+          data-scpick="${i}">${esc(x.id === "dish" ? x.short : t(x.short || x.en))}</button>`).join("")}
       </div>
     </div>`;
 }
@@ -157,17 +159,40 @@ function onTap(e) {
 /* ── API ────────────────────────────────────────────────────── */
 
 /**
- * @param {object}  o
- * @param {Element} o.host   #v-show
- * @param {object}  [o.dish] món đang xem: { vi, say, ph }
- * @param {string}  [o.band] khoảng giá thường gặp, ĐÃ định dạng sẵn
- * @param {Function} o.say   phát âm một câu tiếng Việt
+ * @param {object}   o
+ * @param {Element}  o.host          #v-show
+ * @param {object}   [o.dish]        món đang xem: { vi, say, ph }
+ * @param {string}   [o.band]        khoảng giá thường gặp, ĐÃ định dạng sẵn
+ * @param {Function} o.say           phát âm một câu tiếng Việt
+ * @param {Array}    [o.extraPhrases] thẻ phụ (vd: thẻ dị ứng từ diung.js)
+ * @param {string}   [o.pickId]      mã thẻ chọn sẵn khi mở
+ * @param {boolean}  [o.flip]        ghi đè trạng thái xoay 180° khi mở
  */
-export function open({ host, dish = null, band = "", say, onClose, t: tr }) {
+export function open({ host, dish = null, band = "", say, onClose, t: tr, extraPhrases = [], pickId = null, flip = null }) {
   M.host = host; M.cb = { say, onClose }; M.t = tr || ((s) => s);
   M.band = band; M.dishVi = dish?.vi || "";
   M.qty = 1; M.pick = 0;
-  try { M.flip = localStorage.getItem(FLIP_KEY) === "1"; } catch { M.flip = false; }
+  if (typeof flip === "boolean") {
+    M.flip = flip;
+  } else {
+    try { M.flip = localStorage.getItem(FLIP_KEY) === "1"; } catch { M.flip = false; }
+  }
+
+  const base = PHRASES.map((x) => ({ ...x, short: x.short || SHORT[x.id] || x.en }));
+  const extras = Array.isArray(extraPhrases)
+    ? extraPhrases
+        .filter((x) => x && (x.vi || x.sentenceVi))
+        .map((x, idx) => ({
+          id: x.id || `extra-${idx}`,
+          vi: x.vi || x.sentenceVi,
+          ph: x.ph || "",
+          en: x.en || x.headlineEn || "",
+          short: x.short || x.en || x.headlineEn || x.vi,
+          headlineVi: x.headlineVi || "",
+          disclaimerEn: x.disclaimerEn || "",
+          isAllergy: Boolean(x.isAllergy || x.headlineVi || x.disclaimerEn),
+        }))
+    : [];
 
   /* Câu của MÓN ĐANG XEM lên đầu. Người mở màn này từ một món cụ thể
      đang muốn gọi đúng món đó — bắt họ lướt qua mười câu chung để tìm nó
@@ -178,10 +203,13 @@ export function open({ host, dish = null, band = "", say, onClose, t: tr }) {
             chuỗi ĐỘNG và không làm khoá dịch được. Bỏ tên ra: tên món đã
             nằm ngay trên kia bằng chữ cỡ lớn, nhắc lại ở dòng nghĩa chỉ
             tốn chỗ mà không thêm thông tin gì. */
-         en: "Order this dish", short: dish.vi }, ...PHRASES]
-    : [...PHRASES];
-  // Nhãn ngắn cho hàng chip: nghĩa tiếng Anh quá dài để xếp ngang.
-  for (const x of M.list) x.short ||= SHORT[x.id] || x.en;
+         en: "Order this dish", short: dish.vi }, ...extras, ...base]
+    : [...extras, ...base];
+
+  if (pickId) {
+    const idx = M.list.findIndex((x) => x.id === pickId);
+    if (idx >= 0) M.pick = idx;
+  }
 
   host.hidden = false;
   host.onclick = onTap;

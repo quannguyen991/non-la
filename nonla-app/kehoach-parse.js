@@ -24,6 +24,14 @@ const VUNG = [
   ["hanoi-hoankiem", ["ha noi", "hanoi", "hoan kiem", "pho co ha noi"]],
   ["hcmc-district1", ["sai gon", "saigon", "ho chi minh", "hcm", "tphcm", "tp hcm", "quan 1", "district 1"]],
   ["hue-citadel", ["hue", "co do hue", "dai noi"]],
+  ["dalat-center", ["da lat", "dalat", "ho xuan huong", "langbiang"]],
+  ["nhatrang-beach", ["nha trang", "nhatrang", "tran phu"]],
+  ["phuquoc-duongdong", ["phu quoc", "phuquoc", "duong dong"]],
+  ["ninhbinh-tamcoc", ["ninh binh", "tam coc", "trang an", "hang mua"]],
+  ["halong-baichay", ["ha long", "halong", "bai chay", "tuan chau"]],
+  ["quynhon-center", ["quy nhon", "quynhon", "eo gio", "ky co"]],
+  ["cantho-ninhkieu", ["can tho", "cantho", "ninh kieu", "cai rang"]],
+  ["sapa-town", ["sa pa", "sapa", "fansipan", "cat cat"]],
 ];
 
 /** Từ khoá → sở thích (khoá của SO_THICH). */

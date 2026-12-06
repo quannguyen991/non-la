@@ -161,7 +161,12 @@
 // v131: danh sách quán Google tải sau khi vẽ xong (napQuanGoogle) — app.js đổi.
 // v130: cài đặt dùng cache:"no-cache" (304 cho tệp không đổi) thay vì "reload".
 // v138: su_kien_vietnam.json và vui_choi_vietnam.json vào SHELL, loại bỏ từ cấm ở social_travel_insights.json.
-const CACHE = "nonla-v154";
+// v185: thêm tiente.js, diung.js, data/fares.json và các trang web/privacy.html, web/terms.html vào SHELL.
+// v188: thêm truockhibay.js, khancap.js, hoadon-phu.js và data/emergency.json vào SHELL.
+// v189: gỡ web/homestay-qr.html khỏi SHELL.
+// v190: precache web/web.css, web/ui-kit-web.css, web/web.js; chặn install hỏng cache cũ & chỉ fallback index.html cho navigation.
+// v191: thêm data/_crawl/quan_an_mo_rong.json vào SHELL để đủ ảnh quán khi offline.
+const CACHE = "nonla-v191";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
@@ -172,15 +177,16 @@ const IMG_CACHE = "nl-community-img";
 const VERSIONLESS_CACHES = [IMG_CACHE, "nonla-icons-v1"];
 
 const SHELL = [
-  "./", "./index.html", "./app.css", "./app.js", "./match.js", "./motifs.js", "./sights.js", "./auth.js", "./foodmap.js", "./foodmap.css", "./community.css", "./welcome.css", "./you.css",
+  "./", "./index.html", "./app.css", "./app.js", "./match.js", "./motifs.js", "./sights.js", "./auth.js", "./foodmap.js", "./foodmap.css", "./community.css", "./welcome.css", "./welcome-nhatky.css", "./welcome-nhatky.js", "./stickers.js", "./you.css",
   "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./docanh.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./ui-kit.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js", "./chitieu.js", "./lotrinh.js", "./khungchi.js", "./chuyendi.js", "./chuyendi-trang.js", "./chuyendiui.js", "./chuyendi.css", "./kehoach-chat.js", "./kehoach-parse.js", "./kehoach-chitiet.js", "./kehoach-chat.css", "./i18n-ke-hoach.js", "./i18n-phu.js", "./i18n-dom.js", "./i18n-chuyen-di.js", "./cong-dong-fb.js", "./cong-dong-fb.css", "./stories.js", "./reels.js", "./i18n-cong-dong.js",
   "./cloud.js", "./config.js", "./posts.js", "./kiemduyet.js", "./danhgia.js", "./social.js", "./anhmap.js", "./anhmapui.js", "./photo.js", "./outbox.js", "./community.js",
-  "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js", "./canhbao.js", "./sukien.js",
+  "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js", "./canhbao.js", "./sukien.js", "./tiente.js", "./diung.js", "./truockhibay.js", "./khancap.js", "./hoadon-phu.js",
   "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./favicon-32.png", "./favicon-16.png",
   "./data/dishes.json", "./data/prices.json", "./data/places.json",
-  "./data/maps.json", "./data/_crawl/quan-an-google-maps.json", "./data/_crawl/gia-mien-trung.json", "./data/eateries.json", "./data/famous.json", "./data/trips.json",
-  "./data/menuref.json", "./data/premium.json", "./data/lich.json", "./data/ungxu.json", "./data/_crawl/social_travel_insights.json", "./data/_crawl/su_kien_vietnam.json", "./data/_crawl/vui_choi_vietnam.json",
+  "./data/maps.json", "./data/_crawl/quan-an-google-maps.json", "./data/_crawl/quan_an_mo_rong.json", "./data/_crawl/gia-mien-trung.json", "./data/eateries.json", "./data/famous.json", "./data/trips.json",
+  "./data/menuref.json", "./data/premium.json", "./data/lich.json", "./data/ungxu.json", "./data/fares.json", "./data/emergency.json", "./data/_crawl/social_travel_insights.json", "./data/_crawl/su_kien_vietnam.json", "./data/_crawl/vui_choi_vietnam.json",
+  "./web/privacy.html", "./web/terms.html", "./web/web.css", "./web/ui-kit-web.css", "./web/web.js",
   // Bài mẫu của màn Community. Trong SHELL chứ không cache-first theo nhu
   // cầu: thiếu nó thì màn đó offline mở ra trống trơn, mà "trống" ở đây
   // đọc ra là "chưa ai viết gì" — một câu sai về chính app.
@@ -191,12 +197,19 @@ const SHELL = [
   "./assets/maps/hoian-oldtown-osm.jpg",
 ];
 
-/* addAll() fail nguyên khối: một URL hỏng là mất sạch cache và app mất
-   khả năng offline mà không báo gì. Thêm từng tệp, ghi lại tệp nào hỏng. */
+const CRITICAL_SHELL = new Set([
+  "./", "./index.html", "./app.js", "./app.css",
+  "./data/dishes.json", "./data/prices.json", "./data/emergency.json",
+]);
+
+/* addAll() fail nguyên khối: một URL hỏng là mất sạch cache. Nên thêm từng
+   tệp, ghi nhận tệp lỗi; nhưng nếu thiếu tệp cốt lõi thì huỷ install để
+   tránh xoá cache cũ đang chạy tốt ngoài đường. */
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     const failed = [];
+    const criticalFailed = [];
     await Promise.all(SHELL.map(async (u) => {
       try {
         /* "no-cache" thay cho "reload": vẫn kiểm lại với máy chủ nên không bao
@@ -205,9 +218,15 @@ self.addEventListener("install", (e) => {
         const res = await fetch(new Request(u, { cache: "no-cache" }));
         if (!res.ok) throw new Error("HTTP " + res.status);
         await c.put(u, res);
-      } catch (err) { failed.push(u + " → " + err.message); }
+      } catch (err) {
+        failed.push(u + " → " + err.message);
+        if (CRITICAL_SHELL.has(u)) criticalFailed.push(u);
+      }
     }));
     if (failed.length) console.warn("[sw] không cache được:", failed);
+    if (criticalFailed.length) {
+      throw new Error("Critical shell assets failed: " + criticalFailed.join(", "));
+    }
     await self.skipWaiting();
   })());
 });
@@ -300,12 +319,13 @@ self.addEventListener("fetch", (e) => {
   // service worker vẫn đi qua HTTP cache của trình duyệt, và một app.css cũ
   // nằm đó sẽ vô hiệu hoá toàn bộ chính sách network-first mà không báo gì —
   // đúng lỗi đã gặp: sửa CSS, nạp lại, trang vẫn dùng luật cũ.
+  const isNav = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
   e.respondWith(
     fetch(new Request(req, { cache: "no-cache" }))
       .then((res) => {
         if (res.ok) { const c = res.clone(); caches.open(CACHE).then((k) => k.put(req, c)).catch(() => {}); }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+      .catch(() => caches.match(req).then((hit) => hit || (isNav ? caches.match("./index.html") : Response.error())))
   );
 });

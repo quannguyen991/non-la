@@ -15,7 +15,7 @@
    "spice": "mild",
    "tags": [
     "Pork",
-    "Contains soy",
+    "Soy",
     "Veg version exists"
    ],
    "say": "Cho tôi cao lầu",
@@ -92,7 +92,7 @@
    "spice": "medium",
    "tags": [
     "Pork",
-    "Contains egg",
+    "Egg",
     "Gluten"
    ],
    "say": "Cho tôi bánh mì",
@@ -391,7 +391,8 @@
    "tags": [
     "Shrimp",
     "Pork",
-    "Peanuts"
+    "Peanuts",
+    "Soy"
    ],
    "say": "Cho tôi gỏi cuốn",
    "ph": "chaw toy goy kwon",
@@ -414,7 +415,8 @@
    "tags": [
     "Pork",
     "Egg",
-    "Gluten"
+    "Gluten",
+    "Fish sauce"
    ],
    "say": "Cho tôi nem rán",
    "ph": "chaw toy nem zahn",
@@ -968,7 +970,8 @@
    "spice": "hot",
    "tags": [
     "Pork",
-    "Contains liver"
+    "Contains liver",
+    "Gluten"
    ],
    "say": "Cho tôi ba cái bánh mì que",
    "ph": "chaw toy bah kai bahn mee kwe",
@@ -1318,7 +1321,8 @@
    "desc": "The same flat rice noodles as phở bò in a lighter chicken broth, with poached chicken, shredded lime leaf and spring onion.",
    "spice": "mild",
    "tags": [
-    "Chicken"
+    "Chicken",
+    "Fish sauce"
    ],
    "say": "Cho tôi phở gà",
    "ph": "chaw toy fuh gah",
@@ -1360,7 +1364,8 @@
    "desc": "Whole prawns in a sweet-potato batter deep-fried into a crisp raft, torn up and eaten with herbs and dipping sauce. The West Lake version is the famous one.",
    "spice": "mild",
    "tags": [
-    "Shrimp"
+    "Shrimp",
+    "Fish sauce"
    ],
    "say": "Cho tôi bánh tôm",
    "ph": "chaw toy bahn tom",
@@ -1441,6 +1446,7 @@
    "tags": [
     "Fish",
     "Shellfish",
+    "Shrimp",
     "Pork"
    ],
    "say": "Cho tôi bún mắm",
@@ -1462,7 +1468,8 @@
    "spice": "mild",
    "tags": [
     "Shrimp",
-    "Coconut"
+    "Coconut",
+    "Fish sauce"
    ],
    "say": "Cho tôi bánh khọt",
    "ph": "chaw toy bahn kot",
@@ -1524,7 +1531,8 @@
    "tags": [
     "Crab",
     "Shrimp paste",
-    "Egg"
+    "Egg",
+    "Soy"
    ],
    "say": "Cho tôi bún riêu",
    "ph": "chaw toy boon ree-oh",

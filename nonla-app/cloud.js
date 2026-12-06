@@ -344,15 +344,15 @@ export const pushActivity = (rows) => rest("activity", {
     // Tách ba trường có cột riêng; phần còn lại vào payload. Giữ nguyên
     // `sync` bên máy khách thì máy chủ nhận về một cờ nói về máy khác —
     // vô nghĩa với nó và gây nhầm khi đọc lại.
-    const { rid, id, ts, kind, zone, sync, ...rest_ } = r;
+    const { rid, ts, kind, zone, sync, ...rest_ } = r;
+    const cid = Number.isFinite(Number(rid)) ? Math.trunc(Number(rid)) : Math.trunc(Number(ts) || Date.now());
     return {
       /* Khoá BẢN GHI, không phải mã món. Trước bản 2 của history.js hai
          thứ đó là một, nên mọi lượt quét cùng một món gửi lên cùng một
          client_id — và `resolution=ignore-duplicates` lặng lẽ vứt bản
          thứ hai đi. Bản ghi thứ hai của cùng một món chưa bao giờ tới
          được máy chủ. */
-      client_id: String(rid ?? id),
-      dish: id ?? null,
+      client_id: cid,
       kind,
       ts: new Date(ts).toISOString(),
       zone: zone || null,
@@ -366,8 +366,13 @@ export const pullActivity = ({ limit = 500, since = null } = {}) =>
   rest(`activity?select=client_id,kind,ts,zone,payload&order=ts.desc&limit=${limit}`
     + (since ? `&ts=gt.${encodeURIComponent(new Date(since).toISOString())}` : ""))
     .then((rows) => (rows || []).map((r) => ({
-      id: r.client_id, kind: r.kind, ts: new Date(r.ts).getTime(),
-      zone: r.zone || "", ...(r.payload || {}), sync: 1,
+      ...(r.payload || {}),
+      clientId: String(r.client_id),
+      id: r.payload?.id ?? r.payload?.dish ?? String(r.client_id),
+      kind: r.kind,
+      ts: new Date(r.ts).getTime(),
+      zone: r.zone || "",
+      sync: 1,
     })));
 
 /** Xoá toàn bộ lịch sử của chính mình trên máy chủ. Dùng ở màn Dữ liệu:

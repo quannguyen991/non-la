@@ -103,6 +103,79 @@ export function loaiDiaDiem(item) {
   return LANDMARK_CATEGORY[item?.t] || "tourist-attraction";
 }
 
+/* ── NHÃN DÁN THEO ĐỊA ĐIỂM ───────────────────────────────────
+   Mục tiêu: hai quán cạnh nhau không mang cùng một hình. Thứ tự chọn:
+     1. món quán nổi tiếng (places.json `known`), lấy một món theo mã quán;
+     2. từ khoá trong TÊN (phở, bún, pizza, bar, bakery, vegan, trà sữa…);
+     3. bể hình theo loại quán (nhà hàng / cà phê / ăn vặt), chọn theo mã quán.
+   Chọn theo băm mã quán chứ không ngẫu nhiên: cùng một quán luôn cùng một hình,
+   mở lại app không đổi. "s:<mã>" là nhãn SVG trong stickers.js. */
+const boDau = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
+const bam = (s) => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h; };
+const chon = (ds, id) => ds[bam(id) % ds.length];
+const CAFE = ["ca-phe-sua-da", "ca-phe-trung", "ca-phe-muoi", "ca-phe-dua"];
+const TU_KHOA = [
+  [/\bpho\b/, ["pho-bo", "pho-ga"]],
+  [/\bbun\b/, ["bun-cha", "bun-bo-hue", "bun-rieu", "bun-thit-nuong", "bun-dau"]],
+  [/banh mi|banh my|sandwich/, ["banh-mi"]],
+  [/\bbanh\b/, ["banh-xeo", "banh-cuon", "banh-bao-banh-vac", "banh-khot", "banh-beo", "banh-bot-loc"]],
+  [/mi quang/, ["mi-quang"]], [/cao lau/, ["cao-lau"]],
+  [/hu tieu|hu tiu|\bmien\b|\bmi\b|noodle|ramen/, ["hu-tieu", "mi-quang"]],
+  [/com tam|broken rice/, ["com-tam"]], [/\bcom\b|\brice\b/, ["com-ga-hoi-an", "com-tam", "com-hen"]],
+  [/\bxoi\b/, ["xoi"]], [/\bche\b|dessert/, ["che", "che-bap", "che-xoa-xoa-hat-luu"]],
+  [/ice ?cream|gelato|\bkem\b|yogurt|frozen/, ["s:icecream", "kem-bo"]],
+  [/pizza|pasta|italian|trattoria|pizzeria/, ["s:pizza"]],
+  [/burger|steak|american|diner/, ["s:burger"]],
+  [/sushi|japan|izakaya|tokyo|sashimi/, ["s:sushi"]],
+  [/seafood|hai san|crab|\bcua\b|\boc\b|lobster|\bghe\b|prawn|shrimp/, ["s:crab", "hai-san-can", "oc-hut"]],
+  [/\bbar\b|\bpub\b|brewery|cocktail|lounge|rooftop|wine|\bclub\b|bistro/, ["s:cocktail", "bia-hoi", "bia-chai"]],
+  [/\bbia\b|beer/, ["bia-hoi", "bia-chai"]],
+  [/bakery|patisserie|boulangerie|\bbake|croissant|\bcake|banh ngot|bread/, ["s:croissant", "banh-flan"]],
+  [/vegan|vegetarian|\bchay\b|salad|healthy|organic|\bgreen\b|garden/, ["s:salad"]],
+  [/tra sua|milk tea|boba|bubble|\btea\b|\btra\b|matcha|teahouse/, ["tra-sua", "tra-da", "nuoc-sam"]],
+  [/juice|smoothie|sinh to|nuoc ep|fruit|coconut|nuoc mia/, ["sinh-to", "nuoc-ep", "nuoc-dua", "nuoc-mia"]],
+  [/\blau\b|hotpot|hot pot/, ["lau"]],
+  [/\bnem\b|spring roll|goi cuon/, ["goi-cuon", "nem-ran"]],
+  [/\bbbq\b|nuong|grill|barbecue|\bbo\b/, ["muc-nuong", "bun-thit-nuong", "nem-lui", "bo-la-lot"]],
+  [/coffee|cafe|ca phe|\bcf\b|espresso|roaster|brew/, CAFE],
+];
+const BE = {
+  cafe: [...CAFE, "tra-sua", "sinh-to", "s:croissant", "banh-flan", "kem-bo", "nuoc-ep", "s:icecream", "tra-da"],
+  restaurant: ["com-tam", "bun-bo-nam-bo", "bun-cha", "banh-xeo", "goi-cuon", "nem-ran", "com-ga-hoi-an", "mi-quang", "hu-tieu",
+    "cha-ca", "bo-kho", "hen-tron", "banh-bao-banh-vac", "cao-lau", "pho-bo", "bun-bo-hue", "s:salad", "s:burger", "s:pizza", "s:sushi", "s:crab"],
+  street: ["banh-mi", "banh-mi-que", "banh-trang-nuong", "nem-ran", "banh-khot", "banh-uot-thit-nuong", "bot-chien", "banh-bot-loc", "xoi", "banh-trang-cuon-thit-heo", "goi-cuon"],
+};
+const LOAI_MOC = {
+  temple: "pagoda", church: "church", bridge: "bridge", gate: "gate", house: "house", hall: "hall", museum: "museum",
+  market: "market", well: "well", lake: "lake", beach: "beach", mountain: "mountain", pier: "pier", island: "island",
+  nature: "nature", craft: "craft", heritage: "heritage", civic: "civic", city: "civic", sight: "sight", street: "house",
+};
+const TEN_MOC = [
+  [/\bchua\b|pagoda|temple|\bmieu\b|\bden\b|\bdinh\b/, "pagoda"], [/nha tho|church|cathedral|basilica/, "church"],
+  [/\bcau\b|bridge/, "bridge"], [/\bcho\b|market/, "market"], [/bao tang|museum/, "museum"],
+  [/\bho\b|lake/, "lake"], [/bien|\bbai\b|beach/, "beach"], [/\bnui\b|mountain|\bdeo\b|\bdoi\b/, "mountain"],
+  [/\bdao\b|island|\bcu lao\b/, "island"], [/hoi quan|assembly hall/, "hall"], [/\bcong\b|\bgate\b|\bmon\b/, "gate"],
+  [/thanh co|citadel|\btower\b|\btap\b|thap/, "heritage"],
+];
+
+/** Ứng viên nhãn dán của một quán hoặc mốc, cách nhau bằng "|", tốt nhất đứng đầu. */
+export function icoDiaDiem(item) {
+  const id = item?.id || item?.n || item?.name || "";
+  if (item?.tier !== undefined || item?.known) {      // quán
+    const ten = boDau(item.name);
+    const known = item.known || [];
+    const loai = item.tier === "cafe" || known.some((k) => /^ca-phe/.test(k)) ? "cafe" : item.tier === "street" ? "street" : "restaurant";
+    const out = [];
+    if (known.length) out.push(chon(known, id));
+    for (const [re, ds] of TU_KHOA) if (re.test(ten)) { out.push(chon(ds, id)); break; }
+    out.push(chon(BE[loai], id));
+    return [...out, loai === "cafe" ? "cafe" : "restaurant"].join("|");
+  }
+  const ten = boDau(`${item?.n || ""} ${item?.en || ""}`);
+  const theoTen = TEN_MOC.find(([re]) => re.test(ten));
+  return [theoTen?.[1], LOAI_MOC[item?.t], "sight"].filter(Boolean).map((k) => `s:${k}`).join("|");
+}
+
 /**
  * Quán + mốc → danh sách chấm cho bản đồ. Mốc có `an` (ghi chú chỉ đường như
  * "Hướng đi …", "0 km") không phải địa điểm nên bị bỏ; mục thiếu toạ độ cũng bỏ.
@@ -111,13 +184,13 @@ export function diemDiaDiem(places = [], maps = {}) {
   const out = [];
   for (const p of places) {
     if (!Array.isArray(p?.at) || !hopLe(p.at[0], p.at[1])) continue;
-    out.push({ id: p.id, name: p.name, at: p.at, cat: loaiDiaDiem(p), kind: "place" });
+    out.push({ id: p.id, name: p.name, at: p.at, cat: loaiDiaDiem(p), kind: "place", ico: icoDiaDiem(p) });
   }
   for (const [zone, z] of Object.entries(maps || {})) {
     for (const l of z?.landmarks || []) {
       if (l.an || !Array.isArray(l.at) || !hopLe(l.at[0], l.at[1])) continue;
       out.push({ id: `sight:${zone}:${l.osm || l.n}`, name: l.n, en: l.en || "", note: l.note || "",
-        at: l.at, cat: loaiDiaDiem(l), kind: "sight", img: l.img || "" });
+        at: l.at, cat: loaiDiaDiem(l), kind: "sight", img: l.img || "", ico: icoDiaDiem(l) });
     }
   }
   return out;

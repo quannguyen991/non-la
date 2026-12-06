@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Use — Nón Lá</title>
+<meta name="description" content="Terms of Use for Nón Lá: reference price ranges, bilingual slips are not legal receipts or contracts, OpenStreetMap attribution, and community posting rules.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="ui-kit-web.css">
+<style>
+  .legal{max-width:860px;margin:10px auto 48px}
+  .legal h1{font-size:clamp(32px,3.4vw,44px);margin-top:8px}
+  .legal .lede{color:var(--muc-nhat);margin-top:12px;max-width:66ch}
+  .legal h2{font-size:21px;margin:26px 0 10px}
+  .legal p,.legal li{color:var(--muc);font-size:15px;line-height:1.65;max-width:74ch}
+  .legal p+p{margin-top:10px}
+  .legal ul{margin:8px 0 0 20px;display:grid;gap:8px}
+  .legal a.link{color:var(--dong-chu);font-weight:600}
+  .legal a.link:hover{text-decoration:underline}
+  .legal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main class="wrap" id="main">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="index.html">Explore</a>
+    <span aria-hidden="true">/</span>
+    <span>Terms of Use</span>
+  </nav>
+
+  <article class="panel pad legal">
+    <p class="kicker">Honest reference tools</p>
+    <h1>Terms of Use</h1>
+    <p class="lede">Nón Lá helps travellers and local vendors communicate clearly around menus, dishes, and street prices in Vietnam. By using the app or web pages, you agree to the terms below.</p>
+    <p class="small muted">Last updated: December 2026</p>
+
+    <div class="warn" style="margin-top:20px">
+      <span><strong>Reference tool only — not a legal invoice or contract.</strong> Price ranges, OCR readings, currency conversions, and shared bilingual slips (“what we both just read” / deal recorder) are communication aids. They are not official tax invoices, formal receipts, enforceable contracts, or price guarantees.</span>
+    </div>
+
+    <h2>1. Reference prices &amp; data honesty</h2>
+    <ul>
+      <li>Baseline price bands across the 14 supported areas are seed reference ranges until enough verified field scans exist on your device or in community records.</li>
+      <li>When Nón Lá lacks data for a dish, unit, or weight-priced item, it withholds a total rather than guessing. Always confirm final prices, portion sizes, and ingredients directly with the vendor before ordering or paying.</li>
+      <li>Variance indicators describe how a quoted figure compares to local reference ranges; they do not accuse any vendor of wrongdoing or adjudicate payment disputes.</li>
+    </ul>
+
+    <h2>2. Shared slips &amp; 180° seller cards</h2>
+    <p>Flip-screen cards and “what we both just read” slips are designed to prevent misunderstandings over units, weights, or dietary needs at the table. Every slip serves solely as an informal visual aid between two people and carries no legal, accounting, or contractual weight.</p>
+
+    <h2>3. Community posts &amp; moderation</h2>
+    <ul>
+      <li>If you submit posts or price observations to the Community feed, share only genuine first-hand experiences and accurate amounts paid.</li>
+      <li>Do not post advertisements, phone numbers, external promotional links, spam, harassment, or fabricated prices. Automated rule filters and user reports may hide posts that violate these rules.</li>
+    </ul>
+
+    <h2>4. Map &amp; third-party attribution</h2>
+    <p>Street names, place coordinates, and landmark references incorporate data from OpenStreetMap contributors under the Open Database License (ODbL). Nón Lá also runs offline OCR via Tesseract.js.</p>
+
+    <h2>5. Disclaimer of warranties</h2>
+    <p>Nón Lá is provided “as is” and “as available” without warranties of any kind, whether express or implied, including accuracy of OCR readings, currency exchange estimates, or uninterrupted availability of optional cloud services. You remain solely responsible for your purchasing decisions and interactions.</p>
+
+    <h2>6. Privacy</h2>
+    <p>Please read our <a class="link" href="privacy.html">Privacy Policy</a> to understand how on-device OCR, EXIF stripping, and Supabase Row Level Security work.</p>
+
+    <div class="legal-actions">
+      <a class="btn pri" href="../index.html">Open phone app</a>
+      <a class="btn sec" href="privacy.html">Read Privacy Policy</a>
+      <a class="btn ghost" href="index.html">Back to Explore</a>
+    </div>
+  </article>
+</main>
+
+<script type="module">
+import { chrome, paintZoneName } from "./web.js";
+
+chrome("");
+paintZoneName();
+</script>
+</body>
+</html>

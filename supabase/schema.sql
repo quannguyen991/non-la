@@ -210,7 +210,7 @@ create table if not exists activity (
   owner      uuid not null references auth.users on delete cascade,
   client_id  bigint not null,
   kind       text not null
-             check (kind in ('scan','place','sight','post','route','zone')),
+             check (kind in ('scan','place','sight','post','route','zone','tax')),
   ts         timestamptz not null,
   zone       text,
   payload    jsonb not null default '{}'::jsonb,
