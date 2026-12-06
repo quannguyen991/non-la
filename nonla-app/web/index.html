@@ -23,7 +23,6 @@
       <p class="lede">Live scan insights, local tips and honest prices from people who love
         this place. Eat well, spend smart, and support the people who cook.</p>
       <div class="hero-tools">
-        <span class="select" id="langPick"></span>
         <span class="small muted" id="statLine"></span>
       </div>
       <p class="kicker" style="margin-top:24px">What are you after?</p>
@@ -121,9 +120,8 @@ dichTrang();
 paintZoneName();
 zonePicker("zonePick");
 document.getElementById("heroTitle").innerHTML =
-  tf("Ready to explore<br>street prices in {zone}?", { zone: `<span id="heroZone">Hội An</span>` });
+  tf("Ready to explore<br>street prices in {zone}?", { zone: `<span id="heroZone"></span>` });
 document.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
-document.getElementById("langPick").innerHTML = `${I.globe}English`;
 for (const [id, ico, label] of [["c1", "bowl", "Street food"], ["c2", "coffee", "Coffee"],
   ["c3", "bag", "Sit-down"], ["c4", "compass", "Everything"]]) {
   document.getElementById(id).innerHTML = `${I[ico]}${T(label)}`;

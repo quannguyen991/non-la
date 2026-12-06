@@ -28,6 +28,14 @@
 
   --sh-card:0 12px 30px -14px rgba(25,90,160,.35);
   --sh-dock:0 20px 40px -14px rgba(10,50,100,.45);
+
+  /* kính trong suốt "Trời Sông" (Liquid Sky-Glass) */
+  --glass:linear-gradient(150deg,rgba(255,255,255,.74) 0%,rgba(242,249,255,.54) 100%);
+  --glass-strong:linear-gradient(155deg,rgba(255,255,255,.86) 0%,rgba(240,248,255,.68) 100%);
+  --glass-border:rgba(255,255,255,.88);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(47,125,225,.12);
+  --glass-shadow:0 16px 38px -18px rgba(20,86,168,.34),0 4px 12px -4px rgba(47,125,225,.12);
+  --glass-glow:0 20px 44px -16px rgba(47,125,225,.38),0 0 0 1px rgba(125,211,252,.78);
 }
 body{font-feature-settings:normal;letter-spacing:-.005em}
 #app{background:linear-gradient(180deg,var(--sea-1) 0,var(--sea-2) 300px,var(--sea-3) 640px,#fff 100%)}
@@ -928,7 +936,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   #mapBody{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:28px;row-gap:14px;align-items:start}
   #mapBody>*{grid-column:1/-1;min-width:0}
   #mapBody>.ex-head{grid-row:1}
-  #mapBody>.ex-chips{grid-column:1;grid-row:2}
+  #mapBody>.ex-chips{grid-column:1;grid-row:2;margin:0;padding:8px 0 4px;flex-wrap:wrap;overflow:visible}
   #mapBody>.ex-stats{grid-column:2;grid-row:2;max-width:none;margin:0;align-self:center}
   #mapBody>.ex-map{grid-column:1;grid-row:3;margin:0;height:auto;aspect-ratio:3/2;min-height:0;align-self:start}
   #mapBody>.ex-sheet{grid-column:2;grid-row:3;margin:0}
@@ -963,10 +971,8 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   .deskhint{display:none}
 }
 
-/* ═══ MÁY TÍNH — mượt hơn (26/11): bỏ những thứ buộc trình duyệt vẽ lại liên tục ═══ */
+/* ═══ MÁY TÍNH — mượt hơn (26/11): giữ kính mờ đúng chỗ, bỏ animation thở & lớp lót thừa ═══ */
 @media (min-width:1100px){
-  /* mọi lớp kính mờ: mỗi cái là một lần làm mờ lại vùng phía sau mỗi khung hình khi cuộn/di chuột */
-  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   /* nút Quét "thở" bằng bóng đổ vô hạn: vẽ lại cả thanh bên 60 lần/giây */
   .scanbtn{animation:none!important}
   /* lớp lót làm mờ 16px phía sau bản đồ: bản đồ đã đúng tỉ lệ tranh nên không còn chỗ hở để lót */
@@ -1004,3 +1010,96 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .em-call{background:var(--sea-deep);color:#fff}
 .em-hosp-tags span{background:#EAF4FF;color:var(--dong-chu)}
 .fare-amt{color:#0F7A5C}
+
+/* ═══ Trời Sông · Kính Trong Suốt Ảo Diệu (Liquid Sky-Glass) ═══ */
+#app{
+  background:
+    radial-gradient(95% 48% at 10% -6%,rgba(255,255,255,.86) 0,transparent 56%),
+    radial-gradient(80% 42% at 96% 10%,rgba(125,211,252,.58) 0,transparent 58%),
+    radial-gradient(75% 40% at 50% 34%,rgba(165,180,252,.22) 0,transparent 60%),
+    linear-gradient(180deg,#6BB8FF 0,#AED8FF 290px,#E4F2FF 640px,#F5FAFF 100%);
+}
+.tabbar{
+  background:linear-gradient(160deg,rgba(255,255,255,.68),rgba(236,247,255,.52));
+  -webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-rim),0 22px 46px -18px rgba(11,42,74,.42);
+}
+.scanbtn{
+  background:linear-gradient(145deg,#74C0FF 0%,#2F7DE1 52%,#4F46E5 100%);
+  box-shadow:0 0 0 4px rgba(255,255,255,.86),inset 0 2px 4px rgba(255,255,255,.58),0 14px 28px -8px rgba(47,125,225,.65);
+}
+.tab[aria-current="page"],.btn.pri,.em-call{
+  background:linear-gradient(135deg,#164A86 0%,#0B2A4A 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 12px 24px -10px rgba(31,111,224,.58);
+}
+.tlfab,.nb-bell,.iconbtn,.eat-zone>summary,.zone-chip,.ex-chip,.eat-diet{
+  background:rgba(255,255,255,.64);
+  -webkit-backdrop-filter:blur(14px) saturate(1.75);backdrop-filter:blur(14px) saturate(1.75);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-rim),0 10px 24px -14px rgba(25,90,160,.32);
+}
+.ex-chip[aria-pressed="true"],.eat-diet[aria-pressed="true"]{
+  background:linear-gradient(135deg,#164A86 0%,#0B2A4A 100%);
+  border-color:rgba(159,208,255,.45);
+  color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px -10px rgba(11,42,74,.68);
+}
+.ex-chip[aria-pressed="true"] svg{color:#9FD0FF;background:rgba(255,255,255,.14);box-shadow:none}
+.sheet{
+  background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(240,248,255,.78));
+  -webkit-backdrop-filter:blur(28px) saturate(1.9);backdrop-filter:blur(28px) saturate(1.9);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 #fff,0 -22px 54px -20px rgba(10,50,100,.42);
+}
+.card,.ex-stats,.ex-sheet,.fares-fold,.banknote-fold,.emergency-fold,.pf-pass,.banknote-card,.you-list{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(14px) saturate(1.65);backdrop-filter:blur(14px) saturate(1.65);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-rim),var(--glass-shadow);
+}
+.dish-card,.prem,.cpost{
+  background:var(--glass-strong);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-rim),var(--sh-card);
+}
+.bn-pair,.em-num,.em-hosp,.pf-item{
+  background:rgba(255,255,255,.56);
+  border:1px solid rgba(255,255,255,.84);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92);
+}
+#mapBody>.ex-head,.eat-heroimg{
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 24px 54px -26px rgba(11,42,74,.55);
+}
+@media (min-width:1100px){
+  #app{
+    background:
+      radial-gradient(900px 520px at 82% -8%,rgba(125,211,252,.42) 0,transparent 62%),
+      radial-gradient(760px 480px at 14% 24%,rgba(165,180,252,.22) 0,transparent 62%),
+      linear-gradient(180deg,#D8ECFF 0,#EEF6FF 440px,#F7FBFF 100%);
+  }
+  .tabbar{
+    background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(238,247,255,.68));
+    -webkit-backdrop-filter:blur(22px) saturate(1.85);backdrop-filter:blur(22px) saturate(1.85);
+    border-right:1px solid rgba(255,255,255,.9);
+  }
+  .scanbtn{
+    background:linear-gradient(145deg,rgba(234,244,255,.9),rgba(214,235,255,.78));
+    color:var(--sea-deep);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:inset 0 1px 0 #fff,0 8px 18px -12px rgba(25,90,160,.35);
+  }
+  .scanbtn[aria-current="page"]{
+    background:linear-gradient(135deg,#164A86 0%,#0B2A4A 100%);
+    color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 12px 24px -10px rgba(31,111,224,.58);
+  }
+}
+@media (hover:hover){
+  .card:hover,.dish-card:hover,.trip-card:hover,.zone-chip:hover,.ex-chip:hover,.eat-diet:hover,.btn.sec:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--glass-rim),var(--glass-glow);
+    border-color:rgba(125,211,252,.85);
+  }
+}

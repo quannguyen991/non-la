@@ -24,8 +24,10 @@
 /* ── khung trang ─────────────────────────────────────────────── */
 #v-welcome .wc-page.nkp{
   background:
-    radial-gradient(120% 45% at 20% -5%,rgba(255,255,255,.78) 0,transparent 60%),
-    linear-gradient(180deg,#8FC9FF 0,#C6E4FF 42%,#EAF4FF 78%,#FFFFFF 100%);
+    radial-gradient(95% 45% at 15% -5%,rgba(255,255,255,.84) 0,transparent 58%),
+    radial-gradient(80% 42% at 92% 18%,rgba(125,211,252,.52) 0,transparent 60%),
+    radial-gradient(70% 38% at 50% 62%,rgba(165,180,252,.2) 0,transparent 65%),
+    linear-gradient(180deg,#74BEFF 0,#BCE0FF 42%,#E8F4FF 78%,#F7FBFF 100%);
 }
 #v-welcome .nkp .wc-brand{background:none;padding-bottom:8px}
 #v-welcome .nkp .wc-brand b{color:var(--then);text-shadow:none}
@@ -97,18 +99,24 @@
 /* ── 1. câu chuyện ───────────────────────────────────────────── */
 .nk-folder{
   left:0;right:0;bottom:2%;height:44%;border-radius:28px;
-  background:linear-gradient(#D5EAFF,#BDDFFF);box-shadow:var(--nk-shadow);
+  background:linear-gradient(155deg,rgba(255,255,255,.68),rgba(189,223,255,.58));
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -16px rgba(20,86,168,.32);
 }
 .nk-folder::before{
-  content:"";position:absolute;left:10%;top:-12px;width:36%;height:22px;border-radius:14px 14px 0 0;background:#BDDFFF;
+  content:"";position:absolute;left:10%;top:-12px;width:36%;height:22px;border-radius:14px 14px 0 0;background:rgba(214,235,255,.78);
 }
 .nk-pol.a{left:2%;top:24%;width:50%;aspect-ratio:3/3.8;rotate:-6deg;z-index:2}
 .nk-pol.b{left:42%;top:15%;width:49%;aspect-ratio:3/3.9;rotate:5deg;z-index:3}
 .nk-pocket{
   left:0;right:0;bottom:2%;height:27%;z-index:4;border-radius:0 0 28px 28px / 0 0 28px 28px;
-  background:linear-gradient(#F4F9FF,#E4F1FF);box-shadow:0 -8px 14px -10px rgba(25,90,160,.28);
+  background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(228,241,255,.64));
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.9);border-top:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 -8px 18px -10px rgba(25,90,160,.28);
 }
-.nk-pocket::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#F4F9FF}
+.nk-pocket::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;border-radius:50% 50% 0 0/100% 100% 0 0;background:rgba(255,255,255,.78)}
 .nk-st.s-plane{left:2%;top:7%;width:16%;rotate:-14deg}
 .nk-st.s-spark{left:26%;top:12%;width:7%}
 .nk-st.s-tem{right:3%;bottom:6%;width:26%;rotate:9deg}
@@ -146,8 +154,11 @@
 
 /* ── 3. của riêng bạn ────────────────────────────────────────── */
 .nk-book{
-  left:4%;right:2%;top:0;bottom:2%;border-radius:18px;background:var(--nk-paper);
-  box-shadow:var(--nk-shadow);
+  left:4%;right:2%;top:0;bottom:2%;border-radius:18px;
+  background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(244,249,255,.68));
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -16px rgba(20,86,168,.32);
 }
 .nk-book i{position:absolute;left:-9px;width:20px;height:8px;border-radius:5px;background:#9BB8D6;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.2)}
 .nk-book i:nth-child(1){top:7%}.nk-book i:nth-child(2){top:22%}.nk-book i:nth-child(3){top:37%}
@@ -176,7 +187,10 @@
 /* ── 4. hành trình theo ngày ─────────────────────────────────── */
 .nk-fold{
   left:0;right:0;top:6%;bottom:12%;border-radius:26px;padding:14px 12px 12px;
-  background:linear-gradient(#DCEEFF,#C6E4FF);box-shadow:var(--nk-shadow);
+  background:linear-gradient(155deg,rgba(255,255,255,.68),rgba(198,228,255,.58));
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -16px rgba(20,86,168,.32);
 }
 .nk-fold header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .nk-fold header>i{width:30px;height:30px;flex:0 0 auto}
@@ -207,7 +221,10 @@
 /* ── 5. cùng nhau ────────────────────────────────────────────── */
 .nk-share{
   left:2%;right:2%;top:5%;bottom:6%;border-radius:26px;padding:14px;
-  background:linear-gradient(#E3F1FF,#CFE6FF);box-shadow:var(--nk-shadow);
+  background:linear-gradient(155deg,rgba(255,255,255,.68),rgba(207,230,255,.58));
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -16px rgba(20,86,168,.32);
   display:flex;flex-direction:column;gap:10px;
 }
 .nk-share header{position:relative;padding-right:80px}
@@ -240,7 +257,11 @@
 /* ── 6. tổng kết ─────────────────────────────────────────────── */
 .nk-card{
   left:4%;right:4%;top:3%;bottom:5%;border-radius:22px;padding:10px 10px 12px;
-  background:#fff;box-shadow:var(--nk-shadow);rotate:-1.5deg;display:flex;flex-direction:column;gap:6px;
+  background:linear-gradient(160deg,rgba(255,255,255,.84),rgba(242,249,255,.7));
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px -16px rgba(20,86,168,.32);
+  rotate:-1.5deg;display:flex;flex-direction:column;gap:6px;
 }
 .nk-hero{position:relative;flex:1.15;min-height:0}
 .nk-hero .nk-ph{border-radius:14px}

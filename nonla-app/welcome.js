@@ -180,7 +180,7 @@ function slideHtml(i) {
       </div>
       <footer class="wc-foot">
         ${dotsHtml(i)}
-        <button class="wc-cta" data-wc="next">${last ? esc(T("Get started")) : esc(T("Next"))}<i
+        <button class="wc-cta" data-wc="next" aria-label="${last ? esc(T("Get started")) : esc(T("Next"))}">${last ? esc(T("Get started")) : esc(T("Next"))}<i
           aria-hidden="true">${SVG.arrow}</i></button>
         <button class="wc-skip" data-wc="skip">${esc(T("Skip"))}</button>
       </footer>
