@@ -149,8 +149,13 @@ function adopt(session) {
    ta đi vào một ngõ cụt. */
 export async function thamDo() {
   if (!isConfigured()) { S.cai = null; emit(); return null; }
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 4000) : null;
   try {
-    const res = await fetch(`${S.url}/auth/v1/settings`, { headers: { apikey: S.anon } });
+    const res = await fetch(`${S.url}/auth/v1/settings`, {
+      headers: { apikey: S.anon },
+      ...(ctl ? { signal: ctl.signal } : {}),
+    });
     const j = await res.json();
     S.cai = {
       emailBat: j?.external?.email === true,
@@ -159,6 +164,8 @@ export async function thamDo() {
     };
   } catch {
     S.cai = null;                      // không biết ≠ biết là được
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   emit();
   return S.cai;

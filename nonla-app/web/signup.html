@@ -62,7 +62,7 @@
 </main>
 
 <script type="module">
-import { chrome, paintZoneName, I, dichTrang, tf } from "./web.js";
+import { chrome, paintZoneName, I, dichTrang, tf, Auth } from "./web.js";
 import { t as T } from "../i18n.js";
 
 chrome("");
@@ -70,17 +70,20 @@ dichTrang();
 paintZoneName();
 document.getElementById("agreeTxt").innerHTML = tf(
   "I agree to the {terms} — including that prices shown are seed data, not a survey.",
-  { terms: `<a href="#" style="color:var(--dong-chu);font-weight:600">${T("Terms & Privacy Policy")}</a>` });
+  { terms: `<a href="terms.html" style="color:var(--dong-chu);font-weight:600">${T("Terms & Privacy Policy")}</a>` });
 for (const [id, k] of [["i0", "user"], ["i1", "mail"], ["i2", "lock"], ["eye", "eye"],
   ["k1", "shield"], ["k2", "bookmark"], ["k3", "pin"]]) {
   const el = document.getElementById(id);
   if (el) el.innerHTML = I[k];
 }
 
-/* Cùng lý do với trang đăng nhập: chưa có máy chủ tài khoản thì không
-   được dựng một cái form trông như thật rồi nuốt mật khẩu của người ta. */
 document.getElementById("note").innerHTML = `${I.alert}<span><b>${T("Sign-up is not open on this build.")}</b> ${T("There is no account server behind this form: nothing is sent, and no password is kept. Everything on the site already works without an account.")}</span>`;
+Auth.thamDo().then(() => {
+  if (Auth.sanSangMatKhau()) document.getElementById("note").hidden = true;
+}).catch(() => {});
 
+const nm = document.getElementById("name");
+const email = document.getElementById("email");
 const pw = document.getElementById("pw");
 document.getElementById("eye").onclick = () => {
   pw.type = pw.type === "password" ? "text" : "password";
@@ -97,10 +100,18 @@ const say = (msg) => {
   }
   box.textContent = msg;
 };
-document.getElementById("form").onsubmit = (e) => {
+document.getElementById("form").onsubmit = async (e) => {
   e.preventDefault();
-  pw.value = "";
-  say(T("No account server is configured, so no account was created and nothing was sent."));
+  if (!Auth.sanSangMatKhau()) {
+    pw.value = "";
+    return say(T("No account server is configured, so no account was created and nothing was sent."));
+  }
+  try {
+    await Auth.signUp(email.value.trim(), pw.value, nm.value.trim());
+    location.href = "journal.html";
+  } catch (err) {
+    say(err?.message || "HTTP error");
+  }
 };
 document.getElementById("google").onclick = () =>
   say(T("Single sign-on is not wired up on this build — nothing was sent."));

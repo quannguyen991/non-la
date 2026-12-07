@@ -23,6 +23,10 @@
       <p class="lede">Live scan insights, local tips and honest prices from people who love
         this place. Eat well, spend smart, and support the people who cook.</p>
       <div class="hero-tools">
+        <label class="lang-pick small" style="display:inline-flex;align-items:center;gap:6px">
+          <span class="sr">Currency</span>
+          <select id="fxPick" aria-label="Currency"></select>
+        </label>
         <span class="small muted" id="statLine"></span>
       </div>
       <p class="kicker" style="margin-top:24px">What are you after?</p>
@@ -99,6 +103,30 @@
     <div class="dishes3" id="dishStrip"></div>
   </section>
 
+  <section class="toolkit-grid" id="toolkit" aria-label="Before you fly (72h checklist)">
+    <article class="panel pad tk-card">
+      <div class="sect-head"><span class="spark" aria-hidden="true"></span><h2>Dietary &amp; allergy filters</h2></div>
+      <div class="tk-pills" id="tkDiets"></div>
+      <div class="tk-card-box" id="tkAllergyCard"></div>
+    </article>
+
+    <article class="panel pad tk-card">
+      <div class="sect-head"><span class="spark" aria-hidden="true"></span><h2>Local fares &amp; essentials (estimate)</h2></div>
+      <p class="small muted" style="margin-bottom:10px">Reference estimate only — not an official tariff or live fare.</p>
+      <div class="tk-rows" id="tkFares"></div>
+    </article>
+
+    <article class="panel pad tk-card">
+      <div class="sect-head"><span class="spark" aria-hidden="true"></span><h2>Offline emergency &amp; hospitals</h2></div>
+      <div id="tkEmergency"></div>
+    </article>
+
+    <article class="panel pad tk-card">
+      <div class="sect-head"><span class="spark" aria-hidden="true"></span><h2>Before you fly (72h checklist)</h2></div>
+      <div id="tkPreflight"></div>
+    </article>
+  </section>
+
   <nav class="panel pad" aria-labelledby="legalToolsLabel" style="margin-bottom:34px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
     <span id="legalToolsLabel" class="small muted">Legal &amp; privacy</span>
     <div class="chiprow">
@@ -112,8 +140,12 @@
 <script type="module">
 import { chrome, paintZoneName, zonePicker, load, zoneId, I, esc, money,
          placePhoto, dishPhoto, photo, verdictPill, signedIn, gate, dichTrang, tf } from "./web.js";
-import { t as T } from "../i18n.js";
+import { t as T, current as curLang } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
+import { CURRENCY_LIST, getCurrency, defaultCurrencyForLang, convertFromVnd, formatForeign } from "../tiente.js";
+import { DIET_PROFILES, buildAllergyCard } from "../diung.js";
+import { PREFLIGHT_ITEMS, checkPassportValidity, loadChecklist, toggleChecklistItem } from "../truockhibay.js";
+import { EMERGENCY_NUMBERS, emergencyForZone } from "../khancap.js";
 
 chrome("index.html");
 dichTrang();
@@ -212,21 +244,175 @@ if (signedIn()) document.getElementById("homeFeed").innerHTML = posts.length
   : `<div class="empty"><b>${T("No posts in this area yet")}</b>
       <p>${T("The community layer is not connected to a server on this build, so posts stay on the device that wrote them.")}</p></div>`;
 
-/* Dải món: lấy món đặc trưng của vùng + hai món có ảnh, kèm khoảng giá thật. */
+/* Dải món: lấy món đặc trưng của vùng + hai món có ảnh, kèm khoảng giá thật + quy đổi ngoại tệ. */
 const dishes = (await load("dishes")).dishes;
 const ids = [zone.signature, ...Object.keys(zone.items).filter((k) => k !== zone.signature)]
   .slice(0, 6);
 const pick = ids.map((id) => ({ d: dishes.find((x) => x.id === id), it: zone.items[id] }))
   .filter((x) => x.d && x.it).slice(0, 3);
-document.getElementById("dishStrip").innerHTML = pick.map(({ d, it }) => `
-  <article class="dish">
-    <span class="ph">${photo(dishPhoto(d.id), d.vi)}</span>
-    <span>
-      <h4>${esc(d.vi)}</h4>
-      <span class="amt">${money(it.p25)} – ${money(it.p75)}</span>
-      <p>${esc(d.en)} · ${tf("typical {v}", { v: money(it.p50) })} ${esc(d.unit || "")}</p>
-    </span>
-  </article>`).join("");
+
+const CURRENCY_KEY = "nl.currency";
+const DIETS_KEY = "nl.diets";
+const PF_DATES_KEY = "nl.preflight.dates";
+const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
+let curCode = (() => {
+  try {
+    const s = localStorage.getItem(CURRENCY_KEY);
+    if (s && getCurrency(s)) return getCurrency(s).code;
+  } catch { /* noop */ }
+  return defaultCurrencyForLang(curLang()) || "USD";
+})();
+const fmtFx = (vnd) => {
+  if (!(Number(vnd) > 0) || curCode === "VND") return "";
+  const amt = convertFromVnd(vnd, curCode, zone._fx || null);
+  return amt != null ? `≈ ${formatForeign(amt, curCode)}` : "";
+};
+const fxSel = document.getElementById("fxPick");
+if (fxSel) {
+  fxSel.innerHTML = CURRENCY_LIST.map((c) =>
+    `<option value="${esc(c.code)}"${c.code === curCode ? " selected" : ""}>${esc(c.code)} (${esc(c.symbol)})</option>`
+  ).join("");
+  fxSel.onchange = () => {
+    curCode = getCurrency(fxSel.value)?.code || "USD";
+    try { localStorage.setItem(CURRENCY_KEY, curCode); } catch { /* noop */ }
+    paintDishStrip();
+    paintFares();
+  };
+}
+
+function paintDishStrip() {
+  document.getElementById("dishStrip").innerHTML = pick.map(({ d, it }) => {
+    const fxA = fmtFx(it.p25), fxB = fmtFx(it.p75);
+    return `<article class="dish">
+      <span class="ph">${photo(dishPhoto(d.id), d.vi)}</span>
+      <span>
+        <h4>${esc(d.vi)}</h4>
+        <span class="amt">${money(it.p25)} – ${money(it.p75)}${fxA && fxB ? ` <small class="muted">(${esc(fxA)} – ${esc(fxB.replace(/^≈\s*/, ""))})</small>` : ""}</span>
+        <p>${esc(d.en)} · ${tf("typical {v}", { v: money(it.p50) })} ${esc(d.unit || "")}</p>
+      </span>
+    </article>`;
+  }).join("");
+}
+paintDishStrip();
+
+/* ── Bộ công cụ du khách Wave 1–3 trên bản web ────────────────── */
+const isVi = curLang() === "vi";
+let activeDiets = [...new Set((readJson(DIETS_KEY, "[]") || []).filter((id) => DIET_PROFILES.some((p) => p.id === id)))];
+const DIET_CHIPS = [
+  ["no-pork", "No pork"],
+  ["vegetarian", "Vegetarian"],
+  ["no-seafood", "No seafood"],
+  ["no-peanut", "No peanuts"],
+  ["no-spicy", "No spicy"],
+];
+function paintDiets() {
+  const pills = document.getElementById("tkDiets");
+  const cardHost = document.getElementById("tkAllergyCard");
+  if (!pills || !cardHost) return;
+  pills.innerHTML = `<button class="chip" type="button" data-diet="all" aria-pressed="${String(activeDiets.length === 0)}">${esc(T("All"))}</button>` +
+    DIET_CHIPS.map(([id, label]) => `<button class="chip" type="button" data-diet="${esc(id)}" aria-pressed="${String(activeDiets.includes(id))}">${esc(T(label))}</button>`).join("");
+  const shown = activeDiets.length ? activeDiets : ["no-pork"];
+  const card = buildAllergyCard(shown);
+  cardHost.innerHTML = card.empty ? "" : `
+    <b>${esc(card.headlineVi)}</b>
+    <p>${esc(card.sentenceVi)}</p>
+    <span class="small muted">${esc(T(card.headlineEn || "Allergy card"))}</span>
+    ${activeDiets.length ? `<p class="small muted" style="margin-top:6px">${esc(T("Dietary filter active — confirm ingredients with the seller."))}</p>` : ""}`;
+  pills.onclick = (e) => {
+    const b = e.target.closest("[data-diet]");
+    if (!b) return;
+    const d = b.dataset.diet;
+    if (d === "all") activeDiets = [];
+    else if (activeDiets.includes(d)) activeDiets = activeDiets.filter((x) => x !== d);
+    else activeDiets = [...activeDiets, d];
+    try { localStorage.setItem(DIETS_KEY, JSON.stringify(activeDiets)); } catch { /* noop */ }
+    paintDiets();
+  };
+}
+paintDiets();
+
+const [faresData, emData] = await Promise.all([
+  load("fares").catch(() => null),
+  load("emergency").catch(() => null),
+]);
+function paintFares() {
+  const host = document.getElementById("tkFares");
+  if (!host) return;
+  const items = Object.values(faresData?.zones?.[zid]?.items || {});
+  host.innerHTML = items.slice(0, 6).map((it) => {
+    const fxA = fmtFx(it.lowVnd), fxB = fmtFx(it.highVnd);
+    return `<div class="tk-row">
+      <div><b>${esc(isVi ? (it.name || it.en) : (it.en || it.name))}</b><span class="small muted">${esc(isVi ? (it.unit || it.unitEn || "") : (it.unitEn || it.unit || ""))}</span></div>
+      <div class="tk-amt">${money(it.lowVnd)} – ${money(it.highVnd)}${fxA && fxB ? `<small>${esc(fxA)} – ${esc(fxB.replace(/^≈\s*/, ""))}</small>` : ""}</div>
+    </div>`;
+  }).join("");
+}
+paintFares();
+
+function paintEmergency() {
+  const host = document.getElementById("tkEmergency");
+  if (!host) return;
+  const em = emergencyForZone(zid, emData) || { hospitals: [] };
+  const nums = [
+    ["113", T(EMERGENCY_NUMBERS["113"]?.en || "Police")],
+    ["114", T(EMERGENCY_NUMBERS["114"]?.en || "Fire & Rescue")],
+    ["115", T(EMERGENCY_NUMBERS["115"]?.en || "Ambulance")],
+    ["112", "SOS"],
+  ];
+  host.innerHTML = `
+    <div class="tk-nums">${nums.map(([n, lb]) => `<a class="tk-num" href="tel:${n}"><b>${n}</b><span>${esc(lb)}</span></a>`).join("")}</div>
+    <div class="tk-rows" style="margin-top:10px">${(em.hospitals || []).slice(0, 2).map((h) => `
+      <div class="tk-row">
+        <div><b>${esc(h.name)}</b><span class="small muted">${esc(h.address || "")}</span></div>
+        ${h.phone ? `<a class="btn sec" style="padding:7px 12px;font-size:12.5px" href="tel:${esc(h.phone.replace(/[^+\d]/g, ""))}">${esc(h.phone)}</a>` : ""}
+      </div>`).join("")}
+    </div>
+    ${em.pharmacyTip ? `<p class="small muted" style="margin-top:8px"><b>${esc(T("Pharmacy tip"))}:</b> ${esc(em.pharmacyTip)}</p>` : ""}`;
+}
+paintEmergency();
+
+let pfDates = (() => {
+  const d = new Date().toISOString().slice(0, 10);
+  const saved = readJson(PF_DATES_KEY, "null");
+  return saved && typeof saved === "object" ? { arrival: saved.arrival || d, expiry: saved.expiry || "" } : { arrival: d, expiry: "" };
+})();
+function paintPreflight() {
+  const host = document.getElementById("tkPreflight");
+  if (!host) return;
+  const done = loadChecklist();
+  const status = pfDates.expiry ? checkPassportValidity(pfDates.expiry, pfDates.arrival) : null;
+  const msg = !status
+    ? T("Enter your arrival and passport expiry dates to check the 6-month entry rule.")
+    : status.status === "ok"
+      ? `${status.monthsRemaining}m · OK`
+      : (status.status || "");
+  host.innerHTML = `
+    <div class="tk-dates">
+      <label class="small muted">${esc(T("Arrival date"))}<input id="webPfArr" type="date" value="${esc(pfDates.arrival)}"></label>
+      <label class="small muted">${esc(T("Passport expiry"))}<input id="webPfExp" type="date" value="${esc(pfDates.expiry)}"></label>
+    </div>
+    <p class="small muted" style="margin:6px 0 10px">${esc(msg)}</p>
+    <div class="tk-list">${PREFLIGHT_ITEMS.map((it) => `
+      <button class="tk-check${done[it.id] ? " on" : ""}" type="button" data-pf="${esc(it.id)}">
+        <span>${done[it.id] ? "✓" : ""}</span>
+        <b>${esc(isVi ? (it.titleVi || it.titleEn) : (it.titleEn || it.titleVi))}</b>
+      </button>`).join("")}
+    </div>`;
+  host.querySelector("#webPfArr")?.addEventListener("change", (e) => {
+    pfDates.arrival = e.target.value;
+    try { localStorage.setItem(PF_DATES_KEY, JSON.stringify(pfDates)); } catch { /* noop */ }
+    paintPreflight();
+  });
+  host.querySelector("#webPfExp")?.addEventListener("change", (e) => {
+    pfDates.expiry = e.target.value;
+    try { localStorage.setItem(PF_DATES_KEY, JSON.stringify(pfDates)); } catch { /* noop */ }
+    paintPreflight();
+  });
+  host.querySelectorAll("[data-pf]").forEach((b) => {
+    b.onclick = () => { toggleChecklistItem(b.dataset.pf); paintPreflight(); };
+  });
+}
+paintPreflight();
 </script>
 </body>
 </html>

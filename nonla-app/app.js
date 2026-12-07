@@ -236,7 +236,42 @@ const S = {
   localPrices: null,                 // phần đè giá của chính người dùng
   shipped: null,                     // bảng giá ship kèm, chưa trộn
   taxLog: [],                        // các lần so hai tấm thực đơn
+  _rk: { eat: "", map: "", me: "" },
 };
+function eatSig(filter = "") {
+  const diets = Array.isArray(S.eatDiets) ? S.eatDiets.join(",") : "";
+  return [
+    Boolean($("#eatBody")?.children.length),
+    S.zone, curLang(), activeCurrencyCode(),
+    S.eatCat || "all", diets, String(filter || ""),
+    String($("#eatSearch")?.value || ""),
+    S.dishes.length, S.places.length,
+  ].join("|");
+}
+function mapSig() {
+  return [
+    Boolean($("#mapBody")?.children.length),
+    S.zone, curLang(), activeCurrencyCode(),
+    S.exFilter, String(Boolean(S.showAll)), String(Boolean(S.me)),
+    S.places.length, Object.keys(S.trips || {}).length,
+    S.history.length, S.saved.size,
+    Boolean(S.fares), Boolean(S.emergency), Boolean(S.socialInsights), Boolean(S.premium),
+  ].join("|");
+}
+function meSig() {
+  let pfCount = 0;
+  try { pfCount = Object.values(loadChecklist() || {}).filter(Boolean).length; } catch { /* noop */ }
+  return [
+    Boolean($("#meBody")?.children.length),
+    S.zone, curLang(), activeCurrencyCode(),
+    String(Boolean(S.me)), String(Boolean(S.watch)),
+    String(S.notes), S.history.length, S.taxLog.length, S.saved.size,
+    S.pf?.arrival || "", S.pf?.expiry || "", pfCount,
+    Auth.statusOf(), Auth.user()?.id || "",
+    JSON.stringify(Auth.mayChu() || null),
+    Local.name() || "", S.sync.at, S.sync.sent, S.sync.err,
+  ].join("|");
+}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -2497,6 +2532,7 @@ function renderEat(filter = "") {
     </div>
 
     <p class="seedwarn">${esc(T("Prices shown are the local typical range, not what any one place charges. Scan a menu to check a real one."))}</p>`;
+  S._rk.eat = eatSig(filter);
 }
 
 /* ── Vì sao món này ở đây ─────────────────────────────────────
@@ -2927,19 +2963,25 @@ function premiumSectionHTML() {
       <span class="rule" aria-hidden="true"></span>
     </div>
     <p class="prem-note">From each venue or a published guide${at ? `, read ${esc(at)}` : ""} — not a Nón Lá verdict or ranking.</p>
-    <ul class="prem-list">
-      ${list.map((v) => `<li class="prem">
+      <ul class="prem-list">
+      ${list.map((v) => {
+        const vi = curLang() === "vi";
+        const seg = vi ? (v.segment || "") : (v.segmentEn || v.segment || "");
+        const band = vi ? (v.band || "") : (v.bandEn || v.band || "");
+        const known = vi ? (v.known || "") : (v.knownEn || v.known || "");
+        return `<li class="prem">
         <div class="prem-top">
           <b>${esc(v.name)}</b>
-          <span class="prem-seg">${esc(v.segment || "")}</span>
+          <span class="prem-seg">${esc(seg)}</span>
         </div>
-        <span class="prem-band">${esc(v.band || "")}</span>
-        ${v.known ? `<small class="prem-known">${esc(v.known)}</small>` : ""}
+        <span class="prem-band">${esc(band)}</span>
+        ${known ? `<small class="prem-known">${esc(known)}</small>` : ""}
         <div class="prem-links">
           ${v.maps ? `<a href="${esc(v.maps)}" target="_blank" rel="noopener noreferrer">${esc(T("Maps"))}</a>` : ""}
           ${v.src ? `<a href="${esc(v.src)}" target="_blank" rel="noopener noreferrer">${esc(T("Source"))}</a>` : ""}
         </div>
-      </li>`).join("")}
+      </li>`;
+      }).join("")}
     </ul>`;
 }
 
@@ -3192,20 +3234,23 @@ function renderMap() {
 
     `;
 
+function mountPreviewMap() {
+  S.exMap?.destroy();
+  S.exMap = null;
   const geo = S.maps[S.zone];
-  if (geo) {
-    S.exMap = BigMap.preview({
-      /* 12 quán gần tâm vùng nhất — không phải cả 370. Bản đồ chi tiết mới là
-         nơi xem hết, theo cửa sổ. */
-      host: $("#exCanvas"), geo, places: ganTam(list, geo.center, PREVIEW_PINS), icons: I, me: S.me || null,
-      // Màu ghim theo nhãn suy từ lượt quét thật, cùng nguồn với khay và ô số.
-      lvlOf: (p) => dgOf(p).muc,
-    });
-    // Ghim vẫn vẽ hết rồi mới ẩn: giữ nguyên khung khít cho cả vùng nên
-    // đổi bộ lọc không làm bản đồ nhảy sang một khung nhìn khác.
-    S.exMap?.filter(F.test);
-  }
+  if (!geo || !$("#exCanvas")) return;
+  const list = S.places.filter((p) => p.zone === S.zone);
+  const F = exFilter();
+  S.exMap = BigMap.preview({
+    host: $("#exCanvas"), geo, places: ganTam(list, geo.center, PREVIEW_PINS), icons: I, me: S.me || null,
+    lvlOf: (p) => dgOf(p).muc,
+  });
+  S.exMap?.filter(F.test);
+}
+
+  mountPreviewMap();
   syncRailDots();
+  S._rk.map = mapSig();
 }
 
 /* Chấm chỉ vị trí đồng bộ theo cuộn. Dùng IntersectionObserver thay vì
@@ -5021,6 +5066,7 @@ function renderMe() {
     const mb = (e.usage || 0) / 1048576;
     $("#storeUse").textContent = mb < 1 ? `${Math.round(e.usage / 1024)} KB` : `${mb.toFixed(1)} MB`;
   }).catch(() => { $("#storeUse").textContent = "Unavailable"; });
+  S._rk.me = meSig();
 }
 
 /* ── màn hình bản đồ chi tiết ─────────────────────────────
@@ -6058,11 +6104,14 @@ function go(tab) {
       warmOCR().catch(() => { S._ocrWarm = false; });
     }
   }
-  if (tab === "eat") renderEat();
-  if (tab === "map") renderMap();
+  if (tab === "eat" && S._rk.eat !== eatSig("")) renderEat();
+  if (tab === "map") {
+    if (S._rk.map !== mapSig()) renderMap();
+    else if (!S.exMap) mountPreviewMap();
+  }
   if (tab === "journal") renderJournal();
   if (tab === "community") renderCommunity();
-  if (tab === "me") renderMe();
+  if (tab === "me" && S._rk.me !== meSig()) renderMe();
 }
 
 /* ── sự kiện ──────────────────────────────────────────────── */

@@ -53,7 +53,7 @@
 </main>
 
 <script type="module">
-import { chrome, paintZoneName, I, dichTrang } from "./web.js";
+import { chrome, paintZoneName, I, dichTrang, Auth } from "./web.js";
 import { t as T } from "../i18n.js";
 
 chrome("");
@@ -63,13 +63,14 @@ document.getElementById("i1").innerHTML = I.mail;
 document.getElementById("i2").innerHTML = I.lock;
 document.getElementById("eye").innerHTML = I.eye;
 
-/* Không giả vờ đăng nhập. `config.js` của bản này còn rỗng — chưa có máy
-   chủ tài khoản nào — nên form phải nói thẳng điều đó TRƯỚC khi người ta
-   gõ mật khẩu vào, chứ không phải sau khi bấm nút. Mật khẩu không được
-   lưu, không được gửi đi đâu, kể cả để "thử". */
+/* Kiểm tra máy chủ Supabase trước: khi chưa cấu hình hoặc chưa mở đăng nhập thì giữ thông báo trung thực. */
 document.getElementById("note").innerHTML = `${I.alert}<span><b>${T("Accounts are not connected on this build.")}</b> ${T("The form below is the finished screen, but nothing is sent anywhere and no password is stored. Saved spots, scans and notes already work without an account — they live in this browser.")}</span>`;
+Auth.thamDo().then(() => {
+  if (Auth.sanSangMatKhau()) document.getElementById("note").hidden = true;
+}).catch(() => {});
 
 const eye = document.getElementById("eye");
+const email = document.getElementById("email");
 const pw = document.getElementById("pw");
 eye.onclick = () => {
   pw.type = pw.type === "password" ? "text" : "password";
@@ -87,10 +88,18 @@ const say = (msg) => {
   }
   box.textContent = msg;
 };
-document.getElementById("form").onsubmit = (e) => {
+document.getElementById("form").onsubmit = async (e) => {
   e.preventDefault();
-  pw.value = "";
-  say(T("No account server is configured, so there is nothing to log in to yet. Your journal works without one."));
+  if (!Auth.sanSangMatKhau()) {
+    pw.value = "";
+    return say(T("No account server is configured, so there is nothing to log in to yet. Your journal works without one."));
+  }
+  try {
+    await Auth.signIn(email.value.trim(), pw.value);
+    location.href = "journal.html";
+  } catch (err) {
+    say(err?.message || "HTTP error");
+  }
 };
 for (const id of ["google", "apple", "forgot"]) {
   document.getElementById(id).onclick = (e) => {

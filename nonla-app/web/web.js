@@ -24,6 +24,14 @@ const S = (d, extra = "") => `<svg viewBox="0 0 24 24" width="18" height="18" fi
   stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
   aria-hidden="true" ${extra}>${d}</svg>`;
 import { t as T, LANGS, setLang, current as curLang } from "../i18n.js";
+import * as Auth from "../auth.js";
+import { SUPABASE_URL, SUPABASE_ANON } from "../config.js";
+
+if (SUPABASE_URL && SUPABASE_ANON) {
+  Auth.configure(SUPABASE_URL, SUPABASE_ANON, { persist: false });
+}
+export { Auth };
+export const readyAuth = Auth.isConfigured() ? Auth.restore().catch(() => null) : Promise.resolve(null);
 
 export const I = {
   compass: S('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5.5-5.5 2 2-5.5z"/>'),
@@ -115,7 +123,7 @@ export function photo(src, alt, cls = "") {
    lưu, bài của người khác, bảng xếp hạng — thì lúc chưa đăng nhập phải
    để TRỐNG và nói thẳng là cần đăng nhập. Đổ dữ liệu mẫu vào đó cho đỡ
    trống là dạy người ta tin vào một thứ không phải của họ. */
-export const signedIn = () => false;
+export const signedIn = () => Auth.signedIn();
 
 export function gate(title, why, cta = "Log in to continue") {
   return `<div class="gatebox">
@@ -238,11 +246,31 @@ export function chrome(current) {
                một lối sang bản làm được hai việc đó. -->
           <a class="btn ghost" href="../index.html" title="${T("Open the phone app (camera scanning, offline)")}">
             ${I.scan}<span class="hide-sm">${T("Phone app")}</span></a>
-          <a class="btn sec" href="login.html">${I.shield}${T("Log in")}</a>
-          <a class="btn pri" href="signup.html">${I.userPlus}${T("Create account")}</a>
+          <span id="authCta" style="display:inline-flex;gap:10px;align-items:center">
+            <a class="btn sec" href="login.html">${I.shield}${T("Log in")}</a>
+            <a class="btn pri" href="signup.html">${I.userPlus}${T("Create account")}</a>
+          </span>
         </div>
       </div>
     </header>`);
+
+  const syncAuthCta = () => {
+    const box = document.getElementById("authCta");
+    if (!box) return;
+    if (Auth.signedIn()) {
+      const label = (Auth.profile()?.name || Auth.user()?.email || T("You")).split("@")[0];
+      box.innerHTML = `<a class="btn sec" href="journal.html">${I.user}${esc(label)}</a>
+        <button class="btn ghost" type="button" id="webSignOut">${esc(T("Sign out"))}</button>`;
+      document.getElementById("webSignOut")?.addEventListener("click", () => {
+        Auth.signOut().then(() => location.reload());
+      });
+    } else {
+      box.innerHTML = `<a class="btn sec" href="login.html">${I.shield}${T("Log in")}</a>
+        <a class="btn pri" href="signup.html">${I.userPlus}${T("Create account")}</a>`;
+    }
+  };
+  Auth.onChange(syncAuthCta);
+  readyAuth.then(syncAuthCta);
 
   /* Hộp chat nạp SAU khung trang và nạp động: trang nào cũng có nó, mà
      trang nào cũng không được chờ nó mới vẽ xong. */
