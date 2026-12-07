@@ -379,13 +379,13 @@ let pfDates = (() => {
 function paintPreflight() {
   const host = document.getElementById("tkPreflight");
   if (!host) return;
-  const done = loadChecklist();
+  const doneSet = new Set(loadChecklist());
   const status = pfDates.expiry ? checkPassportValidity(pfDates.expiry, pfDates.arrival) : null;
   const msg = !status
     ? T("Enter your arrival and passport expiry dates to check the 6-month entry rule.")
     : status.status === "ok"
-      ? `${status.monthsRemaining}m · OK`
-      : (status.status || "");
+      ? `${doneSet.size}/${PREFLIGHT_ITEMS.length} · ${status.monthsLeft}m · OK`
+      : `${doneSet.size}/${PREFLIGHT_ITEMS.length} · ${status.status || ""}`;
   host.innerHTML = `
     <div class="tk-dates">
       <label class="small muted">${esc(T("Arrival date"))}<input id="webPfArr" type="date" value="${esc(pfDates.arrival)}"></label>
@@ -393,9 +393,9 @@ function paintPreflight() {
     </div>
     <p class="small muted" style="margin:6px 0 10px">${esc(msg)}</p>
     <div class="tk-list">${PREFLIGHT_ITEMS.map((it) => `
-      <button class="tk-check${done[it.id] ? " on" : ""}" type="button" data-pf="${esc(it.id)}">
-        <span>${done[it.id] ? "✓" : ""}</span>
-        <b>${esc(isVi ? (it.titleVi || it.titleEn) : (it.titleEn || it.titleVi))}</b>
+      <button class="tk-check${doneSet.has(it.id) ? " on" : ""}" type="button" data-pf="${esc(it.id)}">
+        <span>${doneSet.has(it.id) ? "✓" : ""}</span>
+        <b>${esc(T(it.title))}</b>
       </button>`).join("")}
     </div>`;
   host.querySelector("#webPfArr")?.addEventListener("change", (e) => {

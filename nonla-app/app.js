@@ -259,14 +259,14 @@ function mapSig() {
   ].join("|");
 }
 function meSig() {
-  let pfCount = 0;
-  try { pfCount = Object.values(loadChecklist() || {}).filter(Boolean).length; } catch { /* noop */ }
+  let pfIds = "";
+  try { pfIds = (loadChecklist() || []).join(","); } catch { /* noop */ }
   return [
     Boolean($("#meBody")?.children.length),
     S.zone, curLang(), activeCurrencyCode(),
     String(Boolean(S.me)), String(Boolean(S.watch)),
     String(S.notes), S.history.length, S.taxLog.length, S.saved.size,
-    S.pf?.arrival || "", S.pf?.expiry || "", pfCount,
+    S.pf?.arrival || "", S.pf?.expiry || "", pfIds,
     Auth.statusOf(), Auth.user()?.id || "",
     JSON.stringify(Auth.mayChu() || null),
     Local.name() || "", S.sync.at, S.sync.sent, S.sync.err,
