@@ -398,7 +398,10 @@ function renderSidebar() {
   sl.innerHTML = alerts.length
     ? alerts.slice(0, 4).map((a) => {
         const title = (curLang() === "vi" ? a.topic_vi : a.topic_en) || a.topic || "";
-        const tip = (curLang() === "vi" ? a.safe_action_vi : a.safe_action_en) || a.red_flags_en || "";
+        const rawTip = (curLang() === "vi"
+          ? (a.safe_action_vi || a.solution_vi || a.red_flags_vi)
+          : (a.safe_action_en || a.solution_en || a.red_flags_en)) || "";
+        const tip = Array.isArray(rawTip) ? rawTip.slice(0, 2).join(" · ") : String(rawTip);
         return `<article class="safety-item">
           <span class="safety-sev ${esc((a.severity || "medium").toLowerCase())}">${esc(a.severity || "MEDIUM")}</span>
           <b>${esc(title)}</b>
