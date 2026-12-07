@@ -2629,7 +2629,7 @@ function showDish(id) {
         ${lr && lr.n >= 5 ? `<p class="dd-live">${esc(T("Community range"))}: <b>${moneyRange(lr.p25, lr.p75)}</b> (${lr.n})</p>` : ""}</div>` : ""}
       <div class="quick-price">
         <input id="qpInput" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("What you paid (VND)"))}">
-        <button type="button" class="btn sec" data-act="quickPrice" data-dish="${esc(d.id)}">${esc(T("Report price"))}</button>
+        <button type="button" class="btn sec" data-act="quickPrice" data-qpdish="${esc(d.id)}">${esc(T("Report price"))}</button>
       </div>
     </div>
     ${(() => { const h = Hints.hintFor(id, curLang());
@@ -4856,7 +4856,7 @@ function myPostsHTML(bai) {
 
 function openBargainSheet(quoted = 300000, catId = "souvenir", qty = 1) {
   const fmtVndShort = (v) => `${Math.round(Number(v) || 0).toLocaleString("en-US")}₫`;
-  const hintMoney = (v) => `${fmtVND(v)}${fxOf(v) ? ` (${fxOf(v)})` : ""}`;
+  const hintMoney = (v) => { const fx = fmtFX(v, S.fx); return `${fmtVND(v)}${fx ? ` (${fx})` : ""}`; };
   const res = Bargain.calcBargain(quoted, catId, qty);
   openSheet(`
     <h3>${esc(T("Market bargain helper"))}</h3>
@@ -6820,7 +6820,7 @@ document.addEventListener("click", async (ev) => {
   if (el("[data-act='poOpen']")) return openSheet(preorderHTML());
   const qpBtn = el("[data-act='quickPrice']");
   if (qpBtn) {
-    const dishId = qpBtn.dataset.dish;
+    const dishId = qpBtn.dataset.qpdish || qpBtn.dataset.dish;
     const rawVal = Number($("#qpInput")?.value);
     if (!Number.isFinite(rawVal) || rawVal < 1000 || rawVal > 50000000) {
       return toast(T("Enter a valid VND price"));

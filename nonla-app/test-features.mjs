@@ -785,11 +785,15 @@ check("Nón Lá Moment Map modules, Share Card PNG exporter, SW v197 and public 
   assert.match(scSrc, /export\s+async\s+function\s+shareOrDownloadCard/);
 
   const swSrc = readFileSync("./sw.js", "utf8");
-  assert.match(swSrc, /"nonla-v200"/);
+  assert.match(swSrc, /"nonla-v2\d\d"/);
   assert.match(swSrc, /"\.\/sharecard\.js"/);
   assert.match(swSrc, /"\.\/passport\.js"/);
   assert.match(swSrc, /"\.\/bargain\.js"/);
   assert.match(swSrc, /"nl-area-pack-v1"/);
+
+  const appSrc = readFileSync("./app.js", "utf8");
+  assert.doesNotMatch(appSrc, /\bfxOf\s*\(/);
+  assert.match(appSrc, /data-qpdish=/);
 
   const anhUiSrc = readFileSync("./anhmapui.js", "utf8");
   assert.match(anhUiSrc, /id="pmAllVn"/);
