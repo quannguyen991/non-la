@@ -183,6 +183,204 @@
       "en": "Mid-autumn in Hoi An, the biggest lantern nights of the year in the old town.",
       "src": "Trung Thu tại Hội An. CẦN XÁC NHẬN chương trình của thành phố năm hiện tại.",
       "nhan": "Mid-autumn lantern nights in Hoi An"
+    },
+    {
+      "id": "dong-da-hanoi",
+      "zones": [
+        "hanoi-hoankiem"
+      ],
+      "amThang": [
+        1
+      ],
+      "amNgay": [
+        5
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Go Dong Da Festival in Hanoi marks the Ngoc Hoi - Dong Da victory on the fifth lunar day of the new year.",
+      "src": "Lễ hội Gò Đống Đa Hà Nội, mùng 5 tháng Giêng âm lịch.",
+      "nhan": "Go Dong Da Festival — Hanoi (5th of Tet)"
+    },
+    {
+      "id": "ong-hcmc",
+      "zones": [
+        "hcmc-district1"
+      ],
+      "amThang": [
+        1
+      ],
+      "amNgay": [
+        15
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Lantern Festival (Nguyen Tieu) across Ho Chi Minh City brings lion dances and temple crowds on the 15th of the first lunar month.",
+      "src": "Lễ hội Nguyên Tiêu tại TP. Hồ Chí Minh, rằm tháng Giêng âm lịch.",
+      "nhan": "Nguyen Tieu Lantern Festival — HCMC"
+    },
+    {
+      "id": "hue-festival-hon-chen",
+      "zones": [
+        "hue-citadel"
+      ],
+      "amThang": [
+        3,
+        7
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Hon Chen Temple festival season in Hue features ceremonial boat processions along the Perfume River in the third and seventh lunar months.",
+      "src": "Lễ hội Điện Hòn Chén tại Huế, tháng 3 và tháng 7 âm lịch hằng năm.",
+      "nhan": "Hon Chen Temple boat festival — Hue"
+    },
+    {
+      "id": "dalat-hoa",
+      "zones": [
+        "dalat-center"
+      ],
+      "amThang": [
+        11,
+        12
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Da Lat dry-season flower and year-end festival weeks bring heavy domestic weekend crowds around Xuan Huong Lake.",
+      "src": "Mùa hoa cuối năm và các tuần lễ hoa Đà Lạt quanh hồ Xuân Hương.",
+      "nhan": "Da Lat flower season & lake crowds"
+    },
+    {
+      "id": "nhatrang-thap-ba",
+      "zones": [
+        "nhatrang-beach"
+      ],
+      "amThang": [
+        3
+      ],
+      "amNgay": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "kind": "le",
+      "weight": 7,
+      "verify": true,
+      "en": "Po Nagar (Thap Ba) Cham Towers Festival in Nha Trang draws pilgrims from across central and southern coastal provinces.",
+      "src": "Lễ hội Tháp Bà Ponagar Nha Trang, ngày 20–23 tháng 3 âm lịch.",
+      "nhan": "Po Nagar Cham Towers Festival — Nha Trang"
+    },
+    {
+      "id": "phuquoc-nguyen-trung-truc",
+      "zones": [
+        "phuquoc-duongdong"
+      ],
+      "amThang": [
+        8
+      ],
+      "amNgay": [
+        26,
+        27,
+        28
+      ],
+      "kind": "le",
+      "weight": 7,
+      "verify": true,
+      "en": "Nguyen Trung Truc Commemoration Festival in Duong Dong gathers large local crowds and free communal vegetarian kitchens.",
+      "src": "Lễ hội Đình Nguyễn Trung Trực Phú Quốc, ngày 26–28 tháng 8 âm lịch.",
+      "nhan": "Nguyen Trung Truc Festival — Phu Quoc"
+    },
+    {
+      "id": "ninhbinh-hoa-lu",
+      "zones": [
+        "ninhbinh-tamcoc"
+      ],
+      "amThang": [
+        3
+      ],
+      "amNgay": [
+        8,
+        9,
+        10
+      ],
+      "kind": "le",
+      "weight": 7,
+      "verify": true,
+      "en": "Hoa Lu Ancient Capital Festival in Ninh Binh features traditional water processions and crowds around Tam Coc and Trang An.",
+      "src": "Lễ hội Hoa Lư Ninh Bình, tháng 3 âm lịch hằng năm.",
+      "nhan": "Hoa Lu Festival — Ninh Binh"
+    },
+    {
+      "id": "halong-cua-ong",
+      "zones": [
+        "halong-baichay"
+      ],
+      "amThang": [
+        2,
+        8
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Quang Ninh coastal festival months in Bai Chay and Cua Ong bring heavier weekend bay-tour demand.",
+      "src": "Mùa lễ hội đền Cửa Ông và vùng vịnh Hạ Long Quảng Ninh.",
+      "nhan": "Quang Ninh coastal festival season — Ha Long"
+    },
+    {
+      "id": "quynhon-dong-da-tay-son",
+      "zones": [
+        "quynhon-center"
+      ],
+      "amThang": [
+        1
+      ],
+      "amNgay": [
+        4,
+        5
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Dong Da - Tay Son Festival in Binh Dinh celebrates martial arts and Tay Son heritage in early January lunar dates.",
+      "src": "Lễ hội Đống Đa - Tây Sơn Bình Định, mùng 4–5 tháng Giêng.",
+      "nhan": "Tay Son Festival — Quy Nhon / Binh Dinh"
+    },
+    {
+      "id": "cantho-ok-om-bok",
+      "zones": [
+        "cantho-ninhkieu"
+      ],
+      "amThang": [
+        10
+      ],
+      "amNgay": [
+        14,
+        15
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Ok Om Bok full-moon season in the Mekong Delta brings riverfront gatherings and moon-worship sweets around Ninh Kieu.",
+      "src": "Lễ hội Ok Om Bok vùng Đồng bằng sông Cửu Long, rằm tháng 10 âm lịch.",
+      "nhan": "Ok Om Bok moon season — Can Tho"
+    },
+    {
+      "id": "sapa-gau-tao",
+      "zones": [
+        "sapa-town"
+      ],
+      "amThang": [
+        1
+      ],
+      "kind": "le",
+      "weight": 6,
+      "verify": true,
+      "en": "Gau Tao Spring Festival in Sa Pa highlands gathers Hmong communities and weekend visitors in the first lunar month.",
+      "src": "Lễ hội Gầu Tào vùng cao Sa Pa Lào Cai, đầu tháng Giêng âm lịch.",
+      "nhan": "Gau Tao Spring Festival — Sa Pa"
     }
   ]
 }

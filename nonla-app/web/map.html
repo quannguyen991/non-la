@@ -42,6 +42,10 @@
       <div class="sect-head">
         <h2 id="listTitle">Tracked spots</h2>
       </div>
+      <div class="map-search-wrap">
+        <input id="mapSearch" type="search" autocomplete="off" placeholder="Search places, streets, or dishes…" aria-label="Search places, streets, or dishes…">
+        <button type="button" id="mapSearchClear" class="map-search-clear" hidden aria-label="Clear">×</button>
+      </div>
       <div class="spotlist" id="list"></div>
     </aside>
   </section>
@@ -60,11 +64,12 @@ paintZoneName();
 zonePicker("zonePick");
 
 const zid = zoneId();
-const [places, maps, prices, dishData, famous] = await Promise.all([
+const [places, maps, prices, dishData, famous, crawled, extCrawled] = await Promise.all([
   load("places"), load("maps"), load("prices"), load("dishes"),
-  load("famous").catch(() => ({ places: [] }))]);
-const crawled = await fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []);
-places.places = mergeCrawled(places.places, crawled, maps.zones);
+  load("famous").catch(() => ({ places: [] })),
+  fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/quan_an_mo_rong.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
+places.places = mergeCrawled(mergeCrawled(places.places, crawled, maps.zones), extCrawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 dishName = (k) => dishData.dishes.find((d) => d.id === k)?.vi || k;
 const geo = maps.zones[zid];
@@ -140,6 +145,21 @@ fbox.addEventListener("click", (e) => {
   active = b.dataset.f;
   for (const el of fbox.children) el.setAttribute("aria-pressed", String(el.dataset.f === active));
   paint();
+if (searchEl) {
+  searchEl.addEventListener("input", () => {
+    qStr = searchEl.value || "";
+    if (clearBtn) clearBtn.hidden = !qStr;
+    paint();
+  });
+}
+clearBtn?.addEventListener("click", () => {
+  if (!searchEl) return;
+  searchEl.value = "";
+  qStr = "";
+  clearBtn.hidden = true;
+  paint();
+  searchEl.focus();
+});
 });
 
 /* ── tranh nền + ghim ────────────────────────────────────────
@@ -163,9 +183,25 @@ if (geo?.art) {
   document.getElementById("artNote").textContent = T("This area has no hand-painted map yet, so the list is the map.");
 }
 
+const searchEl = document.getElementById("mapSearch");
+const clearBtn = document.getElementById("mapSearchClear");
+if (searchEl) {
+  const ph = T("Search places, streets, or dishes…");
+  searchEl.placeholder = ph;
+  searchEl.setAttribute("aria-label", ph);
+}
+const foldTxt = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
+let qStr = "";
+
 function paint() {
   const f = FILTERS.find((x) => x.k === active) || FILTERS[0];
-  const list = mine.filter(f.test);
+  const nq = foldTxt(qStr);
+  const list = mine.filter((p) => {
+    if (!f.test(p)) return false;
+    if (!nq) return true;
+    const hay = foldTxt([p.name, p.street, ...(p.known || []).map((k) => dishName(k))].join(" "));
+    return hay.includes(nq);
+  });
   document.getElementById("listTitle").textContent = `${tf("{n} spots", { n: list.length })} · ${T(f.label)}`;
 
   stage.querySelectorAll(".mappin").forEach((el) => el.remove());
@@ -210,6 +246,21 @@ function paint() {
     <p>${T("Try another filter — every filter here answers from data the app actually has.")}</p></div>`;
 }
 paint();
+if (searchEl) {
+  searchEl.addEventListener("input", () => {
+    qStr = searchEl.value || "";
+    if (clearBtn) clearBtn.hidden = !qStr;
+    paint();
+  });
+}
+clearBtn?.addEventListener("click", () => {
+  if (!searchEl) return;
+  searchEl.value = "";
+  qStr = "";
+  clearBtn.hidden = true;
+  paint();
+  searchEl.focus();
+});
 </script>
 </body>
 </html>

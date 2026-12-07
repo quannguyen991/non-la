@@ -3147,6 +3147,20 @@ function emergencySectionHTML() {
   </details>`;
 }
 
+function mountPreviewMap() {
+  S.exMap?.destroy();
+  S.exMap = null;
+  const geo = S.maps[S.zone];
+  if (!geo || !$("#exCanvas")) return;
+  const list = S.places.filter((p) => p.zone === S.zone);
+  const F = exFilter();
+  S.exMap = BigMap.preview({
+    host: $("#exCanvas"), geo, places: ganTam(list, geo.center, PREVIEW_PINS), icons: I, me: S.me || null,
+    lvlOf: (p) => dgOf(p).muc,
+  });
+  S.exMap?.filter(F.test);
+}
+
 function renderMap() {
   S.exMap?.destroy();
   S.exMap = null;
@@ -3269,20 +3283,6 @@ function renderMap() {
     ${premiumSectionHTML()}
 
     `;
-
-function mountPreviewMap() {
-  S.exMap?.destroy();
-  S.exMap = null;
-  const geo = S.maps[S.zone];
-  if (!geo || !$("#exCanvas")) return;
-  const list = S.places.filter((p) => p.zone === S.zone);
-  const F = exFilter();
-  S.exMap = BigMap.preview({
-    host: $("#exCanvas"), geo, places: ganTam(list, geo.center, PREVIEW_PINS), icons: I, me: S.me || null,
-    lvlOf: (p) => dgOf(p).muc,
-  });
-  S.exMap?.filter(F.test);
-}
 
   mountPreviewMap();
   syncRailDots();

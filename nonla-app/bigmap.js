@@ -1687,6 +1687,10 @@ export function preview({ host, geo, places, icons, me = null, padPx = 30, lvlOf
       return s;
     };
 
+    const placed = [];
+    const MIN_GAP = 26;
+    const GOLDEN_ANGLE = 2.399963229728653;
+
     for (const el of layer.children) {
       const p = P.places.find((x) => x.id === el.dataset.place);
       if (!p) continue;
@@ -1711,6 +1715,26 @@ export function preview({ host, geo, places, icons, me = null, padPx = 30, lvlOf
         delete el.dataset.off;
         el.setAttribute("aria-label", el.dataset.label);
       }
+
+      if (placed.some((q) => Math.hypot(s.x - q.x, s.y - q.y) < MIN_GAP)) {
+        const base = { x: s.x, y: s.y };
+        let picked = s;
+        for (let k = 1; k <= 16; k++) {
+          const rad = MIN_GAP + Math.floor((k - 1) / 6) * 14;
+          const ang = k * GOLDEN_ANGLE;
+          let cand = {
+            x: Math.max(EDGE, Math.min(bw - EDGE, base.x + Math.cos(ang) * rad)),
+            y: Math.max(EDGE + 32, Math.min(bh - EDGE, base.y + Math.sin(ang) * rad)),
+          };
+          cand = neCam(cand);
+          if (!placed.some((q) => Math.hypot(cand.x - q.x, cand.y - q.y) < MIN_GAP)) {
+            picked = cand;
+            break;
+          }
+        }
+        s = picked;
+      }
+      placed.push(s);
       el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
     }
     if (P.me) {

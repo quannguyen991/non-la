@@ -831,6 +831,31 @@ check("Vietnam Stamp Passport, Bargain Helper, Offline Area Pack, SEO Price Guid
   const journalHtml = readFileSync("./web/journal.html", "utf8");
   assert.match(journalHtml, /uploadAvatar/);
   assert.match(journalHtml, /\.\.\/passport\.js/);
+  assert.match(journalHtml, /\bgate\b/);
+});
+
+check("mountPreviewMap top-level, web map search + ext merge, and 14/14 enrichment in premium/lich/menuref", () => {
+  const appSrc = readFileSync("./app.js", "utf8");
+  assert.match(appSrc, /^function mountPreviewMap\(/m);
+  const mapHtml = readFileSync("./web/map.html", "utf8");
+  assert.match(mapHtml, /id="mapSearch"/);
+  assert.match(mapHtml, /quan_an_mo_rong\.json/);
+
+  const zoneIds = Object.keys(pricesData.zones);
+  const prem = JSON.parse(readFileSync("./data/premium.json", "utf8"));
+  const premZones = new Set(prem.venues.map((v) => v.zone));
+  for (const z of zoneIds) assert.ok(premZones.has(z), `premium.json missing zone ${z}`);
+
+  const lich = JSON.parse(readFileSync("./data/lich.json", "utf8"));
+  const lichZones = new Set([
+    ...(lich.leVung || []).flatMap((m) => m.zones || []),
+    ...(lich.thangAm || []).flatMap((m) => m.zones || []),
+  ]);
+  for (const z of zoneIds) assert.ok(lichZones.has(z), `lich.json missing zone ${z}`);
+
+  const mr = JSON.parse(readFileSync("./data/menuref.json", "utf8"));
+  const mrZones = new Set(mr.items.map((i) => i.zone));
+  for (const z of zoneIds) assert.ok(mrZones.has(z), `menuref.json missing zone ${z}`);
 });
 
 console.log(`\n════════════════════════════════════════════\n${passed} pass · 0 fail`);

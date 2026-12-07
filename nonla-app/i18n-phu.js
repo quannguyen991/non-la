@@ -369,7 +369,9 @@ export const DICH_PHU = {
     "Median": "Trung vị",
     "Local street food prices": "Giá món ăn đường phố địa phương",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "So sánh khoảng giá VND, ước tính ngoại tệ và giá đi lại khắp 14 điểm đến Việt Nam trước khi gọi món.",
-    "14 destinations": "14 điểm đến"
+    "14 destinations": "14 điểm đến",
+    "Search places, streets, or dishes…": "Tìm quán, tên đường hoặc món ăn…",
+    "Clear": "Xoá"
   },
   "ko": {
     "Share my profile": "내 프로필 공유",
@@ -723,7 +725,9 @@ export const DICH_PHU = {
     "Median": "중앙값",
     "Local street food prices": "현지 길거리 음식 가격",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "주문 전 베트남 14개 지역의 VND 가격대, 외화 환산, 교통 요금을 미리 비교해 보세요.",
-    "14 destinations": "14개 여행지"
+    "14 destinations": "14개 여행지",
+    "Search places, streets, or dishes…": "장소, 거리 또는 요리 검색…",
+    "Clear": "지우기"
   },
   "zh": {
     "Share my profile": "分享我的资料",
@@ -1077,7 +1081,9 @@ export const DICH_PHU = {
     "Median": "中位数",
     "Local street food prices": "当地街头美食价格",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "点餐前对比越南 14 个目的地的越南盾价格区间、外币估算和当地交通费。",
-    "14 destinations": "14 个目的地"
+    "14 destinations": "14 个目的地",
+    "Search places, streets, or dishes…": "搜索地点、街道或菜品…",
+    "Clear": "清除"
   },
   "ja": {
     "Share my profile": "プロフィールを共有",
@@ -1431,7 +1437,9 @@ export const DICH_PHU = {
     "Median": "中央値",
     "Local street food prices": "現地の屋台・ローカル価格",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "注文前にベトナム14地域のVND相場・外貨目安・交通費を比較できます。",
-    "14 destinations": "14エリア"
+    "14 destinations": "14エリア",
+    "Search places, streets, or dishes…": "店名・通り・料理を検索…",
+    "Clear": "クリア"
   },
   "ru": {
     "Share my profile": "Поделиться профилем",
@@ -1785,7 +1793,9 @@ export const DICH_PHU = {
     "Median": "Медиана",
     "Local street food prices": "Цены на уличную еду",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Сравните цены в VND, примерный курс и тарифы по 14 районам Вьетнама перед заказом.",
-    "14 destinations": "14 направлений"
+    "14 destinations": "14 направлений",
+    "Search places, streets, or dishes…": "Поиск заведений, улиц или блюд…",
+    "Clear": "Очистить"
   },
   "fr": {
     "Share my profile": "Partager mon profil",
@@ -2139,7 +2149,9 @@ export const DICH_PHU = {
     "Median": "Médiane",
     "Local street food prices": "Prix de la cuisine de rue",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Comparez les prix en VND, devises et tarifs dans 14 destinations au Viêt Nam avant de commander.",
-    "14 destinations": "14 destinations"
+    "14 destinations": "14 destinations",
+    "Search places, streets, or dishes…": "Rechercher lieux, rues ou plats…",
+    "Clear": "Effacer"
   },
   "th": {
     "Share my profile": "แชร์โปรไฟล์ของฉัน",
@@ -2493,7 +2505,9 @@ export const DICH_PHU = {
     "Median": "ค่ากลาง",
     "Local street food prices": "ราคาอาหารริมทางท้องถิ่น",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "เปรียบเทียบราคา VND เงินตราต่างประเทศ และค่าเดินทางใน 14 พื้นที่ทั่วเวียดนามก่อนสั่ง",
-    "14 destinations": "14 จุดหมาย"
+    "14 destinations": "14 จุดหมาย",
+    "Search places, streets, or dishes…": "ค้นหาร้าน ถนน หรือเมนู…",
+    "Clear": "ล้าง"
   },
   "ms": {
     "Share my profile": "Kongsi profil saya",
@@ -2847,7 +2861,9 @@ export const DICH_PHU = {
     "Median": "Median",
     "Local street food prices": "Harga makanan jalanan tempatan",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Bandingkan julat VND, anggaran mata wang dan tambang di 14 destinasi Vietnam sebelum memesan.",
-    "14 destinations": "14 destinasi"
+    "14 destinations": "14 destinasi",
+    "Search places, streets, or dishes…": "Cari tempat, jalan atau hidangan…",
+    "Clear": "Padam"
   },
   "de": {
     "Share my profile": "Mein Profil teilen",
@@ -3201,6 +3217,8 @@ export const DICH_PHU = {
     "Median": "Median",
     "Local street food prices": "Lokale Streetfood-Preise",
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Vergleiche VND-Spannen, Währungsschätzungen und Fahrpreise an 14 Orten in Vietnam vor dem Bestellen.",
-    "14 destinations": "14 Reiseziele"
+    "14 destinations": "14 Reiseziele",
+    "Search places, streets, or dishes…": "Orte, Straßen oder Gerichte suchen…",
+    "Clear": "Löschen"
   }
 };

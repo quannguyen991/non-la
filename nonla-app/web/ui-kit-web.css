@@ -254,3 +254,16 @@ h1,h2{font-weight:800;letter-spacing:-.03em;color:var(--sea-deep)}
 .bargain-res{padding:10px 12px;border-radius:14px;background:rgba(234,244,255,.78);border:1px solid var(--line);display:grid;gap:6px;font-size:13.5px}
 .bargain-res>div{display:flex;justify-content:space-between;gap:8px}
 .bargain-res b{color:#0F7A5C;font-weight:800}
+
+.map-search-wrap{position:relative;margin-bottom:12px}
+#mapSearch{
+  width:100%;padding:10px 36px 10px 14px;border-radius:14px;
+  border:1px solid var(--glass-border);background:rgba(255,255,255,.88);
+  color:var(--sea-deep);font:inherit;font-size:14px;box-shadow:var(--glass-rim)
+}
+#mapSearch:focus{outline:2px solid rgba(56,189,248,.55);outline-offset:1px}
+.map-search-clear{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(148,163,184,.25);color:var(--sea-deep);font-size:16px;line-height:1
+}
