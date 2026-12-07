@@ -168,7 +168,8 @@
 // v191: thêm data/_crawl/quan_an_mo_rong.json vào SHELL để đủ ảnh quán khi offline.
 // v197: thêm sharecard.js và nâng cấp Nón Lá Moment Map (bản đồ ảnh toàn quốc, chia sẻ giá 1 chạm, web/community.html sống).
 // v198: tinh chỉnh giao diện responsive mobile (.nl-moment-hero) và thẻ bài rộng 1 cột trên web/community.html.
-const CACHE = "nonla-v198";
+// v199: vá toàn bộ i18n-dom (khôi phục khi đổi về tiếng Anh), dịch nhãn sự kiện/icon/giá công bố/tab Quét-Ăn-Tôi đủ 9 ngôn ngữ.
+const CACHE = "nonla-v199";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

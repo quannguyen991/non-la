@@ -113,11 +113,39 @@ export function suKienChoVung(zoneId, events = [], entertainments = [], { limit 
   return combined.slice(0, limit);
 }
 
+const EV_CAT_RULES = [
+  [/lễ hội|tâm linh|di sản quốc gia|lễ kỷ niệm/i, "Festival & Culture"],
+  [/sự kiện|show diễn|múa rối|sân khấu|âm nhạc/i, "Events & Shows"],
+  [/trải nghiệm|workshop|làng nghề|gốm/i, "Workshops & Crafts"],
+  [/thuyền thúng/i, "Eco & Basket Boat"],
+  [/chợ đêm|chợ phiên|không gian đêm|vui chơi về đêm/i, "Night Market"],
+  [/du thuyền|ngắm cảnh.*sông|cầu rồng/i, "River Cruise"],
+  [/bãi biển|hoàng hôn|bãi tắm/i, "Beach & Sunset"],
+  [/lặn|san hô|đảo/i, "Snorkelling & Island"],
+  [/hang động|mạo hiểm/i, "Caves & Adventure"],
+  [/di tích|lịch sử|kiến trúc/i, "Heritage & History"],
+  [/công viên|cáp treo|vòng quay|giải trí|onsen/i, "Theme Park & Fun"],
+  [/phố đi bộ|check-in|đi dạo|ngắm cảnh/i, "Walking & Sightseeing"],
+  [/sinh thái|thiên nhiên|thác nước|rừng/i, "Nature & Eco"],
+  [/văn hóa/i, "Local Culture"],
+  [/ngoài trời|thể thao/i, "Outdoor Activities"],
+];
+
+export function eventCategoryLabel(raw, T = (s) => s) {
+  const s = String(raw || "").trim();
+  if (!s) return T("Experience");
+  if (T("Festival & Culture") === "Lễ hội & Văn hóa") return s;
+  for (const [re, key] of EV_CAT_RULES) {
+    if (re.test(s)) return T(key);
+  }
+  return T("Experience");
+}
+
 export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || "")) {
   const photo = item.photo_url || "";
   const rating = Number(item.rating || 0).toFixed(1);
   const reviews = Number(item.reviews || 0).toLocaleString();
-  const sub = item.sub_type || item.group || item.category || "Experience";
+  const sub = eventCategoryLabel(item.sub_type || item.group || item.category, T);
 
   return `
     <button class="ev-card" data-ev-idx="${idx}" data-place-id="${esc(item.place_id || "")}" aria-label="${esc(item.name)}">
@@ -172,7 +200,7 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
       ` : ""}
 
       <h3 style="font-size:24px;font-weight:800;letter-spacing:-.025em;color:var(--sea-deep,#0B2A4A);margin-top:12px">${esc(item.name)}</h3>
-      <p class="src">${esc(item.group || item.category || "Experience")} · ${SVG_STAR} ${esc(rating)} (${esc(reviews)} ${esc(T("Reviews")) || "reviews"})</p>
+      <p class="src">${esc(eventCategoryLabel(item.group || item.category || item.sub_type, T))} · ${SVG_STAR} ${esc(rating)} (${esc(reviews)} ${esc(T("Reviews")) || "reviews"})</p>
 
       ${item.description ? `<p style="font-size:14.5px;line-height:1.45;color:var(--muc,#0B2236);margin:10px 0">${esc(item.description)}</p>` : ""}
 

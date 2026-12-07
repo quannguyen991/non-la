@@ -221,7 +221,7 @@ export function chrome(current) {
     <header class="top">
       <div class="wrap">
         <div class="brand">
-          <a class="mark" href="index.html" aria-label="Nón Lá — trang chủ">
+          <a class="mark" href="index.html" aria-label="${esc(T("Nón Lá — home"))}">
             <img src="../icon.svg" alt=""></a>
           <div class="lock">
             <a class="name" href="index.html">Nón&nbsp;Lá</a>
@@ -231,7 +231,7 @@ export function chrome(current) {
             <div class="zonemenu" id="zoneMenu" role="listbox" hidden></div>
           </div>
         </div>
-        <nav class="nav" aria-label="Chính">
+        <nav class="nav" aria-label="${esc(T("Main navigation"))}">
           ${NAV.map(([f, label, ico]) => `<a href="${f}"${here(f)}>${I[ico]}<span>${T(label)}</span></a>`).join("")}
         </nav>
         <div class="top-cta">

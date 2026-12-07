@@ -69,12 +69,24 @@ export function dichChuoi(raw) {
   return null;      // câu khác (tên quán, mốc, bài đăng…) giữ nguyên — không dịch từng mảnh bên trong
 }
 
+const GOC_NUT = new WeakMap();
+const GOC_TT = new WeakMap();
+
 function xuLyNut(goc) {
   if (!goc) return;
+  const isEn = current() === "en";
   const dich = (n) => {
-    const v = n.nodeValue;
+    if (isEn) {
+      if (GOC_NUT.has(n)) {
+        n.nodeValue = GOC_NUT.get(n);
+        GOC_NUT.delete(n);
+      }
+      return;
+    }
+    if (!GOC_NUT.has(n)) GOC_NUT.set(n, n.nodeValue);
+    const v = GOC_NUT.get(n);
     const r = dichChuoi(v);
-    if (r != null && r !== v.trim()) n.nodeValue = v.replace(v.trim(), r);
+    if (r != null && r !== n.nodeValue.trim()) n.nodeValue = v.replace(v.trim(), r);
   };
   if (goc.nodeType === 3) { if (!goc.parentElement?.closest(BO_QUA)) dich(goc); return; }
   if (goc.nodeType !== 1 || goc.closest?.(BO_QUA)) return;
@@ -86,11 +98,21 @@ function xuLyNut(goc) {
   const els = [goc, ...goc.querySelectorAll("[aria-label],[placeholder],[title]")];
   for (const el of els) {
     if (el.closest?.(BO_QUA) && !/^(INPUT|TEXTAREA)$/.test(el.tagName)) continue;
+    const saved = GOC_TT.get(el);
+    if (isEn) {
+      if (saved) {
+        for (const [a, orig] of Object.entries(saved)) el.setAttribute(a, orig);
+        GOC_TT.delete(el);
+      }
+      continue;
+    }
     for (const a of THUOC_TINH) {
-      const v = el.getAttribute?.(a);
-      if (!v) continue;
-      const r = dichChuoi(v);
-      if (r != null && r !== v) el.setAttribute(a, r);
+      const cur = el.getAttribute?.(a);
+      if (!cur) continue;
+      const map = saved || {};
+      if (!(a in map)) { map[a] = cur; GOC_TT.set(el, map); }
+      const r = dichChuoi(map[a]);
+      if (r != null && r !== cur) el.setAttribute(a, r);
     }
   }
 }
@@ -103,7 +125,6 @@ function lenLich(n) {
   hen = requestAnimationFrame(() => {
     hen = 0;
     const lo = hang; hang = new Set();
-    if (current() === "en") return;
     for (const n of lo) if (n.isConnected) xuLyNut(n);
   });
 }
@@ -119,6 +140,6 @@ export function batDichDom(goc = document.body) {
     }
   });
   obs.observe(goc, { childList: true, subtree: true, characterData: true });
-  onChange(() => { if (current() !== "en") lenLich(document.body); });
+  onChange(() => { lenLich(document.body); });
   if (current() !== "en") lenLich(document.body);
 }

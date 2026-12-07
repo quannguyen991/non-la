@@ -270,7 +270,7 @@ function renderComposer() {
         ${visibleCategories.map(([id, label]) => `<option value="${esc(id)}">${esc(T(label))}</option>`).join("")}
       </select>
       <select id="wcPlace" aria-label="${esc(T("Place"))}">
-        <option value="">${esc(T("Place"))} — optional</option>
+        <option value="">${esc(T("Place (optional)"))}</option>
         ${zonePlaces.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}
       </select>
       <input id="wcPaid" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("Price paid (VND, optional)"))}">
@@ -402,8 +402,10 @@ function renderSidebar() {
           ? (a.safe_action_vi || a.solution_vi || a.red_flags_vi)
           : (a.safe_action_en || a.solution_en || a.red_flags_en)) || "";
         const tip = Array.isArray(rawTip) ? rawTip.slice(0, 2).join(" · ") : String(rawTip);
+        const sevRaw = String(a.severity || "MEDIUM").toUpperCase();
+        const sevLbl = T(sevRaw === "CRITICAL" ? "Critical" : sevRaw === "HIGH" ? "High" : "Medium");
         return `<article class="safety-item">
-          <span class="safety-sev ${esc((a.severity || "medium").toLowerCase())}">${esc(a.severity || "MEDIUM")}</span>
+          <span class="safety-sev ${esc(sevRaw.toLowerCase())}">${esc(sevLbl)}</span>
           <b>${esc(title)}</b>
           ${tip ? `<p>${esc(tip)}</p>` : ""}
         </article>`;
@@ -436,7 +438,7 @@ async function openThread(postId) {
   if (!box) return;
   box.hidden = !box.hidden;
   if (box.hidden) return;
-  box.innerHTML = `<span class="small muted">Loading…</span>`;
+  box.innerHTML = `<span class="small muted">${esc(T("Loading…"))}</span>`;
   let cmts = [];
   try { cmts = await Cloud.listComments(postId); } catch { cmts = []; }
   const renderThread = () => {

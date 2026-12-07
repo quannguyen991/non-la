@@ -58,7 +58,7 @@ import * as HoChieuUI from "./hochieuui.js";
 import { bachPhanVi } from "./pricesrc.js";
 import { inferDishes } from "./eaterydish.js";
 import { mergeCrawled, zoneFor } from "./quan-data.js";
-import { publishedPrices, publishedForDish } from "./gia-cong-bo.js";
+import { publishedPrices, publishedForDish, formatPublishedMeta } from "./gia-cong-bo.js";
 import * as Hints from "./hints.js";
 import * as Fresh from "./freshness.js";
 import * as Lich from "./lich.js";
@@ -1389,10 +1389,13 @@ function showMenuResult(rows, conf, traps = null) {
 function setMode(mode) {
   S.mode = mode;
   $$(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-  $("#hint").textContent = { menu: "Point at a menu and tap the button",
+  const hintKey = {
+    menu: "Point at a menu and tap the button",
     cash: "Lay the notes flat, big number facing up",
     bill: "Point at the bill you were just given",
-    dish: "Point at the food itself — needs a connection" }[mode] || "";
+    dish: "Point at the food itself — needs a connection",
+  }[mode] || "";
+  $("#hint").textContent = hintKey ? T(hintKey) : "";
 }
 
 const LOOKALIKE_HINTS = {
@@ -2311,20 +2314,19 @@ function priceCheckHTML(place, dishId) {
 // a venue's current menu, or inputs to price verdicts.
 function giaCongBoHTML(rows, expanded = false) {
   if (!rows.length) return "";
-  const vi = curLang() === "vi";
-  const title = vi ? "Giá được nguồn bên ngoài nhắc tới" : "Prices reported by external sources";
-  const warning = vi
-    ? "Giá trích từ bài viết, chưa được Nón Lá kiểm chứng. Khẩu phần và thời điểm có thể khác; hãy hỏi giá trước khi gọi."
-    : "Quoted from published articles, not verified by Nón Lá. Portions and dates vary; ask the seller before ordering.";
+  const lang = curLang();
+  const title = T("Prices reported by external sources");
+  const warning = T("Quoted from published articles, not verified by Nón Lá. Portions and dates vary; ask the seller before ordering.");
   return `<details class="card" ${expanded ? "open" : ""}><summary>${esc(title)} (${rows.length})</summary>
     <p class="src">${esc(warning)}</p>
     ${rows.map(r => {
       const max = Number.isFinite(r.price_max_vnd) && r.price_max_vnd >= r.price_vnd ? r.price_max_vnd : null;
       const price = max && max !== r.price_vnd ? `${fmtVND(r.price_vnd)}–${fmtVND(max)}` : fmtVND(r.price_vnd);
       const site = new URL(r.source_url).hostname.replace(/^www\./, "");
+      const meta = formatPublishedMeta(r.shop, r.unit, lang, T);
       return `<div class="row"><span><span class="nm">${esc(r.dish)}</span>
-        <span class="note">${esc([r.shop, r.unit].filter(Boolean).join(" · "))}</span>
-        <span class="note">${r.source_date ? `${vi ? "Ngày ghi trong dữ liệu" : "Date in dataset"}: ${esc(r.source_date)} · ` : ""}<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(site)} ↗</a></span></span>
+        <span class="note">${esc(meta)}</span>
+        <span class="note">${r.source_date ? `${esc(T("Date in dataset"))}: ${esc(r.source_date)} · ` : ""}<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(site)} ↗</a></span></span>
         <span class="amt">${esc(price)}</span></div>`;
     }).join("")}</details>`;
 }
@@ -2432,14 +2434,14 @@ function renderEat(filter = "") {
           <span>${esc(z.name)}</span>${I.chevron}</summary>
         ${zoneRowHTML()}
       </details>
-      <button class="iconbtn" aria-label="Must-Try Food Map" data-act="foodMap">${I.pinSm}</button>
-      <button class="iconbtn" aria-label="Share this place" data-act="share">${I.share}</button>
+      <button class="iconbtn" aria-label="${esc(T("Must-Try Food Map"))}" data-act="foodMap">${I.pinSm}</button>
+      <button class="iconbtn" aria-label="${esc(T("Share this place"))}" data-act="share">${I.share}</button>
     </div>
 
     <h1 class="t2"><span class="l">${esc(T("Hungry in"))}</span><b>${esc(String(z.name).split(" · ")[0])}?</b></h1>
     <div class="manual eat-search">
-      <input id="eatSearch" type="search" placeholder="Search a dish or eatery" value="${esc(filter)}"
-        aria-label="Search a dish or eatery">
+      <input id="eatSearch" type="search" placeholder="${esc(T("Search a dish or eatery"))}" value="${esc(filter)}"
+        aria-label="${esc(T("Search a dish or eatery"))}">
     </div>
     <div class="eat-cats" role="group" aria-label="Dish type">
       ${EAT_CATS.map((c) => `<button class="eat-cat" data-eatcat="${c.k}" data-t="${EAT_CATS.indexOf(c) % 6}" aria-pressed="${String(c.k === eatCat)}">
@@ -2618,7 +2620,7 @@ function showDish(id) {
       ${dietRes && dietRes.status !== "safe" ? `<div class="warnbox${dietRes.status === "ask" ? " infobox" : ""}" style="margin-top:10px">${I.alert}<span><b>${esc(T("Dietary check"))}:</b> ${esc(T(dietRes.status === "ask" ? "May need vendor confirmation" : "May conflict with your dietary filter"))}${dietRes.reasons.length ? ` (${esc(dietRes.reasons.join("; "))})` : ""}</span></div>` : ""}
       ${st ? `<div class="dd-price"><p class="kicker">${esc(T("Local price"))}</p>
         <p class="dd-range">${moneyRange(st.p25, st.p75)}</p>
-        <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? " · dữ liệu cũ, hãy hỏi giá tại quán" : ""}</p>
+        <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? ` · ${esc(T("Older data — confirm the price at the stall"))}` : ""}</p>
         ${lr && lr.n >= 5 ? `<p class="dd-live">${esc(T("Community range"))}: <b>${moneyRange(lr.p25, lr.p75)}</b> (${lr.n})</p>` : ""}</div>` : ""}
     </div>
     ${(() => { const h = Hints.hintFor(id, curLang());
@@ -3575,7 +3577,7 @@ function showPlace(id, metres = null) {
     <button class="btn sec" data-act="shareThing" data-name="${esc(p.name)}"
       data-sub="${esc(p.street || "")}"
       data-tags="${esc((p.known || []).map((k) => dishById(k)?.vi || k).join("|"))}">
-      ${I.share}Share this place</button>
+      ${I.share}${esc(T("Share this place"))}</button>
     <div id="placeCommunity"></div>
     <button class="btn sec" data-act="review" data-place="${esc(p.id)}">${esc(T("Write a review"))}</button>
     <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
@@ -3769,16 +3771,14 @@ function iconStudioHTML() {
   const cell = (it) => {
     const url = Img.iconOf(it.key);
     const st = Img.statusOf(it.key);
+    const lbl = it.group === "food" ? it.label : (curLang() === "vi" ? it.label : T(it.en || it.label));
     return `<div class="ic-cell${it.group === "photo" ? " wide" : ""}" data-icon-cell="${esc(it.key)}">
       <span class="ic-art ${st}">${url
-        ? `<img src="${url}" alt="${esc(it.label)}" loading="lazy" decoding="async">`
-        /* Placeholder vẽ bằng SVG chứ không dùng ký tự "✎": ký tự đó không
-           có trong Inter nên trình duyệt đi mượn font khác và trên máy này
-           nó ra hình con nhện. Glyph mượn là thứ không kiểm soát được. */
+        ? `<img src="${url}" alt="${esc(lbl)}" loading="lazy" decoding="async">`
         : `<i aria-hidden="true">${st === "run" ? I.clock : I.pencil}</i>`}</span>
-      <span class="ic-name">${esc(it.label)}</span>
+      <span class="ic-name">${esc(lbl)}</span>
       <button class="ic-redo" data-regen="${esc(it.key)}"
-        aria-label="Redraw ${esc(it.label)}"${ready ? "" : " disabled"}>${I.refresh}</button>
+        aria-label="${esc(T("Redraw"))} ${esc(lbl)}"${ready ? "" : " disabled"}>${I.refresh}</button>
       ${st === "fail" ? `<span class="ic-err">${esc(Img.errorOf(it.key))}</span>` : ""}
     </div>`;
   };
@@ -3913,14 +3913,14 @@ function accountHTML() {
   return `<div class="card" id="acct">
     <p class="src">${esc(T("Optional — sign in to carry your journal and saved dishes between devices."))}</p>
     <div class="manual" style="grid-template-columns:1fr">
-      <input id="acctEmail" type="email" inputmode="email" autocomplete="username" placeholder="Email">
+      <input id="acctEmail" type="email" inputmode="email" autocomplete="username" placeholder="${esc(T("Email"))}">
       <input id="acctPass" type="password" autocomplete="current-password"
-        placeholder="Password" style="margin-top:8px">
-      <input id="acctName" placeholder="Display name (sign up only)" style="margin-top:8px">
-      <input id="acctPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone (sign up only, optional)" style="margin-top:8px">
+        placeholder="${esc(T("Password"))}" style="margin-top:8px">
+      <input id="acctName" placeholder="${esc(T("Display name (sign up only)"))}" style="margin-top:8px">
+      <input id="acctPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${esc(T("Phone (sign up only, optional)"))}" style="margin-top:8px">
     </div>
     <div class="ic-actions">
-      <button class="btn pri" data-act="authIn"${busy ? " disabled" : ""}>${busy ? "Working…" : "Sign in"}</button>
+      <button class="btn pri" data-act="authIn"${busy ? " disabled" : ""}>${esc(busy ? T("Working…") : T("Sign in"))}</button>
       <button class="btn sec" data-act="authUp"${busy ? " disabled" : ""}>${esc(T("Create account"))}</button>
     </div>
     ${err ? `<div class="warnbox">${I.alert}<span>${esc(err)}</span></div>` : ""}
@@ -4558,19 +4558,17 @@ function dataHTML() {
   /* Ba trạng thái, ba câu khác nhau. Gộp thành một câu "đồng bộ khi đăng
      nhập" là để người dùng đoán xem mình đang ở trạng thái nào. */
   const cloud = !Auth.isConfigured()
-    ? { cls: "", txt: `<b>${esc(T("This phone only."))}</b> No server is connected to this build, so
-        nothing here has ever left the device.` }
+    ? { cls: "", txt: `<b>${esc(T("This phone only."))}</b> ${esc(T("No server is connected to this build, so nothing here has ever left the device."))}` }
     : !Auth.signedIn()
-    ? { cls: "", txt: `<b>${esc(T("This phone only."))}</b> Sign in above and your history starts
-        syncing — and comes back if you reinstall or switch phones.` }
+    ? { cls: "", txt: `<b>${esc(T("This phone only."))}</b> ${esc(T("Sign in above and your history starts syncing — and comes back if you reinstall or switch phones."))}` }
     : { cls: "ok", txt: `<b>${esc(T("Syncing to your account."))}</b> ${st && st.pending
-        ? `${st.pending} entr${st.pending === 1 ? "y" : "ies"} still waiting to send.`
-        : "Everything here is on the server too."}${S.sync.at
-        ? ` Last sync ${new Date(S.sync.at).toLocaleTimeString("en-GB",
+        ? `${st.pending} ${esc(T(st.pending === 1 ? "entry waiting to send" : "entries waiting to send"))}`
+        : esc(T("Everything here is on the server too."))}${S.sync.at
+        ? ` ${esc(T("Last sync"))} ${new Date(S.sync.at).toLocaleTimeString(curLang() === "vi" ? "vi-VN" : "en-GB",
             { hour: "2-digit", minute: "2-digit" })}.` : ""}` };
 
   const rows = Object.entries(KIND_LABEL).map(([k, label]) => `
-    <div class="drow"><span>${label}</span><b>${st ? (st.by[k] || 0) : dash}</b></div>`).join("");
+    <div class="drow"><span>${esc(T(label))}</span><b>${st ? (st.by[k] || 0) : dash}</b></div>`).join("");
 
   // Đếm những dải ĐANG có hiệu lực, không phải những dải đã lưu.
   const mine = LocalPrices.count(S.localPrices, S.shipped);
@@ -4954,7 +4952,7 @@ function renderMe() {
           ${LANGS.map((l) => `<option value="${l.code}"${l.code === curLang() ? " selected" : ""}
             >${esc(l.native)}</option>`).join("")}
         </select>` })}
-      ${curLang() === "en" ? "" : `<p class="src" style="margin:-2px 0 8px 4px">${esc(LANG_NOTE)}</p>`}
+      ${curLang() === "en" ? "" : `<p class="src" style="margin:-2px 0 8px 4px">${esc(T(LANG_NOTE))}</p>`}
 
       ${youRow({ icon: I.coins, label: T("Currency"), tag: "div",
         value: esc(curSpec ? `${curSpec.code} (${curSpec.symbol})` : activeCur),
@@ -5019,14 +5017,9 @@ function renderMe() {
       </details>
 
       <details class="you-fold">
-        <summary>${youRow({ icon: I.coins, label: "How verdicts work", tag: "div",
-          sub: "What “fair price” is measured against" })}</summary>
-        <div class="fold-in"><p class="muted" style="font-size:13px">
-          A price is compared with the spread of prices recorded nearby for the same item.
-          At or below the 75th percentile it reads <strong>fair</strong>.
-          Between the 75th and 95th it reads <strong>above 75% of places</strong>.
-          Above the 95th it shows how far past the local median it sits.
-          Nón Lá never labels a business dishonest — it reports the gap and the sample size.</p></div>
+        <summary>${youRow({ icon: I.coins, label: T("How verdicts work"), tag: "div",
+          sub: T("What “fair price” is measured against") })}</summary>
+        <div class="fold-in"><p class="muted" style="font-size:13px">${esc(T("A price is compared with the spread of prices recorded nearby for the same item. At or below the 75th percentile it reads fair. Between the 75th and 95th it reads above 75% of places. Above the 95th it shows how far past the local median it sits. Nón Lá never labels a business dishonest — it reports the gap and the sample size."))}</p></div>
       </details>
     </div>
 
@@ -5528,6 +5521,24 @@ function syncStaticText() {
   if (b) b.textContent = T("Say it in Vietnamese");
   const sp = $(".scanpick span");
   if (sp) sp.textContent = T("Choose a photo");
+  const modes = $(".modes");
+  if (modes) modes.setAttribute("aria-label", T("Scan mode"));
+  for (const m of $$(".mode")) {
+    const key = { menu: "Menu", cash: "Cash", bill: "Bill", dish: "Dish" }[m.dataset.mode];
+    if (key) m.textContent = T(key);
+  }
+  setMode(S.mode);
+  const bt = $("#busyTxt");
+  if (bt && /^(Reading…|Đang đọc…)/.test(bt.textContent.trim())) bt.textContent = T("Reading…");
+  const dh = $(".deskhint");
+  if (dh) {
+    const bEl = dh.querySelector("b");
+    const spEl = dh.querySelector("span");
+    const iEl = dh.querySelector("i");
+    if (bEl) bEl.textContent = T("You're on a wide screen.");
+    if (spEl) spEl.textContent = T("Nón Lá has a desktop layout with the map, the price ranges and the community side by side.");
+    if (iEl) iEl.textContent = T("Open it");
+  }
 }
 
 function renderTabs() {
