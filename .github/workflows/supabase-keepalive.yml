@@ -1,0 +1,18 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST & Auth
+        run: |
+          curl -fsS "https://okyyzqogslsarmjnsrme.supabase.co/rest/v1/posts?select=id&limit=1" \
+            -H "apikey: sb_publishable_ExBVmw2ApfMSMvNhkd8drg_McdX_Vye" \
+            -H "Authorization: Bearer sb_publishable_ExBVmw2ApfMSMvNhkd8drg_McdX_Vye" >/dev/null
+          curl -fsS "https://okyyzqogslsarmjnsrme.supabase.co/auth/v1/settings" \
+            -H "apikey: sb_publishable_ExBVmw2ApfMSMvNhkd8drg_McdX_Vye" >/dev/null
