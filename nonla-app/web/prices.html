@@ -130,11 +130,12 @@ document.getElementById("dishRows").innerHTML = rows.map(({ dish, dishId, st }) 
   </tr>`;
 }).join("");
 
-const zFares = fares?.zones?.[activeZone]?.items || fares?.defaults || [];
+const rawFares = fares?.zones?.[activeZone]?.items || {};
+const zFares = Array.isArray(rawFares) ? rawFares : Object.entries(rawFares).map(([id, f]) => ({ id, ...f }));
 document.getElementById("fareRows").innerHTML = zFares.slice(0, 8).map((f) => `
   <div class="tk-row">
-    <span><b>${esc(f.label_en || f.label || f.id)}</b>${f.note_en ? `<small class="muted">${esc(f.note_en)}</small>` : ""}</span>
-    <span class="tk-amt">${esc(money(f.min_vnd))} – ${esc(money(f.max_vnd))}</span>
+    <span><b>${esc(f.en || f.name || f.label_en || f.label || f.id)}</b>${(f.unitEn || f.note_en || f.note) ? `<small class="muted">${esc(f.unitEn || f.note_en || f.note)}</small>` : ""}</span>
+    <span class="tk-amt">${esc(money(f.lowVnd ?? f.min_vnd))} – ${esc(money(f.highVnd ?? f.max_vnd))}</span>
   </div>`).join("") || `<p class="small muted">—</p>`;
 
 const ld = document.createElement("script");

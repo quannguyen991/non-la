@@ -171,7 +171,8 @@
 // v199: vá toàn bộ i18n-dom (khôi phục khi đổi về tiếng Anh), dịch nhãn sự kiện/icon/giá công bố/tab Quét-Ăn-Tôi đủ 9 ngôn ngữ.
 // v200: thêm Hộ chiếu Dấu mộc 14 vùng (passport.js), Trợ lý Trả giá Chợ đêm + Gói Offline vùng + Cài PWA (bargain.js), báo giá 1 chạm, SEO web/prices.html & đồng bộ Hồ sơ/Avatar trên web/journal.html.
 // v201: sửa lỗi runtime fxOf -> fmtFX(v, S.fx) trong Trợ lý Trả giá & xung đột data-dish trên nút quickPrice.
-const CACHE = "nonla-v201";
+// v202: chuẩn hoá đọc map fares.json trong web/prices.html & khôi phục import gate ở web/journal.html.
+const CACHE = "nonla-v202";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
