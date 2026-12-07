@@ -172,7 +172,7 @@ function place() {
     trail.style.display = M.trail && pts.length > 1 ? "" : "none";
     trail.innerHTML = pts.length > 1
       ? `<path d="${pts.map((q, i) => `${i ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join("")}"
-          fill="none" stroke="#0E4A3C" stroke-width="2.2" stroke-dasharray="7 6"
+          fill="none" stroke="#0B2A4A" stroke-width="2.2" stroke-dasharray="7 6"
           stroke-linecap="round" opacity=".75"/>` : "";
   }
   const n = $(".fm-count", M.host);

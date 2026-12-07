@@ -25,11 +25,11 @@ const stk = (name, cls = "") =>
 
 /** Ba chân dung minh hoạ cho "bạn đi cùng": tròn, nền pastel, không phải người thật. */
 const AVATARS = [
-  `<circle cx="20" cy="20" r="20" fill="#F9D3B8"/><path d="M6 40c1-9 7-12 14-12s13 3 14 12Z" fill="#2F6B50"/>
+  `<circle cx="20" cy="20" r="20" fill="#F9D3B8"/><path d="M6 40c1-9 7-12 14-12s13 3 14 12Z" fill="#164A86"/>
    <circle cx="20" cy="19" r="8.5" fill="#F2C7A0"/><path d="M11 18c0-9 18-9 18 0-3-4-15-4-18 0Z" fill="#2A211B"/>
    <path d="M3 17 20 3l17 14Q20 22 3 17Z" fill="#F0D590" stroke="#A9803A" stroke-width="1.2"/>
    <circle cx="17" cy="20" r=".9" fill="#2A211B"/><circle cx="23" cy="20" r=".9" fill="#2A211B"/><path d="M17.5 23.2q2.5 2 5 0" stroke="#B5532B" stroke-width="1" fill="none"/>`,
-  `<circle cx="20" cy="20" r="20" fill="#C9E0C2"/><path d="M6 40c1-9 7-12 14-12s13 3 14 12Z" fill="#D49A1E"/>
+  `<circle cx="20" cy="20" r="20" fill="#CFE6FF"/><path d="M6 40c1-9 7-12 14-12s13 3 14 12Z" fill="#D49A1E"/>
    <circle cx="20" cy="19" r="8.5" fill="#E9B98C"/><path d="M11.5 17c0-8 17-8 17 0-4-3-13-3-17 0Z" fill="#3A2A1E"/>
    <circle cx="17" cy="20" r=".9" fill="#2A211B"/><circle cx="23" cy="20" r=".9" fill="#2A211B"/><path d="M17 23.4q3 2.4 6 0" stroke="#8A4A2A" stroke-width="1" fill="none"/>`,
   `<circle cx="20" cy="20" r="20" fill="#F7BDC8"/><path d="M5 18c0-12 30-12 30 0v22H5Z" fill="#4A2F2A"/>

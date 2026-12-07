@@ -80,9 +80,9 @@ export const categoryLabel = (id) => CATEGORIES.find((c) => c[0] === id)?.[1] ||
 /* Màu theo nhóm: dùng chung cho chấm trên bản đồ và nhãn lọc. Chọn để phân biệt
    được với nhau VÀ với nền bản đồ OpenFreeMap (xanh lá, xanh nước, vàng cam nhạt). */
 export const CATEGORY_COLOR = {
-  "street-food": "#D9822B", "restaurant-cafe": "#C0504D", "local-market": "#6B8E23",
-  "tourist-attraction": "#2E75B6", "photo-spot": "#8E5BB5", "hidden-gem": "#17A398",
-  "viewpoint": "#3F8F5B", "historical-site": "#8C6D46", "cultural-experience": "#C2437B",
+  "street-food": "#D9822B", "restaurant-cafe": "#C0504D", "local-market": "#D97706",
+  "tourist-attraction": "#2E75B6", "photo-spot": "#8E5BB5", "hidden-gem": "#0284C7",
+  "viewpoint": "#2563EB", "historical-site": "#8C6D46", "cultural-experience": "#C2437B",
   "hotel-homestay": "#4B5D8C",
 };
 

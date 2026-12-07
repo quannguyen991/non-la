@@ -13,12 +13,12 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root{
-  --ngoc:#1F8A70; --ngoc-sau:#0E4A3C;
+  --ngoc:#2F7DE1; --ngoc-sau:#0B2A4A;
   --son:#B0201A; --son-dam:#8E1C17; --dong:#D9A227; --vang-la:#C9A227;
   --dong-chu:#7D5F0E; --ho-phach:#C8791F;
   --vien:rgba(201,162,39,.52); --vien-in:rgba(201,162,39,.26); --vien-dam:#C9A227;
   --giay:#FBF7EC; --diep:#F5F0E4; --kem:#F3EEDF; --tam:#FFFDF7;
-  --then:#0E2B24; --muc:#1D2A24; --muc-nhat:#5F6E64; --xam:#6E6A62;
+  --then:#0B2A4A; --muc:#0B2236; --muc-nhat:#4A6178; --xam:#6E6A62;
   --line:#E2D9C4; --hong:#FBEDE9;
   --disp:"Playfair Display",Georgia,serif;
   --body:"Inter",system-ui,-apple-system,sans-serif;
@@ -89,7 +89,7 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.015em;line-
   width:100%;text-align:left;padding:10px 12px;border-radius:13px;
   transition:background .14s ease}
 .zonemenu button:hover{background:rgba(201,162,39,.12)}
-.zonemenu button[aria-selected="true"]{background:rgba(14,74,60,.07)}
+.zonemenu button[aria-selected="true"]{background:rgba(11,42,74,.07)}
 .zonemenu .tick{color:var(--ngoc-sau);display:flex}
 .zonemenu .tick svg{width:17px;height:17px}
 .zonemenu b{display:block;font-family:var(--disp);font-size:15px;font-weight:600}
@@ -131,7 +131,7 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.015em;line-
   background .18s ease,border-color .18s ease;min-height:44px}
 .btn svg{width:18px;height:18px}
 .btn.pri{background:var(--ngoc-sau);color:#FBF7EC;box-shadow:var(--shadow)}
-.btn.pri:hover{background:#0B3B30;box-shadow:var(--shadow-lift)}
+.btn.pri:hover{background:#12406E;box-shadow:var(--shadow-lift)}
 .btn.sec{background:var(--tam);border-color:var(--vien);color:var(--muc)}
 .btn.sec:hover{border-color:var(--vien-dam);background:#fff}
 .btn.ghost{background:transparent;border-color:var(--line)}
@@ -158,8 +158,8 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.015em;line-
 .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--pill);
   font-size:12.5px;font-weight:600;border:1px solid transparent;white-space:nowrap}
 .pill svg{width:14px;height:14px}
-.pill.ok{background:#0E4A3C;color:#EAF6F1}
-.pill.ok.soft{background:#E9F3EE;color:#0E4A3C;border-color:#BCDCCF}
+.pill.ok{background:#0B2A4A;color:#EAF6F1}
+.pill.ok.soft{background:#EAF4FF;color:#0B2A4A;border-color:#BFDBFE}
 .pill.bad{background:#FBEDE9;color:var(--son-dam);border-color:#EEC9C1}
 .pill.unknown{background:var(--kem);color:var(--xam);border-color:var(--line)}
 .pill.tag{background:var(--kem);color:var(--dong-chu);border-color:var(--vien-in)}
@@ -306,7 +306,7 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.015em;line-
 .dhero h1{font-size:38px}
 .meter{margin-top:10px}
 .meter .bar{height:12px;border-radius:var(--pill);background:linear-gradient(90deg,
-  #DFF0E7 0%,#F4EAD2 55%,#F6DCD5 100%);position:relative;border:1px solid var(--line)}
+  #EAF4FF 0%,#F4EAD2 55%,#F6DCD5 100%);position:relative;border:1px solid var(--line)}
 .meter .dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
   background:var(--ngoc-sau);border:3px solid #fff;transform:translate(-50%,-50%);
   box-shadow:0 2px 6px rgba(0,0,0,.18)}
@@ -516,9 +516,9 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.015em;line-
 .chatfab{position:fixed;right:24px;bottom:24px;z-index:50;
   display:inline-flex;align-items:center;gap:10px;padding:14px 20px;
   border-radius:var(--pill);background:var(--ngoc-sau);color:#FBF7EC;
-  font-size:14.5px;font-weight:600;box-shadow:0 8px 30px rgba(14,74,60,.32);
+  font-size:14.5px;font-weight:600;box-shadow:0 8px 30px rgba(11,42,74,.32);
   transition:transform .16s ease,box-shadow .18s ease}
-.chatfab:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(14,74,60,.4)}
+.chatfab:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(11,42,74,.4)}
 .chatfab svg{width:20px;height:20px}
 .chatfab[aria-expanded="true"]{opacity:0;pointer-events:none}
 
@@ -555,7 +555,7 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.015em;line-
 .chatbox .ask input:focus{border-color:var(--vien-dam)}
 .chatbox .send{width:44px;height:44px;border-radius:50%;flex:0 0 auto;
   display:grid;place-items:center;background:var(--ngoc-sau);color:#FBF7EC}
-.chatbox .send:hover{background:#0B3B30}
+.chatbox .send:hover{background:#12406E}
 .chatbox .foot{padding:0 14px 12px;font-size:11px;color:var(--muc-nhat)}
 
 @media (max-width:520px){

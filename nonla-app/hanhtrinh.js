@@ -128,7 +128,7 @@ const ngayDoc = (d, lang) => d.toLocaleDateString(lang === "vi" ? "vi-VN" : "en-
 const CHU = `Cambria,Constantia,"Palatino Linotype","Iowan Old Style","Noto Serif",system-ui,sans-serif`;
 
 const CSS = `
-:root{--giay:#FBF7EC;--then:#0E2B24;--dong:#C9A227;--muc:#1D2A24;--nhat:#5F6E64}
+:root{--giay:#FBF7EC;--then:#0B2A4A;--dong:#C9A227;--muc:#0B2236;--nhat:#4A6178}
 *{box-sizing:border-box}
 body{margin:0;background:var(--giay);color:var(--muc);
   font:16px/1.7 ${CHU};-webkit-text-size-adjust:100%}

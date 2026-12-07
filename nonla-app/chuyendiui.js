@@ -65,7 +65,7 @@ const ic = (k, c = "") => `<svg class="cd-i ${c}" viewBox="0 0 24 24" aria-hidde
 /** Icon dùng ngoài màn Chuyến đi (nút ở tab Nearby). */
 export const icon = (k) => ic(k);
 const TILE = { food: "food", move: "move", ticket: "ticket", stay: "stay", shop: "shop" };
-const DONUT = { food: "#F4A261", move: "#5EA8F5", ticket: "#9B7BE8", stay: "#4FC79B", shop: "#EE7FA2" };
+const DONUT = { food: "#F4A261", move: "#5EA8F5", ticket: "#9B7BE8", stay: "#38BDF8", shop: "#EE7FA2" };
 const TEN_LOAI = { food: "Food", move: "Transport", ticket: "Tickets", stay: "Stay", shop: "Shopping" };
 const TEN_THICH = { noodles: "Noodles", rice: "Rice", snack: "Snacks", coffee: "Coffee", sweet: "Sweets", seafood: "Seafood" };
 const ICON_THICH = { noodles: "food", rice: "food", snack: "food", coffee: "coffee", sweet: "food", seafood: "food" };

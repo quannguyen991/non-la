@@ -50,7 +50,7 @@
   color:var(--muc);
   --wc-pad:22px;
   --wc-gold:#C9A227;
-  --wc-ink:#3F5149;          /* chữ thân — xám xanh, ấm hơn --muc-nhat */
+  --wc-ink:#334E68;          /* chữ thân — xám xanh, ấm hơn --muc-nhat */
 }
 #v-welcome[hidden]{display:none}
 
@@ -124,7 +124,7 @@
 }
 .wc-note{
   margin-top:11px;padding-left:11px;border-left:2px solid rgba(201,162,39,.42);
-  font-size:12.5px;line-height:1.48;color:#6B7A70;max-width:33ch;
+  font-size:12.5px;line-height:1.48;color:#4A6178;max-width:33ch;
 }
 
 /* ── tranh ───────────────────────────────────────────────────
@@ -168,7 +168,7 @@
   width:8px;height:8px;border-radius:50%;background:rgba(201,162,39,.34);
   transition:width .26s cubic-bezier(.22,.61,.36,1),background-color .26s;
 }
-.wc-dots button.on{width:26px;border-radius:4px;background:#1F6B54}
+.wc-dots button.on{width:26px;border-radius:4px;background:#164A86}
 .wc-dots button:focus-visible{outline:2px solid var(--ngoc);outline-offset:3px}
 
 /* Nút chính. Viên thuốc xanh then, chỉ vàng bao ngoài, và một vòng tròn
@@ -179,9 +179,9 @@
   position:relative;display:flex;align-items:center;justify-content:center;
   width:100%;min-height:60px;padding:0 62px;
   border-radius:var(--pill);
-  background:linear-gradient(168deg,#12483A,#0B2A22 62%,#0E3428);
+  background:linear-gradient(168deg,#164A86,#071C33 62%,#0B2A4A);
   border:1.5px solid rgba(201,162,39,.85);
-  box-shadow:0 10px 26px rgba(11,42,34,.34),inset 0 1px 0 rgba(255,255,255,.10);
+  box-shadow:0 10px 26px rgba(11,42,74,.34),inset 0 1px 0 rgba(255,255,255,.10);
   color:#FBF7EC;font-size:19px;font-weight:600;letter-spacing:.005em;
 }
 .wc-cta:active{transform:translateY(1px)}
@@ -193,11 +193,11 @@
   background:linear-gradient(160deg,#EFCE63,#BE9018);
   box-shadow:0 2px 6px rgba(30,20,4,.28);
 }
-.wc-cta i svg{width:20px;height:20px;color:#12352C}
+.wc-cta i svg{width:20px;height:20px;color:#0B2A4A}
 
 .wc-skip{
   display:block;width:100%;padding:14px 0 6px;
-  font-size:15.5px;font-weight:600;color:#1F6B54;
+  font-size:15.5px;font-weight:600;color:#164A86;
 }
 .wc-skip:active{opacity:.7}
 .wc-skip:focus-visible{outline:2px solid var(--ngoc);outline-offset:2px;border-radius:8px}
@@ -228,7 +228,7 @@
 
 .wc-fld{display:grid;gap:6px;margin-top:14px}
 .wc-fld>span{font-size:12.5px;font-weight:600;color:var(--then)}
-.wc-fld>span small{font-weight:400;color:#6B7A70}
+.wc-fld>span small{font-weight:400;color:#4A6178}
 .wc-fld input{
   border:1px solid rgba(201,162,39,.45);border-radius:14px;padding:13px 14px;
   font-size:16px;                          /* dưới 16px là iOS tự phóng to trang */
@@ -254,7 +254,7 @@
 }
 .wc-card img{width:34px;height:34px;flex:0 0 auto;object-fit:contain;opacity:.95}
 .wc-card b{display:block;font-family:var(--disp);font-size:15px;color:var(--then);margin-bottom:3px}
-.wc-card span{font-size:12.5px;line-height:1.5;color:#6B7A70}
+.wc-card span{font-size:12.5px;line-height:1.5;color:#4A6178}
 .wc-card em{font-style:normal;font-weight:600;color:var(--muc)}
 
 /* Nút phụ trên màn tài khoản: viền vàng trên nền giấy, không nền đặc. Hai

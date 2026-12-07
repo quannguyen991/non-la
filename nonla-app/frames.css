@@ -6,7 +6,7 @@
 .av {
   position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: #12483A; color: #D9BB55; font-weight: 600; font-size: 17px; line-height: 1;
+  background: #164A86; color: #D9BB55; font-weight: 600; font-size: 17px; line-height: 1;
   overflow: visible;
 }
 .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; position: relative; z-index: 0; }
@@ -52,16 +52,16 @@
 .you-frames::-webkit-scrollbar { display: none; }
 .you-frames .you-chip { flex: 0 0 auto; }
 .you-chip {
-  border: 1px solid var(--vien-dam, #D9CFB4); background: #FBF7EC; color: #12483A;
+  border: 1px solid var(--vien-dam, #D9CFB4); background: #FBF7EC; color: #164A86;
   border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer;
 }
-.you-chip.on, .you-chip[aria-pressed="true"] { background: #12483A; color: #F6EFD9; border-color: #12483A; }
+.you-chip.on, .you-chip[aria-pressed="true"] { background: #164A86; color: #F6EFD9; border-color: #164A86; }
 
 /* Bài của tôi trên trang You. */
 .you-posts { margin: 8px 16px 0; }
 .you-post { background: #FBF7EC; border: 1px solid var(--vien-dam, #E4DCC4); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
 .you-post-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.you-post-top b { color: #12483A; font-weight: 600; }
+.you-post-top b { color: #164A86; font-weight: 600; }
 .you-post-top small { color: #7A7566; font-size: 12px; }
 .you-post p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #3A3A34; }
 

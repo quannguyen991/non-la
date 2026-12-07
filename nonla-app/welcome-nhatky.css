@@ -14,7 +14,7 @@
 
 #v-welcome{
   --nk-red:#2F7DE1;       /* xanh biển */
-  --nk-green:#1F9A74;     /* ngọc */
+  --nk-green:#2F7DE1;     /* ngọc */
   --nk-purple:#3B5BDB;    /* chàm */
   --nk-paper:#FFFFFF;
   --nk-line:rgba(47,125,225,.24);
@@ -235,7 +235,7 @@
 .nk-av svg:first-child{margin-left:0}
 .nk-shared{
   position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:5px;font-style:normal;
-  font-size:12px;font-weight:700;padding:5px 11px;border-radius:10px;background:#DFF5EC;color:#0F7A5C;
+  font-size:12px;font-weight:700;padding:5px 11px;border-radius:10px;background:#E0F2FE;color:#1D6FD8;
 }
 .nk-shared svg{width:14px;height:14px}
 .nk-two{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:10px}

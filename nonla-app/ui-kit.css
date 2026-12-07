@@ -61,7 +61,7 @@ h2.sect{font-weight:800;letter-spacing:-.02em}
 
 /* ── ô icon màu cho hai số liệu ── */
 .ex-stat .ico{border:0;border-radius:16px;box-shadow:0 8px 14px -6px rgba(0,0,0,.3)}
-.ex-stat .ico.ok{background:linear-gradient(145deg,#5ED3A8,#1F9A74);color:#fff}
+.ex-stat .ico.ok{background:linear-gradient(145deg,#60A5FA,#2F7DE1);color:#fff}
 .ex-stat .ico.bad{background:linear-gradient(145deg,#FFC46B,#F2862B);color:#fff}
 
 /* ── dock kính mờ nổi ── */
@@ -93,7 +93,7 @@ h2.sect{font-weight:800;letter-spacing:-.02em}
   grid-template-columns:clamp(76px,22vw,92px) minmax(0,1fr)}
 .dish-card .ph{border:0;border-radius:20px}
 .dish-card .nm{font-size:19px;font-weight:800;letter-spacing:-.02em}
-.dish-card .amt{font-size:22px;font-weight:800;color:#0F7A5C;letter-spacing:-.03em;line-height:1.1}
+.dish-card .amt{font-size:22px;font-weight:800;color:#1D6FD8;letter-spacing:-.03em;line-height:1.1}
 .dish-card .amt small{font-size:14px;font-weight:600}
 .dish-card .desc{font-size:14px}
 .dish-card .tg{font-size:12.5px}
@@ -116,7 +116,7 @@ h2.sect{font-weight:800;letter-spacing:-.02em}
 .nb-topbar .kick{font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;
   background:rgba(255,255,255,.8);padding:10px 16px;border-radius:999px;box-shadow:var(--sh-card)}
 .nb-topbar .kick::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
-  background:#1F9A74;margin-right:8px;vertical-align:1px}
+  background:#2F7DE1;margin-right:8px;vertical-align:1px}
 .nb-h1{font-size:40px;line-height:1.02;margin-top:14px;color:var(--sea-deep)}
 
 /* vùng: một dòng chip, cuộn ngang */
@@ -187,7 +187,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .you-stat b{font-weight:800}
 .you-stat small{font-size:13px;letter-spacing:.02em}
 .you-stat .ic{border-radius:14px}
-.you-stat .ic[data-t="a"]{background:linear-gradient(145deg,#6AD7B0,#1F9A74);color:#fff}
+.you-stat .ic[data-t="a"]{background:linear-gradient(145deg,#60A5FA,#2F7DE1);color:#fff}
 .you-stat .ic[data-t="b"]{background:linear-gradient(145deg,#FFD36B,#F2A02B);color:#fff}
 .you-stat .ic[data-t="c"]{background:linear-gradient(145deg,#8FB9FF,#3F78E6);color:#fff}
 .you-note,#meBody>p.src{display:none}
@@ -196,9 +196,9 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 
 /* ô icon: nền pastel phẳng, nét một màu (không gradient bóng) */
 .ex-stat .ico,.ex-stat .ico.ok,.ex-stat .ico.bad,.you-stat .ic{box-shadow:none}
-.ex-stat .ico.ok{background:#E3F5EE;color:#1F9A74}
+.ex-stat .ico.ok{background:#EAF4FF;color:#2F7DE1}
 .ex-stat .ico.bad{background:#FFEEDA;color:#E8862B}
-.you-stat .ic[data-t="a"]{background:#E3F5EE;color:#1F9A74}
+.you-stat .ic[data-t="a"]{background:#EAF4FF;color:#2F7DE1}
 .you-stat .ic[data-t="b"]{background:#FFF1D2;color:#D98A12}
 .you-stat .ic[data-t="c"]{background:#E3EEFF;color:#2F7DE1}
 
@@ -304,7 +304,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .scanpick{top:calc(70px + env(safe-area-inset-top,0px));min-height:44px;padding:0 20px;font-size:14px;font-weight:700;color:#fff;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .offline{top:calc(124px + env(safe-area-inset-top,0px));font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.02em;
-  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#D6F5E8}
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#E0F2FE}
 .hint{font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .reticle{filter:grayscale(1) brightness(1.7)}
@@ -410,12 +410,12 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   background:rgba(255,255,255,.85);box-shadow:var(--sh-card)}
 .eat-cat{width:80px;height:100px;border-radius:26px;gap:6px;color:var(--sea-deep);font-size:13.5px;font-weight:700;
   background:#FFE4D6;box-shadow:0 10px 18px -12px rgba(10,50,100,.45)}
-.eat-cat[data-t="0"]{background:#FFE4D6}.eat-cat[data-t="1"]{background:#FFF1C9}.eat-cat[data-t="2"]{background:#DDF1E6}
+.eat-cat[data-t="0"]{background:#FFE4D6}.eat-cat[data-t="1"]{background:#FFF1C9}.eat-cat[data-t="2"]{background:#E0F2FE}
 .eat-cat[data-t="3"]{background:#E3ECFF}.eat-cat[data-t="4"]{background:#F6E1F2}.eat-cat[data-t="5"]{background:#FFE0E0}
 .eat-cat img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 6px 5px rgba(0,0,0,.15))}
 .eat-cat[aria-pressed="true"]{background:inherit;color:var(--sea-deep);box-shadow:0 0 0 2px #fff,0 0 0 4px #0B1F33,0 14px 22px -12px rgba(10,50,100,.5)}
 .eat-cat[data-t="0"][aria-pressed="true"]{background:#FFE4D6}.eat-cat[data-t="1"][aria-pressed="true"]{background:#FFF1C9}
-.eat-cat[data-t="2"][aria-pressed="true"]{background:#DDF1E6}.eat-cat[data-t="3"][aria-pressed="true"]{background:#E3ECFF}
+.eat-cat[data-t="2"][aria-pressed="true"]{background:#E0F2FE}.eat-cat[data-t="3"][aria-pressed="true"]{background:#E3ECFF}
 .eat-cat[data-t="4"][aria-pressed="true"]{background:#F6E1F2}.eat-cat[data-t="5"][aria-pressed="true"]{background:#FFE0E0}
 .ex-chip{height:44px;min-height:44px;padding:0 16px 0 12px;font-weight:700;background:#fff;box-shadow:0 8px 16px -10px rgba(10,50,100,.35)}
 .ex-chip[aria-pressed="true"]{background:#FFC83D;color:#0B1F33;box-shadow:0 10px 18px -10px rgba(200,140,0,.6)}
@@ -491,7 +491,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .cb-badge-critical{background:#FFE2E5;color:#D32F2F}
 .cb-badge-high{background:#FFF0D6;color:#E65100}
 .cb-badge-medium{background:#E3F2FD;color:#1565C0}
-.cb-badge-low{background:#E8F5E9;color:#2E7D32}
+.cb-badge-low{background:#EAF4FF;color:#1D6FD8}
 .cb-cat{font-size:12px;font-weight:700;color:#5B7186;background:#F1F6FC;padding:4px 9px;border-radius:999px}
 .cb-src{font-size:12px;color:#8A9BA8;margin-left:auto}
 .cb-title{font-size:17px;font-weight:800;color:var(--sea-deep);line-height:1.25;letter-spacing:-.015em}
@@ -500,9 +500,9 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .cb-flags{background:#FFF9F0;border-radius:18px;padding:10px 14px;border:1px solid #FFE4C4}
 .cb-flags b{display:block;font-size:13px;font-weight:800;color:#C05621;margin-bottom:4px}
 .cb-flags ul{margin:0;padding-left:18px;font-size:13.5px;color:#7B341E;line-height:1.4}
-.cb-solution{background:#F0FDF4;border-radius:18px;padding:10px 14px;border:1px solid #DCFCE7}
-.cb-solution b{display:block;font-size:13px;font-weight:800;color:#15803D;margin-bottom:2px}
-.cb-solution p{margin:0;font-size:13.5px;color:#166534;line-height:1.4}
+.cb-solution{background:#F0F7FF;border-radius:18px;padding:10px 14px;border:1px solid #BFDBFE}
+.cb-solution b{display:block;font-size:13px;font-weight:800;color:#1D6FD8;margin-bottom:2px}
+.cb-solution p{margin:0;font-size:13.5px;color:#164A86;line-height:1.4}
 .cb-hotline{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#0B2A4A;background:#F1F7FE;padding:8px 12px;border-radius:14px}
 .cb-hotline-icon{display:inline-flex;align-items:center;color:#2F7DE1;flex:none}
 
@@ -519,7 +519,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .ev-info{padding:10px 12px 14px;display:grid;gap:4px;flex:1}
 .ev-name{font-size:15px;font-weight:800;color:var(--sea-deep);line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ev-meta{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#5B7186;margin-top:auto}
-.ev-rating{font-weight:700;color:#0F7A5C;display:inline-flex;align-items:center;gap:3px}
+.ev-rating{font-weight:700;color:#1D6FD8;display:inline-flex;align-items:center;gap:3px}
 .ev-loc{font-weight:600;color:#5B7186}
 
 /* Khung chi tiết sự kiện / vui chơi trong sheet */
@@ -571,7 +571,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .dd-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .dd-tags .tg{font-size:14px;font-weight:700;padding:7px 14px;border-radius:999px;border:0;background:#EEF3F9;color:#34506A}
 .dd-tags .tg.alert{background:#FFE9E4;color:#B8341F}
-.dd-tags .tg.veg{background:#E3F5EE;color:#157A59}
+.dd-tags .tg.veg{background:#EAF4FF;color:#1D6FD8}
 .dd-tags .tg.hot{background:#FFE3DD;color:#C23A22}
 .dd-tags .tg.heat{background:#FFF1D2;color:#9A6A0B}
 .dd-price{background:linear-gradient(180deg,#F3F8FF,#E8F2FF);border-radius:28px;padding:16px 18px 16px;margin:0 0 14px;box-shadow:inset 0 0 0 1px #DCE8F5}
@@ -579,7 +579,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .dd-range{margin:0;font:800 28px/1.1 var(--disp);letter-spacing:-.03em;color:var(--sea-deep);font-variant-numeric:tabular-nums}
 .dd-range .fx{display:inline-block;margin:8px 0 0;padding:5px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:700;color:#2A62B8;letter-spacing:0}
 .dd-meta{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--muc-nhat);font-weight:500}
-.dd-live{margin:8px 0 0;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.82);border:1px solid rgba(47,125,225,.24);font-size:13.5px;font-weight:600;color:#0F7A5C;font-variant-numeric:tabular-nums}
+.dd-live{margin:8px 0 0;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.82);border:1px solid rgba(47,125,225,.24);font-size:13.5px;font-weight:600;color:#1D6FD8;font-variant-numeric:tabular-nums}
 .dd-desc{margin:0 2px 14px;font-size:16px;line-height:1.55;color:#33495E}
 
 /* các hàng mở rộng: nền trắng, viền mảnh, cao 56px, nhãn đậm */
@@ -1005,12 +1005,12 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   background:#fff;border:0;border-radius:26px;box-shadow:var(--sh-card)}
 .bn-pair,.em-num,.em-hosp,.pf-item{background:#F4F9FF;border:1px solid var(--line);border-radius:18px}
 .bn-pair.is-match{background:#EAF4FF;border-color:var(--sea)}
-.pf-item.on{background:#EAF7F2;border-color:rgba(31,154,116,.38)}
-.pf-item.on .pf-box{background:#1F9A74;border-color:#1F9A74}
+.pf-item.on{background:#EAF4FF;border-color:rgba(47,125,225,.38)}
+.pf-item.on .pf-box{background:#2F7DE1;border-color:#2F7DE1}
 .pf-dates input{border:1px solid var(--line);border-radius:14px;background:#F4F9FF;color:var(--sea-deep)}
 .em-call{background:var(--sea-deep);color:#fff}
 .em-hosp-tags span{background:#EAF4FF;color:var(--dong-chu)}
-.fare-amt{color:#0F7A5C}
+.fare-amt{color:#1D6FD8}
 
 /* ═══ Trời Sông · Kính Trong Suốt Ảo Diệu (Liquid Sky-Glass) ═══ */
 #app{
@@ -1107,7 +1107,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .passport-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .passport-share-btn{width:auto;min-height:40px;padding:8px 14px;font-size:13px;border-radius:999px;margin:0}
 .passport-bar{height:8px;border-radius:999px;background:#DCEBFA;overflow:hidden}
-.passport-bar i{display:block;height:100%;background:linear-gradient(90deg,#2F7DE1,#0F7A5C);border-radius:inherit}
+.passport-bar i{display:block;height:100%;background:linear-gradient(90deg,#2F7DE1,#1D6FD8);border-radius:inherit}
 .passport-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
 .passport-stamp{
   display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:14px;
@@ -1134,7 +1134,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
   padding:12px 14px;border-radius:18px;background:rgba(234,244,255,.8);border:1px solid var(--line);display:grid;gap:8px
 }
 .bargain-res>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
-.bargain-res b{color:#0F7A5C;font-weight:800;text-align:right}
+.bargain-res b{color:#1D6FD8;font-weight:800;text-align:right}
 
 .install-bar{
   margin:12px 0 4px;padding:8px 12px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;gap:8px;

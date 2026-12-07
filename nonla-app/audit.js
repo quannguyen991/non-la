@@ -47,8 +47,8 @@ const over = (top, bot) => ({
  *     rgba(0,0,0,0) tức là so với màu đen, ra tỉ số vô nghĩa;
  *   · thẻ dùng linear-gradient thì backgroundColor vẫn trong suốt,
  *     phải đọc background-image mới ra màu thật;
- *   · nền BÁN trong suốt như rgba(31,138,112,.12) trước đây bị đọc thành
- *     màu đặc #1F8A70. Mắt thấy một nền phớt xanh gần trắng, còn phép đo
+ *   · nền BÁN trong suốt như rgba(47,125,225,.12) trước đây bị đọc thành
+ *     màu đặc #2F7DE1. Mắt thấy một nền phớt xanh gần trắng, còn phép đo
  *     báo hỏng tương phản — sai theo hướng nguy hiểm nhất: nó khiến người
  *     ta đi sửa một màu vốn đã đạt.
  */
@@ -1357,9 +1357,9 @@ export async function run({ verbose = true } = {}) {
   if (verbose) {
     for (const o of out)
       console.log(`${o.pass ? "%c ok  " : "%cFAIL "}%c${o.name}${o.info ? " → " + o.info : ""}`,
-        `color:${o.pass ? "#1F8A70" : "#B0201A"};font-weight:600`, "color:inherit");
+        `color:${o.pass ? "#2F7DE1" : "#B0201A"};font-weight:600`, "color:inherit");
     console.log(`%c${out.length - fail.length}/${out.length} pass`,
-      `font-weight:700;color:${fail.length ? "#B0201A" : "#1F8A70"}`);
+      `font-weight:700;color:${fail.length ? "#B0201A" : "#2F7DE1"}`);
   }
   return { total: out.length, passed: out.length - fail.length, failed: fail };
 }

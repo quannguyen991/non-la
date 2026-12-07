@@ -357,7 +357,7 @@ const lanternSVG = `<svg viewBox="0 0 60 80" aria-hidden="true">
   <ellipse cx="30" cy="62" rx="13" ry="4" fill="#C9A227"/>
   <path d="M24 66 v9M30 66 v12M36 66 v9" stroke="#C0392B" stroke-width="1.2"/></svg>`;
 /* Đường phân cách = đường diềm trên tang trống, không phải một nét kẻ. */
-const GOLD = "#D9A227", SON = "#B0201A", THEN = "#0E2B24", GIAY = "#FBF7EC", CHAM = "#3A6EA8";
+const GOLD = "#D9A227", SON = "#B0201A", THEN = "#0B2A4A", GIAY = "#FBF7EC", CHAM = "#3A6EA8";
 
 /* Khung ảnh có lối lui. App ship không kèm ảnh — thả file vào
    assets/ là khung tự đầy. Thiếu ảnh thì hiện nền giấy dó có dấu
@@ -2535,7 +2535,7 @@ function renderEat(filter = "") {
               <span class="note">${esc(fm.street || "")}${fm.note ? ` · ${esc(fm.note)}` : ""}</span>
               <span class="note" style="display:flex;gap:8px;align-items:center;margin-top:2px;flex-wrap:wrap">
                 ${starBadge ? `<span style="color:#d97706;font-weight:600">${starBadge}</span>` : ""}
-                ${d ? `<span style="color:var(--brand,#0e2c24);font-weight:600">${curLang() === "vi" ? "Món" : "Dish"}: ${esc(d.vi)}</span>` : ""}
+                ${d ? `<span style="color:var(--brand,#0B2A4A);font-weight:600">${curLang() === "vi" ? "Món" : "Dish"}: ${esc(d.vi)}</span>` : ""}
               </span>
             </span>
             <span class="amt">${fm.phone ? esc(fm.phone) : ""}</span>
@@ -3750,7 +3750,7 @@ function renderJournal() {
         ${Object.entries(byDay).map(([d, es]) => `
           <h2 class="sect">${esc(d)}</h2>
           ${es.map((e) => `<div class="jrow">
-            <span class="jd" style="background:${e.level==="ok"?"#1F8A70":e.level==="warn"?"#E8A33D":e.level==="high"?"#C0392B":"#7D7565"}"></span>
+            <span class="jd" style="background:${e.level==="ok"?"#2F7DE1":e.level==="warn"?"#E8A33D":e.level==="high"?"#C0392B":"#7D7565"}"></span>
             <span><span class="jn">${esc(e.label)}</span><span class="js">${esc(S.prices[e.zone]?.name || "")} · ${esc(e.kind)}</span></span>
             <span class="ja">${fmtVND(e.price)}</span>
           </div>`).join("")}`).join("")}
@@ -5232,8 +5232,8 @@ function openFoodMap() {
    về bản đồ vẽ tay offline cũ (openBigMapLegacy) — thứ làm app chạy được ở phố cổ
    không có sóng. */
 const CULTURAL_TYPES = new Set(["bridge", "hall", "temple", "house", "museum", "church", "lake"]);
-const MUC_MAU = { fair: "#1F8A70", high: "#B0201A" };
-const MUC_NEN = { fair: "#0E4A3C", high: "#8E1C17" };
+const MUC_MAU = { fair: "#2F7DE1", high: "#B0201A" };
+const MUC_NEN = { fair: "#0B2A4A", high: "#8E1C17" };
 const MUC_NHAN = { fair: "Fair price", high: "Above range" };
 
 function exploreData() {
@@ -5284,9 +5284,9 @@ async function openExplore(geo) {
     { k: "culture", label: "Culture", img: "s:pagoda" },
     { k: "market", label: "Markets", img: "s:market" },
     { k: "nature", label: "Nature", img: "s:nature" },
-    { k: "fair", label: "In range", color: "#1F8A70" },
+    { k: "fair", label: "In range", color: "#2F7DE1" },
     { k: "over", label: "Above range", color: "#B0201A" },
-    { k: "gem", label: "Hidden gems", color: "#17A398" },
+    { k: "gem", label: "Hidden gems", color: "#0284C7" },
   ];
 
   const pins = sightPosts.filter((x) => x.lm.img).map((x) => ({ id: x.id, at: x.at, post: x }));
@@ -5333,7 +5333,7 @@ async function openExplore(geo) {
       if (x.kind === "sight") return { title: x.lm.n, sub: x.zname, bg: "#5B4A1E" };
       const p = x.place, d = dgOf(p).muc;
       const dc = p.street || (p.ganPho ? `near ${p.ganPho}` : zname(p.zone));
-      return { title: p.name, sub: `${MUC_NHAN[d] || "Not scanned yet"} · ${dc}`, bg: MUC_NEN[d] || "#4A5A50" };
+      return { title: p.name, sub: `${MUC_NHAN[d] || "Not scanned yet"} · ${dc}`, bg: MUC_NEN[d] || "#4A6178" };
     },
     areaOf: (c) => {
       if (!c) return "";

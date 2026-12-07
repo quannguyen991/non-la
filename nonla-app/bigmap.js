@@ -654,7 +654,7 @@ function pinFor(p, ctx = M) {
   const I = ctx.icons;
   const lvl = lvlTu(mucOf(p, ctx));
   const svg = lvl === "bad" ? I.mapPinAlert("#B0201A")
-    : lvl === "ok" ? I.mapPin("#0E4A3C") : I.mapPinUnknown("#8A7A66");
+    : lvl === "ok" ? I.mapPin("#0B2A4A") : I.mapPinUnknown("#8A7A66");
   const d = ctx.me ? fmtDistance(distance(ctx.me, p.at)) : "";
   /* Quán thật OSM chưa có lượt quét nào thì KHÔNG có gì để nói về giá: vẽ ghim
      "?" to cho từng quán thì phố cổ thành một đống dấu hỏi chồng lên nhau.
@@ -841,7 +841,7 @@ function drawRoute(vp, route, at, pj) {
     <path d="${d}" fill="none" stroke="#C9922B" stroke-width="${w.toFixed(1)}"
       stroke-dasharray="${(w * 2.4).toFixed(1)} ${(w * 2).toFixed(1)}"
       stroke-linecap="round" stroke-linejoin="round"/>
-    ${doneD ? `<path d="${doneD}" fill="none" stroke="#0F3B33" stroke-width="${w.toFixed(1)}"
+    ${doneD ? `<path d="${doneD}" fill="none" stroke="#164A86" stroke-width="${w.toFixed(1)}"
       stroke-linecap="round" stroke-linejoin="round"/>` : ""}`;
 }
 
@@ -1601,7 +1601,7 @@ export function preview({ host, geo, places, icons, me = null, padPx = 30, lvlOf
     const I = P.icons;
     const lvl = lvlTu(mucOf(p, P));
     const g = lvl === "bad" ? I.mapPinAlert("#B0201A")
-      : lvl === "ok" ? I.mapPin("#0E4A3C") : I.mapPinUnknown("#8A7A66");
+      : lvl === "ok" ? I.mapPin("#0B2A4A") : I.mapPinUnknown("#8A7A66");
     const d = P.me ? fmtDistance(distance(P.me, p.at)) : "";
     /* Nhãn cơ bản giữ lại trong data-label: place() có thể phải nối thêm
        "beyond the edge of this map", và nối vào chính aria-label thì mỗi

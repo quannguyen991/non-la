@@ -221,7 +221,7 @@ export async function renderShareCard({
     const pwBadge = ctx.measureText(priceText).width + 52;
     ctx.restore();
     pill(ctx, px + pw - pwBadge - 24, py + ph - 78, priceText, {
-      bg: "#0F7A5C",
+      bg: "#1D6FD8",
       fg: "#FFFFFF",
       border: "rgba(255,255,255,0.85)",
       font: '800 30px "Plus Jakarta Sans", system-ui, sans-serif',

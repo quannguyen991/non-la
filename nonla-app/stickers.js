@@ -25,7 +25,7 @@ export const ART = {
   "non-la": `<path d="M50 9 95 71Q50 90 5 71Z" fill="#F2D98F" stroke="#A9803A" stroke-width="2.6" stroke-linejoin="round"/>
     <path d="M50 9 27 78M50 9v73M50 9 73 78M50 9 13 74M50 9 87 74" stroke="#C9A24F" stroke-width="1.3" fill="none"/>
     <path d="M22 46Q50 58 78 46M13 60Q50 74 87 60" stroke="#C9A24F" stroke-width="1.3" fill="none"/>
-    <path d="M27 77Q35 96 50 86M73 77Q65 96 50 86" stroke="#1F6B54" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M27 77Q35 96 50 86M73 77Q65 96 50 86" stroke="#164A86" stroke-width="3.2" fill="none" stroke-linecap="round"/>
     <circle cx="50" cy="11" r="3.2" fill="#B8862B"/>`,
   lantern: `<rect x="41" y="5" width="18" height="9" rx="2.5" fill="#C9A227"/>
     <ellipse cx="50" cy="44" rx="31" ry="30" fill="#D63A2A"/>
@@ -36,10 +36,10 @@ export const ART = {
   plane: `<path d="M5 45 95 8 62 92 46 61Z" fill="#fff" stroke="#6F8FB8" stroke-width="2.6" stroke-linejoin="round"/>
     <path d="M46 61 95 8" stroke="#6F8FB8" stroke-width="2.6"/>
     <path d="M46 61 41 84 62 92Z" fill="#DCE8F5" stroke="#6F8FB8" stroke-width="2.6" stroke-linejoin="round"/>`,
-  camera: `<path d="M30 30 36 19H60L66 30Z" fill="#3F8466"/>
-    <rect x="7" y="29" width="86" height="58" rx="12" fill="#2F6B50"/>
+  camera: `<path d="M30 30 36 19H60L66 30Z" fill="#2F7DE1"/>
+    <rect x="7" y="29" width="86" height="58" rx="12" fill="#164A86"/>
     <path d="M7 41a12 12 0 0 1 12-12h62a12 12 0 0 1 12 12v5H7Z" fill="#F6EBCF"/>
-    <circle cx="50" cy="63" r="22" fill="#F6EBCF"/><circle cx="50" cy="63" r="16" fill="#1E3B33"/>
+    <circle cx="50" cy="63" r="22" fill="#F6EBCF"/><circle cx="50" cy="63" r="16" fill="#0B2A4A"/>
     <circle cx="50" cy="63" r="8" fill="#4C8FBF"/><circle cx="45" cy="58" r="3.2" fill="#fff" opacity=".85"/>
     <circle cx="80" cy="38" r="3.6" fill="#E0B93F"/>`,
   pho: `<path d="M34 24c-4-6 4-8 0-14M50 22c-4-6 4-8 0-16M66 24c-4-6 4-8 0-14" stroke="#B9B2A4" stroke-width="2.6" fill="none" stroke-linecap="round"/>

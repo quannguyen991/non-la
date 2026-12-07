@@ -4,7 +4,7 @@
    ═══════════════════════════════════════════════════════════ */
 :root{
   /* ngọc bích giữ lại cho phán quyết "giá bình thường" */
-  --ngoc:#1F8A70; --ngoc-sau:#0E4A3C;
+  --ngoc:#2F7DE1; --ngoc-sau:#0B2A4A;
   /* son và vàng đồng — hai màu chủ của sơn mài và trống đồng */
   --son:#B0201A; --dong:#D9A227; --vang-la:#C9A227;
   /* Vàng lá dùng làm CHỮ thì phải sẫm hơn nhiều: #D9A227 trên nền giấy chỉ
@@ -20,9 +20,9 @@
   --ho-phach:#C8791F;
   /* giấy dó làm nền sáng; sơn mài xanh làm nền tối */
   --diep:#F5F0E4; --ngoc-nhat:#F5F0E4; --giay:#FBF7EC;
-  --then:#0E2B24;          /* sơn mài xanh — nền tối chủ đạo */
-  --then-sau:#08201B;
-  --muc:#1D2A24; --muc-nhat:#5F6E64;
+  --then:#0B2A4A;          /* sơn mài xanh — nền tối chủ đạo */
+  --then-sau:#071C33;
+  --muc:#0B2236; --muc-nhat:#4A6178;
   --cham:#3A6EA8;          /* men lam Bát Tràng */
   --line:#E2D9C4;
   --son-dam:#8E1C17;   /* do son dam - chu tren nen hong, dat 4.5:1 */
@@ -148,7 +148,7 @@ input,select{font:inherit}
 .ph.minhhoa img{background:var(--giay)}
 /* Khối thông tin OSM trên thẻ quán: giờ, điện thoại, website, món chay. */
 .osminfo{display:grid;gap:6px;margin:12px 0 4px;padding:10px 12px;border-radius:14px;
-  background:rgba(14,74,60,.05);border:1px solid var(--line)}
+  background:rgba(11,42,74,.05);border:1px solid var(--line)}
 .osminfo div{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:baseline}
 .osminfo dt{font-size:12px;color:var(--muc-nhat);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .osminfo dd{margin:0;font-size:14px;color:var(--muc);overflow-wrap:anywhere}
@@ -220,14 +220,14 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 /* FAB giữa nhô lên khỏi thanh, hai vòng viền vàng */
 .scanbtn{
   width:68px;height:68px;border-radius:50%;position:relative;z-index:2;
-  background:linear-gradient(160deg,#1F8A70,#0E4A3C);
+  background:linear-gradient(160deg,#2F7DE1,#0B2A4A);
   border:0;display:grid;place-items:center;transform:translateY(-24px);
   box-shadow:
     inset 0 0 0 1px var(--dong),
     0 0 0 3px var(--dong),
     0 0 0 5px var(--then),
     0 10px 26px -8px rgba(0,0,0,.85),
-    0 0 30px rgba(31,138,112,.45);
+    0 0 30px rgba(47,125,225,.45);
   transition:transform .22s cubic-bezier(.22,.61,.36,1)}
 .scanbtn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .scanbtn:active{transform:translateY(-24px) scale(.97)}
@@ -237,7 +237,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .scanpick{
   position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:3;
   padding:7px 16px;border-radius:999px;
-  border:1px solid rgba(217,187,85,.6);background:rgba(18,72,58,.88);color:#F6EFD9;
+  border:1px solid rgba(217,187,85,.6);background:rgba(11,42,74,.88);color:#F6EFD9;
   font:inherit;font-size:13px;cursor:pointer}
 .scanpick:focus-visible{outline:2px solid var(--dong);outline-offset:3px}
 
@@ -247,7 +247,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 }
 
 /* ── màn hình quét ─────────────────────────────────────── */
-#camWrap{position:absolute;inset:0;background:#08201B;overflow:hidden}
+#camWrap{position:absolute;inset:0;background:#071C33;overflow:hidden}
 #cam{width:100%;height:100%;object-fit:cover;display:block}
 #camFallback{position:absolute;inset:0;display:none;place-items:center;padding:30px;text-align:center;
   background:radial-gradient(150% 90% at 50% 15%,#4d5443,#15180f)}
@@ -276,10 +276,10 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
    viên Menu/Cash/Bill/Dish chiếm gần hết bề ngang, và huy hiệu neo phải đè
    lên chữ "Dish" — ảnh chụp màn hình cho hồ sơ dự thi bắt được đúng chỗ đó. */
 .offline{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));right:14px;z-index:25;
-  display:none;align-items:center;gap:5px;background:rgba(31,138,112,.24);
-  border:1px solid rgba(127,217,190,.42);color:#8FE3C6;font-family:var(--mono);
+  display:none;align-items:center;gap:5px;background:rgba(47,125,225,.24);
+  border:1px solid rgba(125,211,252,.42);color:#BAE6FD;font-family:var(--mono);
   font-size:9px;letter-spacing:.05em;padding:5px 10px;border-radius:var(--pill)}
-.offline i{width:5px;height:5px;border-radius:50%;background:#5CD6AE}
+.offline i{width:5px;height:5px;border-radius:50%;background:#38BDF8}
 
 /* dải cảnh báo ở viền — kín đáo, người bán không thấy */
 .edge{position:absolute;inset:0;z-index:50;pointer-events:none;transition:box-shadow .35s}
@@ -379,7 +379,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .tg{font-size:10.5px;font-weight:500;padding:5px 10px;border-radius:var(--pill);background:#EFE6D3;color:var(--muc-nhat)}
 .tg.hot{background:#FBE9DF;color:#B4521F}
 .tg.alert{background:#FCEEEB;color:var(--son)}
-.tg.veg{background:#E3F3EA;color:#166B52}
+.tg.veg{background:#EAF4FF;color:#1D6FD8}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;
   padding:4px 9px;border-radius:var(--pill);background:var(--ngoc);color:#fff}
 .badge.no{background:#F2EEE4;color:var(--muc-nhat)}
@@ -442,14 +442,14 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .ex-stats{display:flex;align-items:stretch;gap:10px;position:relative;z-index:2;
   margin-top:clamp(16px,4.6vw,22px);padding:14px 12px;border-radius:24px;
   background:var(--giay);border:1.5px solid var(--vien);
-  box-shadow:0 8px 24px rgba(18,61,43,.08);overflow:hidden}
+  box-shadow:0 8px 24px rgba(11,42,74,.08);overflow:hidden}
 /* Dải mây Đông Sơn chìm ở đáy thẻ — sơn bằng JS trong paintMotifs() */
 .ex-stat{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:11px;
   position:relative;z-index:1}
 .ex-stat .ico{width:clamp(44px,13vw,56px);aspect-ratio:1;border-radius:50%;flex:0 0 auto;
   display:grid;place-items:center;border:2px solid var(--vien-dam)}
 .ex-stat .ico svg{width:52%;height:52%}
-.ex-stat .ico.ok{background:linear-gradient(165deg,#134338,#0B2620);color:var(--dong)}
+.ex-stat .ico.ok{background:linear-gradient(165deg,#164A86,#071C33);color:var(--dong)}
 .ex-stat .ico.bad{background:var(--ho-phach);border-color:#9A5A12;color:#FFF6E8}
 .ex-stat b{display:block;font-size:clamp(26px,8vw,34px);font-weight:700;
   letter-spacing:-.03em;line-height:1;color:var(--then);font-variant-numeric:tabular-nums}
@@ -527,8 +527,8 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
    sắc, lấy từ đúng bảng màu app đã dùng ở chỗ khác: ngọc cho "giá
    thường", son cho "vượt khoảng", nâu cà phê, vàng đồng cho hàng rong. */
 .ex-chip svg{width:26px;height:26px;flex:0 0 auto;padding:4.5px;border-radius:50%;
-  color:var(--ngoc-sau);background:rgba(31,138,112,.15);
-  box-shadow:inset 0 0 0 1px rgba(31,138,112,.22)}
+  color:var(--ngoc-sau);background:rgba(47,125,225,.15);
+  box-shadow:inset 0 0 0 1px rgba(47,125,225,.22)}
 .ex-chip[data-exf="over"] svg{color:var(--son);background:rgba(176,32,26,.12);
   box-shadow:inset 0 0 0 1px rgba(176,32,26,.2)}
 .ex-chip[data-exf="coffee"] svg{color:#6E4517;background:rgba(110,69,23,.13);
@@ -652,9 +652,9 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
    rằng mở bản đồ mới là việc chính ở đây. Nút chính lấy nền then + chỉ
    vàng của nút chính toàn app; nút phụ giữ nền giấy. */
 .ex-fab[data-act="bigMap"]{
-  background:linear-gradient(165deg,#12483A,#0B2A22);
+  background:linear-gradient(165deg,#164A86,#071C33);
   border-color:var(--vien-dam);color:var(--dong);
-  box-shadow:0 8px 20px -6px rgba(11,42,34,.62)}
+  box-shadow:0 8px 20px -6px rgba(11,42,74,.62)}
 
 /* ── khay thẻ dưới ─────────────────────────────────── */
 /* KHÔNG đè lên bản đồ nữa. Bản đầu đè 26px, bản sau 14px — cả hai xuất
@@ -708,8 +708,8 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .ex-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .since{display:inline-flex;align-items:center;gap:4px;
   font-size:clamp(10.5px,3vw,12px);font-weight:600;padding:4px 9px;
-  border-radius:var(--pill);background:rgba(31,138,112,.12);
-  border:1px solid rgba(31,138,112,.3);color:var(--ngoc-sau)}
+  border-radius:var(--pill);background:rgba(47,125,225,.12);
+  border:1px solid rgba(47,125,225,.3);color:var(--ngoc-sau)}
 .since svg{width:12px;height:12px;flex:0 0 auto}
 /* margin-top:auto đẩy nhãn xuống đáy thẻ. Các thẻ cao bằng nhau, nên nhãn
    ở mọi thẻ thẳng một hàng thay vì bậc thang theo độ dài tên quán. */
@@ -817,7 +817,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .mini-card .flag{position:absolute;top:10px;right:10px;width:28px;height:28px;
   border-radius:50%;display:grid;place-items:center}
 .mini-card .flag svg{width:16px;height:16px}
-.mini-card .flag.ok{background:#0E4A3C;color:#fff}
+.mini-card .flag.ok{background:#0B2A4A;color:#fff}
 .mini-card .flag.unknown{background:var(--kem);color:var(--muc-nhat)}
 
 @media (prefers-reduced-motion:reduce){
@@ -860,7 +860,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .eat-hero .ph.empty::before{width:44%;height:26%}
 .eat-hero .seal{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
   width:clamp(40px,12vw,52px);aspect-ratio:1;border-radius:50%;
-  background:linear-gradient(160deg,#1B6B57,#0B2620);
+  background:linear-gradient(160deg,#164A86,#071C33);
   border:2.5px solid var(--dong);display:grid;place-items:center;color:var(--dong);
   box-shadow:0 4px 12px -4px rgba(0,0,0,.55)}
 .eat-hero .seal svg{width:52%;height:52%}
@@ -903,7 +903,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
   min-height:34px;padding:0 12px;border-radius:var(--pill);
   font-size:clamp(11.5px,3.2vw,13px);font-weight:600}
 .pricecheck .verdict svg{width:15px;height:15px}
-.pricecheck .verdict.in{background:#E4F1E9;color:#16624C}
+.pricecheck .verdict.in{background:#EAF4FF;color:#1D6FD8}
 .pricecheck .verdict.out{background:var(--hong);color:var(--son-dam)}
 
 .pcbar{margin-top:14px}
@@ -915,10 +915,10 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .pcbar .track{position:relative;height:12px;border-radius:999px;margin-top:12px;
   background:linear-gradient(90deg,#E7DFC9,#EFE7D3)}
 .pcbar .fill{position:absolute;inset:0 auto 0 0;border-radius:999px;
-  background:linear-gradient(90deg,#1B7C64,#0E4A3C)}
+  background:linear-gradient(90deg,#2F7DE1,#0B2A4A)}
 .pcbar .mark{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;
   transform:translate(-50%,-50%);display:grid;place-items:center;
-  background:#0E4A3C;color:#fff;border:2px solid var(--giay);
+  background:#0B2A4A;color:#fff;border:2px solid var(--giay);
   box-shadow:0 3px 8px -2px rgba(0,0,0,.45)}
 .pcbar .mark svg{width:14px;height:14px}
 .pcbar .mark.out{background:var(--son)}
@@ -956,7 +956,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
   font-size:clamp(16px,4.6vw,19px);font-weight:600;color:var(--then);
   letter-spacing:-.008em;line-height:1.2}
 .dish-card .amt{display:block;margin-top:4px;font-size:clamp(13px,3.7vw,15px);
-  font-weight:700;color:#16624C;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  font-weight:700;color:#1D6FD8;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .dish-card .amt small{font-weight:500;color:var(--muc-nhat);font-size:.82em;margin-left:3px}
 .dish-card .desc{display:block;margin-top:5px;font-size:clamp(11.5px,3.3vw,12.5px);
   line-height:1.45;color:var(--muc-nhat)}
@@ -1160,7 +1160,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
   box-shadow:0 2px 8px -5px rgba(14,43,36,.3);
   transition:background .2s cubic-bezier(.22,.61,.36,1),color .2s}
 .bm-chip[aria-pressed="true"]{background:var(--then);color:#F6F2E6;border-color:var(--then)}
-.bm-chip[data-lvl="ok"][aria-pressed="true"]{background:#0E4A3C;border-color:#0E4A3C}
+.bm-chip[data-lvl="ok"][aria-pressed="true"]{background:#0B2A4A;border-color:#0B2A4A}
 .bm-chip[data-lvl="bad"][aria-pressed="true"]{background:var(--son);border-color:var(--son)}
 .bm-chip[data-lvl="unknown"][aria-pressed="true"]{background:#6E6A62;border-color:#6E6A62}
 .bm-chip:focus-visible{outline:2px solid var(--dong);outline-offset:2px}
@@ -1230,7 +1230,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
    flex container chúng nở ra bằng cả hộp — 292px trên khung 360px. Phải
    ghim cỡ ở đây, không ở từng chỗ gọi: có 10 chỗ dựng .warnbox. */
 .warnbox>svg{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
-.okbox{background:#E7F3EC;color:#166B52}
+.okbox{background:#EAF4FF;color:#1D6FD8}
 .infobox{background:#EEF1F7;color:var(--cham)}
 
 .seedwarn{font-size:10.5px;color:var(--muc-nhat);font-weight:300;line-height:1.5;
@@ -1372,7 +1372,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
   background:var(--then);color:#F6F2E6;border:2px solid #FBF3DE;
   box-shadow:0 3px 8px -2px rgba(14,43,36,.6);
   transition:transform .22s cubic-bezier(.22,.61,.36,1)}
-.bm-stop.done .num{background:var(--ngoc-sau);color:#CFE3DA}
+.bm-stop.done .num{background:var(--ngoc-sau);color:#DCE8F5}
 .bm-stop.now .num{background:var(--dong);color:var(--then-sau);
   transform:scale(1.22);box-shadow:0 0 0 5px rgba(201,146,43,.28),0 4px 10px -2px rgba(0,0,0,.5)}
 .bm-stop:focus-visible{outline:2px solid var(--dong);outline-offset:2px;border-radius:50%}
@@ -1430,7 +1430,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
    son đậm đạt 4.5:1, nhưng người mù màu vẫn phải đọc được kết luận. */
 .pcmp-r[data-s="bad"] .pd{color:var(--son-dam)}
 .pcmp-r[data-s="bad"] .tag{background:var(--hong);color:var(--son-dam)}
-.pcmp-r[data-s="ok"] .tag{background:#E6EFE7;color:#14503F}
+.pcmp-r[data-s="ok"] .tag{background:#EAF4FF;color:#164A86}
 .pcmp-r[data-s="low"] .tag{background:var(--kem);color:var(--muc-nhat)}
 .pcmp-r[data-s="none"] .tag{background:var(--kem);color:var(--muc-nhat)}
 
@@ -1922,7 +1922,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 .jtaxrow .js{font-size:11.5px;color:rgba(237,228,210,.62)}
 .jtaxrow b{font-size:14px;font-variant-numeric:tabular-nums}
 .jtaxrow b[data-l="high"]{color:#E88A80}
-.jtaxrow b[data-l="low"]{color:#6FCBA8}
+.jtaxrow b[data-l="low"]{color:#60A5FA}
 .jtaxrow b[data-l="same"]{color:rgba(237,228,210,.62)}
 
 /* ── so hai tấm thực đơn ───────────────────────────── */
@@ -2029,7 +2029,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 
 /* Ngày chay ở tab Eat — hai hôm mỗi tháng âm, nên được phép chiếm một dòng. */
 .chayline{font-size:12.5px;line-height:1.55;color:var(--muc-nhat);font-weight:400;
-  margin:11px 0 2px;padding-left:10px;border-left:2px solid var(--ngoc,#1F8A70)}
+  margin:11px 0 2px;padding-left:10px;border-left:2px solid var(--ngoc,#2F7DE1)}
 
 /* Khối "sắp tới" ở tab You — lịch âm sáu tuần tới. */
 .lich-list{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px}
@@ -2144,7 +2144,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
 /* Ba bậc, và không bậc nào nói gì về giá cao hay thấp. */
 .hc-muc{border-left:4px solid var(--vien,#D9CFBA);background:#fff;
   padding:9px 12px;margin:10px 0;border-radius:0 8px 8px 0}
-.hc-muc[data-m="du"]{border-left-color:#2E6B4F}
+.hc-muc[data-m="du"]{border-left-color:#1D6FD8}
 .hc-muc[data-m="dang"]{border-left-color:var(--dong)}
 .hc-muc b{display:block;font-size:14.5px}
 .hc-muc span{display:block;font-size:12.5px;color:#6b6b6b}
@@ -2230,7 +2230,7 @@ h2.sect{font-family:var(--disp);font-size:19px;font-weight:600;letter-spacing:-.
   border:1px solid rgba(201,162,39,.55);background:rgba(245,240,228,.08);color:inherit}
 .gk-chip small{display:block;opacity:.75;font-size:12px}
 .gk-warn{font-size:14px;margin:8px 0;color:#e8a33d}
-.gk-ok{font-size:15px;margin:10px 0 0;color:#7fd18b}
+.gk-ok{font-size:15px;margin:10px 0 0;color:#60A5FA}
 .gk-card{margin-top:18px;padding:16px;border-radius:16px;
   border:2px solid rgba(201,162,39,.6);background:rgba(245,240,228,.06)}
 .gk-k{margin:0;font-weight:600}
@@ -2339,7 +2339,7 @@ details.compass summary small{opacity:.7}
   background-image:radial-gradient(circle at 50% 38%,rgba(255,255,255,.62),rgba(255,255,255,0) 68%)}
 .ph.food[data-t="1"]{background-color:#FFE4D6}
 .ph.food[data-t="2"]{background-color:#FFE3E8}
-.ph.food[data-t="3"]{background-color:#E3F3E0}
+.ph.food[data-t="3"]{background-color:#EAF4FF}
 .ph.food[data-t="4"]{background-color:#E2EEFC}
 .ph.food[data-t="5"]{background-color:#FFF2C2}
 .ph.food img{object-fit:contain;padding:3.5%;box-sizing:border-box;
@@ -2359,8 +2359,8 @@ details.compass summary small{opacity:.7}
 .bm-pin.stk .stkimg{display:block;width:38px;height:38px;margin:0 auto}
 .bm-pin.stk.dot .stkimg{width:28px;height:28px}
 /* Viền màu theo mức giá, vẽ dưới nhãn dán */
-.bm-pin.stk[data-lvl="ok"] .stkimg{filter:drop-shadow(0 0 0 #0E4A3C) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
-  drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 0 3px #1F8A70) drop-shadow(0 3px 4px rgba(40,25,8,.3))}
+.bm-pin.stk[data-lvl="ok"] .stkimg{filter:drop-shadow(0 0 0 #0B2A4A) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
+  drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 0 3px #2F7DE1) drop-shadow(0 3px 4px rgba(40,25,8,.3))}
 .bm-pin.stk[data-lvl="bad"] .stkimg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
   drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 0 3px #B0201A) drop-shadow(0 3px 4px rgba(40,25,8,.3))}
 .bm-pin.stk.sel .stkimg{scale:1.25}
@@ -2409,7 +2409,7 @@ details.compass summary small{opacity:.7}
 .fare-unit{font-size:11.5px;color:var(--muc-nhat)}
 .fare-note{font-size:11px;color:var(--muc-nhat);line-height:1.4;margin-top:2px}
 .fare-amt{flex:0 0 auto;text-align:right;font-size:13px;font-weight:700;
-  color:#16624C;font-variant-numeric:tabular-nums}
+  color:#1D6FD8;font-variant-numeric:tabular-nums}
 .fare-amt .fx{display:block;font-weight:500;color:var(--muc-nhat);font-size:11px}
 
 /* ── tiền tệ & liên kết pháp lý / QR (tab You) ── */
@@ -2464,7 +2464,7 @@ details.compass summary small{opacity:.7}
   border:1px solid var(--line);background:#fff;color:var(--then);font-size:13px}
 .pf-list{display:grid;gap:8px;margin-top:8px}
 .pf-item{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px}
-.pf-item.on{background:#F2F8F5;border-color:rgba(31,138,112,.35)}
+.pf-item.on{background:#F0F7FF;border-color:rgba(47,125,225,.35)}
 .pf-check{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left}
 .pf-box{flex:0 0 auto;width:20px;height:20px;margin-top:1px;border-radius:6px;
   border:1.5px solid var(--muc-nhat);display:inline-flex;align-items:center;justify-content:center;

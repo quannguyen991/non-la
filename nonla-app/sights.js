@@ -17,7 +17,7 @@
    ═══════════════════════════════════════════════════════════════ */
 import { dataURI } from "./motifs.js";
 
-const THEN = "#0E2B24";
+const THEN = "#0B2A4A";
 const SON = "#B0201A";
 const GOLD = "#C9A227";
 const GIAY = "#FBF7EC";

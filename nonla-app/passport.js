@@ -11,17 +11,17 @@ export const STAMP_KEY = "nl.stamps.v1";
 export const PASSPORT_ZONES = [
   { id: "hoian-oldtown", code: "HA", en: "Hội An", vi: "Hội An", sub: "Old Town", color: "#2F7DE1" },
   { id: "hanoi-hoankiem", code: "HN", en: "Hanoi", vi: "Hà Nội", sub: "Hoàn Kiếm", color: "#0B4F6C" },
-  { id: "hcmc-district1", code: "SG", en: "Ho Chi Minh City", vi: "TP.HCM", sub: "District 1", color: "#0F7A5C" },
+  { id: "hcmc-district1", code: "SG", en: "Ho Chi Minh City", vi: "TP.HCM", sub: "District 1", color: "#1D6FD8" },
   { id: "danang-hanriver", code: "DN", en: "Da Nang", vi: "Đà Nẵng", sub: "Han River", color: "#0284C7" },
   { id: "danang-mykhe", code: "MK", en: "My Khe Beach", vi: "Mỹ Khê", sub: "Da Nang", color: "#0369A1" },
   { id: "hue-citadel", code: "HU", en: "Huế", vi: "Huế", sub: "The Citadel", color: "#6D28D9" },
-  { id: "dalat-center", code: "DL", en: "Đà Lạt", vi: "Đà Lạt", sub: "Centre", color: "#15803D" },
+  { id: "dalat-center", code: "DL", en: "Đà Lạt", vi: "Đà Lạt", sub: "Centre", color: "#7C3AED" },
   { id: "nhatrang-beach", code: "NT", en: "Nha Trang", vi: "Nha Trang", sub: "Trần Phú", color: "#0E7490" },
   { id: "phuquoc-duongdong", code: "PQ", en: "Phú Quốc", vi: "Phú Quốc", sub: "Dương Đông", color: "#1D4ED8" },
-  { id: "ninhbinh-tamcoc", code: "NB", en: "Ninh Bình", vi: "Ninh Bình", sub: "Tam Cốc", color: "#047857" },
-  { id: "halong-baichay", code: "HL", en: "Hạ Long", vi: "Hạ Long", sub: "Bãi Cháy", color: "#0F766E" },
+  { id: "ninhbinh-tamcoc", code: "NB", en: "Ninh Bình", vi: "Ninh Bình", sub: "Tam Cốc", color: "#2563EB" },
+  { id: "halong-baichay", code: "HL", en: "Hạ Long", vi: "Hạ Long", sub: "Bãi Cháy", color: "#0B2A4A" },
   { id: "quynhon-center", code: "QN", en: "Quy Nhơn", vi: "Quy Nhơn", sub: "Centre", color: "#1E40AF" },
-  { id: "cantho-ninhkieu", code: "CT", en: "Cần Thơ", vi: "Cần Thơ", sub: "Ninh Kiều", color: "#0D9488" },
+  { id: "cantho-ninhkieu", code: "CT", en: "Cần Thơ", vi: "Cần Thơ", sub: "Ninh Kiều", color: "#D97706" },
   { id: "sapa-town", code: "SP", en: "Sa Pa", vi: "Sa Pa", sub: "Town", color: "#4338CA" },
 ];
 
@@ -182,7 +182,7 @@ export async function renderPassportCard({ name = "Traveller", stamps = loadStam
   ctx.fill();
   if (collected > 0) {
     roundRectPath(ctx, px, barY, Math.max(24, pw * (collected / totalZones)), 16, 8);
-    ctx.fillStyle = "#0F7A5C";
+    ctx.fillStyle = "#1D6FD8";
     ctx.fill();
   }
 

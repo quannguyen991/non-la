@@ -31,7 +31,7 @@
 .cd-tile{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;flex:none}
 .cd-tile.big{width:84px;height:84px;border-radius:28px;background:#E4F0FF;color:#2F7DE1}
 .cd-tile.food{background:#FFE6D0;color:#C2631A}.cd-tile.move{background:#D8ECFF;color:#2A62B8}
-.cd-tile.ticket{background:#E9DEFF;color:#6B45C8}.cd-tile.stay{background:#D5F3E4;color:#17805A}
+.cd-tile.ticket{background:#E9DEFF;color:#6B45C8}.cd-tile.stay{background:#E0F2FE;color:#1D6FD8}
 .cd-tile.shop{background:#FFDCE6;color:#C23A66}.cd-tile.ai{background:#E4F0FF;color:#2F7DE1}
 
 /* danh sách chuyến */

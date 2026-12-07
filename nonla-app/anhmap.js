@@ -105,7 +105,7 @@ const icoOf = (d) => {
   }
   return "";
 };
-const MUC_VIEN = { fair: "#1F8A70", high: "#C0392B" };   // viền ngoài theo mức giá
+const MUC_VIEN = { fair: "#2F7DE1", high: "#C0392B" };   // viền ngoài theo mức giá
 
 const STK = 72;   // cạnh canvas (px); hiển thị với pixelRatio 2 → 36px
 const stkCache = new Map();
@@ -343,7 +343,7 @@ async function addDots() {
     id: "dot-cluster", type: "circle", source: "dots", filter: ["has", "point_count"],
     layout: { visibility: vis },
     paint: {
-      "circle-color": "#0E2B24", "circle-opacity": 0.9,
+      "circle-color": "#0B2A4A", "circle-opacity": 0.9,
       "circle-radius": ["step", ["get", "point_count"], 13, 25, 17, 120, 22],
       "circle-stroke-color": "#D9A227", "circle-stroke-width": 2,
     },
@@ -359,7 +359,7 @@ async function addDots() {
       visibility: vis, "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11.5,
       "text-anchor": "top", "text-offset": [0, 0.9], "text-max-width": 8,
     },
-    paint: { "text-color": "#1D2A24", "text-halo-color": "#FBF7EC", "text-halo-width": 1.6 },
+    paint: { "text-color": "#0B2236", "text-halo-color": "#FBF7EC", "text-halo-width": 1.6 },
   });
   const mau = Object.entries(CATEGORY_COLOR).flat();
   /* Chấm màu chỉ còn cho điểm KHÔNG có nhãn dán (ảnh icon hỏng) — một lối lui. */

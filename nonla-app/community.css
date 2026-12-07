@@ -26,7 +26,7 @@
   border: 1px solid var(--vien-in);
   border-radius: 16px;
   background: var(--giay);
-  box-shadow: 0 4px 14px rgba(18, 61, 43, .05);
+  box-shadow: 0 4px 14px rgba(11,42,74, .05);
 }
 /* Bài không ảnh vẫn phải thẳng hàng với bài có ảnh, nên cột ảnh biến mất
    hẳn chứ không để lại một ô trống 96px. */
@@ -155,7 +155,7 @@
 .cthread { display: grid; gap: 8px; margin-top: 6px; }
 .ccomment {
   display: grid; gap: 4px; padding: 10px 12px;
-  border-radius: 12px; background: rgba(14, 74, 60, .045); border: 1px solid var(--line);
+  border-radius: 12px; background: rgba(11,42,74, .045); border: 1px solid var(--line);
 }
 .ccomment.cseed { border-style: dashed; }
 .ccomment .cwho { font-size: 11.5px; color: var(--muc-nhat); display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
@@ -364,7 +364,7 @@
   transition: transform .18s cubic-bezier(.2, .8, .2, 1), filter .18s;
 }
 .pc-open:active { transform: scale(.974); filter: brightness(.94); }
-.pc-open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0E2B24; display: block; }
+.pc-open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0B2A4A; display: block; }
 .pc-g { position: absolute; inset: auto 0 0 0; height: 66%; background: linear-gradient(to top, rgba(8, 32, 27, .86), rgba(8, 32, 27, 0)); }
 .pc-t { position: absolute; left: 13px; right: 38px; bottom: 12px; display: grid; gap: 3px; }
 .pc-t b {
@@ -574,7 +574,7 @@
 /* ═══ Gợi ý của người dùng ═══ */
   border-radius: 14px; border: 1.5px solid var(--vien-in); background: var(--giay); position: relative; cursor: pointer; }
 .cgoi { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  background: rgba(14,74,60,.1); color: var(--ngoc-sau); }
+  background: rgba(11,42,74,.1); color: var(--ngoc-sau); }
 .crcm { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
 .crcm li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center;
   padding: 10px 12px; border-radius: 14px; background: var(--giay); border: 1px solid var(--vien-in); }
@@ -589,7 +589,7 @@
   background: var(--then); color: var(--dong); font: 600 16px/1 var(--disp); flex: 0 0 auto; }
 .fbwho b { display: block; font-size: 14px; color: var(--then); }
 .fbaud { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600; padding: 2px 9px;
-  border-radius: 999px; background: rgba(14,74,60,.08); color: var(--ngoc-sau); }
+  border-radius: 999px; background: rgba(11,42,74,.08); color: var(--ngoc-sau); }
 .fbtext { width: 100%; min-height: 96px; resize: vertical; border: 0; outline: 0; background: transparent;
   font: 400 16px/1.45 var(--body); color: var(--then); padding: 6px 2px; }
 .fbtext::placeholder { color: var(--muc-nhat); }
@@ -603,10 +603,10 @@
 .fbtool[open] { grid-column: 1 / -1; justify-self: stretch; }
 .fbtool[open] > summary { margin-bottom: 6px; }
 .fbtool > summary { list-style: none; cursor: pointer; width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; color: var(--ngoc-sau); background: rgba(14,74,60,.06); }
+  display: grid; place-items: center; color: var(--ngoc-sau); background: rgba(11,42,74,.06); }
 .fbtool > summary::-webkit-details-marker { display: none; }
 .fbtool > summary svg { width: 22px; height: 22px; }
-.fbtool > summary:hover { background: rgba(14,74,60,.12); }
+.fbtool > summary:hover { background: rgba(11,42,74,.12); }
 .fbtool > summary:focus-visible { outline: 2px solid var(--dong); outline-offset: 2px; }
 .fbtool[open] > summary { background: var(--then); color: var(--dong); }
 .fbtray { margin: 0 0 4px; padding: 12px; border-radius: 12px; background: #FDFAF1; border: 1px solid var(--line); }
@@ -690,8 +690,8 @@
 
 /* Nút ảnh trong khung soạn bài: bấm là mở chọn ảnh luôn, không cần bấm thêm. */
 .fbtool-ph { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  color: var(--ngoc-sau); background: rgba(14, 74, 60, .06); cursor: pointer; }
-.fbtool-ph:hover { background: rgba(14, 74, 60, .12); }
+  color: var(--ngoc-sau); background: rgba(11,42,74, .06); cursor: pointer; }
+.fbtool-ph:hover { background: rgba(11,42,74, .12); }
 .fbtool-ph svg { width: 22px; height: 22px; }
 .fbtool-ph:focus-within { outline: 2px solid var(--dong); outline-offset: 2px; }
 

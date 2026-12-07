@@ -29,8 +29,8 @@
 export const W = 1080, H = 1350;
 
 const PAL = {
-  giay: "#FBF7EC", diep: "#F5F0E4", then: "#0E2B24", thenSau: "#08201B",
-  dong: "#C9A227", ngoc: "#1F8A70", muc: "#1D2A24", mucNhat: "#5F6E64",
+  giay: "#FBF7EC", diep: "#F5F0E4", then: "#0B2A4A", thenSau: "#071C33",
+  dong: "#C9A227", ngoc: "#2F7DE1", muc: "#0B2236", mucNhat: "#4A6178",
   son: "#B0201A",
 };
 
