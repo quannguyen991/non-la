@@ -11,6 +11,25 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://nonla-etm.pages.dev/web/prices.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=hoian-oldtown</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=hanoi-hoankiem</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=hcmc-district1</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=danang-hanriver</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=danang-mykhe</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=hue-citadel</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=dalat-center</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=nhatrang-beach</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=phuquoc-duongdong</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=ninhbinh-tamcoc</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=halong-baichay</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=quynhon-center</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=cantho-ninhkieu</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nonla-etm.pages.dev/web/prices.html?zone=sapa-town</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url>
     <loc>https://nonla-etm.pages.dev/web/scan.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

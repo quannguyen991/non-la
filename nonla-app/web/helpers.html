@@ -53,6 +53,11 @@
       </section>
 
       <section class="panel pad">
+        <div class="sect-head"><h2 style="font-size:19px">Market bargain helper</h2></div>
+        <div class="web-bargain" id="webBargain"></div>
+      </section>
+
+      <section class="panel pad">
         <div class="sect-head"><h2 style="font-size:19px">Your progress</h2></div>
         <div id="progress"></div>
       </section>
@@ -66,15 +71,53 @@
 </main>
 
 <script type="module">
-import { chrome, paintZoneName, load, zoneId, I, esc, photo, placePhoto, webArt,
-         signedIn, gate, dichTrang, tf } from "./web.js";
+import { chrome, paintZoneName, load, zoneId, I, esc, money, photo, placePhoto, webArt,
+         signedIn, readyAuth, gate, dichTrang, tf } from "./web.js";
+import * as Bargain from "../bargain.js";
 import { t as T } from "../i18n.js";
 import { list as listHistory } from "../history.js";
 
 chrome("helpers.html");
 dichTrang();
 paintZoneName();
+await readyAuth;
 document.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
+
+{
+  const host = document.getElementById("webBargain");
+  const mountBargain = () => {
+    host.innerHTML = `
+      <select id="wbCat" aria-label="${esc(T("Market category"))}">
+        ${Bargain.BARGAIN_CATS.map((c) => `<option value="${esc(c.id)}">${esc(T(c.label))}</option>`).join("")}
+      </select>
+      <div class="web-bargain-row">
+        <input id="wbQuote" type="number" min="5000" max="100000000" value="300000" aria-label="${esc(T("Seller quoted (VND)"))}">
+        <input id="wbQty" type="number" min="1" max="20" value="1" aria-label="${esc(T("Quantity"))}">
+      </div>
+      <div class="bargain-res" id="wbOut"></div>
+      <div class="safety-list" id="wbPhrases"></div>`;
+    const paintBg = () => {
+      const r = Bargain.calcBargain(
+        Number(document.getElementById("wbQuote").value),
+        document.getElementById("wbCat").value,
+        Number(document.getElementById("wbQty").value) || 1,
+      );
+      document.getElementById("wbOut").innerHTML = r.valid ? `
+        <div><span>${esc(T("Polite opening offer"))}</span><b>${esc(money(r.opening))}</b></div>
+        <div><span>${esc(T("Target fair range"))}</span><b>${esc(money(r.fairLow))} – ${esc(money(r.fairHigh))}</b></div>
+        ${r.qty > 1 ? `<div><span>${esc(T("Bundle offer"))}</span><b>${esc(money(r.bundleOffer))}</b></div>` : ""}
+      ` : `<p class="small muted">${esc(T("Enter a quoted price above 5,000₫."))}</p>`;
+      const ps = Bargain.bargainPhrases(r.qty > 1 ? r.bundleOffer : r.opening, r.qty);
+      document.getElementById("wbPhrases").innerHTML = ps.slice(0, 2).map((p) =>
+        `<div class="safety-item"><b>${esc(p.vi)}</b><p>${esc(p.en)}</p></div>`).join("");
+    };
+    document.getElementById("wbCat").onchange = paintBg;
+    document.getElementById("wbQuote").oninput = paintBg;
+    document.getElementById("wbQty").oninput = paintBg;
+    paintBg();
+  };
+  mountBargain();
+}
 
 const zid = zoneId();
 const [com, places] = await Promise.all([

@@ -785,8 +785,11 @@ check("Nón Lá Moment Map modules, Share Card PNG exporter, SW v197 and public 
   assert.match(scSrc, /export\s+async\s+function\s+shareOrDownloadCard/);
 
   const swSrc = readFileSync("./sw.js", "utf8");
-  assert.match(swSrc, /"nonla-v199"/);
+  assert.match(swSrc, /"nonla-v200"/);
   assert.match(swSrc, /"\.\/sharecard\.js"/);
+  assert.match(swSrc, /"\.\/passport\.js"/);
+  assert.match(swSrc, /"\.\/bargain\.js"/);
+  assert.match(swSrc, /"nl-area-pack-v1"/);
 
   const anhUiSrc = readFileSync("./anhmapui.js", "utf8");
   assert.match(anhUiSrc, /id="pmAllVn"/);
@@ -796,6 +799,34 @@ check("Nón Lá Moment Map modules, Share Card PNG exporter, SW v197 and public 
   assert.match(comHtml, /\.\.\/cloud\.js/);
   assert.match(comHtml, /\.\.\/sharecard\.js/);
   assert.doesNotMatch(comHtml, /gate\("The feed needs an account"/);
+});
+
+check("Vietnam Stamp Passport, Bargain Helper, Offline Area Pack, SEO Price Guide and Web Profile Sync work", async () => {
+  const Passport = await import("./passport.js");
+  assert.equal(Passport.PASSPORT_ZONES.length, 14);
+  assert.equal(Passport.passportRank(0), "New arrival");
+  assert.equal(Passport.passportRank(3), "Street Explorer");
+  assert.equal(Passport.passportRank(10), "Vietnam Legend");
+
+  const Bargain = await import("./bargain.js");
+  assert.equal(Bargain.BARGAIN_CATS.length, 4);
+  const b = Bargain.calcBargain(300000, "souvenir", 2);
+  assert.equal(b.valid, true);
+  assert.equal(b.totalQuoted, 600000);
+  assert.ok(b.opening < b.fairLow && b.fairLow <= b.fairHigh && b.fairHigh < b.totalQuoted);
+  const ps = Bargain.bargainPhrases(b.bundleOffer, 2);
+  assert.ok(ps.length >= 3 && ps[0].vi.includes("2") && ps[0].vi.includes("₫"));
+  const urls = Bargain.collectAreaUrls("hoian-oldtown", { prices: pricesData.zones, dishes });
+  assert.ok(urls.includes("data/prices.json") && urls.includes("data/emergency.json"));
+
+  const pricesHtml = readFileSync("./web/prices.html", "utf8");
+  assert.match(pricesHtml, /application\/ld\+json/);
+  assert.match(pricesHtml, /Cloud\.pullRanges/);
+  const sitemap = readFileSync("./sitemap.xml", "utf8");
+  assert.match(sitemap, /web\/prices\.html\?zone=sapa-town/);
+  const journalHtml = readFileSync("./web/journal.html", "utf8");
+  assert.match(journalHtml, /uploadAvatar/);
+  assert.match(journalHtml, /\.\.\/passport\.js/);
 });
 
 console.log(`\n════════════════════════════════════════════\n${passed} pass · 0 fail`);

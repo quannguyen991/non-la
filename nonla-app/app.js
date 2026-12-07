@@ -76,6 +76,8 @@ import * as SuKien from "./sukien.js";
 import { PREFLIGHT_ITEMS, checkPassportValidity, loadChecklist, toggleChecklistItem } from "./truockhibay.js";
 import { EMERGENCY_NUMBERS, EMERGENCY_PHRASES, emergencyForZone } from "./khancap.js";
 import { LOOKALIKE_PAIRS, detectLookalikeNotes, inspectBillExtras } from "./hoadon-phu.js";
+import * as Passport from "./passport.js";
+import * as Bargain from "./bargain.js";
 
 /* Icon mốc tham quan: ưu tiên bản AI nếu người dùng đã sinh, không thì
    dùng bản vẽ tay trong sights.js. Trước đây truyền thẳng Img.iconOf —
@@ -278,6 +280,9 @@ function meSig() {
   return [
     Boolean($("#meBody")?.children.length),
     S.zone, curLang(), activeCurrencyCode(),
+    Object.keys(Passport.loadStamps()).length,
+    Bargain.areaPackStatus(S.zone)?.at || 0,
+    Bargain.isInstallDismissed(),
     String(Boolean(S.me)), String(Boolean(S.watch)),
     String(S.notes), S.history.length, S.taxLog.length, S.saved.size,
     S.pf?.arrival || "", S.pf?.expiry || "", pfIds,
@@ -2622,6 +2627,10 @@ function showDish(id) {
         <p class="dd-range">${moneyRange(st.p25, st.p75)}</p>
         <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? ` · ${esc(T("Older data — confirm the price at the stall"))}` : ""}</p>
         ${lr && lr.n >= 5 ? `<p class="dd-live">${esc(T("Community range"))}: <b>${moneyRange(lr.p25, lr.p75)}</b> (${lr.n})</p>` : ""}</div>` : ""}
+      <div class="quick-price">
+        <input id="qpInput" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("What you paid (VND)"))}">
+        <button type="button" class="btn sec" data-act="quickPrice" data-dish="${esc(d.id)}">${esc(T("Report price"))}</button>
+      </div>
     </div>
     ${(() => { const h = Hints.hintFor(id, curLang());
       return h ? `<div class="card"><p class="kicker">${esc(T("Before you order"))}</p>
@@ -3170,6 +3179,11 @@ function renderMap() {
       <h1 class="t2"><span class="l">${esc(T("Ready to explore"))}</span><b>${esc(zoneEn().split(" · ")[0])}!</b></h1>
       <button class="plan-entry" data-act="planOpen"><span class="pe-ic">${ChuyenDi.icon("spark")}</span><b>${esc(T("Plan with AI"))}</b><span class="pe-go" aria-hidden="true">${I.chevron}</span></button>
     </div>
+    ${!Bargain.isStandalone() && !Bargain.isInstallDismissed() && (Bargain.canPromptNativeInstall() || Bargain.isIosSafari()) ? `
+      <div class="install-bar" id="installBar">
+        <button type="button" class="install-go" data-act="pwaInstall">${I.share}<span>${esc(T("Install Nón Lá"))}</span></button>
+        <button type="button" class="install-x" data-act="pwaDismiss" aria-label="${esc(T("Close"))}">×</button>
+      </div>` : ""}
 
     <div class="ex-stats">
       <div class="ex-stat">
@@ -3223,6 +3237,7 @@ function renderMap() {
            ${matched.length > RAIL_CAP ? `<p class="ex-empty">${I.clock}Showing ${RAIL_CAP} of ${matched.length} — open the full map for the rest.</p>` : ""}`
         : `<p class="ex-empty">${I.clock}${esc(F.empty)}</p>`}
       ${walkTeaserHTML()}
+      <button class="btn sec" style="margin-top:10px" data-act="bargainOpen">${I.coins}${esc(T("Market bargain helper"))}</button>
     </div>
 
     ${flagged.length && S.exFilter !== "over" ? flagged.map(alertCardHTML).join("") : ""}
@@ -4839,6 +4854,92 @@ function myPostsHTML(bai) {
       </article>`).join("");
 }
 
+function openBargainSheet(quoted = 300000, catId = "souvenir", qty = 1) {
+  const fmtVndShort = (v) => `${Math.round(Number(v) || 0).toLocaleString("en-US")}₫`;
+  const hintMoney = (v) => `${fmtVND(v)}${fxOf(v) ? ` (${fxOf(v)})` : ""}`;
+  const res = Bargain.calcBargain(quoted, catId, qty);
+  openSheet(`
+    <h3>${esc(T("Market bargain helper"))}</h3>
+    <p class="src">${esc(T("Gentle counter-offer ranges for night markets and stalls — fixed-price shops do not bargain."))}</p>
+    <div class="bargain-box">
+      <label class="fld"><span>${esc(T("Market category"))}</span>
+        <select id="bgCat">${Bargain.BARGAIN_CATS.map((c) => `<option value="${esc(c.id)}"${c.id === catId ? " selected" : ""}>${esc(T(c.label))}</option>`).join("")}</select>
+      </label>
+      <div class="bargain-row">
+        <label class="fld"><span>${esc(T("Seller quoted (VND)"))}</span>
+          <input id="bgQuote" type="number" inputmode="numeric" min="5000" max="100000000" value="${res.quoted || 300000}">
+        </label>
+        <label class="fld"><span>${esc(T("Quantity"))}</span>
+          <input id="bgQty" type="number" inputmode="numeric" min="1" max="20" value="${res.qty || 1}">
+        </label>
+      </div>
+      <div id="bgResult" class="bargain-res">
+        ${res.valid ? `
+          <div><span>${esc(T("Polite opening offer"))}</span><b>${esc(hintMoney(res.opening))}</b></div>
+          <div><span>${esc(T("Target fair range"))}</span><b>${esc(fmtVndShort(res.fairLow))} – ${esc(hintMoney(res.fairHigh))}</b></div>
+          ${res.qty > 1 ? `<div><span>${esc(T("Bundle offer"))}</span><b>${esc(hintMoney(res.bundleOffer))}</b></div>` : ""}
+        ` : `<p class="src">${esc(T("Enter a quoted price above 5,000₫."))}</p>`}
+      </div>
+      <button type="button" class="btn pri" data-act="bargainShow" data-offer="${res.qty > 1 ? res.bundleOffer : res.opening}" data-qty="${res.qty || 1}">
+        ${I.speech}${esc(T("Show polite Vietnamese phrases (180°)"))}</button>
+    </div>
+    <button class="btn sec" data-act="close">${esc(T("Close"))}</button>`);
+
+  const syncBg = () => {
+    const qVal = Number($("#bgQuote")?.value);
+    const cVal = $("#bgCat")?.value || "souvenir";
+    const qtyVal = Number($("#bgQty")?.value) || 1;
+    const r2 = Bargain.calcBargain(qVal, cVal, qtyVal);
+    const box = $("#bgResult");
+    const btn = $("[data-act='bargainShow']");
+    if (box) {
+      box.innerHTML = r2.valid ? `
+        <div><span>${esc(T("Polite opening offer"))}</span><b>${esc(hintMoney(r2.opening))}</b></div>
+        <div><span>${esc(T("Target fair range"))}</span><b>${esc(fmtVndShort(r2.fairLow))} – ${esc(hintMoney(r2.fairHigh))}</b></div>
+        ${r2.qty > 1 ? `<div><span>${esc(T("Bundle offer"))}</span><b>${esc(hintMoney(r2.bundleOffer))}</b></div>` : ""}
+      ` : `<p class="src">${esc(T("Enter a quoted price above 5,000₫."))}</p>`;
+    }
+    if (btn) {
+      btn.dataset.offer = String(r2.valid ? (r2.qty > 1 ? r2.bundleOffer : r2.opening) : 0);
+      btn.dataset.qty = String(r2.qty || 1);
+    }
+  };
+  $("#bgCat")?.addEventListener("change", syncBg);
+  $("#bgQuote")?.addEventListener("input", syncBg);
+  $("#bgQty")?.addEventListener("input", syncBg);
+}
+
+function passportCardHTML() {
+  const stamps = Passport.mergeStampsFromHistory(S.history || []);
+  const collected = Passport.stampCount(stamps);
+  const rank = Passport.passportRank(collected);
+  return `
+    <div class="sect-row">
+      <span class="spark" aria-hidden="true">${I.spark}</span>
+      <h2>${esc(T("Vietnam Stamp Passport"))}</h2>
+      <span class="rule" aria-hidden="true"></span>
+      <span class="act">${collected}/14</span>
+    </div>
+    <section class="passport-card">
+      <div class="passport-head">
+        <div>
+          <p class="kicker" style="margin:0">${esc(T(rank))}</p>
+          <p class="src" style="margin:4px 0 0">${collected}/14 ${esc(T("areas stamped"))}</p>
+        </div>
+        <button type="button" class="btn sec passport-share-btn" data-act="passportShare">${I.share}<span>${esc(T("Share passport card"))}</span></button>
+      </div>
+      <div class="passport-bar"><i style="width:${Math.round((collected / 14) * 100)}%"></i></div>
+      <div class="passport-grid">
+        ${Passport.PASSPORT_ZONES.map((z) => {
+          const hit = Boolean(stamps[z.id]);
+          const lbl = curLang() === "vi" ? z.vi : z.en;
+          return `<span class="passport-stamp${hit ? " on" : ""}" style="--z:${z.color}" title="${esc(lbl)}">
+            <b>${esc(z.code)}</b><small>${esc(lbl)}</small></span>`;
+        }).join("")}
+      </div>
+    </section>`;
+}
+
 function renderMe() {
   loadHoSo();
   const st = meStats();
@@ -4934,6 +5035,8 @@ function renderMe() {
         <small>${esc(T("Day by day, with the lunar date and the story behind each dish you ate. One file, opens anywhere, works offline."))}</small></span>
     </button>` : ""}
 
+    ${passportCardHTML()}
+
     <div class="sect-row">
       <span class="spark" aria-hidden="true">${I.spark}</span>
       <h2>${esc(T("Settings"))}</h2>
@@ -5007,6 +5110,20 @@ function renderMe() {
         sub: T("Passport 6-month check, official e-visa, eSIM, ATMs"),
         value: `${loadChecklist().length}/${PREFLIGHT_ITEMS.length}` })}
 
+      ${youRow({ icon: I.coins, label: T("Market bargain helper"), act: "bargainOpen",
+        sub: T("Gentle night-market counter-offers & 180° Vietnamese phrases") })}
+
+      ${youRow({ icon: I.shield, label: T("Offline area pack"), act: "packArea",
+        sub: Bargain.areaPackStatus(S.zone)
+          ? `${T("Area saved offline")} (${Bargain.areaPackStatus(S.zone).count})`
+          : T("Save this area for offline"),
+        value: `<span id="packAreaVal">${Bargain.areaPackStatus(S.zone) ? esc(T("Saved")) : esc(T("Download"))}</span>` })}
+
+      ${!Bargain.isStandalone() && (Bargain.canPromptNativeInstall() || Bargain.isIosSafari()) ? youRow({
+        icon: I.share, label: T("Install Nón Lá"), act: "pwaInstall",
+        sub: T("Use Nón Lá offline from your home screen"),
+      }) : ""}
+
       ${/* Xưởng icon dài hơn tất cả phần còn lại của màn cộng lại. Mở sẵn
            thì tài khoản và cách đọc phán quyết rơi khỏi tầm cuộn. */""}
       <details class="you-fold">
@@ -5070,7 +5187,7 @@ function renderMe() {
   };
 
   const sel = $("#zoneSel");
-  sel.onchange = () => { S.zone = sel.value; localStorage.setItem("nl.zone", S.zone); loadLiveRanges(S.zone); toast("Zone set to " + zoneEn()); renderMe(); };
+  sel.onchange = () => { S.zone = sel.value; localStorage.setItem("nl.zone", S.zone); Passport.recordStamp(S.zone, "zone"); loadLiveRanges(S.zone); toast("Zone set to " + zoneEn()); renderMe(); };
   caches?.keys?.().then((k) => {
     $("#cacheState").textContent = k.length ? "Cached and ready" : "Not cached yet";
   }).catch(() => { $("#cacheState").textContent = "Unavailable"; });
@@ -6282,6 +6399,50 @@ document.addEventListener("click", async (ev) => {
     return openShow(null, { extraPhrases: EMERGENCY_PHRASES, pickId: "em-hosp", flip: true });
   }
   if (el("[data-act='preflightOpen']")) return openPreflight();
+  if (el("[data-act='bargainOpen']")) return openBargainSheet();
+  const bgShow = el("[data-act='bargainShow']");
+  if (bgShow) {
+    const offer = Number(bgShow.dataset.offer) || 0;
+    const qty = Number(bgShow.dataset.qty) || 1;
+    const phrases = Bargain.bargainPhrases(offer, qty);
+    return openShow(null, { extraPhrases: phrases, pickId: phrases[0]?.id || "bargain-soft", flip: true });
+  }
+  if (el("[data-act='passportShare']")) {
+    const stamps = Passport.mergeStampsFromHistory(S.history || []);
+    const nm = (Auth.profile()?.name || Local.name() || "Traveller").trim();
+    return Passport.shareOrDownloadPassportCard({ name: nm, stamps })
+      .then((res) => { if (res === "downloaded") toast(T("Passport card saved")); })
+      .catch(() => toast(T("Could not share right now")));
+  }
+  if (el("[data-act='packArea']")) {
+    const valEl = $("#packAreaVal");
+    if (valEl) valEl.textContent = "…";
+    return Bargain.downloadAreaPack(S.zone, { prices: S.prices, dishes: S.dishes }, ({ done, total }) => {
+      if (valEl) valEl.textContent = `${done}/${total}`;
+    }).then((meta) => {
+      if (valEl) valEl.textContent = T("Saved");
+      toast(`${T("Area saved offline")} (${meta.count})`);
+      if (S.tab === "me") renderMe();
+    }).catch(() => toast(T("Could not save offline right now")));
+  }
+  if (el("[data-act='pwaDismiss']")) {
+    Bargain.dismissInstall();
+    $("#installBar")?.remove();
+    return;
+  }
+  if (el("[data-act='pwaInstall']")) {
+    return Bargain.triggerInstall().then((res) => {
+      if (res === "ios") {
+        openSheet(`<h3>${esc(T("Install Nón Lá"))}</h3>
+          <p class="src">${esc(T("Tap Safari Share, then choose Add to Home Screen to use Nón Lá offline."))}</p>
+          <button class="btn pri" data-act="close">${esc(T("Close"))}</button>`);
+      } else if (res === "accepted") {
+        $("#installBar")?.remove();
+      } else if (res === "unavailable") {
+        toast(T("Open your browser menu to install Nón Lá"));
+      }
+    });
+  }
   const pfBtn = el("[data-pf-toggle]");
   if (pfBtn) {
     const pfId = pfBtn.dataset.pfToggle;
@@ -6605,6 +6766,7 @@ document.addEventListener("click", async (ev) => {
     if (!S.prices[z]) return toast(T("No data for that area yet"));
     S.zone = z;
     localStorage.setItem("nl.zone", z);
+    Passport.recordStamp(S.zone, "zone");
     loadLiveRanges(S.zone);
     History.add("zone", { id: z, label: S.prices[z].en || S.prices[z].name }).then(scheduleSync);
     closeSheet();
@@ -6656,6 +6818,29 @@ document.addEventListener("click", async (ev) => {
   }
 
   if (el("[data-act='poOpen']")) return openSheet(preorderHTML());
+  const qpBtn = el("[data-act='quickPrice']");
+  if (qpBtn) {
+    const dishId = qpBtn.dataset.dish;
+    const rawVal = Number($("#qpInput")?.value);
+    if (!Number.isFinite(rawVal) || rawVal < 1000 || rawVal > 50000000) {
+      return toast(T("Enter a valid VND price"));
+    }
+    const price = Math.round(rawVal);
+    const d = dishById(dishId);
+    Passport.recordStamp(S.zone, "price");
+    await History.add("scan", { id: dishId, label: d?.vi || dishId, price, zone: S.zone }).then(scheduleSync).catch(() => {});
+    S.history = await History.list({ kind: "scan", limit: 2000 }).catch(() => S.history);
+    if (Cloud.ready() && Auth.signedIn()) {
+      qpBtn.disabled = true;
+      try {
+        await Cloud.pushPrices([{ id: Date.now(), zone: S.zone, dishId, price, placeId: "", src: "hand", ts: Date.now() }]);
+        loadLiveRanges(S.zone);
+      } catch { /* đã lưu trên máy */ }
+    }
+    toast(T("Price recorded — thank you"));
+    showDish(dishId);
+    return;
+  }
   const spBtn = el("[data-act='sharePrices']");
   if (spBtn) {
     if (!Cloud.ready()) return toast(T("Could not share prices right now"));
@@ -7118,6 +7303,12 @@ async function boot() {
   });
   if (!S.prices[S.zone]) S.zone = Object.keys(S.prices)[0];
   S.ready = true;
+  Passport.recordStamp(S.zone, "visit");
+  Passport.mergeStampsFromHistory(S.history || []);
+  Bargain.initInstallPrompt(() => {
+    if (S.tab === "map") renderMap();
+    if (S.tab === "me") renderMe();
+  });
   loadLiveRanges(S.zone);
 
   /* Trợ lý hỏi giá: nút nổi trên thanh tab. Gắn SAU khi có bảng giá — nó đọc

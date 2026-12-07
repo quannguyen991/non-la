@@ -169,7 +169,8 @@
 // v197: thêm sharecard.js và nâng cấp Nón Lá Moment Map (bản đồ ảnh toàn quốc, chia sẻ giá 1 chạm, web/community.html sống).
 // v198: tinh chỉnh giao diện responsive mobile (.nl-moment-hero) và thẻ bài rộng 1 cột trên web/community.html.
 // v199: vá toàn bộ i18n-dom (khôi phục khi đổi về tiếng Anh), dịch nhãn sự kiện/icon/giá công bố/tab Quét-Ăn-Tôi đủ 9 ngôn ngữ.
-const CACHE = "nonla-v199";
+// v200: thêm Hộ chiếu Dấu mộc 14 vùng (passport.js), Trợ lý Trả giá Chợ đêm + Gói Offline vùng + Cài PWA (bargain.js), báo giá 1 chạm, SEO web/prices.html & đồng bộ Hồ sơ/Avatar trên web/journal.html.
+const CACHE = "nonla-v200";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
@@ -177,12 +178,12 @@ const CACHE = "nonla-v199";
    (gọi API trả phí). Vỏ app thì ngược lại — rẻ và phải luôn mới. Liệt kê
    ở đây để sau này thêm cache thứ ba không ai quên loại nó khỏi dọn dẹp. */
 const IMG_CACHE = "nl-community-img";
-const VERSIONLESS_CACHES = [IMG_CACHE, "nonla-icons-v1"];
+const VERSIONLESS_CACHES = [IMG_CACHE, "nonla-icons-v1", "nl-area-pack-v1"];
 
 const SHELL = [
   "./", "./index.html", "./app.css", "./app.js", "./match.js", "./motifs.js", "./sights.js", "./auth.js", "./foodmap.js", "./foodmap.css", "./community.css", "./welcome.css", "./welcome-nhatky.css", "./welcome-nhatky.js", "./stickers.js", "./you.css",
   "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./docanh.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./ui-kit.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js", "./chitieu.js", "./lotrinh.js", "./khungchi.js", "./chuyendi.js", "./chuyendi-trang.js", "./chuyendiui.js", "./chuyendi.css", "./kehoach-chat.js", "./kehoach-parse.js", "./kehoach-chitiet.js", "./kehoach-chat.css", "./i18n-ke-hoach.js", "./i18n-phu.js", "./i18n-dom.js", "./i18n-chuyen-di.js", "./cong-dong-fb.js", "./cong-dong-fb.css", "./stories.js", "./reels.js", "./i18n-cong-dong.js",
-  "./cloud.js", "./config.js", "./posts.js", "./kiemduyet.js", "./danhgia.js", "./social.js", "./anhmap.js", "./anhmapui.js", "./photo.js", "./outbox.js", "./community.js", "./sharecard.js",
+  "./cloud.js", "./config.js", "./posts.js", "./kiemduyet.js", "./danhgia.js", "./social.js", "./anhmap.js", "./anhmapui.js", "./photo.js", "./outbox.js", "./community.js", "./sharecard.js", "./passport.js", "./bargain.js",
   "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js", "./canhbao.js", "./sukien.js", "./tiente.js", "./diung.js", "./truockhibay.js", "./khancap.js", "./hoadon-phu.js",
   "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./favicon-32.png", "./favicon-16.png",

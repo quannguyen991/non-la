@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam Street Food Price Guide — Nón Lá</title>
+<meta name="description" content="Reference street food price ranges and local travel fares across 14 Vietnam destinations — Hội An, Hà Nội, TP.HCM, Đà Nẵng, Huế, Đà Lạt, Nha Trang, Phú Quốc, Sa Pa and more.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="ui-kit-web.css">
+</head>
+<body>
+<main class="wrap" id="main">
+
+  <section class="panel pad" style="margin:26px 0 20px">
+    <span class="kicker" id="pgKicker">Vietnam Price Guide</span>
+    <h1 id="pgTitle" style="font-size:38px;margin-top:8px">Local street food prices</h1>
+    <p class="muted" id="pgDesc" style="margin-top:10px;max-width:60ch">Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.</p>
+    <nav class="zone-seo-links" id="zoneLinks" aria-label="14 destinations"></nav>
+    <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
+      <a class="btn pri" href="scan.html" id="ctaScan"></a>
+      <a class="btn sec" href="community.html" id="ctaCom"></a>
+    </div>
+  </section>
+
+  <section class="panel pad" style="margin-bottom:22px">
+    <div class="sect-head">
+      <span class="spark"></span><h2 id="dishTblHead">Dish price table</h2>
+      <span class="pill ok soft" style="margin-left:auto" id="liveBadge"></span>
+    </div>
+    <p class="small muted" style="margin-bottom:14px" id="pgNote"></p>
+    <div class="pg-table-wrap">
+      <table class="price-guide-table" id="dishTable">
+        <thead>
+          <tr>
+            <th id="thDish">Dish</th>
+            <th id="thRange">Reference range</th>
+            <th id="thMedian">Median</th>
+            <th id="thLive">Community range</th>
+          </tr>
+        </thead>
+        <tbody id="dishRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel pad" style="margin-bottom:44px">
+    <div class="sect-head"><span class="spark"></span><h2 id="fareTblHead">Local fares &amp; essentials (estimate)</h2></div>
+    <div class="tk-rows" id="fareRows"></div>
+  </section>
+</main>
+
+<script type="module">
+import { chrome, paintZoneName, load, zoneId, I, esc, money, ZONE_KEY, dichTrang } from "./web.js";
+import * as Cloud from "../cloud.js";
+import { t as T } from "../i18n.js";
+import { getCurrency, defaultCurrencyForLang, convertFromVnd, formatForeign } from "../tiente.js";
+
+const params = new URLSearchParams(location.search);
+const requestedZone = params.get("zone");
+const [prices, dishes, fares] = await Promise.all([
+  load("prices"),
+  load("dishes"),
+  fetch("../data/fares.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+]);
+
+const activeZone = (requestedZone && prices.zones?.[requestedZone]) ? requestedZone : zoneId();
+if (prices.zones?.[activeZone]) {
+  try { localStorage.setItem(ZONE_KEY, activeZone); } catch { /* noop */ }
+}
+
+chrome("prices.html");
+dichTrang();
+paintZoneName();
+document.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
+
+const z = prices.zones[activeZone] || Object.values(prices.zones)[0];
+const zTitle = z.en || z.name || activeZone;
+document.title = `${zTitle} — ${T("Vietnam Price Guide")} — Nón Lá`;
+
+const curCode = (() => {
+  try {
+    const saved = localStorage.getItem("nl.currency");
+    if (saved && getCurrency(saved)) return saved;
+  } catch { /* noop */ }
+  return defaultCurrencyForLang(document.documentElement.lang || "en") || "USD";
+})();
+
+const fxData = prices._fx || {};
+const fmtFxRange = (a, b) => {
+  if (curCode === "VND") return "";
+  const va = convertFromVnd(a, curCode, fxData);
+  const vb = convertFromVnd(b, curCode, fxData);
+  if (!Number.isFinite(va) || !Number.isFinite(vb)) return "";
+  return `≈ ${formatForeign(va, curCode)} – ${formatForeign(vb, curCode)}`;
+};
+
+document.getElementById("pgTitle").textContent = `${zTitle} — ${T("Vietnam Price Guide")}`;
+document.getElementById("ctaScan").innerHTML = `${I.scan}<span>${esc(T("Scan a menu"))}</span>`;
+document.getElementById("ctaCom").innerHTML = `${I.chat}<span>${esc(T("Community"))}</span>`;
+document.getElementById("pgNote").textContent = T("Quoted ranges are local reference baselines updated for this area.");
+
+document.getElementById("zoneLinks").innerHTML = Object.entries(prices.zones).map(([id, info]) => {
+  const lbl = info.en || info.name;
+  const active = id === activeZone;
+  return `<a class="chip" href="prices.html?zone=${encodeURIComponent(id)}"${active ? ' aria-pressed="true"' : ""}>${esc(lbl)}</a>`;
+}).join("");
+
+const liveList = Cloud.ready() ? await Cloud.pullRanges(activeZone).catch(() => []) : [];
+const liveMap = Object.fromEntries((liveList || []).map((r) => [r.dishId, r]));
+document.getElementById("liveBadge").textContent = `${liveList.length} ${T("Community price bands")}`;
+
+const dishById = new Map(dishes.dishes.map((d) => [d.id, d]));
+const rows = Object.entries(z.items || {})
+  .map(([dishId, st]) => ({ dish: dishById.get(dishId), dishId, st }))
+  .filter((r) => r.st && Number.isFinite(r.st.p25) && Number.isFinite(r.st.p75));
+
+document.getElementById("dishRows").innerHTML = rows.map(({ dish, dishId, st }) => {
+  const lr = liveMap[dishId];
+  const fx = fmtFxRange(st.p25, st.p75);
+  return `<tr>
+    <td><b>${esc(dish?.vi || dishId)}</b>${dish?.en ? `<small class="muted" style="display:block">${esc(dish.en)}</small>` : ""}</td>
+    <td><b>${esc(money(st.p25))} – ${esc(money(st.p75))}</b>${fx ? `<small class="muted" style="display:block">${esc(fx)}</small>` : ""}</td>
+    <td>${esc(money(st.p50))}</td>
+    <td>${lr && lr.n >= 5 ? `<span class="pill ok soft">${esc(money(lr.p25))} – ${esc(money(lr.p75))} (${lr.n})</span>` : `<span class="small muted">—</span>`}</td>
+  </tr>`;
+}).join("");
+
+const zFares = fares?.zones?.[activeZone]?.items || fares?.defaults || [];
+document.getElementById("fareRows").innerHTML = zFares.slice(0, 8).map((f) => `
+  <div class="tk-row">
+    <span><b>${esc(f.label_en || f.label || f.id)}</b>${f.note_en ? `<small class="muted">${esc(f.note_en)}</small>` : ""}</span>
+    <span class="tk-amt">${esc(money(f.min_vnd))} – ${esc(money(f.max_vnd))}</span>
+  </div>`).join("") || `<p class="small muted">—</p>`;
+
+const ld = document.createElement("script");
+ld.type = "application/ld+json";
+ld.textContent = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  name: `${zTitle} Street Food Price Guide — Nón Lá`,
+  url: location.href,
+  description: `Typical local street food prices in ${zTitle}, Vietnam.`,
+});
+document.head.append(ld);
+</script>
+</body>
+</html>

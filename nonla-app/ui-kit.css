@@ -1097,6 +1097,53 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
     box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 12px 24px -10px rgba(31,111,224,.58);
   }
 }
+
+/* ═══ Vietnam Stamp Passport, Quick Price, Bargain Helper & Install Bar ═══ */
+.passport-card{
+  background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  border:1px solid var(--glass-border);border-radius:26px;padding:16px;
+  box-shadow:var(--glass-rim),var(--sh-card);display:grid;gap:12px
+}
+.passport-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.passport-share-btn{width:auto;min-height:40px;padding:8px 14px;font-size:13px;border-radius:999px;margin:0}
+.passport-bar{height:8px;border-radius:999px;background:#DCEBFA;overflow:hidden}
+.passport-bar i{display:block;height:100%;background:linear-gradient(90deg,#2F7DE1,#0F7A5C);border-radius:inherit}
+.passport-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+.passport-stamp{
+  display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:14px;
+  border:1px dashed rgba(148,163,184,.55);background:rgba(255,255,255,.42);color:#64748B;font-size:12px
+}
+.passport-stamp b{
+  flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(148,163,184,.22);color:#475569;font-size:10.5px;font-weight:800
+}
+.passport-stamp small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.passport-stamp.on{
+  border-style:solid;border-color:rgba(125,211,252,.85);background:rgba(232,244,255,.92);color:var(--sea-deep);
+  box-shadow:inset 0 1px 0 #fff
+}
+.passport-stamp.on b{background:var(--z,var(--sea));color:#fff}
+
+.quick-price{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
+.quick-price input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#F4F9FF;color:var(--sea-deep);font-size:15px}
+.quick-price .btn{width:auto;margin:0;min-height:44px;padding:0 14px;white-space:nowrap}
+
+.bargain-box{display:grid;gap:12px;margin:12px 0}
+.bargain-row{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.bargain-res{
+  padding:12px 14px;border-radius:18px;background:rgba(234,244,255,.8);border:1px solid var(--line);display:grid;gap:8px
+}
+.bargain-res>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.bargain-res b{color:#0F7A5C;font-weight:800;text-align:right}
+
+.install-bar{
+  margin:12px 0 4px;padding:8px 12px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(16px) saturate(1.75);backdrop-filter:blur(16px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.92);box-shadow:var(--glass-rim),var(--sh-card)
+}
+.install-go{border:0;background:none;display:inline-flex;align-items:center;gap:8px;color:var(--sea-deep);font-weight:700;font-size:14px;cursor:pointer;padding:6px 4px}
+.install-go svg{width:18px;height:18px;color:var(--sea)}
+.install-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(11,42,74,.08);color:var(--sea-deep);font-size:18px;cursor:pointer;display:grid;place-items:center}
 @media (hover:hover){
   .card:hover,.dish-card:hover,.trip-card:hover,.zone-chip:hover,.ex-chip:hover,.eat-diet:hover,.btn.sec:hover{
     transform:translateY(-2px);

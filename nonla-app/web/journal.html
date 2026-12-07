@@ -27,6 +27,9 @@
       style="width:100%;height:100%;object-fit:cover;min-height:230px"></figure>
   </section>
 
+  <section class="panel pad" id="webPassportPanel" style="margin-bottom:20px"></section>
+  <section class="panel pad" id="webProfilePanel" style="margin-bottom:20px" hidden></section>
+
   <section class="jgrid" style="padding-bottom:44px">
     <div class="panel pad" data-pane="saved">
       <div class="sect-head"><span class="spark"></span><h2>Saved spots</h2>
@@ -49,15 +52,99 @@
 
 <script type="module">
 import { chrome, paintZoneName, load, I, esc, money, photo, placePhoto, dishPhoto,
-         signedIn, gate, dichTrang, tf } from "./web.js";
-import { t as T } from "../i18n.js";
+         signedIn, readyAuth, dichTrang, tf, Auth } from "./web.js";
+import * as Cloud from "../cloud.js";
+import * as Passport from "../passport.js";
+import { compress } from "../photo.js";
+import { t as T, current as curLang } from "../i18n.js";
 import { list as listHistory } from "../history.js";
 
 chrome("journal.html");
 dichTrang();
 paintZoneName();
+await readyAuth;
 document.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
 document.getElementById("newNote").innerHTML = `${I.plus}${T("New note")}`;
+
+async function renderWebPassportAndProfile() {
+  const hostHistory = await listHistory({ limit: 500 }).catch(() => []);
+  const myPosts = signedIn() && Auth.user()?.id && Cloud.ready()
+    ? await Cloud.listMyPosts(Auth.user().id, { limit: 40 }).catch(() => [])
+    : [];
+  const stamps = Passport.mergeStampsFromHistory(hostHistory, myPosts);
+  const collected = Passport.stampCount(stamps);
+  const rank = Passport.passportRank(collected);
+  const ppHost = document.getElementById("webPassportPanel");
+  const profile = signedIn() && Auth.user()?.id && Cloud.ready()
+    ? await Cloud.getProfile(Auth.user().id).catch(() => null)
+    : null;
+  const displayName = (profile?.name || Auth.profile()?.name || Auth.user()?.email?.split("@")[0] || "Traveller").trim();
+
+  ppHost.innerHTML = `
+    <div class="sect-head" style="margin-bottom:10px">
+      <span class="spark"></span><h2>${esc(T("Vietnam Stamp Passport"))}</h2>
+      <span class="pill ok soft" style="margin-left:auto">${collected}/14 · ${esc(T(rank))}</span>
+      <button type="button" class="btn sec" id="webPassportShare">${I.upload}<span>${esc(T("Share passport card"))}</span></button>
+    </div>
+    <div class="web-passport-grid">
+      ${Passport.PASSPORT_ZONES.map((z) => {
+        const hit = Boolean(stamps[z.id]);
+        const lbl = curLang() === "vi" ? z.vi : z.en;
+        return `<a class="web-stamp${hit ? " on" : ""}" href="prices.html?zone=${encodeURIComponent(z.id)}" style="--z:${z.color}">
+          <b>${esc(z.code)}</b><span><strong>${esc(lbl)}</strong><small>${esc(hit ? T("Visited") : T("Not visited yet"))}</small></span>
+        </a>`;
+      }).join("")}
+    </div>`;
+  ppHost.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
+  document.getElementById("webPassportShare")?.addEventListener("click", () => {
+    Passport.shareOrDownloadPassportCard({ name: displayName, stamps }).catch(() => {});
+  });
+
+  if (signedIn() && Cloud.ready() && Auth.user()?.id) {
+    const profPanel = document.getElementById("webProfilePanel");
+    profPanel.hidden = false;
+    const av = profile?.avatarPath ? Cloud.avatarUrl(profile.avatarPath) : "";
+    profPanel.innerHTML = `
+      <div class="sect-head"><span class="spark"></span><h2>${esc(T("Account"))}</h2></div>
+      <div class="web-profile-card">
+        <label class="web-av-wrap" title="${esc(T("Attach photo"))}">
+          ${av ? `<img id="webAvImg" src="${esc(av)}" alt="">` : `<span id="webAvIni">${esc(displayName.slice(0, 1).toUpperCase())}</span>`}
+          <input id="webAvFile" type="file" accept="image/*" hidden>
+        </label>
+        <div class="web-prof-fields">
+          <input id="webProfName" type="text" maxlength="32" value="${esc(displayName)}" placeholder="${esc(T("Display name"))}" aria-label="${esc(T("Display name"))}">
+          <input id="webProfCountry" type="text" maxlength="32" value="${esc(profile?.country || "")}" placeholder="${esc(T("Country (optional)"))}" aria-label="${esc(T("Country (optional)"))}">
+          <button type="button" class="btn pri" id="webProfSave">${esc(T("Save"))}</button>
+        </div>
+        <span class="small muted" id="webProfStatus">${myPosts.length} ${esc(T("Live posts"))}</span>
+      </div>`;
+    profPanel.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
+    const statusEl = document.getElementById("webProfStatus");
+    document.getElementById("webAvFile").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      statusEl.textContent = T("Publishing…");
+      try {
+        const comp = await compress(f, 512, 0.82);
+        const path = await Cloud.uploadAvatar(comp.blob, Auth.user().id);
+        await Cloud.updateMyProfile({ avatarPath: path });
+        statusEl.textContent = T("Saved");
+        renderWebPassportAndProfile();
+      } catch { statusEl.textContent = T("Could not share right now"); }
+    };
+    document.getElementById("webProfSave").onclick = async () => {
+      const nm = document.getElementById("webProfName").value.trim();
+      const ct = document.getElementById("webProfCountry").value.trim();
+      if (!nm) return;
+      try {
+        await Cloud.ensureProfile(nm, ct || null);
+        await Cloud.updateMyProfile({ name: nm, country: ct || null });
+        statusEl.textContent = T("Saved");
+      } catch { statusEl.textContent = T("Could not share right now"); }
+    };
+  }
+}
+await renderWebPassportAndProfile();
 
 /* Cả trang này là sổ tay của MỘT người. Chưa đăng nhập thì không có
    "người" nào để mở sổ, nên ba khối để trống và nói thẳng — thay vì bịa

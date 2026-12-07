@@ -204,7 +204,7 @@ export function chrome(current) {
      Explore. Không quy về đây thì đứng ở hai trang đó cả năm mục đều trơ
      icon và không mục nào sáng, tức là thanh nav không trả lời được câu
      "tôi đang ở đâu". */
-  const CHILD = { "map.html": "index.html", "place.html": "index.html" };
+  const CHILD = { "map.html": "index.html", "place.html": "index.html", "prices.html": "index.html" };
   const at = CHILD[current] || current;
   const here = (f) => (f === at ? ' aria-current="page"' : "");
   /* ── khối thương hiệu ────────────────────────────────────────
@@ -298,6 +298,7 @@ export function chrome(current) {
         <a class="btn sec" href="../index.html">${I.scan}${T("Open the phone app")}</a>
         <p class="small muted" style="max-width:62ch">${T("Prices here are seed data not yet checked in the field. Place names in the 14 areas are descriptive, not the names of real shops. Coordinates, street names and sights come from OpenStreetMap (ODbL).")}</p>
         <span class="foot-links small">
+          <a href="prices.html">${T("Vietnam Price Guide")}</a>
           <a href="privacy.html">${T("Privacy Policy")}</a>
           <a href="terms.html">${T("Terms of Use")}</a>
         </span>
