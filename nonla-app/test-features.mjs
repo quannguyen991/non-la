@@ -775,6 +775,27 @@ check("history.js trim uses rid, exports importRemote, and web journal/helpers r
   assert.match(appSrc, /DIETS_KEY\s*=\s*"nl\.diets"/);
   assert.match(appSrc, /PF_DATES_KEY\s*=\s*"nl\.preflight\.dates"/);
   assert.match(appSrc, /History\.importRemote/);
+  assert.match(appSrc, /Cloud\.pushPrices/);
+  assert.match(appSrc, /Cloud\.pullRanges/);
+});
+
+check("Nón Lá Moment Map modules, Share Card PNG exporter, SW v197 and public web community feed are wired", () => {
+  const scSrc = readFileSync("./sharecard.js", "utf8");
+  assert.match(scSrc, /export\s+async\s+function\s+renderShareCard/);
+  assert.match(scSrc, /export\s+async\s+function\s+shareOrDownloadCard/);
+
+  const swSrc = readFileSync("./sw.js", "utf8");
+  assert.match(swSrc, /"nonla-v197"/);
+  assert.match(swSrc, /"\.\/sharecard\.js"/);
+
+  const anhUiSrc = readFileSync("./anhmapui.js", "utf8");
+  assert.match(anhUiSrc, /id="pmAllVn"/);
+  assert.match(anhUiSrc, /id="pmPost"/);
+
+  const comHtml = readFileSync("./web/community.html", "utf8");
+  assert.match(comHtml, /\.\.\/cloud\.js/);
+  assert.match(comHtml, /\.\.\/sharecard\.js/);
+  assert.doesNotMatch(comHtml, /gate\("The feed needs an account"/);
 });
 
 console.log(`\n════════════════════════════════════════════\n${passed} pass · 0 fail`);

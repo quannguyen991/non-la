@@ -41,6 +41,7 @@ const I = {
   clear: `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="m6.9 6.9 6.2 6.2M13.1 6.9l-6.2 6.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>`,
   back: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.3 3.8-6 6.2 6 6.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   locate: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.2 2.8 3.4 8.6c-.7.3-.6 1.3.1 1.5l5.3 1.4 1.4 5.3c.2.7 1.2.8 1.5.1l5.8-13.8c.3-.7-.4-1.4-1.1-1.1z" fill="currentColor"/></svg>`,
+  plus: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`,
   mark: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
   gem: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5 6.5 3.5h7L17 7.5 10 16.5z" fill="currentColor" opacity=".25"/><path d="M3 7.5 6.5 3.5h7L17 7.5 10 16.5zM3 7.5h14M7.5 7.5 10 16.5l2.5-9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
 };
@@ -59,7 +60,7 @@ function html({ showDots, chips, kicker, placeholder }) {
         <button id="pmQx" type="button" hidden aria-label="${esc(T("Clear search"))}">${I.clear}</button>
       </label>
     </div>
-    <div class="pm-sub"><button id="pmPlaces" class="pm-pill" type="button" aria-pressed="${showDots}">${esc(T("Places & sights"))}</button></div>
+    <div class="pm-sub"><button id="pmPlaces" class="pm-pill" type="button" aria-pressed="${showDots}">${esc(T("Places & sights"))}</button><button id="pmAllVn" class="pm-pill" type="button" aria-pressed="false">${esc(T("All Vietnam"))}</button></div>
     ${chips.some((c) => c.img) ? `<div class="pm-dock" role="group" aria-label="${esc(T("Type of place"))}">
       ${[{ k: "", label: "All", img: "s:lantern" }, ...chips.filter((c) => c.img)].map((c) =>
         `<button type="button" data-ccat="${esc(c.k)}" aria-pressed="${c.k === "" ? "true" : "false"}">${
@@ -69,6 +70,7 @@ function html({ showDots, chips, kicker, placeholder }) {
     <div id="photoMap" class="pmap"></div>
     <div class="pm-loading" id="pmLoading" role="status"><i></i>Loading map…</div>
     <button id="pmArea" class="pm-area" type="button" hidden>${I.search}<span>${esc(T("Search this area"))}</span></button>
+    <button id="pmPost" class="pm-round pm-post" type="button" aria-label="${esc(T("Share a moment"))}">${I.plus}</button>
     <button id="pmLoc" class="pm-round pm-loc" type="button" aria-label="${esc(T("Show my location"))}">${I.locate}</button>
     <section class="pm-sheet" id="pmSheet" aria-label="${esc(T("Photos in this area"))}">
       <div class="pm-head" id="pmHead">
@@ -276,9 +278,26 @@ function bind(root) {
     refreshMap();
   };
 
-  $("#pmLoc").onclick = () => AnhMap.locate();
+  $("#pmAllVn").onclick = (e) => {
+    AnhMap.flyTo([16.05, 106.8], 5.6, true);
+    U.bounds = null;
+    e.currentTarget.setAttribute("aria-pressed", "true");
+    $("#pmArea").hidden = true;
+    renderList();
+  };
+
+  $("#pmPost").onclick = () => {
+    const ctr = AnhMap.view()?.center || null;
+    U.ctx.onNewPost?.(ctr);
+  };
+
+  $("#pmLoc").onclick = () => {
+    $("#pmAllVn")?.setAttribute("aria-pressed", "false");
+    AnhMap.locate();
+  };
 
   $("#pmArea").onclick = () => {
+    $("#pmAllVn")?.setAttribute("aria-pressed", "false");
     U.bounds = AnhMap.view()?.bounds || null;
     $("#pmArea").hidden = true;
     renderList();

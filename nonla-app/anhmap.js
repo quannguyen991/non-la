@@ -71,9 +71,10 @@ export function view() {
 }
 
 /** Bay tới một điểm [vĩ, kinh]. */
-export function flyTo(at, zoom) {
+export function flyTo(at, zoom, exact = false) {
   if (!map) return;
-  map.flyTo({ center: [at[1], at[0]], zoom: Math.max(map.getZoom(), zoom ?? 14), speed: 1.4, essential: true });
+  const targetZoom = exact ? (zoom ?? 14) : Math.max(map.getZoom(), zoom ?? 14);
+  map.flyTo({ center: [at[1], at[0]], zoom: targetZoom, speed: 1.4, essential: true });
 }
 
 /** Xin vị trí người dùng (trình duyệt sẽ hỏi quyền). */

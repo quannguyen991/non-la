@@ -150,4 +150,60 @@ h1,h2{font-weight:800;letter-spacing:-.03em;color:var(--sea-deep)}
 @media (max-width:960px){
   .toolkit-grid,.tk-list,.tk-dates{grid-template-columns:1fr}
   .tk-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .com-grid{grid-template-columns:1fr!important}
 }
+
+/* ── Nón Lá Moment Map & Desktop Social Network (web/community.html) ── */
+.moment-section{margin:0 0 24px}
+.moment-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.moment-pin{
+  border-radius:20px;overflow:hidden;background:rgba(255,255,255,.78);
+  border:1px solid var(--glass-border);box-shadow:var(--glass-rim),0 10px 24px -16px rgba(20,86,168,.35);
+  display:flex;flex-direction:column
+}
+.moment-pin .mp-img{position:relative;aspect-ratio:16/10;background:#DCEEFF;overflow:hidden}
+.moment-pin .mp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.moment-pin .mp-tag{
+  position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:rgba(255,255,255,.9);color:var(--sea-deep);border:1px solid #fff
+}
+.moment-pin .mp-price{
+  position:absolute;right:10px;bottom:10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#0F7A5C;color:#fff
+}
+.moment-pin .mp-body{padding:12px 14px;display:grid;gap:6px;flex:1}
+.moment-pin .mp-body b{font-size:15px;color:var(--sea-deep);line-height:1.25}
+.moment-pin .mp-body small{font-size:12.5px;color:var(--muc-nhat)}
+.moment-pin .mp-acts{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.moment-pin .mp-acts .btn{padding:6px 11px;min-height:34px;font-size:12.5px}
+
+.web-composer{margin-bottom:20px;display:grid;gap:12px}
+.web-composer textarea,.web-composer input[type="number"],.web-composer select{
+  width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--glass-border);
+  background:rgba(255,255,255,.86);color:var(--sea-deep);font:inherit;font-size:14px
+}
+.web-composer textarea{min-height:84px;resize:vertical}
+.web-comp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.web-comp-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.web-comp-prev{max-height:180px;border-radius:14px;object-fit:cover;border:1px solid var(--glass-border)}
+
+.post-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.post-act{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--glass-border);background:rgba(255,255,255,.76);color:var(--sea-deep);
+  font-size:13px;font-weight:700;cursor:pointer
+}
+.post-act[aria-pressed="true"]{background:var(--sea-deep);color:#fff;border-color:transparent}
+.web-comments{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.web-cmt{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.68);font-size:13.5px}
+.web-cmt b{color:var(--sea-deep);margin-right:6px}
+.web-cmt-form{display:flex;gap:8px}
+.web-cmt-form input{flex:1;min-width:0;padding:8px 12px;border-radius:999px;border:1px solid var(--glass-border);background:#fff;font:inherit;font-size:13.5px}
+
+.safety-list{display:grid;gap:10px}
+.safety-item{padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.66);border:1px solid var(--glass-border);display:grid;gap:4px}
+.safety-item b{font-size:13.5px;color:var(--sea-deep);line-height:1.3}
+.safety-item p{font-size:12.5px;color:var(--muc-nhat);line-height:1.4;margin:0}
+.safety-sev{display:inline-block;width:fit-content;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;background:#FFF1D2;color:#9A6A0B}
+.safety-sev.critical,.safety-sev.high{background:#FFE9E4;color:#B8341F}
+@media (max-width:720px){.web-comp-row{grid-template-columns:1fr}}

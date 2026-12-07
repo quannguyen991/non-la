@@ -20,12 +20,13 @@ import * as AnhUI from "./anhmapui.js";
 import * as Stories from "./stories.js";
 import * as Reels from "./reels.js";
 import * as Fb from "./cong-dong-fb.js";
+import { shareOrDownloadCard } from "./sharecard.js";
 import { t as T } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], zone: "", cb: {},
+const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], zone: "", zoneName: "", alerts: [], cb: {},
   view: "feed", cat: "", pinPosts: [], allPins: [], maps: {}, dots: null, showDots: false,
   stories: [], localReels: [], reelAt: 0 };
 
@@ -285,10 +286,31 @@ async function repostPost(id) {
   } catch { M.cb?.onToast?.("Could not repost on this phone"); }
 }
 
+function momentHeroHtml() {
+  const radar = M.alerts?.length
+    ? `<button type="button" class="nl-radar-btn" data-act="openAlerts">
+         <span class="nl-radar-badge">${esc(String(M.alerts.length))}</span>
+         <span class="nl-radar-txt">${esc(M.alerts[0].topic_en || M.alerts[0].topic || T("Safety radar"))}</span>
+       </button>`
+    : "";
+  return `<section class="nl-moment-hero" aria-label="${esc(T("Vietnam Moment Map"))}">
+    <div class="nl-moment-copy">
+      <p class="nl-moment-kicker">${esc(T("Vietnam Moment Map"))}</p>
+      <h2 class="nl-moment-title">${esc(T("Explore real spots across 14 areas"))}</h2>
+      <div class="nl-moment-actions">
+        <button type="button" class="btn pri" data-cview="map">${esc(T("Open photo map"))}</button>
+        <button type="button" class="btn sec" data-cact="compose">${esc(T("Share a moment"))}</button>
+      </div>
+    </div>
+    ${radar ? `<div class="nl-radar-strip">${radar}</div>` : ""}
+  </section>`;
+}
+
 function feedPane() {
   const reels = reelItems();
   const ctx = postCtx();
-  return `${Stories.stripHtml(M.stories)}
+  return `${momentHeroHtml()}
+    ${Stories.stripHtml(M.stories)}
     ${reels.length ? `${Fb.sectionHtml(T("Reels"), `<button class="fb-seeall" data-cview="reels">${esc(T("See all"))}</button>`)}${Reels.railHtml(reels)}` : ""}
     ${Fb.composerBarHtml()}
     ${rcmPane()}${M.posts.length
@@ -335,12 +357,19 @@ async function mountMap() {
       : await Local.listPosts({ limit: 100 });      // bản đồ là cả nước, không chỉ vùng đang mở
   } catch { posts = []; }
   if (M.view !== "map" || !M.host?.isConnected) return;       // người dùng đã chuyển đi trong lúc chờ
+  M.pinPosts = posts;
   M.dots = M.dots || diemDiaDiem(M.places, M.maps);
   await AnhUI.show(app, {
     pins: diemAnh(posts, M.places), dots: M.dots, maps: M.maps, showDots: M.showDots,
     imgOf: (p) => (p.local ? Local.photoUrl(p) : (p.photoPath ? photoUrl(p.photoPath) : "")),
     cardOf: cardOfPost,
     onClose: () => { M.view = "feed"; paint(); },
+    onNewPost: (at) => {
+      M.view = "feed";
+      AnhUI.destroy();
+      paint();
+      M.cb.onNewPost?.(at);
+    },
     onOpenPin: (p) => M.cb.onOpenPin?.(p),
     onOpenSample: (p) => M.cb.onOpenSample?.(p),
     onOpenDot: (d) => M.cb.onOpenDot?.(d),
@@ -382,7 +411,7 @@ export function placeCard(p) {
       <div class="pcard-actions">
         ${at ? `<a class="pcard-act pcard-primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=${at[0]},${at[1]}" target="_blank" rel="noopener">${PI.dir}<span>${esc(T("Directions"))}</span></a>` : ""}
         <button class="pcard-act" type="button" data-psave="${id}" aria-pressed="${saved}">${PI.save}<span>${saved ? "Saved" : "Save"}</span></button>
-        <button class="pcard-act" type="button" data-pshare="${id}" data-ptitle="${esc(c.title)}">${PI.share}<span>${esc(T("Share"))}</span></button>
+        <button class="pcard-act" type="button" data-pshare="${id}" data-ptitle="${esc(c.title)}" data-psub="${esc(c.sub)}" data-pimg="${esc(img)}" data-ptag="${esc(categoryLabel(p.category) || "")}" data-pprice="${esc(p.paidVnd ? money(p.paidVnd) : "")}" data-pbody="${esc(p.body || p.note || "")}">${PI.share}<span>${esc(T("Share"))}</span></button>
       </div>
       ${real && (p.paidVnd || p.stars != null) ? `<div class="pcard-facts">
         ${p.paidVnd ? `<div><span>${esc(T("Paid"))}</span><b>${esc(money(p.paidVnd))}</b></div>` : ""}
@@ -422,11 +451,12 @@ async function discardStuck() {
   await paint();
 }
 
-export async function open({ host, zone, places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast }) {
-  M.host = host; M.zone = zone; M.places = places; M.dishes = dishes; M.maps = maps; M.dots = null;
+export async function open({ host, zone, zoneName = "", alerts = [], places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast }) {
+  M.host = host; M.zone = zone; M.zoneName = zoneName || zone; M.alerts = Array.isArray(alerts) ? alerts : [];
+  M.places = places; M.dishes = dishes; M.maps = maps; M.dots = null;
   M.view = "feed";                  // quay lại tab Cộng đồng luôn bắt đầu ở bảng tin, không tự mở bản đồ
-  M.cb = { onOpenPlace, onCompose, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast };
-  M.posts = []; M.seed = []; M.stories = []; M.localReels = []; M.reelAt = 0;
+  M.cb = { onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast };
+  M.posts = []; M.seed = []; M.pinPosts = []; M.stories = []; M.localReels = []; M.reelAt = 0;
   await paint();                       // vẽ khung ngay, đừng để màn hình trắng
   await refresh();
 }
@@ -486,7 +516,7 @@ export function leave() { Reels.destroy(); Stories.closeViewer(); }
 /** Bài trong feed hoặc trong khối mẫu, theo id dạng chuỗi. */
 export function findPost(id, extra = []) {
   const k = String(id);
-  return [...M.posts, ...M.seed, ...M.localReels, ...extra].find((p) => String(p.id) === k) || null;
+  return [...M.posts, ...M.pinPosts, ...M.seed, ...M.localReels, ...extra].find((p) => String(p.id) === k) || null;
 }
 
 export async function loadThread(post) {
@@ -703,10 +733,25 @@ export function handleClick(target) {
   }
   const psh = target.closest("[data-pshare]");
   if (psh) {
-    const title = psh.dataset.ptitle || "A spot on Nón Lá";
-    const text = `${title} — found on Nón Lá`;
-    if (navigator.share) navigator.share({ title, text, url: location.origin }).catch(() => {});
-    else navigator.clipboard?.writeText(text).then(() => { const lb = psh.querySelector("span"); if (lb) lb.textContent = "Copied"; }).catch(() => {});
+    const post = findPost(psh.dataset.pshare);
+    const card = post ? (post.sample ? { title: post.title, sub: post.sub } : cardOfPost(post)) : { title: psh.dataset.ptitle || "A spot on Nón Lá", sub: psh.dataset.psub || "" };
+    const imgUrl = psh.dataset.pimg || (post ? imgOf(post) : "");
+    shareOrDownloadCard({
+      title: psh.dataset.ptitle || card.title,
+      sub: psh.dataset.psub || card.sub,
+      price: psh.dataset.pprice || (post?.paidVnd ? money(post.paidVnd) : ""),
+      zone: M.zoneName || M.zone || "Vietnam",
+      imgUrl,
+      tag: psh.dataset.ptag || (post?.category ? categoryLabel(post.category) : ""),
+      body: psh.dataset.pbody || post?.body || post?.note || "",
+    }).then((res) => {
+      if (res === "downloaded") M.cb.onToast?.(T("Moment card saved"));
+    }).catch(() => {
+      const title = psh.dataset.ptitle || card.title;
+      const text = `${title} — Nón Lá`;
+      if (navigator.share) navigator.share({ title, text, url: location.origin }).catch(() => {});
+      else navigator.clipboard?.writeText(text).then(() => M.cb.onToast?.(T("Copied"))).catch(() => {});
+    });
     return true;
   }
   const vw = target.closest("[data-cview]");
@@ -742,9 +787,25 @@ export function handleClick(target) {
   if (fsh) {
     const p = findPost(fsh.dataset.fshare);
     const d = M.dishes.find((x) => x.id === p?.dishId);
-    const text = `${d?.vi || p?.authorName || "Nón Lá"} — Nón Lá`;
-    if (navigator.share) navigator.share({ title: "Nón Lá", text, url: location.origin }).catch(() => {});
-    else navigator.clipboard?.writeText(text).then(() => M.cb.onToast?.(T("Copied"))).catch(() => {});
+    const pl = M.places.find((x) => x.id === p?.placeId);
+    const title = pl?.name || d?.vi || p?.authorName || "Nón Lá Moment";
+    const sub = pl ? (pl.street || pl.ganPho || "") : (d?.en || "");
+    const imgUrl = p ? imgOf(p) : "";
+    shareOrDownloadCard({
+      title,
+      sub,
+      price: p?.paidVnd ? money(p.paidVnd) : "",
+      zone: M.zoneName || M.zone || "Vietnam",
+      imgUrl,
+      tag: p?.category ? categoryLabel(p.category) : (p?.seed ? T("sample") : ""),
+      body: p?.body || "",
+    }).then((res) => {
+      if (res === "downloaded") M.cb.onToast?.(T("Moment card saved"));
+    }).catch(() => {
+      const text = `${d?.vi || p?.authorName || "Nón Lá"} — Nón Lá`;
+      if (navigator.share) navigator.share({ title: "Nón Lá", text, url: location.origin }).catch(() => {});
+      else navigator.clipboard?.writeText(text).then(() => M.cb.onToast?.(T("Copied"))).catch(() => {});
+    });
     return true;
   }
   const fsv = target.closest("[data-fsave]");

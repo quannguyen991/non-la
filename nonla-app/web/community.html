@@ -18,13 +18,13 @@
   <section class="panel" style="margin:26px 0 22px;overflow:hidden;display:grid;
     grid-template-columns:1.05fr 1fr;align-items:center">
     <div style="padding:38px 40px">
-      <span class="kicker">Together for fairer travel</span>
-      <h1 style="font-size:42px;margin-top:10px">Community-powered fair travel</h1>
-      <p class="muted" style="margin-top:12px;max-width:46ch">Share what you paid, ask before you
-        order, and keep the local ranges honest for whoever eats here tomorrow.</p>
+      <span class="kicker">Vietnam Moment Map</span>
+      <h1 style="font-size:42px;margin-top:10px">Explore real spots across 14 areas</h1>
+      <p class="muted" style="margin-top:12px;max-width:46ch">Share what you paid, drop photo pins,
+        and browse honest traveller updates from across Vietnam.</p>
       <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
-        <a class="btn pri" href="scan.html" id="ctaShare"></a>
-        <a class="btn sec" href="#guide" id="ctaGuide"></a>
+        <a class="btn pri" href="#composerPanel" id="ctaShare"></a>
+        <a class="btn sec" href="../#community" id="ctaMap"></a>
       </div>
     </div>
     <figure style="height:100%"><img src="../assets/web/banner-community.jpg" alt=""
@@ -33,33 +33,42 @@
 
   <section class="cards3" id="stats"></section>
 
-  <div style="display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start;
+  <section class="panel pad moment-section" aria-label="Vietnam Moment Map">
+    <div class="sect-head">
+      <span class="spark"></span><h2>Vietnam Moment Map</h2>
+      <a class="more" href="../#community" id="openMapLink"></a>
+    </div>
+    <div class="moment-strip" id="pinStrip"></div>
+  </section>
+
+  <div class="com-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;
     padding-bottom:40px">
     <div>
+      <section class="panel pad web-composer" id="composerPanel"></section>
+
       <div class="sect-head">
         <span class="spark"></span><h2>Community feed</h2>
-        <span class="pill seed" style="margin-left:auto" id="seedFlag"></span>
+        <span class="pill seed" style="margin-left:auto" id="feedFlag"></span>
       </div>
+      <div class="chiprow" style="margin-bottom:10px" id="scopeRow"></div>
       <div class="chiprow" style="margin-bottom:16px" id="kinds"></div>
       <div class="feed" id="feed"></div>
+      <div id="seedSection" style="margin-top:24px"></div>
     </div>
 
     <aside class="rail">
+      <div class="panel pad" id="safetyPanel">
+        <div class="sect-head"><h2 style="font-size:19px">Safety radar</h2></div>
+        <div class="safety-list" id="safetyList"></div>
+      </div>
+
       <div class="panel pad">
         <div class="sect-head"><h2 style="font-size:19px">Most talked-about dishes</h2></div>
         <div class="tagcloud" id="tags"></div>
       </div>
 
-      <div class="panel pad" id="guide">
-        <div class="sect-head"><h2 style="font-size:19px">Ask the community</h2></div>
-        <p class="small muted">Not sure whether a quoted price is normal? Post what you were
-          told, with the street and the dish — that is the part other people can act on.</p>
-        <button class="btn pri wide" style="margin-top:14px" id="askBtn"></button>
-        <p class="small muted" style="margin-top:10px" id="askNote"></p>
-      </div>
-
       <div class="panel pad">
-        <div class="sect-head"><h2 style="font-size:19px">Contributors</h2></div>
+        <div class="sect-head"><h2 style="font-size:19px">Live contributors</h2></div>
         <div class="rowlist" id="contrib"></div>
       </div>
     </aside>
@@ -68,123 +77,433 @@
 
 <script type="module">
 import { chrome, paintZoneName, load, zoneId, I, esc, money, photo, placePhoto,
-         dishPhoto, signedIn, gate, dichTrang, tf } from "./web.js";
-import { t as T } from "../i18n.js";
+         dishPhoto, signedIn, readyAuth, dichTrang, tf } from "./web.js";
+import * as Auth from "../auth.js";
+import * as Cloud from "../cloud.js";
+import * as Social from "../social.js";
+import * as CanhBao from "../canhbao.js";
+import { CATEGORIES, categoryLabel } from "../posts.js";
+import { compress } from "../photo.js";
+import { shareOrDownloadCard } from "../sharecard.js";
+import { t as T, current as curLang } from "../i18n.js";
 
 chrome("community.html");
 dichTrang();
 paintZoneName();
+await readyAuth;
+
 document.querySelectorAll(".spark").forEach((el) => { el.innerHTML = I.spark; });
-document.getElementById("ctaShare").innerHTML = `${I.scan}${T("Share a scan")}`;
-document.getElementById("ctaGuide").innerHTML = `${I.shield}${T("Community guidelines")}`;
-document.getElementById("askBtn").innerHTML = `${I.chat}${T("Ask a question")}`;
-document.getElementById("seedFlag").textContent = T("Sample posts — not real user posts");
+document.getElementById("ctaShare").innerHTML = `${I.camera}<span>${esc(T("Share a moment"))}</span>`;
+document.getElementById("ctaMap").innerHTML = `${I.pin}<span>${esc(T("Open photo map"))}</span>`;
+document.getElementById("openMapLink").textContent = T("Open full interactive map");
 
 const zid = zoneId();
-const [com, places, dishes, prices] = await Promise.all([
-  load("community").catch(() => ({ posts: {} })), load("places"), load("dishes"), load("prices")]);
-const posts = com.posts?.[zid] || [];
-const zone = prices.zones[zid];
+const [com, places, dishes, prices, insights, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
+  load("community").catch(() => ({ posts: {} })),
+  load("places"),
+  load("dishes"),
+  load("prices"),
+  fetch("../data/_crawl/social_travel_insights.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  Cloud.ready() ? Cloud.listPosts({ limit: 40 }).catch(() => []) : Promise.resolve([]),
+  Cloud.ready() ? Cloud.listPhotoPins({ limit: 120 }).catch(() => []) : Promise.resolve([]),
+  Cloud.ready() ? Cloud.pullRanges().catch(() => []) : Promise.resolve([]),
+]);
+
+let livePosts = Array.isArray(livePostsRaw) ? livePostsRaw : [];
+let livePins = Array.isArray(livePinsRaw) ? livePinsRaw : [];
+const liveRanges = Array.isArray(liveRangesRaw) ? liveRangesRaw : [];
+const samplePosts = (com.posts?.[zid] || []).map((p) => ({ ...p, seed: true, zone: zid }));
+
 const placeOf = (id) => places.places.find((p) => p.id === id);
 const dishOf = (id) => dishes.dishes.find((d) => d.id === id);
+const zoneTitle = (z) => prices.zones?.[z]?.en || prices.zones?.[z]?.name || z || "Vietnam";
 
-/* Ba con số này ĐẾM THẬT từ dữ liệu ship kèm, không phải số trang trí:
-   một trang cộng đồng khoe "128 shared scans" mà máy chủ chưa nối là
-   con số bịa, và nó bịa đúng thứ người đọc dùng để quyết định tin hay không. */
-const mine = places.places.filter((p) => p.zone === zid);
-const scans = 0;   // trường scans đã gỡ khỏi places.json; xem web.js
-document.getElementById("stats").innerHTML = [
-  [I.scan, scans, "recorded scans", "Seed scan counts behind the badges in this area"],
-  [I.people, posts.length, "sample posts", "Shipped with the app so the feed is readable offline"],
-  [I.shield, 0, "fair-price spots",
-    "Places whose prices sit inside the local range"],
-].map(([ico, n, label, sub]) => `
-  <article class="panel pad" style="display:flex;gap:16px;align-items:center">
-    <span style="width:52px;height:52px;border-radius:50%;background:var(--kem);display:grid;
-      place-items:center;color:var(--ngoc-sau);flex:0 0 auto">${ico}</span>
-    <span><b style="font-family:var(--disp);font-size:28px;display:block">${n}</b>
-      <b style="font-size:14px">${T(label)}</b>
-      <span class="small muted" style="display:block">${T(sub)}</span></span>
-  </article>`).join("");
+const feedFlag = document.getElementById("feedFlag");
+feedFlag.textContent = livePosts.length
+  ? T("Live posts")
+  : T("Sample posts — not real user posts");
 
-/* ── bộ lọc theo loại bài ────────────────────────────────────── */
-const KINDS = [["all", "All", "grid"], ["price", "Price reports", "shield"],
-  ["tip", "Tips", "spark"], ["question", "Questions", "chat"]];
+function ago(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (!Number.isFinite(s) || s < 90) return T("Just now");
+  if (s < 5400) return `${Math.round(s / 60)}m`;
+  if (s < 86400) return `${Math.round(s / 3600)}h`;
+  return `${Math.round(s / 86400)}d`;
+}
+
+function renderStats() {
+  document.getElementById("stats").innerHTML = [
+    [I.people, livePosts.length, "Live posts", "Shared directly by travellers across Vietnam"],
+    [I.pin, livePins.length, "Photo pins", "Real photo spots pinned on the Vietnam map"],
+    [I.shield, liveRanges.length, "Community price bands", "Dish bands built from real scans and reports"],
+  ].map(([ico, n, label, sub]) => `
+    <article class="panel pad" style="display:flex;gap:16px;align-items:center">
+      <span style="width:52px;height:52px;border-radius:50%;background:var(--kem);display:grid;
+        place-items:center;color:var(--ngoc-sau);flex:0 0 auto">${ico}</span>
+      <span><b style="font-family:var(--disp);font-size:28px;display:block">${n}</b>
+        <b style="font-size:14px">${esc(T(label))}</b>
+        <span class="small muted" style="display:block">${esc(T(sub))}</span></span>
+    </article>`).join("");
+}
+
+let scope = "all";
 let kind = "all";
-const kbox = document.getElementById("kinds");
-kbox.innerHTML = KINDS.map(([k, l, ic]) =>
-  `<button class="chip" data-k="${k}" aria-pressed="${k === kind}">${I[ic]}${T(l)}</button>`).join("");
-kbox.onclick = (e) => {
-  const b = e.target.closest("[data-k]");
-  if (!b) return;
-  kind = b.dataset.k;
-  for (const el of kbox.children) el.setAttribute("aria-pressed", String(el.dataset.k === kind));
-  paint();
-};
+const visibleCategories = CATEGORIES.filter(([id]) => id !== "hotel-homestay");
 
-const kindOf = (p) => (p.question ? "question" : p.paidVnd ? "price" : "tip");
+function matchesScope(p) {
+  return scope === "all" || p.zone === zid;
+}
 
-function paint() {
-  /* Feed là bài của NGƯỜI KHÁC. Chưa đăng nhập thì để trống và nói cần
-     đăng nhập — không đổ bài mẫu vào cho đỡ trống, vì một người mới đến
-     sẽ đọc chúng như thể đó là chuyện thật của quán thật. */
-  if (!signedIn()) {
-    document.getElementById("feed").innerHTML = gate("The feed needs an account",
-      "Posts are written by other travellers and locals. Reading them, and adding what you paid, "
-      + "both go through your account.");
+function matchesKind(p) {
+  if (kind === "all") return true;
+  if (kind === "price") return Number.isFinite(p.paidVnd) && p.paidVnd > 0;
+  return p.category === kind;
+}
+
+function renderScopeAndFilters() {
+  const sbox = document.getElementById("scopeRow");
+  const scopes = [["all", "All Vietnam"], ["zone", "Current area"]];
+  sbox.innerHTML = scopes.map(([k, l]) =>
+    `<button class="chip" type="button" data-scope="${k}" aria-pressed="${k === scope}">${I.globe}<span>${esc(T(l))}</span></button>`).join("");
+  sbox.onclick = (e) => {
+    const b = e.target.closest("[data-scope]");
+    if (!b) return;
+    scope = b.dataset.scope;
+    paintAll();
+  };
+
+  const kbox = document.getElementById("kinds");
+  const chips = [
+    ["all", T("All")],
+    ["price", T("Price reports")],
+    ...visibleCategories.slice(0, 6).map(([id, label]) => [id, T(label)]),
+  ];
+  kbox.innerHTML = chips.map(([k, label]) =>
+    `<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${k === kind}">${esc(label)}</button>`).join("");
+  kbox.onclick = (e) => {
+    const b = e.target.closest("[data-k]");
+    if (!b) return;
+    kind = b.dataset.k;
+    paintAll();
+  };
+}
+
+function imgUrlForPost(p) {
+  if (p.photoPath) return Cloud.photoUrl(p.photoPath);
+  const d = dishOf(p.dishId);
+  if (d) return dishPhoto(d.id);
+  const pl = placeOf(p.placeId);
+  if (pl) return placePhoto(pl);
+  return "";
+}
+
+function cardDataForPost(p) {
+  const pl = placeOf(p.placeId);
+  const d = dishOf(p.dishId);
+  const rawImg = imgUrlForPost(p);
+  const imgUrl = rawImg && rawImg.startsWith("assets/") ? `../${rawImg}` : rawImg;
+  return {
+    title: pl?.name || d?.vi || (p.category ? categoryLabel(p.category) : "") || T("A note from the area"),
+    sub: pl?.street || d?.en || "",
+    price: p.paidVnd ? money(p.paidVnd) : "",
+    zone: zoneTitle(p.zone || zid),
+    imgUrl,
+    tag: p.category ? categoryLabel(p.category) : (p.seed ? T("sample") : T("Moment")),
+    body: p.body || "",
+  };
+}
+
+function renderPinStrip() {
+  const strip = document.getElementById("pinStrip");
+  const pool = (livePins.length ? livePins : samplePosts.filter((p) => p.dishId || p.placeId)).filter(matchesScope).slice(0, 8);
+  if (!pool.length) {
+    strip.innerHTML = `<p class="small muted">${esc(T("No live posts in this filter yet."))}</p>`;
     return;
   }
-  const list = posts.filter((p) => kind === "all" || kindOf(p) === kind);
-  document.getElementById("feed").innerHTML = list.length ? list.map((p) => {
-    const pl = placeOf(p.placeId), d = dishOf(p.dishId);
-    const img = d ? dishPhoto(d.id) : pl ? placePhoto(pl) : null;
-    const label = kindOf(p) === "question" ? T("Question") : kindOf(p) === "price" ? T("Price report") : T("Tip");
-    return `<article class="post">
-      <div class="ph">${img ? photo(img, d?.vi || pl?.name || "") : ""}
-        <span class="tagpos pill tag">${label}</span></div>
-      <div class="body">
-        <div class="byline">
-          <span class="avatar">${esc((p.authorName || "?").slice(0, 1))}</span>
-          <span><b style="color:var(--muc)">${esc(p.authorName || T("Someone"))}</b>
-            ${p.authorCountry ? ` · ${esc(p.authorCountry)}` : ""} · ${tf("{h}h ago", { h: p.hoursAgo })}</span>
-          <span class="pill seed" style="margin-left:auto">${T("sample")}</span>
-        </div>
-        <h3>${esc(pl?.name || d?.vi || T("A note from the area"))}</h3>
-        <p>${esc(p.body)}</p>
-        <div class="foot">
-          ${p.paidVnd ? `<span>${I.shield}${tf("Paid {v}", { v: money(p.paidVnd) })}</span>` : ""}
-          ${p.stars ? `<span>${I.star}${p.stars}.0</span>` : ""}
-          ${pl ? `<a href="place.html?id=${encodeURIComponent(pl.id)}">${I.pin}${esc(pl.street)}</a>` : ""}
+  strip.innerHTML = pool.map((p) => {
+    const c = cardDataForPost(p);
+    const pl = placeOf(p.placeId);
+    const dir = Array.isArray(pl?.at) ? `https://www.google.com/maps/dir/?api=1&destination=${pl.at[0]},${pl.at[1]}` : "";
+    return `<article class="moment-pin">
+      <div class="mp-img">
+        ${c.imgUrl ? `<img src="${esc(c.imgUrl)}" alt="${esc(c.title)}" loading="lazy">` : ""}
+        <span class="mp-tag">${esc(c.tag)}</span>
+        ${c.price ? `<span class="mp-price">${esc(c.price)}</span>` : ""}
+      </div>
+      <div class="mp-body">
+        <b>${esc(c.title)}</b>
+        <small>${esc(c.zone)}${c.sub ? ` · ${esc(c.sub)}` : ""}</small>
+        <div class="mp-acts">
+          ${dir ? `<a class="btn sec" href="${esc(dir)}" target="_blank" rel="noopener">${esc(T("Directions"))}</a>` : ""}
+          <button type="button" class="btn sec" data-share-pin="${esc(String(p.id))}">${esc(T("Share card"))}</button>
         </div>
       </div>
     </article>`;
-  }).join("") : `<div class="empty"><b>${T("Nothing of that kind here yet")}</b>
-    <p>${T("Sample posts only cover a few kinds. Real posts need the community server, which this build does not have configured.")}</p></div>`;
+  }).join("");
 }
-paint();
 
-/* Thẻ món nói lên chủ đề đang được nhắc nhiều nhất — đếm từ chính các bài,
-   không phải danh sách viết tay. */
-const count = {};
-for (const p of posts) if (p.dishId) count[p.dishId] = (count[p.dishId] || 0) + 1;
-const tags = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 10);
-document.getElementById("tags").innerHTML = tags.length
-  ? tags.map(([id, n]) => `<span class="pill tag">${esc(dishOf(id)?.vi || id)} ${n}</span>`).join("")
-  : `<span class="small muted">${T("No dish tags in this area yet.")}</span>`;
+let composerFile = null;
+function renderComposer() {
+  const panel = document.getElementById("composerPanel");
+  if (!signedIn()) {
+    panel.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <h2 style="font-size:19px;margin:0">${esc(T("Share a moment"))}</h2>
+        <p class="small muted" style="margin:4px 0 0">${esc(T("Sign in to post photos, comment, or contribute prices. Reading is always open."))}</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn pri" href="login.html">${I.shield}${esc(T("Sign in to post"))}</a>
+        <a class="btn sec" href="signup.html">${I.userPlus}${esc(T("Create account"))}</a>
+      </div>
+    </div>`;
+    return;
+  }
+  const zonePlaces = places.places.filter((p) => p.zone === zid).slice(0, 120);
+  panel.innerHTML = `
+    <div class="sect-head" style="margin-bottom:4px">
+      <h2 style="font-size:19px">${esc(T("Share a moment"))}</h2>
+      <span class="small muted" style="margin-left:auto">${esc(zoneTitle(zid))}</span>
+    </div>
+    <textarea id="wcBody" maxlength="600" placeholder="${esc(T("Write what you saw, ate, or paid…"))}"></textarea>
+    <div class="web-comp-row">
+      <select id="wcCat" aria-label="${esc(T("Type of place"))}">
+        ${visibleCategories.map(([id, label]) => `<option value="${esc(id)}">${esc(T(label))}</option>`).join("")}
+      </select>
+      <select id="wcPlace" aria-label="${esc(T("Place"))}">
+        <option value="">${esc(T("Place"))} — optional</option>
+        ${zonePlaces.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}
+      </select>
+      <input id="wcPaid" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("Price paid (VND, optional)"))}">
+    </div>
+    <img id="wcPreview" class="web-comp-prev" hidden alt="">
+    <div class="web-comp-foot">
+      <label class="btn sec" style="cursor:pointer">${I.camera}<span>${esc(T("Attach photo"))}</span>
+        <input id="wcPhoto" type="file" accept="image/*" hidden>
+      </label>
+      <span id="wcStatus" class="small muted"></span>
+      <button type="button" class="btn pri" id="wcSubmit">${esc(T("Publish moment"))}</button>
+    </div>`;
 
-document.getElementById("askNote").textContent = T("Posting needs the community server. This build ships with config.js empty, so the app keeps anything you write in a private notebook on your own device.");
+  const fileInput = document.getElementById("wcPhoto");
+  const preview = document.getElementById("wcPreview");
+  fileInput.onchange = () => {
+    composerFile = fileInput.files?.[0] || null;
+    if (!composerFile) { preview.hidden = true; preview.removeAttribute("src"); return; }
+    preview.src = URL.createObjectURL(composerFile);
+    preview.hidden = false;
+  };
 
-const byAuthor = {};
-for (const p of posts) byAuthor[p.authorName] = (byAuthor[p.authorName] || 0) + 1;
-document.getElementById("contrib").innerHTML = !signedIn()
-  ? `<p class="small muted">${T("Who is contributing in this area is part of the community layer — it appears once you are signed in.")}</p>`
-  : Object.entries(byAuthor)
-  .sort((a, b) => b[1] - a[1]).slice(0, 6)
-  .map(([name, n]) => `<div class="r"><span class="avatar">${esc(name.slice(0, 1))}</span>
-    <span><b style="font-size:14.5px">${esc(name)}</b>
-      <span class="small muted" style="display:block">${T("sample author")}</span></span>
-    <span class="amt">${n > 1 ? tf("{n} posts", { n }) : tf("{n} post", { n })}</span></div>`).join("")
-  || `<span class="small muted">${T("No sample authors for this area.")}</span>`;
+  document.getElementById("wcSubmit").onclick = async () => {
+    const btn = document.getElementById("wcSubmit");
+    const status = document.getElementById("wcStatus");
+    const body = document.getElementById("wcBody").value.trim();
+    const cat = document.getElementById("wcCat").value || "street-food";
+    const placeId = document.getElementById("wcPlace").value || "";
+    const paidRaw = Number(document.getElementById("wcPaid").value);
+    const paidVnd = Number.isFinite(paidRaw) && paidRaw > 0 ? Math.round(paidRaw) : null;
+    if (body.length < 4 && !composerFile) {
+      status.textContent = T("Write a little more before posting.");
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = T("Publishing…");
+    try {
+      const em = Auth.profile()?.email || Auth.user()?.email || "";
+      const nick = (em.split("@")[0] || "Traveller").slice(0, 32);
+      await Cloud.ensureProfile(nick).catch(() => {});
+      let photoPath = null;
+      let photoHash = null;
+      if (composerFile && Auth.user()?.id) {
+        const comp = await compress(composerFile);
+        photoHash = comp.hash;
+        photoPath = await Cloud.uploadPhoto(comp.blob, Auth.user().id, comp.hash.slice(0, 24));
+      }
+      const created = await Cloud.createPost({
+        zone: zid,
+        placeId,
+        dishId: null,
+        paidVnd,
+        stars: null,
+        worthReturn: null,
+        body,
+        category: cat,
+        recommend: false,
+      }, { photoPath, photoHash });
+      livePosts = [created, ...livePosts];
+      if (photoPath) livePins = [created, ...livePins];
+      composerFile = null;
+      renderStats();
+      renderComposer();
+      paintAll();
+      status.textContent = T("Moment published");
+    } catch {
+      btn.disabled = false;
+      status.textContent = T("Could not publish right now");
+    }
+  };
+}
+
+function postCardHtml(p, isSample = false) {
+  const c = cardDataForPost(p);
+  const pl = placeOf(p.placeId);
+  const liked = Social.daThich(p.id);
+  const likes = Social.soThich(p);
+  const ccount = Number(p.commentCount) || 0;
+  return `<article class="post" data-post-id="${esc(String(p.id))}">
+    ${c.imgUrl ? `<div class="ph"><img src="${esc(c.imgUrl)}" alt="${esc(c.title)}" loading="lazy">
+      <span class="tagpos pill tag">${esc(c.tag)}</span></div>` : ""}
+    <div class="body">
+      <div class="byline">
+        <span class="avatar">${esc((p.authorName || "?").slice(0, 1).toUpperCase())}</span>
+        <span><b style="color:var(--muc)">${esc(p.authorName || T("Traveller"))}</b>
+          ${p.authorCountry ? ` · ${esc(p.authorCountry)}` : ""} · ${isSample ? tf("{h}h ago", { h: p.hoursAgo || 1 }) : ago(p.createdAt)} · ${esc(zoneTitle(p.zone || zid))}</span>
+        ${isSample ? `<span class="pill seed" style="margin-left:auto">${esc(T("sample"))}</span>` : `<span class="pill tag" style="margin-left:auto">${esc(c.tag)}</span>`}
+      </div>
+      <h3>${esc(c.title)}</h3>
+      ${c.body ? `<p>${esc(c.body)}</p>` : ""}
+      <div class="foot">
+        ${c.price ? `<span>${I.shield}${tf("Paid {v}", { v: c.price })}</span>` : ""}
+        ${p.stars ? `<span>${I.star}${p.stars}.0</span>` : ""}
+        ${pl ? `<a href="place.html?id=${encodeURIComponent(pl.id)}">${I.pin}${esc(pl.street || pl.name)}</a>` : ""}
+      </div>
+      <div class="post-actions">
+        ${isSample ? "" : `<button type="button" class="post-act" data-like="${esc(String(p.id))}" aria-pressed="${liked}">${I.heart}<span>${likes || T("Like")}</span></button>`}
+        ${isSample ? "" : `<button type="button" class="post-act" data-comments="${esc(String(p.id))}">${I.chat}<span>${ccount || T("Comments")}</span></button>`}
+        <button type="button" class="post-act" data-share-card="${esc(String(p.id))}">${I.upload}<span>${esc(T("Share card"))}</span></button>
+      </div>
+      <div class="web-comments" id="cmt-${esc(String(p.id))}" hidden></div>
+    </div>
+  </article>`;
+}
+
+function renderFeed() {
+  const shown = livePosts.filter((p) => matchesScope(p) && matchesKind(p));
+  document.getElementById("feed").innerHTML = shown.length
+    ? shown.map((p) => postCardHtml(p, false)).join("")
+    : `<div class="empty"><b>${esc(T("No live posts in this filter yet."))}</b>
+       <p>${esc(T("Explore sample traveller notes below or share the first real moment in this area."))}</p></div>`;
+
+  const seeds = samplePosts.filter((p) => matchesKind(p));
+  document.getElementById("seedSection").innerHTML = seeds.length ? `
+    <div class="sect-head">
+      <span class="spark"></span><h2>${esc(T("What this looks like in use"))}</h2>
+      <span class="pill seed" style="margin-left:auto">${esc(T("Sample posts — not real user posts"))}</span>
+    </div>
+    <div class="feed">${seeds.map((p) => postCardHtml(p, true)).join("")}</div>` : "";
+}
+
+function renderSidebar() {
+  const alerts = insights ? CanhBao.canhBaoChoVung(zid, insights) : [];
+  const sl = document.getElementById("safetyList");
+  sl.innerHTML = alerts.length
+    ? alerts.slice(0, 4).map((a) => {
+        const title = (curLang() === "vi" ? a.topic_vi : a.topic_en) || a.topic || "";
+        const tip = (curLang() === "vi" ? a.safe_action_vi : a.safe_action_en) || a.red_flags_en || "";
+        return `<article class="safety-item">
+          <span class="safety-sev ${esc((a.severity || "medium").toLowerCase())}">${esc(a.severity || "MEDIUM")}</span>
+          <b>${esc(title)}</b>
+          ${tip ? `<p>${esc(tip)}</p>` : ""}
+        </article>`;
+      }).join("")
+    : `<p class="small muted">${esc(T("No alerts right now"))}</p>`;
+
+  const count = {};
+  for (const p of [...livePosts, ...samplePosts]) if (p.dishId) count[p.dishId] = (count[p.dishId] || 0) + 1;
+  const tags = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  document.getElementById("tags").innerHTML = tags.length
+    ? tags.map(([id, n]) => `<span class="pill tag">${esc(dishOf(id)?.vi || id)} ${n}</span>`).join("")
+    : `<span class="small muted">${esc(T("No dish tags in this area yet."))}</span>`;
+
+  const byAuthor = {};
+  for (const p of livePosts) {
+    const nm = p.authorName || "Traveller";
+    byAuthor[nm] = (byAuthor[nm] || 0) + 1;
+  }
+  const entries = Object.entries(byAuthor).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById("contrib").innerHTML = entries.length
+    ? entries.map(([name, n]) => `<div class="r"><span class="avatar">${esc(name.slice(0, 1).toUpperCase())}</span>
+        <span><b style="font-size:14.5px">${esc(name)}</b>
+          <span class="small muted" style="display:block">${esc(T("Live posts"))}</span></span>
+        <span class="amt">${n > 1 ? tf("{n} posts", { n }) : tf("{n} post", { n })}</span></div>`).join("")
+    : `<span class="small muted">${esc(T("No live posts in this filter yet."))}</span>`;
+}
+
+async function openThread(postId) {
+  const box = document.getElementById(`cmt-${postId}`);
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (box.hidden) return;
+  box.innerHTML = `<span class="small muted">Loading…</span>`;
+  let cmts = [];
+  try { cmts = await Cloud.listComments(postId); } catch { cmts = []; }
+  const renderThread = () => {
+    box.innerHTML = `
+      ${cmts.length ? cmts.map((c) => `<div class="web-cmt"><b>${esc(c.authorName)}</b>${esc(c.body)}</div>`).join("")
+        : `<p class="small muted" style="margin:0">${esc(T("No comments yet."))}</p>`}
+      ${signedIn()
+        ? `<form class="web-cmt-form"><input type="text" maxlength="500" placeholder="${esc(T("Write a comment…"))}"><button class="btn sec" type="submit" style="min-height:36px;padding:6px 14px">${esc(T("Post"))}</button></form>`
+        : `<a class="small" href="login.html" style="color:var(--dong-chu);font-weight:700">${esc(T("Sign in to post"))}</a>`}`;
+    const form = box.querySelector(".web-cmt-form");
+    if (form) form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const inp = form.querySelector("input");
+      const text = inp.value.trim();
+      if (text.length < 2) return;
+      inp.disabled = true;
+      try {
+        const added = await Cloud.createComment(postId, text);
+        cmts.push(added);
+        renderThread();
+      } catch {
+        inp.disabled = false;
+      }
+    };
+  };
+  renderThread();
+}
+
+function findAnyPost(id) {
+  const k = String(id);
+  return [...livePosts, ...livePins, ...samplePosts].find((p) => String(p.id) === k) || null;
+}
+
+document.getElementById("main").addEventListener("click", async (e) => {
+  const likeBtn = e.target.closest("[data-like]");
+  if (likeBtn) {
+    const id = likeBtn.dataset.like;
+    Social.thichBai(id);
+    const on = Social.daThich(id);
+    const p = findAnyPost(id);
+    const n = p ? Social.soThich(p) : (on ? 1 : 0);
+    likeBtn.setAttribute("aria-pressed", String(on));
+    const sp = likeBtn.querySelector("span");
+    if (sp) sp.textContent = n ? String(n) : T("Like");
+    return;
+  }
+  const cmtBtn = e.target.closest("[data-comments]");
+  if (cmtBtn) {
+    await openThread(cmtBtn.dataset.comments);
+    return;
+  }
+  const shareBtn = e.target.closest("[data-share-card],[data-share-pin]");
+  if (shareBtn) {
+    const id = shareBtn.dataset.shareCard || shareBtn.dataset.sharePin;
+    const p = findAnyPost(id);
+    if (!p) return;
+    shareOrDownloadCard(cardDataForPost(p)).catch(() => {});
+  }
+});
+
+function paintAll() {
+  renderScopeAndFilters();
+  renderPinStrip();
+  renderFeed();
+  renderSidebar();
+}
+
+renderStats();
+renderComposer();
+paintAll();
 </script>
 </body>
 </html>

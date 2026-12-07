@@ -339,15 +339,15 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .wc-art{overflow:hidden;border-radius:36px;box-shadow:var(--sh-card)}
 .wc-art>img{border-radius:0;box-shadow:none;transform:scale(1.24)}
 
-/* ═══ Bản đồ ảnh (pm-*) — ngăn kéo trắng, bỏ hoa văn ═══ */
-.pm-sheet{background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -20px 50px -20px rgba(10,50,100,.45)}
+/* ═══ Bản đồ ảnh (pm-*) — ngăn kéo kính mờ Trời Sông ═══ */
+.pm-sheet{background:linear-gradient(170deg,rgba(255,255,255,.9),rgba(238,247,255,.82));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border-radius:32px 32px 0 0;border-top:1px solid rgba(255,255,255,.94);box-shadow:inset 0 1px 0 #fff,0 -20px 50px -20px rgba(10,50,100,.42)}
 .pm-sheet::before{display:none}
 .pm-kick{display:none}
 .pm-title{font-weight:800;letter-spacing:-.025em;color:var(--sea-deep)}
 .pm-count{font-size:14px;color:#2A62B8}
 .pm-note{font-size:13px}
-.pm-search,.pm-round{border:0;box-shadow:var(--sh-card);background:#fff}
-.pm-pill{border:0;box-shadow:var(--sh-card);font-size:14px;font-weight:700}
+.pm-search,.pm-round{border:1px solid rgba(255,255,255,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),var(--sh-card);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(16px) saturate(1.75);backdrop-filter:blur(16px) saturate(1.75)}
+.pm-pill{border:1px solid rgba(255,255,255,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),var(--sh-card);font-size:14px;font-weight:700}
 .pm-sheet .frieze,.pm-head .frieze{display:none}
 
 /* ═══ Màn xoay ngược cho người bán: chữ lớn, chip ≥ 14px ═══ */
@@ -579,6 +579,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
 .dd-range{margin:0;font:800 28px/1.1 var(--disp);letter-spacing:-.03em;color:var(--sea-deep);font-variant-numeric:tabular-nums}
 .dd-range .fx{display:inline-block;margin:8px 0 0;padding:5px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:700;color:#2A62B8;letter-spacing:0}
 .dd-meta{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--muc-nhat);font-weight:500}
+.dd-live{margin:8px 0 0;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.82);border:1px solid rgba(47,125,225,.24);font-size:13.5px;font-weight:600;color:#0F7A5C;font-variant-numeric:tabular-nums}
 .dd-desc{margin:0 2px 14px;font-size:16px;line-height:1.55;color:#33495E}
 
 /* các hàng mở rộng: nền trắng, viền mảnh, cao 56px, nhãn đậm */

@@ -17,6 +17,30 @@
 .fb-chip svg{width:20px;height:20px}
 .fb-chip[aria-selected="true"]{background:var(--sea-deep);color:#fff;box-shadow:0 10px 20px -10px rgba(11,42,74,.8)}
 
+/* ── Moment Map hero & Zone Safety Radar (Trời Sông · Liquid Sky-Glass) ── */
+.nl-moment-hero{
+  margin:10px 0 14px;padding:16px 18px;border-radius:26px;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(232,244,255,.62));
+  -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.96),0 14px 32px -18px rgba(20,86,168,.38);
+  display:grid;gap:12px
+}
+.nl-moment-kicker{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2A62B8}
+.nl-moment-title{margin:4px 0 0;font:800 21px/1.18 var(--disp);letter-spacing:-.02em;color:var(--sea-deep)}
+.nl-moment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nl-moment-actions .btn{flex:1 1 140px;width:auto;margin:0;min-height:44px;padding:10px 16px;font-size:14.5px;border-radius:999px}
+.nl-radar-strip{border-top:1px solid rgba(47,125,225,.14);padding-top:10px}
+.nl-radar-btn{
+  width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.88);
+  background:rgba(255,255,255,.68);color:var(--sea-deep);text-align:left;font:inherit;font-size:13.5px;font-weight:700
+}
+.nl-radar-badge{
+  flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:grid;place-items:center;
+  background:#E8F2FF;color:#2A62B8;font-size:12px;font-weight:800
+}
+.nl-radar-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* ── tiêu đề mục ── */
 .fb-sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
 .fb-sec h2{margin:0;font:800 22px/1.1 var(--disp);letter-spacing:-.025em;color:var(--sea-deep)}

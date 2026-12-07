@@ -236,8 +236,22 @@ const S = {
   localPrices: null,                 // phần đè giá của chính người dùng
   shipped: null,                     // bảng giá ship kèm, chưa trộn
   taxLog: [],                        // các lần so hai tấm thực đơn
+  liveRanges: {},                    // dải giá cộng đồng theo từng vùng từ Supabase
+  lastScanRows: [],                  // các món vừa quét để chia sẻ giá 1 chạm
   _rk: { eat: "", map: "", me: "" },
 };
+
+async function loadLiveRanges(zoneId = S.zone) {
+  if (!zoneId || !Cloud.ready()) return;
+  try {
+    const rows = await Cloud.pullRanges(zoneId);
+    const map = {};
+    for (const r of rows || []) {
+      if (r?.dishId) map[r.dishId] = r;
+    }
+    S.liveRanges[zoneId] = map;
+  } catch { /* im lặng khi ngoại tuyến hoặc chưa cấu hình */ }
+}
 function eatSig(filter = "") {
   const diets = Array.isArray(S.eatDiets) ? S.eatDiets.join(",") : "";
   return [
@@ -1300,6 +1314,8 @@ function showMenuResult(rows, conf, traps = null) {
      bữa đã ăn xong ở quán khác, và người dùng không có cách nào nhận ra
      con số đó từ đâu ra. */
   S.billRows = null;
+  S.lastScanRows = rows;
+  const shareable = rows.filter((r) => r.id && Number.isFinite(r.price) && r.price > 0);
 
   /* Giữ lại nguyên liệu cho màn ước tính trước khi gọi. Lấy ở đây vì đây là
      chỗ duy nhất có đủ ba thứ cùng lúc: các dòng đã đọc, bẫy đơn vị, và
@@ -1344,7 +1360,8 @@ function showMenuResult(rows, conf, traps = null) {
     ${rows.length
       ? `<button class="btn pri" data-act="ptOpen">${
            esc(T("Confirm with the seller first"))}</button>
-         <button class="btn sec" data-act="poOpen">${esc(T("Work out the bill"))}</button>`
+         <button class="btn sec" data-act="poOpen">${esc(T("Work out the bill"))}</button>${shareable.length && Cloud.ready()
+           ? `<button class="btn sec" data-act="sharePrices">${I.share}${esc(T("Share prices to Vietnam map"))}</button>` : ""}`
       : `${S.khungMau ? `<button class="btn pri" data-act="dishFromLast">${esc(T("It's a dish, not a menu — identify it"))}</button>
          <p class="seedwarn">Menus are read on this phone. Identifying a dish sends this one photo to an online model; nothing is stored.</p>` : ""}
          <button class="btn ${S.khungMau ? "sec" : "pri"}" data-act="noMenu">${esc(T("No menu? Tap a dish instead"))}</button>`}
@@ -2586,6 +2603,7 @@ function showDish(id) {
   const d = dishById(id); if (!d) return;
   History.add("place", { id: d.id, label: d.vi, of: "dish", zone: S.zone }).then(scheduleSync);
   const st = stat(id);
+  const lr = S.liveRanges?.[S.zone]?.[id];
   const dietRes = (S.eatDiets?.length) ? assessDishDiet(d, S.eatDiets) : null;
   const tagCls = (t) => /shrimp paste|soy|peanut|gluten|egg|dairy|alcohol|charged/i.test(t) ? "alert"
     : /veg|vegan/i.test(t) ? "veg" : "";
@@ -2600,7 +2618,8 @@ function showDish(id) {
       ${dietRes && dietRes.status !== "safe" ? `<div class="warnbox${dietRes.status === "ask" ? " infobox" : ""}" style="margin-top:10px">${I.alert}<span><b>${esc(T("Dietary check"))}:</b> ${esc(T(dietRes.status === "ask" ? "May need vendor confirmation" : "May conflict with your dietary filter"))}${dietRes.reasons.length ? ` (${esc(dietRes.reasons.join("; "))})` : ""}</span></div>` : ""}
       ${st ? `<div class="dd-price"><p class="kicker">${esc(T("Local price"))}</p>
         <p class="dd-range">${moneyRange(st.p25, st.p75)}</p>
-        <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? " · dữ liệu cũ, hãy hỏi giá tại quán" : ""}</p></div>` : ""}
+        <p class="dd-meta">${esc(zone().name)} · ${esc(zone().updated)}${Fresh.freshness(zone().updated) === "stale" ? " · dữ liệu cũ, hãy hỏi giá tại quán" : ""}</p>
+        ${lr && lr.n >= 5 ? `<p class="dd-live">${esc(T("Community range"))}: <b>${moneyRange(lr.p25, lr.p75)}</b> (${lr.n})</p>` : ""}</div>` : ""}
     </div>
     ${(() => { const h = Hints.hintFor(id, curLang());
       return h ? `<div class="card"><p class="kicker">${esc(T("Before you order"))}</p>
@@ -5058,7 +5077,7 @@ function renderMe() {
   };
 
   const sel = $("#zoneSel");
-  sel.onchange = () => { S.zone = sel.value; localStorage.setItem("nl.zone", S.zone); toast("Zone set to " + zoneEn()); renderMe(); };
+  sel.onchange = () => { S.zone = sel.value; localStorage.setItem("nl.zone", S.zone); loadLiveRanges(S.zone); toast("Zone set to " + zoneEn()); renderMe(); };
   caches?.keys?.().then((k) => {
     $("#cacheState").textContent = k.length ? "Cached and ready" : "Not cached yet";
   }).catch(() => { $("#cacheState").textContent = "Unavailable"; });
@@ -5535,12 +5554,16 @@ function renderTabs() {
   }
 }
 function renderCommunity() {
+  const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
   Community.open({
     host: $("#communityBody"),
     zone: S.zone,
+    zoneName: zoneEn(),
+    alerts,
     places: S.places,
     dishes: S.dishes,
     onOpenPlace: (id) => showPlace(id),
+    onNewPost: (at) => openComposer("", at),
     onReport: (id) => reportPost(id),
     onThread: (id) => openThread(id),
     maps: S.maps,
@@ -5711,7 +5734,7 @@ async function sendCommentReport(id, reason) {
   }
 }
 
-function openComposer(placeId = "") {
+function openComposer(placeId = "", mapAt = null) {
   CF_FILES = [];                                // soạn bài mới: chưa có ảnh nào
   const cho = S.places.filter((p) => p.zone === S.zone || p.id === placeId);
   openSheet(Community.composer({
@@ -5742,11 +5765,15 @@ function openComposer(placeId = "") {
   /* Chọn ảnh xong thì chỉ ra các quán quanh nơi chụp trên một bản đồ nhỏ.
      Toạ độ lấy từ EXIF của ảnh; ảnh không có thì dùng vị trí máy nếu có.
      Chạm một quán để chọn nó làm Place. Mọi thứ tính trên máy. */
-  S.cfGeo = null;                               // toạ độ trong ảnh đang chọn, nếu có
+  S.cfGeo = Array.isArray(mapAt) && mapAt.length === 2 ? mapAt : null;
   const ph = $("#cfPhoto"), near = $("#cfNear");
   /* Ô "Show where I took this": bật thì xin vị trí máy NẾU ảnh không có toạ độ.
      Bị từ chối thì tự bỏ tick và nói rõ — không giữ một ô đã tick mà không có gì sau nó. */
   const loc = $("#cfLoc");
+  if (S.cfGeo) {
+    if (loc) loc.checked = true;
+    if (near) near.innerHTML = Community.photoNearHtml(quanGanToaDo(S.places, S.cfGeo), "device", fmtDistance, project, S.cfGeo);
+  }
   if (loc) loc.onchange = () => {
     /* Ảnh có toạ độ riêng thì dùng nó. Không có thì LUÔN xin vị trí mới: S.me có thể
        là vị trí của lần xin trước, ở một thành phố khác — người đang đi du lịch. */
@@ -6567,6 +6594,7 @@ document.addEventListener("click", async (ev) => {
     if (!S.prices[z]) return toast(T("No data for that area yet"));
     S.zone = z;
     localStorage.setItem("nl.zone", z);
+    loadLiveRanges(S.zone);
     History.add("zone", { id: z, label: S.prices[z].en || S.prices[z].name }).then(scheduleSync);
     closeSheet();
     /* Ở tab Ăn gì, đổi vùng nghĩa là "xem món vùng khác" chứ không phải "mở bản
@@ -6617,6 +6645,38 @@ document.addEventListener("click", async (ev) => {
   }
 
   if (el("[data-act='poOpen']")) return openSheet(preorderHTML());
+  const spBtn = el("[data-act='sharePrices']");
+  if (spBtn) {
+    if (!Cloud.ready()) return toast(T("Could not share prices right now"));
+    if (!Auth.signedIn()) {
+      const ok = await needAuth();
+      if (!ok) return;
+    }
+    const now = Date.now();
+    const payload = (S.lastScanRows || [])
+      .filter((r) => r.id && Number.isFinite(r.price) && r.price > 0)
+      .map((r, i) => ({
+        id: now + i,
+        zone: S.zone,
+        dishId: r.id,
+        price: Math.round(r.price),
+        placeId: "",
+        src: "scan",
+        ts: now,
+      }));
+    if (!payload.length) return toast(T("Could not share prices right now"));
+    spBtn.disabled = true;
+    try {
+      await Cloud.pushPrices(payload);
+      spBtn.textContent = T("Prices shared");
+      loadLiveRanges(S.zone);
+      toast(T("Prices shared to Vietnam map"));
+    } catch {
+      spBtn.disabled = false;
+      toast(T("Could not share prices right now"));
+    }
+    return;
+  }
   {
     const plus = el("[data-act='poPlus']"), minus = el("[data-act='poMinus']");
     if (plus || minus) {
@@ -7047,6 +7107,7 @@ async function boot() {
   });
   if (!S.prices[S.zone]) S.zone = Object.keys(S.prices)[0];
   S.ready = true;
+  loadLiveRanges(S.zone);
 
   /* Trợ lý hỏi giá: nút nổi trên thanh tab. Gắn SAU khi có bảng giá — nó đọc
      tên vùng đang mở, và hỏi trước khi có dữ liệu là hỏi một vùng rỗng. */
