@@ -33,7 +33,7 @@ console.log("── Building clean .pages-build bundle ──");
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
-const rootExts = new Set([".html", ".js", ".css", ".png", ".svg"]);
+const rootExts = new Set([".html", ".js", ".css", ".png", ".svg", ".ico"]);
 const rootExact = new Set(["manifest.json", "package.json", "robots.txt", "sitemap.xml", "_headers"]);
 const excludeRootJs = new Set(["test.mjs", "test-features.mjs", "audit.js"]);
 

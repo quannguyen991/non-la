@@ -175,7 +175,8 @@
 // v203: sửa ReferenceError mountPreviewMap, giãn ghim bản đồ mini, thêm tìm kiếm & nối quan_an_mo_rong trên web/map.html, mở rộng premium/lich/menuref đủ 14/14 vùng.
 // v204: đồng bộ toàn bộ bảng màu UI PWA, Web, bản đồ, thẻ chia sẻ & 5 huy hiệu thành tích sang tông xanh biển logo (Deep Sea & Sky Blue), xoá sắc xanh lá cũ.
 // v205: thêm favicon.ico thật, gắn ?v=205 cache-busting cho toàn bộ logo/icon, dọn sạch sắc xanh lá dư trong shadow/overlay/chua-cau.webp & sửa z-index Skip/maplegend.
-const CACHE = "nonla-v205";
+// v206: đóng gói .ico vào build Pages để /favicon.ico trả đúng ảnh ICO, mở z-index:auto trên .wc-foot để nút Skip nhận click trực tiếp.
+const CACHE = "nonla-v206";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
