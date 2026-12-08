@@ -5667,7 +5667,7 @@ function renderTabs() {
   const khoa = TABS.map((t) => T(t.label)).join("|") + T("Scan");
   if (bar.dataset.khoa !== khoa) {
     bar.innerHTML = TABS.map((t) => t.id === "scan"
-      ? `<button class="scanbtn" id="scanBtn" aria-label="Scan"><img src="icon-192.png" alt="" width="68" height="68" decoding="async"><span>${esc(T("Scan"))}</span></button>`
+      ? `<button class="scanbtn" id="scanBtn" aria-label="Scan"><img src="icon-192.png?v=205" alt="" width="68" height="68" decoding="async"><span>${esc(T("Scan"))}</span></button>`
       : `<button class="tab" data-tab="${t.id}"><svg viewBox="0 0 20 20" aria-hidden="true">${t.icon}</svg><span>${esc(T(t.label))}</span></button>`).join("");
     bar.dataset.khoa = khoa;
   }

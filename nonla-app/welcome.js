@@ -137,7 +137,7 @@ const SVG = {
 function brandHtml(crest) {
   return `
     <header class="wc-brand">
-      <img src="icon-192.png" alt="" aria-hidden="true" width="26" height="26"
+      <img src="icon-192.png?v=205" alt="" aria-hidden="true" width="26" height="26"
            decoding="async" onerror="this.hidden=true">
       <b>${esc(T("Nón Lá · Việt Nam"))}</b>
       <span class="wc-crest" aria-hidden="true">${

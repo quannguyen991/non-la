@@ -215,7 +215,7 @@ export function draw(cv, s, { name = "", art = null, serif = null } = {}) {
   }
   // Chân tranh tối dần để chữ trắng đọc được trên bất kỳ tranh nào
   const fade = ctx.createLinearGradient(0, artH - 260, 0, artH);
-  fade.addColorStop(0, "rgba(8,32,27,0)"); fade.addColorStop(1, "rgba(8,32,27,.88)");
+  fade.addColorStop(0, "rgba(11,42,74,0)"); fade.addColorStop(1, "rgba(11,42,74,.88)");
   ctx.fillStyle = fade; ctx.fillRect(0, artH - 260, W, 260);
   ctx.restore();
 

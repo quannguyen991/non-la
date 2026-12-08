@@ -12,7 +12,7 @@
 .fm-head{display:flex;align-items:center;gap:10px;padding:10px 12px 4px;flex:0 0 auto}
 .fm-title{flex:1 1 auto;min-width:0;text-align:center;background:#fff;
   border:1.5px solid var(--vien);border-radius:26px;padding:10px 14px;
-  box-shadow:0 4px 14px -8px rgba(14,43,36,.3)}
+  box-shadow:0 4px 14px -8px rgba(11,42,74,.3)}
 .fm-title b{display:block;font-family:var(--disp);font-weight:600;color:var(--then);
   font-size:clamp(18px,5.2vw,24px);line-height:1.15;letter-spacing:-.01em}
 .fm-title small{display:block;font-size:clamp(11px,3.2vw,13px);color:var(--muc-nhat);margin-top:2px}
@@ -50,7 +50,7 @@
 .fm-map{position:relative;flex:0 0 auto;height:clamp(300px,46vh,460px);
   margin:6px var(--pad-x) 0;border-radius:24px;overflow:hidden;
   border:1.5px solid var(--vien);background:#F4EBD3;
-  box-shadow:0 10px 26px -16px rgba(14,43,36,.5)}
+  box-shadow:0 10px 26px -16px rgba(11,42,74,.5)}
 .fm-art{position:absolute;top:0;left:0;transform-origin:0 0;display:block;max-width:none}
 .fm-map.noart::after{content:"No illustrated map for this area — pins still show real positions";
   position:absolute;inset:auto 12px 12px;font-size:12px;color:var(--muc-nhat);
@@ -65,7 +65,7 @@
 .fm-pin[hidden]{display:none}
 .fm-pin .disc{width:52px;height:52px;border-radius:50%;overflow:hidden;
   background:var(--kem);border:2.5px solid #fff;
-  box-shadow:0 0 0 2px var(--vien-dam),0 4px 10px -4px rgba(14,43,36,.55)}
+  box-shadow:0 0 0 2px var(--vien-dam),0 4px 10px -4px rgba(11,42,74,.55)}
 .fm-pin .disc img{width:100%;height:100%;object-fit:cover;display:block}
 .fm-pin .flag{position:absolute;top:-4px;right:2px;width:22px;height:22px;border-radius:50%;
   display:grid;place-items:center;border:2px solid #fff;color:#fff}
@@ -101,7 +101,7 @@
 .fm-card{scroll-snap-align:center;text-align:left;background:#fff;
   border:1.5px solid var(--vien);border-radius:20px;padding:10px;
   display:grid;gap:6px;align-content:start;
-  box-shadow:0 6px 18px -12px rgba(14,43,36,.5)}
+  box-shadow:0 6px 18px -12px rgba(11,42,74,.5)}
 .fm-card .art{display:block;aspect-ratio:16/11;border-radius:14px;overflow:hidden;
   background:var(--kem);border:1px solid var(--vien-in)}
 .fm-card .art img{width:100%;height:100%;object-fit:cover;display:block}

@@ -145,7 +145,7 @@ h2{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
 .am{font:400 12px/1.5 system-ui,sans-serif;color:var(--nhat);margin:2px 0 9px}
 .mon{margin:0;padding:0;list-style:none}
 .mon li{display:flex;justify-content:space-between;gap:14px;padding:5px 0;
-  border-bottom:1px solid rgba(29,42,36,.09)}
+  border-bottom:1px solid rgba(11,42,74,.09)}
 .mon .g{color:var(--nhat);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .chuyen{margin:0 0 26px}
 .chuyen h3{font-size:18px;margin:0 0 5px;font-weight:600}

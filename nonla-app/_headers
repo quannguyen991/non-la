@@ -11,3 +11,11 @@
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
   Service-Worker-Allowed: /
+/icon.svg
+  Cache-Control: no-cache, must-revalidate
+/icon-*.png
+  Cache-Control: no-cache, must-revalidate
+/favicon*
+  Cache-Control: no-cache, must-revalidate
+/apple-touch-icon.png
+  Cache-Control: no-cache, must-revalidate

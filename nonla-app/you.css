@@ -67,7 +67,7 @@
     var(--giay);
   border:2px solid var(--vien-dam);
   box-shadow:0 0 0 1.5px #fff,0 0 0 5px rgba(201,162,39,.26),
-             0 12px 28px -16px rgba(14,43,36,.65);
+             0 12px 28px -16px rgba(11,42,74,.65);
 }
 .you-medal img{width:64%;height:64%;object-fit:contain;opacity:.92}
 /* Ảnh đại diện thật: lấp kín huy chương, cắt tròn, không thu nhỏ như nón lá. */
@@ -85,7 +85,7 @@
 .you-edit{position:absolute;right:-4px;bottom:0;width:44px;height:44px;border-radius:50%;
   background:var(--ngoc-sau);border:2.5px solid #FDFAF1;color:var(--dong);
   display:grid;place-items:center;
-  box-shadow:0 4px 12px -4px rgba(14,43,36,.55)}
+  box-shadow:0 4px 12px -4px rgba(11,42,74,.55)}
 .you-edit svg{width:17px;height:17px}
 .you-edit:active{transform:scale(.94)}
 .you-edit:focus-visible{outline:2px solid var(--dong);outline-offset:3px}

@@ -810,10 +810,10 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
    Mỗi cái buộc trình duyệt vẽ lại vùng phía sau khi cuộn; chỉ giữ ở thanh tab và hộp thoại. ── */
 .trip-card .trip-meta,.fb-act.on-img .fb-ab,.fb-act.on-img .fb-more summary,.stv-tag,.rls-tag,.rls-a b,
 .mode,.scanpick,.hint,#camFallback p{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.trip-card .trip-meta,.stv-tag,.rls-tag{background:rgba(20,28,24,.42)!important}
-.fb-act.on-img .fb-ab,.fb-act.on-img .fb-more summary,.rls-a b{background:rgba(20,28,24,.45)!important}
-.mode:not([aria-pressed="true"]),.scanpick,.hint{background:rgba(20,28,24,.55)!important}
-#camFallback p{background-color:rgba(20,28,24,.62)!important}
+.trip-card .trip-meta,.stv-tag,.rls-tag{background:rgba(11,42,74,.42)!important}
+.fb-act.on-img .fb-ab,.fb-act.on-img .fb-more summary,.rls-a b{background:rgba(11,42,74,.45)!important}
+.mode:not([aria-pressed="true"]),.scanpick,.hint{background:rgba(11,42,74,.55)!important}
+#camFallback p{background-color:rgba(11,42,74,.62)!important}
 
 /* Thẻ chuyến đi trong ngày: ảnh phủ kín thẻ (chuyendi.css đặt .trip-ico.ph thành ô vuông 64px, đè lên) */
 .trip-card .trip-ico.ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:172/232;border-radius:0;background-size:cover;background-position:center}
@@ -890,7 +890,7 @@ input[type=search],input[type=text],input[type=email],input[type=password],.sear
     background:#fff;box-shadow:12px 0 40px -28px rgba(11,42,74,.35);z-index:60}
   .tabbar::before{content:"NÓN LÁ";position:absolute;top:30px;left:24px;right:16px;
     font:800 13px/1.2 var(--body);letter-spacing:.14em;color:var(--sea-deep);
-    padding-left:42px;background:url(icon-192.png) no-repeat left center/32px;min-height:32px;display:flex;align-items:center}
+    padding-left:42px;background:url(icon-192.png?v=205) no-repeat left center/32px;min-height:32px;display:flex;align-items:center}
   .tab,.scanbtn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
     width:auto;height:52px;min-width:0;padding:0 16px;margin:0;border-radius:16px;transform:none;
     color:#4F6A82;background:transparent;border:0;box-shadow:none;position:relative}

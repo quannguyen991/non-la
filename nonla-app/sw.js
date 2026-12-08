@@ -174,7 +174,8 @@
 // v202: chuẩn hoá đọc map fares.json trong web/prices.html & khôi phục import gate ở web/journal.html.
 // v203: sửa ReferenceError mountPreviewMap, giãn ghim bản đồ mini, thêm tìm kiếm & nối quan_an_mo_rong trên web/map.html, mở rộng premium/lich/menuref đủ 14/14 vùng.
 // v204: đồng bộ toàn bộ bảng màu UI PWA, Web, bản đồ, thẻ chia sẻ & 5 huy hiệu thành tích sang tông xanh biển logo (Deep Sea & Sky Blue), xoá sắc xanh lá cũ.
-const CACHE = "nonla-v204";
+// v205: thêm favicon.ico thật, gắn ?v=205 cache-busting cho toàn bộ logo/icon, dọn sạch sắc xanh lá dư trong shadow/overlay/chua-cau.webp & sửa z-index Skip/maplegend.
+const CACHE = "nonla-v205";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
@@ -334,6 +335,8 @@ self.addEventListener("fetch", (e) => {
         if (res.ok) { const c = res.clone(); caches.open(CACHE).then((k) => k.put(req, c)).catch(() => {}); }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || (isNav ? caches.match("./index.html") : Response.error())))
+      .catch(() => caches.match(req)
+        .then((hit) => hit || caches.match(req, { ignoreSearch: true }))
+        .then((hit) => hit || (isNav ? caches.match("./index.html") : Response.error())))
   );
 });

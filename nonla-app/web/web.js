@@ -222,7 +222,7 @@ export function chrome(current) {
       <div class="wrap">
         <div class="brand">
           <a class="mark" href="index.html" aria-label="${esc(T("Nón Lá — home"))}">
-            <img src="../icon.svg" alt=""></a>
+            <img src="../icon.svg?v=205" alt=""></a>
           <div class="lock">
             <a class="name" href="index.html">Nón&nbsp;Lá</a>
             <button class="zonebtn" id="zoneBtn" aria-haspopup="listbox" aria-expanded="false">
