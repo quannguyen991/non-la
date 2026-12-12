@@ -11,6 +11,7 @@
        đẹp trang.
    ═══════════════════════════════════════════════════════════════ */
 
+import { heroMascot } from "./vui.js";
 import { t as T } from "./i18n.js";
 import * as Social from "./social.js";
 import * as Local from "./localdb.js";
@@ -43,7 +44,7 @@ export function topHtml() {
   /* Cùng hàng đầu với Nearby/Eat/You: avatar chữ cái đầu + chuông, tiêu đề bên dưới. */
   const ini = ((Local.name() || "").trim()[0] || "N").toUpperCase();
   const bell = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21.5h4"/></svg>';
-  return `<div class="fb-top"><div class="fb-hd"><span class="hd-av" aria-hidden="true">${esc(ini)}</span><span class="fb-hd-sp"></span><button class="iconbtn" data-act="notif" aria-label="Notifications">${bell}</button></div><h1 class="fb-h1">${esc(T("Community"))}</h1></div>`;
+  return `<div class="fb-top"><div class="fb-hd"><span class="hd-av" aria-hidden="true">${esc(ini)}</span><span class="fb-hd-sp"></span><button class="iconbtn" data-act="notif" aria-label="Notifications">${bell}</button></div><h1 class="fb-h1">${esc(T("Community"))}</h1>${heroMascot("community")}</div>`;
 }
 
 export function chipsHtml(view) {

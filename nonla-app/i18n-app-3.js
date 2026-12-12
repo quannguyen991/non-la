@@ -4,6 +4,15 @@
    ═══════════════════════════════════════════════════════════════ */
 
 const ROWS = {
+  "Food map": ["Bản đồ món", "음식 지도", "美食地图", "フードマップ", "Карта еды", "Carte food", "แผนที่อาหาร", "Peta makanan", "Food-Karte"],
+  "Scan": ["Quét", "스캔", "扫描", "スキャン", "Скан", "Scanner", "สแกน", "Imbas", "Scannen"],
+  "Bargain": ["Mặc cả", "흥정", "砍价", "値切り", "Торг", "Marchander", "ต่อราคา", "Tawar", "Handeln"],
+  "Say it": ["Nói giúp", "말하기", "帮我说", "伝える", "Сказать", "Le dire", "พูดแทน", "Sebut", "Sagen"],
+  "Quick picks": ["Lối tắt nhanh", "빠른 메뉴", "快捷入口", "クイックメニュー", "Быстрый доступ", "Raccourcis", "ทางลัด", "Pintasan pantas", "Schnellzugriff"],
+  "Ready to plan something fun?": ["Sẵn sàng lên kế hoạch vui chưa?", "재미있는 계획을 세워볼까요?", "准备好计划点好玩的吗？", "楽しい計画を立てませんか？", "Спланируем что-то интересное?", "Prêt à planifier un bon moment ?", "พร้อมวางแผนเที่ยวสนุกๆ ไหม?", "Sedia merancang sesuatu yang seronok?", "Lust, etwas Schönes zu planen?"],
+  "Tell us your vibe": ["Kể mình nghe gu của bạn", "원하는 분위기를 알려주세요", "告诉我们你的心情", "気分を教えてください", "Расскажите о настроении", "Dites-nous votre envie", "บอกสไตล์ของคุณมา", "Beritahu kami gaya anda", "Sag uns deine Stimmung"],
+  "we've got the rest": ["phần còn lại để Nón Lá lo", "나머지는 저희가 할게요", "剩下的交给我们", "あとはお任せ", "остальное за нами", "on s'occupe du reste", "ที่เหลือเราจัดให้", "selebihnya kami uruskan", "den Rest machen wir"],
+  "Scan a menu": ["Quét thực đơn", "메뉴 스캔", "扫描菜单", "メニューをスキャン", "Сканировать меню", "Scanner un menu", "สแกนเมนู", "Imbas menu", "Speisekarte scannen"],
   "Ask the Nón Lá helper":   ["Hỏi trợ lý Nón Lá", "Nón Lá 도우미에게 묻기", "询问 Nón Lá 助手", "Nón Lá のヘルパーに聞く", "Спросить помощника Nón Lá", "Demander à l'assistant Nón Lá", "ถามผู้ช่วย Nón Lá", "Tanya pembantu Nón Lá", "Den Nón-Lá-Helfer fragen"],
   "Nón Lá helper":           ["Trợ lý Nón Lá", "Nón Lá 도우미", "Nón Lá 助手", "Nón Lá ヘルパー", "Помощник Nón Lá", "Assistant Nón Lá", "ผู้ช่วย Nón Lá", "Pembantu Nón Lá", "Nón-Lá-Helfer"],
   "Close the helper":        ["Đóng trợ lý", "도우미 닫기", "关闭助手", "ヘルパーを閉じる", "Закрыть помощника", "Fermer l'assistant", "ปิดผู้ช่วย", "Tutup pembantu", "Helfer schließen"],

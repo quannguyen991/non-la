@@ -78,6 +78,7 @@ import { EMERGENCY_NUMBERS, EMERGENCY_PHRASES, emergencyForZone } from "./khanca
 import { LOOKALIKE_PAIRS, detectLookalikeNotes, inspectBillExtras } from "./hoadon-phu.js";
 import * as Passport from "./passport.js";
 import * as Bargain from "./bargain.js";
+import * as Vui from "./vui.js";
 
 /* Icon mốc tham quan: ưu tiên bản AI nếu người dùng đã sinh, không thì
    dùng bản vẽ tay trong sights.js. Trước đây truyền thẳng Img.iconOf —
@@ -2443,7 +2444,10 @@ function renderEat(filter = "") {
       <button class="iconbtn" aria-label="${esc(T("Share this place"))}" data-act="share">${I.share}</button>
     </div>
 
-    <h1 class="t2"><span class="l">${esc(T("Hungry in"))}</span><b>${esc(String(z.name).split(" · ")[0])}?</b></h1>
+    <div class="eat-head-vui">
+      ${Vui.heroMascot("eat")}
+      <h1 class="t2 eat-hero-t"><span class="l">${esc(T("Hungry in"))}</span><b>${esc(String(z.name).split(" · ")[0])}?</b></h1>
+    </div>
     <div class="manual eat-search">
       <input id="eatSearch" type="search" placeholder="${esc(T("Search a dish or eatery"))}" value="${esc(filter)}"
         aria-label="${esc(T("Search a dish or eatery"))}">
@@ -3193,7 +3197,7 @@ function renderMap() {
       <button class="nb-bell nb-trip" aria-label="${esc(T("Trips"))}" data-act="cdOpen">${ChuyenDi.icon("wallet")}</button>
 
       <h1 class="t2"><span class="l">${esc(T("Ready to explore"))}</span><b>${esc(zoneEn().split(" · ")[0])}!</b></h1>
-      <button class="plan-entry" data-act="planOpen"><span class="pe-ic">${ChuyenDi.icon("spark")}</span><b>${esc(T("Plan with AI"))}</b><span class="pe-go" aria-hidden="true">${I.chevron}</span></button>
+      ${Vui.planCardHTML(T, I.chevron)}
     </div>
     ${!Bargain.isStandalone() && !Bargain.isInstallDismissed() && (Bargain.canPromptNativeInstall() || Bargain.isIosSafari()) ? `
       <div class="install-bar" id="installBar">
@@ -3204,14 +3208,16 @@ function renderMap() {
     <div class="ex-stats">
       <div class="ex-stat">
         <span class="ico ok">${I.shield}</span>
-        <span><b>${badged.length}</b><i>Fair-price spot${badged.length === 1 ? "" : "s"} nearby</i></span>
+        <span><b>${badged.length}</b><i>${esc(T("Fair Price"))}</i></span>
       </div>
       <span class="ex-div" aria-hidden="true"></span>
       <div class="ex-stat">
         <span class="ico bad">${I.alert}</span>
-        <span><b>${flagged.length}</b><i>${esc(T("Above range nearby"))}</i></span>
+        <span><b>${flagged.length}</b><i>${esc(T("Above range"))}</i></span>
       </div>
     </div>
+
+    ${Vui.quickPicksHTML(T)}
 
     <div class="ex-chips" role="group" aria-label="Filter what the map shows">
       ${EX_FILTERS.map((f) => `<button class="ex-chip" data-exf="${f.k}" data-lvl="${f.lvl}"
@@ -3251,7 +3257,7 @@ function renderMap() {
            <div class="rail-dots" id="railDots" aria-hidden="true">
              ${matched.slice(0, RAIL_CAP).map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>
            ${matched.length > RAIL_CAP ? `<p class="ex-empty">${I.clock}Showing ${RAIL_CAP} of ${matched.length} — open the full map for the rest.</p>` : ""}`
-        : `<p class="ex-empty">${I.clock}${esc(F.empty)}</p>`}
+        : `<p class="ex-empty">${Vui.emptyMascot("mascot-sleepy")}${I.clock}<span>${esc(F.empty)}</span></p>`}
       ${walkTeaserHTML()}
       <button class="btn sec" style="margin-top:10px" data-act="bargainOpen">${I.coins}${esc(T("Market bargain helper"))}</button>
     </div>
@@ -4969,6 +4975,7 @@ function renderMe() {
     </div>
 
     <header class="you-hero">
+      ${Vui.heroMascot("me", { cls: "vui-hero-m you-mascot" })}
       <div class="you-medal">
         ${/* Chưa có tên và chưa có ảnh thì đặt nón lá vào giữa huy chương. */""}
         ${!nm && !S.hoSo?.avatarPath
@@ -4990,11 +4997,11 @@ function renderMe() {
           </header>
 
     <div class="you-stats">
-      <div class="you-stat"><span class="ic" data-t="a" aria-hidden="true">${I.camera}</span>
+      <div class="you-stat"><span class="ic" data-t="a" aria-hidden="true">${Vui.statArt("icon-scan")}</span>
         <b>${st.scans}</b><small>${esc(T("Scans"))}</small></div>
-      <div class="you-stat"><span class="ic" data-t="b" aria-hidden="true">${I.bowl}</span>
+      <div class="you-stat"><span class="ic" data-t="b" aria-hidden="true">${Vui.statArt("icon-pho")}</span>
         <b>${st.dishes}</b><small>${esc(T("Dishes"))}</small></div>
-      <div class="you-stat"><span class="ic" data-t="c" aria-hidden="true">${I.speech}</span>
+      <div class="you-stat"><span class="ic" data-t="c" aria-hidden="true">${Vui.statArt("sticker-xinchao")}</span>
         <b>${st.notes == null ? "—" : st.notes}</b><small>${esc(T("Notes shared"))}</small></div>
     </div>
     <p class="you-note">${I.spark}<span>${record}</span></p>

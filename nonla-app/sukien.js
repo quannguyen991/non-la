@@ -143,7 +143,8 @@ export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s ||
   const photo = item.photo_url || "";
   const hasRating = Number(item.rating) > 0;
   const rating = hasRating ? Number(item.rating).toFixed(1) : "";
-  const reviews = Number(item.reviews || 0).toLocaleString();
+  const revCount = Number(item.reviews || 0);
+  const reviews = revCount.toLocaleString();
   const sub = eventCategoryLabel(item.sub_type || item.group || item.category, T);
   const loc = item.district || item.province || "";
 
@@ -156,7 +157,7 @@ export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s ||
       <div class="ev-info">
         <b class="ev-name">${esc(item.name)}</b>
         <div class="ev-meta">
-          ${hasRating ? `<span class="ev-rating">${SVG_STAR} ${esc(rating)} <small>(${esc(reviews)})</small></span>` : ""}
+          ${hasRating ? `<span class="ev-rating">${SVG_STAR} ${esc(rating)}${revCount > 0 ? ` <small>(${esc(reviews)})</small>` : ""}</span>` : ""}
           ${loc ? `<span class="ev-loc">${esc(loc)}</span>` : ""}
         </div>
       </div>
@@ -187,7 +188,8 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
   const photo = item.photo_url || "";
   const hasRating = Number(item.rating) > 0;
   const rating = hasRating ? Number(item.rating).toFixed(1) : "";
-  const reviews = Number(item.reviews || 0).toLocaleString();
+  const revCount = Number(item.reviews || 0);
+  const reviews = revCount.toLocaleString();
   const mapsUrl = item.maps_url || (item.latitude && item.longitude ? `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}` : "");
   const formattedHours = formatOpeningHours(item.opening_schedule, item.status, T);
   const catLabel = eventCategoryLabel(item.group || item.category || item.sub_type, T);
@@ -204,7 +206,7 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
 
       <h3 style="font-size:24px;font-weight:800;letter-spacing:-.025em;color:var(--sea-deep,#0B2A4A);margin-top:12px">${esc(item.name)}</h3>
       <p class="src">${hasRating
-        ? `${esc(catLabel)} · ${SVG_STAR} ${esc(rating)} (${esc(reviews)} ${esc(T("Reviews")) || "reviews"})`
+        ? `${esc(catLabel)} · ${SVG_STAR} ${esc(rating)}${revCount > 0 ? ` (${esc(reviews)} ${esc(T("Reviews")) || "reviews"})` : ""}`
         : `${esc(catLabel)}${loc ? ` · ${esc(loc)}` : ""}`}</p>
 
       ${item.description ? `<p style="font-size:14.5px;line-height:1.45;color:var(--muc,#0B2236);margin:10px 0">${esc(item.description)}</p>` : ""}

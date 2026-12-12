@@ -220,7 +220,7 @@ function paint() {
         <h4>${esc(p.name)}</h4>
         <span class="meta">${esc(p.street)} · ${esc(p.tier)}</span>
         <span class="meta">${named.length ? esc(named.join(" · ")) : "—"}</span>
-        <span class="r2">${verdictPill()} ${p.rating ? `<span class="pill ok soft" style="font-weight:600">⭐ ${p.rating} (${(p.reviews || 0).toLocaleString()})</span>` : ""}
+        <span class="r2">${verdictPill()} ${p.rating ? `<span class="pill ok soft" style="font-weight:600">⭐ ${p.rating}${p.reviews > 0 ? ` (${p.reviews.toLocaleString()})` : ""}</span>` : ""}
           ${/* Bỏ giá theo từng quán: trường `prices` trong places.json đã gỡ vì
                 nó khai một con số cụ thể tại một hàng quán có tên mà không ai
                 đo. Dải giá của KHU thì vẫn thật và vẫn hiện ở trang món. */""}

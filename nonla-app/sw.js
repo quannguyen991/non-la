@@ -177,7 +177,7 @@
 // v205: thêm favicon.ico thật, gắn ?v=205 cache-busting cho toàn bộ logo/icon, dọn sạch sắc xanh lá dư trong shadow/overlay/chua-cau.webp & sửa z-index Skip/maplegend.
 // v206: đóng gói .ico vào build Pages để /favicon.ico trả đúng ảnh ICO, mở z-index:auto trên .wc-foot để nút Skip nhận click trực tiếp.
 // v207: hợp nhất dữ liệu quán ăn, nhà hàng, điểm du lịch, check-in mới & đồng bộ cache.
-const CACHE = "nonla-v207";
+const CACHE = "nonla-v208";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn
@@ -191,7 +191,7 @@ const SHELL = [
   "./", "./index.html", "./app.css", "./app.js", "./match.js", "./motifs.js", "./sights.js", "./auth.js", "./foodmap.js", "./foodmap.css", "./community.css", "./welcome.css", "./welcome-nhatky.css", "./welcome-nhatky.js", "./stickers.js", "./you.css",
   "./geo.js", "./quan-data.js", "./gia-cong-bo.js", "./bigmap.js", "./iso.js", "./artmap.js", "./citymap.js", "./imgsvc.js", "./nhan-mon.js", "./docanh.js", "./thucdon.js", "./gioithieu.js", "./i18n-web.js", "./i18n-app.js", "./i18n-app-2.js", "./i18n-app-3.js", "./frames.js", "./frames.css", "./ui-kit.css", "./i18n-khach.js", "./i18n-trang.js", "./dichnguon.js", "./goiymon.js", "./phantichbua.js", "./biengia.js", "./tro-ly.js", "./trolychat.js", "./route.js", "./chitieu.js", "./lotrinh.js", "./khungchi.js", "./chuyendi.js", "./chuyendi-trang.js", "./chuyendiui.js", "./chuyendi.css", "./kehoach-chat.js", "./kehoach-parse.js", "./kehoach-chitiet.js", "./kehoach-chat.css", "./i18n-ke-hoach.js", "./i18n-phu.js", "./i18n-dom.js", "./i18n-chuyen-di.js", "./cong-dong-fb.js", "./cong-dong-fb.css", "./stories.js", "./reels.js", "./i18n-cong-dong.js",
   "./cloud.js", "./config.js", "./posts.js", "./kiemduyet.js", "./danhgia.js", "./social.js", "./anhmap.js", "./anhmapui.js", "./photo.js", "./outbox.js", "./community.js", "./sharecard.js", "./passport.js", "./bargain.js",
-  "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js", "./canhbao.js", "./sukien.js", "./tiente.js", "./diung.js", "./truockhibay.js", "./khancap.js", "./hoadon-phu.js",
+  "./links.js", "./localdb.js", "./welcome.js", "./history.js", "./survey.js", "./surveyui.js", "./i18n.js", "./i18n-thong-bao.js", "./showcard.js", "./trust.js", "./change.js", "./menutax.js", "./postcard.js", "./localprices.js", "./units.js", "./predict.js", "./eaterydish.js", "./pricesync.js", "./menuref.js", "./premium.js", "./amlich.js", "./lich.js", "./hanhtrinh.js", "./monla.js", "./pricesrc.js", "./coso.js", "./uutien.js", "./thoathuan.js", "./phieuui.js", "./tien.js", "./hochieu.js", "./hochieuui.js", "./hints.js", "./freshness.js", "./ghikeo.js", "./ghikeoui.js", "./bandia.js", "./ungxu.js", "./diadiemmoi.js", "./canhbao.js", "./sukien.js", "./tiente.js", "./diung.js", "./truockhibay.js", "./khancap.js", "./hoadon-phu.js", "./vui.js", "./vui.css",
   "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./apple-touch-icon.png", "./favicon-32.png", "./favicon-16.png",
   "./data/dishes.json", "./data/prices.json", "./data/places.json",
@@ -309,7 +309,7 @@ self.addEventListener("fetch", (e) => {
      đủ phố, đủ sông, đủ ghim. Nhét vào SHELL là bắt mọi lần cài đầu tiên
      tải ngần ấy trước khi app dùng được; để network-first như maps.json là
      mỗi lần mở bản đồ lại hỏi lại máy chủ về một tệp không bao giờ đổi. */
-  const isArt = /\/assets\/(icons|places|quan|motifs|intro|sights|maps|illus|food|food-tile)\//.test(req.url)
+  const isArt = /\/assets\/(icons|places|quan|motifs|intro|sights|maps|illus|food|food-tile|vui)\//.test(req.url)
     || /\/data\/buildings\.json$/.test(req.url);
 
   if (isCDN || isArt) {
