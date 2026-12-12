@@ -136,3 +136,8 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .glass,#app .ex-stat,#app .you-stat,#app .tabbar{background:rgba(255,255,255,.9)!important}
 }
+
+/* nhãn "tim phở" cạnh tiêu đề tab Ăn gì */
+.vui-eat-st{position:absolute;right:96px;top:2px;width:40px;height:40px;z-index:2;transform:rotate(-12deg);
+  filter:drop-shadow(0 6px 8px rgba(11,42,74,.15));animation:vui-sway 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.vui-eat-st{animation:none}}

@@ -2446,6 +2446,7 @@ function renderEat(filter = "") {
 
     <div class="eat-head-vui">
       ${Vui.heroMascot("eat")}
+      ${Vui.vuiImg("sticker-heart-pho", { cls: "vui-eat-st", size: 44 })}
       <h1 class="t2 eat-hero-t"><span class="l">${esc(T("Hungry in"))}</span><b>${esc(String(z.name).split(" · ")[0])}?</b></h1>
     </div>
     <div class="manual eat-search">

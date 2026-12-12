@@ -28,7 +28,7 @@ export const POSES = {
   map:       ["mascot-explore", "mascot-backpack", "mascot-photo", "mascot-hello", "mascot-jump"],
   eat:       ["mascot-hungry", "mascot-coffee", "mascot-love"],
   community: ["mascot-hello", "mascot-peace", "mascot-photo", "mascot-bye"],
-  me:        ["mascot-hello", "mascot-peace", "mascot-jump", "mascot-love"],
+  me:        ["mascot-hello", "mascot-peace", "mascot-jump", "mascot-love", "mascot-scan", "mascot-coffee"],
   plan:      ["mascot-thinking", "mascot-lantern", "mascot-explore", "mascot-photo", "mascot-jump", "mascot-backpack"],
 };
 
