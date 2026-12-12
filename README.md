@@ -2,7 +2,7 @@
 
 **Thước đo giá đường phố Việt Nam.** Đo bằng chân, đọc bằng camera, chạy khi tắt mạng.
 
-> ### → [nonla-app.vercel.app](https://nonla-app.vercel.app/)
+> ### → [nonla-etm.pages.dev](https://nonla-etm.pages.dev/)
 >
 > Bản dự phòng trên GitHub Pages: [quannguyen991.github.io/non-la](https://quannguyen991.github.io/non-la/)
 >

@@ -1,6 +1,6 @@
 {
   "_note": "Điểm đến trong bán kính một ngày đi về, tính từ tâm mỗi vùng. KHÔNG PHẢI DỮ LIỆU GIÁ và không phải xếp hạng của Nón Lá — app chưa quét menu ở những nơi này. `at` là toạ độ điểm đến, khoảng cách hiện trên giao diện được TÍNH từ toạ độ đó chứ không ghi trong tệp này; `travel` là cách đi và thời gian đi điển hình, do người viết ghi lại, nên nó là ước lượng chứ không phải kết quả đo. `ticket` là giá vé niêm yết tại thời điểm ghi — vé tham quan ở Việt Nam đổi theo năm, hãy coi nó là bậc giá chứ không phải con số để mặc cả. `zone` trỏ sang một vùng mà app có sẵn bản đồ và dữ liệu giá.",
-  "_updated": "2026-12",
+  "_updated": "2026-12-11",
   "trips": {
     "hoian-oldtown": [
       {
@@ -790,6 +790,67 @@
         "travel": "15–20 min south by taxi or cable car from Robin Hill",
         "blurb": "Quiet pine-fringed reservoir and Zen monastery gardens south of town.",
         "tip": "Mornings are clear; mist rolls across the water by mid-afternoon."
+      },
+      {
+        "id": "datanla",
+        "n": "Thác Datanla",
+        "en": "Datanla Waterfall",
+        "t": "nature",
+        "at": [
+          11.9012,
+          108.4488
+        ],
+        "travel": "15 min south by taxi on the Prenn Pass road",
+        "blurb": "A forest waterfall reached by stairs or a rail-mounted alpine coaster down the gorge.",
+        "tip": "The coaster is ticketed separately from entry; check both prices at the gate before paying.",
+        "img": "dt-datanla",
+        "imgCredit": "Du Tran · CC BY 2.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Datanla_Waterfall_1.jpg"
+      },
+      {
+        "id": "cau-dat",
+        "n": "Đồi chè Cầu Đất",
+        "en": "Cau Dat Tea Hills",
+        "t": "nature",
+        "at": [
+          11.8778,
+          108.5603
+        ],
+        "travel": "50–60 min east by motorbike or taxi",
+        "blurb": "Rows of tea on rolling hills above the clouds, with a century-old tea factory nearby.",
+        "tip": "Leave before 6:00 to see the cloud sea; it burns off by mid-morning."
+      },
+      {
+        "id": "linh-phuoc",
+        "n": "Chùa Linh Phước (Trại Mát)",
+        "en": "Linh Phuoc Pagoda, Trai Mat",
+        "t": "temple",
+        "at": [
+          11.9443,
+          108.4994
+        ],
+        "travel": "7 km east; the old Da Lat–Trai Mat railway runs here from Da Lat Station",
+        "blurb": "A pagoda covered in broken porcelain and glass mosaic, with a dragon built from bottles.",
+        "tip": "The train runs on a timetable and turns back after a short stop; take a taxi if you want more time.",
+        "img": "dt-linh-phuoc",
+        "imgCredit": "P. Hughes · CC BY 4.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Da_Lat_-_Linh_Phuoc_Temple_01.jpg"
+      },
+      {
+        "id": "pongour",
+        "n": "Thác Pongour",
+        "en": "Pongour Falls",
+        "t": "nature",
+        "at": [
+          11.6875,
+          108.2654
+        ],
+        "travel": "60–75 min south by car via Highway 20",
+        "blurb": "A wide stepped waterfall falling over basalt ledges, strongest in the rainy season.",
+        "tip": "In the dry months (Jan–Apr) the water drops to a thin flow; check photos from that week before you go.",
+        "img": "dt-pongour",
+        "imgCredit": "Arian Zwegers · CC BY 2.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Pongour_Falls_(6226122698).jpg"
       }
     ],
     "nhatrang-beach": [
@@ -821,6 +882,51 @@
         "ticket": "100.000₫ entry",
         "blurb": "Three stepped jungle pools and granite boulders inland from Ninh Hoa.",
         "tip": "Wear grip shoes — the granite scramble between pool 1 and pool 3 gets slick."
+      },
+      {
+        "id": "hon-mun",
+        "n": "Hòn Mun",
+        "en": "Hon Mun Island",
+        "t": "island",
+        "at": [
+          12.1667,
+          109.3049
+        ],
+        "travel": "30–40 min by boat from Cau Da port",
+        "blurb": "Vietnam's first marine protected area, known for coral and snorkelling.",
+        "tip": "Island-hopping tours bundle lunch and fees differently; ask what the marine park fee covers before booking.",
+        "img": "dt-hon-mun",
+        "imgCredit": "Nguyen Hung Vu · CC BY 2.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Hon_Mun_island_(H%C3%B2n_Mun),_Cam_Ranh,_Nha_Trang,_Vi%E1%BB%87t_Nam_20140518_105634_(taken_with_Samsung_Galaxy_Note_3).jpg"
+      },
+      {
+        "id": "bai-dai-cam-ranh",
+        "n": "Bãi Dài (Cam Ranh)",
+        "en": "Bai Dai Beach",
+        "t": "beach",
+        "at": [
+          12.05,
+          109.2083
+        ],
+        "travel": "35–45 min south on Nguyen Tat Thanh road",
+        "blurb": "A long, quiet beach on the road to Cam Ranh airport, with simple seafood shacks.",
+        "tip": "Seafood here is sold by weight; ask the price per kilo and see it weighed before cooking."
+      },
+      {
+        "id": "doc-let",
+        "n": "Bãi biển Dốc Lết",
+        "en": "Doc Let Beach",
+        "t": "beach",
+        "at": [
+          12.5594,
+          109.2316
+        ],
+        "travel": "60 min north by car via Ninh Hoa",
+        "blurb": "White sand and shallow water, far less built-up than Nha Trang's city beach.",
+        "tip": "Stop in Ninh Hoa on the way for nem nướng, the town's best-known dish.",
+        "img": "dt-doc-let",
+        "imgCredit": "Victor311 · CC0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Doc_Let_beach_(2025).jpg"
       }
     ],
     "phuquoc-duongdong": [
@@ -851,6 +957,67 @@
         "travel": "25–30 min east across the island",
         "blurb": "Stilt houses and a long pier facing the mainland across shallow crab grounds.",
         "tip": "Walk the pier early morning; confirm crab price per kilo at the tank first."
+      },
+      {
+        "id": "nha-tu-phu-quoc",
+        "n": "Nhà tù Phú Quốc",
+        "en": "Phu Quoc Prison (Coconut Tree Prison)",
+        "t": "museum",
+        "at": [
+          10.0435,
+          104.0188
+        ],
+        "travel": "40–50 min south by taxi toward An Thoi",
+        "blurb": "The wartime prison camp, with reconstructed cells and a small museum.",
+        "tip": "Some exhibits are graphic; it is not a stop for young children.",
+        "img": "dt-nha-tu-phu-quoc",
+        "imgCredit": "Frank Fox · CC BY-SA 4.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Phu_Quoc_Prison_Jailbreak.jpg"
+      },
+      {
+        "id": "hon-thom",
+        "n": "Cáp treo Hòn Thơm",
+        "en": "Hon Thom Cable Car",
+        "t": "island",
+        "at": [
+          9.9543,
+          104.0176
+        ],
+        "travel": "45–55 min south to the An Thoi station",
+        "blurb": "A cable car over the An Thoi islands to Hon Thom, with sea views most of the way.",
+        "tip": "The ticket and the water park on the island are sold as combos; check which one you are paying for.",
+        "img": "dt-hon-thom",
+        "imgCredit": "Klientos · CC BY-SA 4.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:H%C3%B2n_Th%C6%A1m_cable_car_above_the_An_Th%E1%BB%9Bi_township.jpg"
+      },
+      {
+        "id": "ganh-dau",
+        "n": "Gành Dầu",
+        "en": "Ganh Dau Cape",
+        "t": "nature",
+        "at": [
+          10.3708,
+          103.8447
+        ],
+        "travel": "40–50 min north by motorbike or taxi",
+        "blurb": "The island's quiet northern tip, looking across the water to Cambodia.",
+        "tip": "Few shops on the way; bring water and fuel up in Duong Dong."
+      },
+      {
+        "id": "suoi-tranh",
+        "n": "Suối Tranh",
+        "en": "Tranh Stream",
+        "t": "nature",
+        "at": [
+          10.1838,
+          104.0153
+        ],
+        "travel": "25–30 min east by motorbike",
+        "blurb": "A forest stream with small cascades inside the national park area.",
+        "tip": "In the dry season the stream almost stops; it is worth it from June to November.",
+        "img": "dt-suoi-tranh",
+        "imgCredit": "ntt · CC BY-SA 3.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Phu_quoc_suoi_tranh.jpg"
       }
     ],
     "ninhbinh-tamcoc": [
@@ -883,6 +1050,65 @@
         "ticket": "100.000₫ entry",
         "blurb": "Five hundred stone steps up Ngoa Long ridge overlooking Tam Coc rice paddies.",
         "tip": "Park only at the official gate lot, never with touts waving before the entrance."
+      },
+      {
+        "id": "trang-an",
+        "img": "dt-trang-an",
+        "n": "Tràng An",
+        "en": "Trang An Boat Trip",
+        "t": "nature",
+        "at": [
+          20.2714,
+          105.9101
+        ],
+        "travel": "10–15 min north by taxi or bicycle",
+        "blurb": "Rowing boats through limestone caves and flooded valleys, a UNESCO World Heritage site.",
+        "tip": "The boat route takes 2–3 hours; the rower is paid per boat, tips are optional."
+      },
+      {
+        "id": "hoa-lu",
+        "n": "Cố đô Hoa Lư",
+        "en": "Hoa Lu Ancient Capital",
+        "t": "heritage",
+        "at": [
+          20.2835,
+          105.8996
+        ],
+        "travel": "20 min northwest by taxi or bicycle",
+        "blurb": "Temples to the Dinh and Le kings in the 10th-century capital, ringed by karst.",
+        "tip": "Easy to pair with Trang An the same morning; both sit on the same road.",
+        "img": "dt-hoa-lu",
+        "imgCredit": "Kien1980v at Vietnamese Wikipedia · Public domain · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Codohoalu2010k1.jpg"
+      },
+      {
+        "id": "cuc-phuong",
+        "n": "Vườn quốc gia Cúc Phương",
+        "en": "Cuc Phuong National Park",
+        "t": "nature",
+        "at": [
+          20.3163,
+          105.6177
+        ],
+        "travel": "60–75 min west by car",
+        "blurb": "Vietnam's oldest national park: primary forest, a thousand-year-old tree and a primate rescue centre.",
+        "tip": "The rescue centre has fixed visiting hours; check them before you leave Tam Coc."
+      },
+      {
+        "id": "van-long",
+        "n": "Đầm Vân Long",
+        "en": "Van Long Wetland",
+        "t": "nature",
+        "at": [
+          20.3858,
+          105.8564
+        ],
+        "travel": "30–40 min north by car",
+        "blurb": "A still wetland where bamboo boats glide past karst, home to the rare Delacour's langur.",
+        "tip": "Quieter and cheaper than Trang An; go early morning for birds and calm water.",
+        "img": "dt-van-long",
+        "imgCredit": "Hòa Nguyễn · CC BY 2.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Van_Long_Swamp_(24135913297).jpg"
       }
     ],
     "halong-baichay": [
@@ -914,6 +1140,52 @@
         "ticket": "40.000₫ museum entry",
         "blurb": "The local side across the bridge: coal-black museum facade, harbour market, and local prices.",
         "tip": "Eating on the Hon Gai side is generally closer to everyday local prices."
+      },
+      {
+        "id": "sung-sot",
+        "img": "dt-ha-long",
+        "n": "Hang Sửng Sốt · Đảo Ti Tốp",
+        "en": "Sung Sot Cave & Ti Top Island",
+        "t": "island",
+        "at": [
+          20.8436,
+          107.0913
+        ],
+        "travel": "Day cruise from Tuan Chau or the Bai Chay cruise terminal, about 1.5 h each way",
+        "blurb": "The bay's largest cave, then a short climb on Ti Top for the classic view over the karsts.",
+        "tip": "Bay entry tickets are per route; check that your cruise route includes both stops."
+      },
+      {
+        "id": "yen-tu",
+        "n": "Yên Tử",
+        "en": "Yen Tu Mountain",
+        "t": "temple",
+        "at": [
+          21.1608,
+          106.7149
+        ],
+        "travel": "60–75 min west by car via Uong Bi",
+        "blurb": "A pilgrimage mountain of pagodas climbing to the bronze Dong Pagoda at the summit.",
+        "tip": "Cable cars cover most of the climb; the full walk on foot takes most of a day.",
+        "img": "dt-yen-tu",
+        "imgCredit": "Thang Nguyen from Nottingham, United Kingdom · CC BY-SA 2.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:N%C3%BAi_Y%C3%AAn_T%E1%BB%AD.jpg"
+      },
+      {
+        "id": "cat-ba",
+        "n": "Đảo Cát Bà",
+        "en": "Cat Ba Island",
+        "t": "island",
+        "at": [
+          20.724,
+          107.0498
+        ],
+        "travel": "Ferry from Tuan Chau to Gia Luan (about 1 h), then 30 min by road",
+        "blurb": "A large forested island on the edge of Lan Ha Bay, with a national park and beaches.",
+        "tip": "Ferry times change with the season; check the last ferry back before you set out.",
+        "img": "dt-cat-ba",
+        "imgCredit": "Jakub Hałun · CC BY 4.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:View_of_the_sea_from_Cannon_Fort_Park_on_Cat_Ba_Island,_Vietnam,_20240130_1601_4441.jpg"
       }
     ],
     "quynhon-center": [
@@ -945,6 +1217,67 @@
         "travel": "40–50 min north, then shuttle or boat from Nhon Ly",
         "blurb": "Sheltered rocky cove with clear water tucked beneath dry coastal hills.",
         "tip": "Ask whether the package ticket covers the road shuttle or boat before paying."
+      },
+      {
+        "id": "ghenh-rang",
+        "n": "Ghềnh Ráng Tiên Sa",
+        "en": "Ghenh Rang Coast",
+        "t": "nature",
+        "at": [
+          13.7433,
+          109.2148
+        ],
+        "travel": "10 min south by taxi",
+        "blurb": "Boulder coves on the south edge of town, and the hilltop grave of poet Han Mac Tu.",
+        "tip": "Go in the late afternoon; the rocks get very hot at midday."
+      },
+      {
+        "id": "banh-it",
+        "n": "Tháp Bánh Ít",
+        "en": "Banh It Cham Towers",
+        "t": "heritage",
+        "at": [
+          13.8684,
+          109.1352
+        ],
+        "travel": "25–30 min north by taxi on Highway 19",
+        "blurb": "Four Cham towers on a hilltop, the best-preserved group in Binh Dinh.",
+        "tip": "The climb is short but steep; there is little shade at the top.",
+        "img": "dt-banh-it",
+        "imgCredit": "Ms Sarah Welch · CC0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_001.jpg"
+      },
+      {
+        "id": "hon-kho",
+        "n": "Hòn Khô · Nhơn Hải",
+        "en": "Hon Kho Islet & Nhon Hai",
+        "t": "island",
+        "at": [
+          13.7644,
+          109.2993
+        ],
+        "travel": "30 min across Thi Nai Bridge, then a short boat from Nhon Hai",
+        "blurb": "A fishing village with a clear-water islet you can reach by boat or wade to at low tide.",
+        "tip": "Ask the boat price per person and the return time before you board.",
+        "img": "dt-hon-kho",
+        "imgCredit": "Trường Sơn · CC0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Nh%C6%A1n_H%E1%BA%A3i,_Quy_Nh%C6%A1n_-_33275233023.jpg"
+      },
+      {
+        "id": "quang-trung",
+        "n": "Bảo tàng Quang Trung",
+        "en": "Quang Trung Museum",
+        "t": "museum",
+        "at": [
+          13.9239,
+          108.9209
+        ],
+        "travel": "60 min inland by car via Highway 19",
+        "blurb": "Museum of the Tay Son brothers, with a martial arts drum show in Tay Son's home town.",
+        "tip": "The drum and martial arts show runs on a schedule; ask at the desk when you arrive.",
+        "img": "dt-quang-trung",
+        "imgCredit": "Liftold at Vietnamese Wikipedia · CC BY-SA 3.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_%C4%91%C3%A0i_Quang_Trung_t%E1%BA%A1i_B%E1%BA%A3o_t%C3%A0ng_Quang_Trung.JPG"
       }
     ],
     "cantho-ninhkieu": [
@@ -975,6 +1308,54 @@
         "travel": "20 min northwest to Co Bac ferry pier + 5-min ferry",
         "blurb": "Community orchard island on the Hau River with traditional cakes and fish rafts.",
         "tip": "Local ferries cross continuously for a few thousand dong; no expensive tour needed."
+      },
+      {
+        "id": "binh-thuy",
+        "n": "Nhà cổ Bình Thủy",
+        "en": "Binh Thuy Ancient House",
+        "t": "heritage",
+        "at": [
+          10.067,
+          105.7496
+        ],
+        "travel": "15–20 min north by taxi",
+        "blurb": "A 19th-century family house mixing French facade and Southern Vietnamese wood interiors.",
+        "tip": "It is still a family home; stay in the open rooms and ask before photographing inside.",
+        "img": "dt-binh-thuy",
+        "imgCredit": "Thuydaonguyen · CC BY 3.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_c%E1%BB%95_B%C3%ACnh_Th%E1%BB%A7y_2.jpg"
+      },
+      {
+        "id": "phong-dien",
+        "n": "Chợ nổi Phong Điền",
+        "en": "Phong Dien Floating Market",
+        "t": "market",
+        "at": [
+          9.9937,
+          105.6677
+        ],
+        "travel": "30–40 min by road, or a longer boat trip upriver",
+        "blurb": "A smaller, more local floating market than Cai Rang, with orchards along the canal.",
+        "tip": "It is busy only from dawn until about 8:00; arriving later you will find little trading.",
+        "img": "dt-phong-dien",
+        "imgCredit": "Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Vietnam,_Phong_Dien,_Floating_market,_Women.jpg"
+      },
+      {
+        "id": "truc-lam-phuong-nam",
+        "n": "Thiền viện Trúc Lâm Phương Nam",
+        "en": "Truc Lam Phuong Nam Monastery",
+        "t": "temple",
+        "at": [
+          9.9897,
+          105.7037
+        ],
+        "travel": "25 min southwest by taxi",
+        "blurb": "A large Zen monastery in carved wood and gardens, built in the 2010s.",
+        "tip": "Free to enter; wear long trousers or skirts and keep voices low in the halls.",
+        "img": "dt-truc-lam-phuong-nam",
+        "imgCredit": "Drew Nguyen · CC BY-SA 3.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_Vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_Ph%C6%B0%C6%A1ng_Nam_(2).jpg"
       }
     ],
     "sapa-town": [
@@ -1007,6 +1388,61 @@
         "ticket": "~800.000₫ cable car round-trip",
         "blurb": "Three-wire cable car up Indochina's highest peak at 3,143 m.",
         "tip": "Check live ridge visibility before buying — clouds often cap the summit by midday."
+      },
+      {
+        "id": "ta-van",
+        "n": "Lao Chải · Tả Van",
+        "en": "Lao Chai & Ta Van Villages",
+        "t": "village",
+        "at": [
+          22.3027,
+          103.8886
+        ],
+        "travel": "About 10 km of trail down the Muong Hoa valley, or 30 min by car",
+        "blurb": "Rice terraces and Hmong and Giay villages along the Muong Hoa valley.",
+        "tip": "Visitor tickets are checked on the road; keep yours. Agree a guide's fee before setting out.",
+        "img": "dt-ta-van",
+        "imgCredit": "JakobHosp · CC BY 4.0 · Wikimedia Commons",
+        "imgSrc": "https://commons.wikimedia.org/wiki/File:Sapa_Ta_Van_hike_near_Sapa_and_bridge_Ta_Van.Lao_Chai._Cau_May.jpg"
+      },
+      {
+        "id": "thac-bac",
+        "n": "Thác Bạc · Đèo Ô Quy Hồ",
+        "en": "Silver Falls & O Quy Ho Pass",
+        "t": "mountain",
+        "at": [
+          22.3632,
+          103.7768
+        ],
+        "travel": "20–30 min west by motorbike or taxi",
+        "blurb": "A tall roadside waterfall, then one of the highest mountain passes in Vietnam.",
+        "tip": "Fog closes in fast on the pass; drive it in daylight and with good brakes."
+      },
+      {
+        "id": "ta-phin",
+        "n": "Bản Tả Phìn",
+        "en": "Ta Phin Village",
+        "t": "village",
+        "at": [
+          22.3953,
+          103.843
+        ],
+        "travel": "25–30 min northeast by car",
+        "blurb": "A Red Dao village known for herbal baths and embroidery.",
+        "tip": "Sellers follow visitors closely; a clear but polite no is fine."
+      },
+      {
+        "id": "bac-ha",
+        "n": "Chợ Bắc Hà",
+        "en": "Bac Ha Sunday Market",
+        "t": "market",
+        "at": [
+          22.5356,
+          104.2918
+        ],
+        "travel": "2.5–3 h by car; the market is on Sunday mornings only",
+        "blurb": "The largest highland market in the area: Flower Hmong textiles, livestock and corn wine.",
+        "tip": "Leave Sa Pa by 6:00 to arrive while trading is busy; it thins out after midday."
       }
     ]
   }

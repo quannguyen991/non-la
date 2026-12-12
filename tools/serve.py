@@ -21,7 +21,7 @@ import functools
 import mimetypes
 import os
 import sys
-from http.server import SimpleHTTPRequestHandler, test
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer, test
 from pathlib import Path
 
 # Đường dẫn của chính dự án này có dấu ("nón lá"), mà stdout của tiến trình
@@ -65,8 +65,15 @@ class Handler(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
 
+class Server(ThreadingHTTPServer):
+    """Hàng đợi mặc định của socketserver chỉ 5 kết nối. App nạp hơn trăm
+    module ES cùng một lúc, nên trên Windows phần lớn bị từ chối
+    (ERR_CONNECTION_REFUSED) và app đứng ở màn trắng."""
+    request_queue_size = 256
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT") or 8899)
     print(f"nonla -> http://127.0.0.1:{port}  ({ROOT})", flush=True)
     test(HandlerClass=functools.partial(Handler, directory=str(ROOT)),
-         port=port, bind="127.0.0.1")
+         ServerClass=Server, port=port, bind="127.0.0.1")

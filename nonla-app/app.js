@@ -3040,7 +3040,9 @@ function showTrip(id) {
           đúng như vậy. */""}
     <figure class="ph" style="aspect-ratio:16/10;background-image:url(&quot;${esc(t.img ? `assets/sights/${t.img}.jpg` : markIcon(t.t))}&quot;);
       background-size:cover;background-position:center">
-      <figcaption>${esc(t.img ? "" : (TRIP_KIND[t.t] || "Day trip"))}</figcaption></figure>
+      <figcaption>${esc(t.img ? "" : (TRIP_KIND[t.t] || "Day trip"))}</figcaption>
+      ${/* Ảnh Wikimedia giấy phép CC BY/BY-SA bắt buộc ghi tác giả. */""}
+      ${t.img && t.imgCredit ? `<small class="ph-credit">Photo: ${esc(t.imgCredit)}</small>` : ""}</figure>
     <div class="dd-head"><h3>${esc(t.n)}</h3></div>
     <div class="tagrow dd-tags"><span class="tg">${esc(TRIP_KIND[t.t] || "Day trip")}</span><span class="tg">${esc(fmtDistance(m))} away</span></div>
     <p class="dd-desc tr-blurb">${esc(t.blurb)}</p>

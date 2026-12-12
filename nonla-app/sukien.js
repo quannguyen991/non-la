@@ -55,6 +55,7 @@ export function formatOpeningHours(schedule, status, T = (s) => s) {
 
 export function matchZone(item, zoneId) {
   if (!item) return false;
+  if (item.zone && item.zone === zoneId) return true;
   const norm = (s) => (s || "").toLowerCase();
   const text = norm(item.province) + " " + norm(item.district) + " " + norm(item.address) + " " + norm(item.name);
 
@@ -104,11 +105,8 @@ export function suKienChoVung(zoneId, events = [], entertainments = [], { limit 
   const combined = Array.from(map.values());
 
   // Xếp theo độ phổ biến thực tế (score hoặc rating * log10(reviews))
-  combined.sort((a, b) => {
-    const scA = a.score || ((a.rating || 4) * Math.log10((a.reviews || 10) + 1));
-    const scB = b.score || ((b.rating || 4) * Math.log10((b.reviews || 10) + 1));
-    return scB - scA;
-  });
+  const sc = (it) => (it.score || (it.rating ? it.rating * Math.log10((it.reviews || 10) + 1) : (it.photo_url ? 4.2 : 2.5)));
+  combined.sort((a, b) => sc(b) - sc(a));
 
   return combined.slice(0, limit);
 }
@@ -125,7 +123,7 @@ const EV_CAT_RULES = [
   [/hang động|mạo hiểm/i, "Caves & Adventure"],
   [/di tích|lịch sử|kiến trúc/i, "Heritage & History"],
   [/công viên|cáp treo|vòng quay|giải trí|onsen/i, "Theme Park & Fun"],
-  [/phố đi bộ|check-in|đi dạo|ngắm cảnh/i, "Walking & Sightseeing"],
+  [/phố đi bộ|check-in|đi dạo|ngắm cảnh|cà phê|cafe|viewpoint|điểm ngắm cảnh/i, "Walking & Sightseeing"],
   [/sinh thái|thiên nhiên|thác nước|rừng/i, "Nature & Eco"],
   [/văn hóa/i, "Local Culture"],
   [/ngoài trời|thể thao/i, "Outdoor Activities"],
@@ -143,9 +141,11 @@ export function eventCategoryLabel(raw, T = (s) => s) {
 
 export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || "")) {
   const photo = item.photo_url || "";
-  const rating = Number(item.rating || 0).toFixed(1);
+  const hasRating = Number(item.rating) > 0;
+  const rating = hasRating ? Number(item.rating).toFixed(1) : "";
   const reviews = Number(item.reviews || 0).toLocaleString();
   const sub = eventCategoryLabel(item.sub_type || item.group || item.category, T);
+  const loc = item.district || item.province || "";
 
   return `
     <button class="ev-card" data-ev-idx="${idx}" data-place-id="${esc(item.place_id || "")}" aria-label="${esc(item.name)}">
@@ -156,8 +156,8 @@ export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s ||
       <div class="ev-info">
         <b class="ev-name">${esc(item.name)}</b>
         <div class="ev-meta">
-          <span class="ev-rating">${SVG_STAR} ${esc(rating)} <small>(${esc(reviews)})</small></span>
-          ${item.district ? `<span class="ev-loc">${esc(item.district)}</span>` : ""}
+          ${hasRating ? `<span class="ev-rating">${SVG_STAR} ${esc(rating)} <small>(${esc(reviews)})</small></span>` : ""}
+          ${loc ? `<span class="ev-loc">${esc(loc)}</span>` : ""}
         </div>
       </div>
     </button>
@@ -185,22 +185,27 @@ export function suKienRailHTML(items, T = (s) => s, esc = (s) => String(s || "")
 export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || "")) {
   if (!item) return "";
   const photo = item.photo_url || "";
-  const rating = Number(item.rating || 0).toFixed(1);
+  const hasRating = Number(item.rating) > 0;
+  const rating = hasRating ? Number(item.rating).toFixed(1) : "";
   const reviews = Number(item.reviews || 0).toLocaleString();
   const mapsUrl = item.maps_url || (item.latitude && item.longitude ? `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}` : "");
   const formattedHours = formatOpeningHours(item.opening_schedule, item.status, T);
+  const catLabel = eventCategoryLabel(item.group || item.category || item.sub_type, T);
+  const loc = item.district || item.province || "";
 
   return `
     <div class="ev-detail">
       ${photo ? `
         <figure class="ph" style="aspect-ratio:16/10;overflow:hidden;border-radius:24px;position:relative">
           <img src="${esc(photo)}" alt="${esc(item.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
-          <figcaption>${item.photo_ai ? "" : `${esc(item.name)} · Google Maps`}</figcaption>
+          <figcaption>${item.photo_ai ? "" : (item.source && !/google/i.test(item.source) ? esc(item.name) : `${esc(item.name)} · Google Maps`)}</figcaption>
         </figure>
       ` : ""}
 
       <h3 style="font-size:24px;font-weight:800;letter-spacing:-.025em;color:var(--sea-deep,#0B2A4A);margin-top:12px">${esc(item.name)}</h3>
-      <p class="src">${esc(eventCategoryLabel(item.group || item.category || item.sub_type, T))} · ${SVG_STAR} ${esc(rating)} (${esc(reviews)} ${esc(T("Reviews")) || "reviews"})</p>
+      <p class="src">${hasRating
+        ? `${esc(catLabel)} · ${SVG_STAR} ${esc(rating)} (${esc(reviews)} ${esc(T("Reviews")) || "reviews"})`
+        : `${esc(catLabel)}${loc ? ` · ${esc(loc)}` : ""}`}</p>
 
       ${item.description ? `<p style="font-size:14.5px;line-height:1.45;color:var(--muc,#0B2236);margin:10px 0">${esc(item.description)}</p>` : ""}
 

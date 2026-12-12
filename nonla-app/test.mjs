@@ -3771,8 +3771,10 @@ console.log("\n── canhbao.js & sukien.js: Cảnh báo an toàn du khách & S
   for (const z of ["hanoi-hoankiem", "hcmc-district1", "hoian-oldtown", "hue-citadel", "danang-hanriver", "danang-mykhe"]) {
     const matched = SK.suKienChoVung(z, dataSK, dataVC, { limit: 8 });
     ok(`vùng ${z} tìm được sự kiện & vui chơi (${matched.length})`, matched.length > 0);
-    ok(`vùng ${z}: điểm sự kiện/vui chơi có đánh giá thật từ Google Maps`,
-      matched.every((m) => m.rating >= 3.5 && m.reviews >= 0));
+    ok(`vùng ${z}: điểm sự kiện/vui chơi có đánh giá thật hoặc toạ độ xác thực`,
+      matched.every((m) => (m.rating == null || m.rating === 0)
+        ? Boolean(m.name && Number.isFinite(m.latitude) && Number.isFinite(m.longitude))
+        : (m.rating >= 3.5 && (m.reviews ?? 0) >= 0)));
   }
 
   // Khớp vùng chuẩn xác, không lẫn lộn giữa các vùng miền

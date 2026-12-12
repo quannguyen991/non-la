@@ -22,7 +22,7 @@ Mở `http://127.0.0.1:8899`. Camera cần HTTPS hoặc localhost — `127.0.0.1
 
 ## Bản đang chạy
 
-<https://nonla-app.vercel.app>
+<https://nonla-etm.pages.dev> (Cloudflare Pages). Bản `nonla-app.vercel.app` là bản cũ v70 (logo xanh lá), Vercel đang khoá thanh toán nên chưa cập nhật.
 
 Mở bằng trình duyệt điện thoại rồi **Add to Home Screen**. Sau lần mở đầu tiên
 là dùng được offline. Camera cần HTTPS — bản deploy có sẵn, còn `127.0.0.1`
