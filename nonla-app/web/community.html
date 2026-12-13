@@ -15,23 +15,19 @@
 <body>
 <main class="wrap" id="main">
 
-  <section class="panel" style="margin:26px 0 22px;overflow:hidden;display:grid;
-    grid-template-columns:1.05fr 1fr;align-items:center">
-    <div style="padding:38px 40px">
+  <section class="panel com-hero">
+    <div class="com-hero-body">
       <span class="kicker">Vietnam Moment Map</span>
-      <h1 style="font-size:42px;margin-top:10px">Explore real spots across 14 areas</h1>
-      <p class="muted" style="margin-top:12px;max-width:46ch">Share what you paid, drop photo pins,
-        and browse honest traveller updates from across Vietnam.</p>
-      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+      <h1>Explore real spots across 14 areas</h1>
+      <div class="com-hero-acts">
         <a class="btn pri" href="#composerPanel" id="ctaShare"></a>
         <a class="btn sec" href="../#community" id="ctaMap"></a>
       </div>
     </div>
-    <figure style="height:100%"><img src="../assets/web/banner-community.jpg" alt=""
-      style="width:100%;height:100%;object-fit:cover;min-height:280px"></figure>
+    <figure><img src="../assets/web/banner-community.jpg" alt=""></figure>
   </section>
 
-  <section class="cards3" id="stats"></section>
+  <section class="stat-strip" id="stats"></section>
 
   <section class="panel pad moment-section" aria-label="Vietnam Moment Map">
     <div class="sect-head">
@@ -46,7 +42,7 @@
       <img src="../assets/vui/mascot-photo.webp" alt="" aria-hidden="true" width="28" height="28" loading="lazy" style="object-fit:contain" onerror="this.remove()"><h2 id="ttComHeading">TikTok reviews &amp; check-ins</h2>
       <span class="pill tag" style="margin-left:auto" id="ttComCount"></span>
     </div>
-    <p class="small muted" style="margin:-4px 0 12px" id="ttComSub"></p>
+    <p class="small muted web-compact-sub" style="margin:-4px 0 12px" id="ttComSub"></p>
     <div class="tt-web-tools">
       <input id="ttWebSearch" class="tt-web-search" type="search" placeholder="Search spots, dishes, check-ins…" aria-label="Search spots, dishes, check-ins…">
       <select id="ttWebSort" class="tt-web-sort" aria-label="Details"></select>
@@ -62,7 +58,7 @@
       <img src="../assets/vui/sticker-friends.webp" alt="" aria-hidden="true" width="34" height="24" loading="lazy" style="object-fit:contain" onerror="this.remove()"><h2 id="fbComHeading">Facebook travel groups &amp; tips</h2>
       <span class="pill tag" style="margin-left:auto" id="fbComCount"></span>
     </div>
-    <p class="small muted" style="margin:-4px 0 12px" id="fbComSub"></p>
+    <p class="small muted web-compact-sub" style="margin:-4px 0 12px" id="fbComSub"></p>
     <div class="tt-web-tools">
       <input id="fbWebSearch" class="tt-web-search" type="search" placeholder="Search tips, spots, or keywords…" aria-label="Search tips, spots, or keywords…">
     </div>
@@ -72,34 +68,39 @@
   </section>
   <dialog id="fbTipModal" class="tt-modal"></dialog>
 
-  <div class="com-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;
+  <div class="com-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;
     padding-bottom:40px">
     <div>
-      <section class="panel pad web-composer" id="composerPanel"></section>
+      <section class="panel web-composer" id="composerPanel"></section>
 
-      <div class="sect-head">
-        <span class="spark"></span><h2>Community feed</h2>
-        <span class="pill seed" style="margin-left:auto" id="feedFlag"></span>
+      <div class="feed-bar">
+        <div class="feed-bar-left">
+          <span class="spark"></span><h2 id="feedHeading">Community</h2>
+          <span class="pill ok soft" id="feedFlag"></span>
+        </div>
+        <div class="scope-seg" id="scopeRow"></div>
       </div>
-      <div class="chiprow" style="margin-bottom:10px" id="scopeRow"></div>
-      <div class="chiprow" style="margin-bottom:16px" id="kinds"></div>
+      <div class="chiprow one-line" style="margin-bottom:14px" id="kinds"></div>
       <div class="feed" id="feed"></div>
       <div id="seedSection" style="margin-top:24px"></div>
     </div>
 
-    <aside class="rail">
+    <aside class="rail rail-sticky">
       <div class="panel pad" id="safetyPanel">
-        <div class="sect-head"><h2 style="font-size:19px">Safety radar</h2></div>
+        <div class="sect-head" style="margin-bottom:10px">
+          <h2 style="font-size:17px">Safety radar</h2>
+          <span class="pill tag" style="margin-left:auto" id="safetyCount"></span>
+        </div>
         <div class="safety-list" id="safetyList"></div>
       </div>
 
       <div class="panel pad">
-        <div class="sect-head"><h2 style="font-size:19px">Most talked-about dishes</h2></div>
+        <div class="sect-head" style="margin-bottom:10px"><h2 id="trendingHeading" style="font-size:17px">Trending dishes</h2></div>
         <div class="tagcloud" id="tags"></div>
       </div>
 
       <div class="panel pad">
-        <div class="sect-head"><h2 style="font-size:19px">Live contributors</h2></div>
+        <div class="sect-head" style="margin-bottom:10px"><h2 id="contribHeading" style="font-size:17px">Contributors</h2></div>
         <div class="rowlist" id="contrib"></div>
       </div>
     </aside>
@@ -172,10 +173,22 @@ const placeOf = (id) => places.places.find((p) => p.id === id);
 const dishOf = (id) => dishes.dishes.find((d) => d.id === id);
 const zoneTitle = (z) => prices.zones?.[z]?.en || prices.zones?.[z]?.name || z || "Vietnam";
 
+document.getElementById("feedHeading").textContent = T("Community");
+document.getElementById("trendingHeading").textContent = T("Trending dishes");
+document.getElementById("contribHeading").textContent = T("Contributors");
+
 const feedFlag = document.getElementById("feedFlag");
-feedFlag.textContent = livePosts.length
-  ? T("Live posts")
-  : T("Sample posts — not real user posts");
+function updateFeedFlag() {
+  if (!feedFlag) return;
+  if (livePosts.length > 0) {
+    feedFlag.textContent = String(livePosts.length);
+    feedFlag.hidden = false;
+  } else {
+    feedFlag.textContent = "";
+    feedFlag.hidden = true;
+  }
+}
+updateFeedFlag();
 
 function ago(iso) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -187,17 +200,15 @@ function ago(iso) {
 
 function renderStats() {
   document.getElementById("stats").innerHTML = [
-    [I.people, livePosts.length, "Live posts", "Shared directly by travellers across Vietnam"],
-    [I.pin, livePins.length, "Photo pins", "Real photo spots pinned on the Vietnam map"],
-    [I.shield, liveRanges.length, "Community price bands", "Dish bands built from real scans and reports"],
-  ].map(([ico, n, label, sub]) => `
-    <article class="panel pad" style="display:flex;gap:16px;align-items:center">
-      <span style="width:52px;height:52px;border-radius:50%;background:var(--kem);display:grid;
-        place-items:center;color:var(--ngoc-sau);flex:0 0 auto">${ico}</span>
-      <span><b style="font-family:var(--disp);font-size:28px;display:block">${n}</b>
-        <b style="font-size:14px">${esc(T(label))}</b>
-        <span class="small muted" style="display:block">${esc(T(sub))}</span></span>
-    </article>`).join("");
+    [I.people, livePosts.length, T("Live posts")],
+    [I.pin, livePins.length, T("Photo pins")],
+    [I.spark, tiktokReviews.length, "TikTok"],
+    [I.globe, fbTips.length, "Facebook"],
+  ].map(([ico, n, label]) => `
+    <div class="stat-pill">
+      <span class="st-ic">${ico}</span>
+      <div><b>${n}</b><span>${esc(label)}</span></div>
+    </div>`).join("");
 }
 
 let scope = "all";
@@ -310,65 +321,121 @@ function renderComposer() {
   const HASHTAGS = ["#Vietnam2027", "#CheckIn", "#AnNgon", "#Concert", "#LeHoi"];
 
   panel.innerHTML = `
-    <div class="sect-head" style="margin-bottom:8px;gap:10px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="avatar">${esc(authorDisp[0].toUpperCase())}</span>
-        <div>
-          <h2 style="font-size:18px;margin:0">${esc(T("Share a moment"))}</h2>
-          <span class="small muted">${esc(zoneTitle(zid))} · ${isCloud ? esc(T("Cloud sync")) : esc(T("This device"))}</span>
-        </div>
-      </div>
-      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="wc-head">
+      <span class="avatar">${esc(authorDisp[0].toUpperCase())}</span>
+      <div class="wc-who">
+        <b>${esc(authorDisp)}</b>
         <select id="wcAudience" class="wc-aud" aria-label="${esc(T("Audience"))}">
           <option value="public">🌐 ${esc(T("Public"))}</option>
           <option value="friends">👥 ${esc(T("Friends"))}</option>
           <option value="only_me">🔒 ${esc(T("Only me"))}</option>
         </select>
-        ${!isCloud ? `<a class="btn sec" href="login.html" style="min-height:36px;padding:6px 12px;font-size:12.5px">${I.shield}${esc(T("Sign in to post"))}</a>` : ""}
       </div>
     </div>
     <input type="hidden" id="wcMood" value="">
     <input type="hidden" id="wcFilter" value="none">
     <input type="hidden" id="wcStars" value="">
-    <div class="wc-moods">${MOODS.map((m) => `<button type="button" class="wc-chip" data-wcmood="${esc(m)}">${esc(m)}</button>`).join("")}</div>
-    <textarea id="wcBody" maxlength="600" placeholder="${esc(T("Share photos, what you paid, or an event check-in…"))}"></textarea>
-    <div class="wc-meta">
-      <div class="wc-moods">${HASHTAGS.map((h) => `<button type="button" class="wc-chip" data-wcht="${h}">${h}</button>`).join("")}</div>
-      <div class="wc-stars" aria-label="${esc(T("Rating"))}">${[1,2,3,4,5].map((n) => `<button type="button" class="wc-star" data-wcstar="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
-    </div>
-    <div class="web-comp-row" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-      <select id="wcCat" aria-label="${esc(T("Type of place"))}">
-        ${visibleCategories.map(([id, label]) => `<option value="${esc(id)}">${esc(T(label))}</option>`).join("")}
-      </select>
-      <select id="wcPlace" aria-label="${esc(T("Place"))}">
-        <option value="">${esc(T("Place (optional)"))}</option>
-        ${zonePlaces.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}
-      </select>
-      <select id="wcEvent" aria-label="${esc(T("Event"))}">
-        <option value="">🎉 ${esc(T("Event"))} (${esc(T("optional"))})</option>
-        ${eventsList.map((ev) => `<option value="${esc(ev.id)}">${esc(ev.short_name || ev.name)}</option>`).join("")}
-      </select>
-      <input id="wcPaid" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("Price paid (VND, optional)"))}">
-    </div>
+    <textarea id="wcBody" rows="2" maxlength="600" placeholder="${esc(T("Share photos, what you paid, or an event check-in…"))}"></textarea>
+    <div id="wcActiveTags" class="wc-active-tags" hidden></div>
     <img id="wcPreview" class="web-comp-prev" hidden alt="">
-    <div id="wcFilterRow" class="wc-moods" hidden style="margin-top:8px">
+    <div id="wcFilterRow" class="wc-moods" hidden>
       ${FILTERS.map(([k, lb]) => `<button type="button" class="wc-chip${k === "none" ? " on" : ""}" data-wcflt="${k}">${esc(lb)}</button>`).join("")}
     </div>
-    <div class="web-comp-foot">
-      <label class="btn sec" style="cursor:pointer">${I.camera}<span>${esc(T("Attach photo"))}</span>
-        <input id="wcPhoto" type="file" accept="image/*" hidden>
-      </label>
-      <span id="wcStatus" class="small muted"></span>
-      <button type="button" class="btn pri" id="wcSubmit">${esc(T("Publish moment"))}</button>
+    <div class="wc-tray" data-wctray="mood" hidden>
+      <div class="wc-moods">${MOODS.map((m) => `<button type="button" class="wc-chip" data-wcmood="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+      <div class="wc-moods">${HASHTAGS.map((h) => `<button type="button" class="wc-chip" data-wcht="${h}">${h}</button>`).join("")}</div>
+    </div>
+    <div class="wc-tray" data-wctray="tag" hidden>
+      <div class="web-comp-row">
+        <select id="wcCat" aria-label="${esc(T("Type of place"))}">
+          ${visibleCategories.map(([id, label]) => `<option value="${esc(id)}">${esc(T(label))}</option>`).join("")}
+        </select>
+        <select id="wcPlace" aria-label="${esc(T("Place"))}">
+          <option value="">${esc(T("Place (optional)"))}</option>
+          ${zonePlaces.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}
+        </select>
+        <select id="wcEvent" aria-label="${esc(T("Event"))}">
+          <option value="">🎉 ${esc(T("Event"))} (${esc(T("optional"))})</option>
+          ${eventsList.map((ev) => `<option value="${esc(ev.id)}">${esc(ev.short_name || ev.name)}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="wc-tray" data-wctray="rate" hidden>
+      <div class="wc-rate-row">
+        <div class="wc-stars" aria-label="${esc(T("Rating"))}">${[1,2,3,4,5].map((n) => `<button type="button" class="wc-star" data-wcstar="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
+        <input id="wcPaid" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("What you paid (optional)"))}">
+      </div>
+    </div>
+    <div class="wc-bar">
+      <div class="wc-tools">
+        <label class="wc-tool">${I.camera}<span>${esc(T("Photo"))}</span>
+          <input id="wcPhoto" type="file" accept="image/*" hidden>
+        </label>
+        <button type="button" class="wc-tool" data-wctog="mood">😊 <span>${esc(T("Mood"))}</span></button>
+        <button type="button" class="wc-tool" data-wctog="tag">${I.pin}<span>${esc(T("Tag"))}</span></button>
+        <button type="button" class="wc-tool" data-wctog="rate">${I.star}<span>${esc(T("Rate"))}</span></button>
+      </div>
+      <div class="wc-submit-wrap">
+        <span id="wcStatus" class="small muted"></span>
+        <button type="button" class="btn pri" id="wcSubmit" style="min-height:38px;padding:7px 20px">${esc(T("Post"))}</button>
+      </div>
     </div>`;
 
-  panel.addEventListener("click", (ev) => {
+  function syncActiveTags() {
+    const box = document.getElementById("wcActiveTags");
+    if (!box) return;
+    const mood = document.getElementById("wcMood")?.value || "";
+    const stars = Number(document.getElementById("wcStars")?.value || 0);
+    const plSel = document.getElementById("wcPlace");
+    const evSel = document.getElementById("wcEvent");
+    const paid = Number(document.getElementById("wcPaid")?.value || 0);
+    const pills = [];
+    if (mood) pills.push(`<button type="button" class="wc-atag" data-wcclear="mood">${esc(mood)} ×</button>`);
+    if (stars) pills.push(`<button type="button" class="wc-atag" data-wcclear="stars">★ ${stars}.0 ×</button>`);
+    if (plSel?.value) pills.push(`<button type="button" class="wc-atag" data-wcclear="place">📍 ${esc(plSel.options[plSel.selectedIndex]?.textContent || "")} ×</button>`);
+    if (evSel?.value) pills.push(`<button type="button" class="wc-atag" data-wcclear="event">🎉 ${esc(evSel.options[evSel.selectedIndex]?.textContent || "")} ×</button>`);
+    if (Number.isFinite(paid) && paid >= 1000) pills.push(`<button type="button" class="wc-atag" data-wcclear="paid">${esc(money(Math.round(paid)))} ×</button>`);
+    box.innerHTML = pills.join("");
+    box.hidden = !pills.length;
+  }
+
+  panel.onclick = (ev) => {
+    const tog = ev.target.closest("[data-wctog]");
+    if (tog) {
+      const k = tog.dataset.wctog;
+      const tray = panel.querySelector(`[data-wctray="${k}"]`);
+      const willOpen = tray ? tray.hidden : false;
+      panel.querySelectorAll("[data-wctray]").forEach((t) => { t.hidden = true; });
+      panel.querySelectorAll("[data-wctog]").forEach((b) => b.classList.remove("on"));
+      if (tray && willOpen) { tray.hidden = false; tog.classList.add("on"); }
+      return;
+    }
+    const clr = ev.target.closest("[data-wcclear]");
+    if (clr) {
+      const what = clr.dataset.wcclear;
+      if (what === "mood") {
+        document.getElementById("wcMood").value = "";
+        panel.querySelectorAll("[data-wcmood]").forEach((x) => x.classList.remove("on"));
+      } else if (what === "stars") {
+        document.getElementById("wcStars").value = "";
+        panel.querySelectorAll("[data-wcstar]").forEach((x) => x.classList.remove("on"));
+      } else if (what === "place") {
+        document.getElementById("wcPlace").value = "";
+      } else if (what === "event") {
+        document.getElementById("wcEvent").value = "";
+      } else if (what === "paid") {
+        document.getElementById("wcPaid").value = "";
+      }
+      syncActiveTags();
+      return;
+    }
     const mb = ev.target.closest("[data-wcmood]");
     if (mb) {
       const inp = document.getElementById("wcMood");
       const nxt = inp.value === mb.dataset.wcmood ? "" : mb.dataset.wcmood;
       inp.value = nxt;
       panel.querySelectorAll("[data-wcmood]").forEach((x) => x.classList.toggle("on", x.dataset.wcmood === nxt));
+      syncActiveTags();
       return;
     }
     const hb = ev.target.closest("[data-wcht]");
@@ -383,6 +450,7 @@ function renderComposer() {
       const n = Number(sb.dataset.wcstar || 0);
       document.getElementById("wcStars").value = String(n);
       panel.querySelectorAll("[data-wcstar]").forEach((x) => x.classList.toggle("on", Number(x.dataset.wcstar) <= n));
+      syncActiveTags();
       return;
     }
     const fb = ev.target.closest("[data-wcflt]");
@@ -392,7 +460,13 @@ function renderComposer() {
       panel.querySelectorAll("[data-wcflt]").forEach((x) => x.classList.toggle("on", x.dataset.wcflt === f));
       document.getElementById("wcPreview").setAttribute("data-filter", f);
     }
-  });
+  };
+  panel.onchange = (ev) => {
+    if (ev.target.matches("#wcPlace,#wcEvent,#wcPaid")) syncActiveTags();
+  };
+  panel.oninput = (ev) => {
+    if (ev.target.matches("#wcPaid")) syncActiveTags();
+  };
 
   const fileInput = document.getElementById("wcPhoto");
   const preview = document.getElementById("wcPreview");
@@ -466,6 +540,7 @@ function renderComposer() {
       livePosts = [localCreated, ...livePosts];
       composerFile = null; composerDataUrl = "";
       renderStats();
+      updateFeedFlag();
       renderComposer();
       paintAll();
       document.getElementById("wcStatus").textContent = T("Saved to this device");
@@ -495,6 +570,7 @@ function renderComposer() {
       if (photoPath) livePins = [created, ...livePins];
       composerFile = null; composerDataUrl = "";
       renderStats();
+      updateFeedFlag();
       renderComposer();
       paintAll();
       status.textContent = T("Moment published");
@@ -519,8 +595,12 @@ function postCardHtml(p, isSample = false) {
     <div class="body">
       <div class="byline">
         <span class="avatar">${esc((p.authorName || "?").slice(0, 1).toUpperCase())}</span>
-        <span><b style="color:var(--muc)">${esc(p.authorName || T("Traveller"))}</b>${p.mood ? ` · ${esc(p.mood)}` : ""}
-          ${p.authorCountry ? ` · ${esc(p.authorCountry)}` : ""} · ${isSample ? tf("{h}h ago", { h: p.hoursAgo || 1 }) : ago(p.createdAt)} · ${esc(zoneTitle(p.zone || zid))}</span>
+        <div style="min-width:0;display:grid;gap:1px">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <b style="color:var(--muc)">${esc(p.authorName || T("Traveller"))}</b>${p.mood ? `<span class="small muted">${esc(p.mood)}</span>` : ""}
+          </div>
+          <span class="small muted">${isSample ? tf("{h}h ago", { h: p.hoursAgo || 1 }) : ago(p.createdAt)} · ${esc(zoneTitle(p.zone || zid))}</span>
+        </div>
         ${isSample ? `<span class="pill seed" style="margin-left:auto">${esc(T("sample"))}</span>` : (p.localWeb ? `<span class="pill ok soft" style="margin-left:auto">${esc(T("This device"))}</span>` : `<span class="pill tag" style="margin-left:auto">${esc(c.tag)}</span>`)}
       </div>
       ${p.eventName ? `<span class="pill tag" style="margin:6px 0 4px;display:inline-flex">🎉 ${esc(p.eventName)}</span>` : ""}
@@ -550,38 +630,41 @@ function renderFeed() {
 
   const seeds = samplePosts.filter((p) => matchesKind(p));
   document.getElementById("seedSection").innerHTML = seeds.length ? `
-    <div class="sect-head">
-      <span class="spark"></span><h2>${esc(T("What this looks like in use"))}</h2>
-      <span class="pill seed" style="margin-left:auto">${esc(T("Sample posts — not real user posts"))}</span>
+    <div class="sect-head" style="margin-bottom:12px">
+      <span class="spark"></span><h2 style="font-size:18px">${esc(T("Examples"))}</h2>
+      ${livePosts.length ? "" : `<span class="pill seed" style="margin-left:auto">${esc(T("sample"))}</span>`}
     </div>
     <div class="feed">${seeds.map((p) => postCardHtml(p, true)).join("")}</div>` : "";
 }
 
 function renderSidebar() {
   const alerts = insights ? CanhBao.canhBaoChoVung(zid, insights) : [];
+  const sc = document.getElementById("safetyCount");
+  if (sc) {
+    sc.textContent = alerts.length ? String(Math.min(alerts.length, 3)) : "";
+    sc.hidden = !alerts.length;
+  }
   const sl = document.getElementById("safetyList");
   sl.innerHTML = alerts.length
-    ? alerts.slice(0, 4).map((a) => {
+    ? alerts.slice(0, 3).map((a) => {
         const title = (curLang() === "vi" ? a.topic_vi : a.topic_en) || a.topic || "";
         const rawTip = (curLang() === "vi"
           ? (a.safe_action_vi || a.solution_vi || a.red_flags_vi)
           : (a.safe_action_en || a.solution_en || a.red_flags_en)) || "";
         const tip = Array.isArray(rawTip) ? rawTip.slice(0, 2).join(" · ") : String(rawTip);
-        const sevRaw = String(a.severity || "MEDIUM").toUpperCase();
-        const sevLbl = T(sevRaw === "CRITICAL" ? "Critical" : sevRaw === "HIGH" ? "High" : "Medium");
-        return `<article class="safety-item">
-          <span class="safety-sev ${esc(sevRaw.toLowerCase())}">${esc(sevLbl)}</span>
-          <b>${esc(title)}</b>
+        const sevRaw = String(a.severity || "MEDIUM").toLowerCase();
+        return `<details class="sf-acc">
+          <summary><span class="sf-dot ${esc(sevRaw)}"></span><span>${esc(title)}</span></summary>
           ${tip ? `<p>${esc(tip)}</p>` : ""}
-        </article>`;
+        </details>`;
       }).join("")
     : `<p class="small muted">${esc(T("No alerts right now"))}</p>`;
 
   const count = {};
   for (const p of [...livePosts, ...samplePosts]) if (p.dishId) count[p.dishId] = (count[p.dishId] || 0) + 1;
-  const tags = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const tags = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6);
   document.getElementById("tags").innerHTML = tags.length
-    ? tags.map(([id, n]) => `<span class="pill tag">${esc(dishOf(id)?.vi || id)} ${n}</span>`).join("")
+    ? tags.map(([id, n]) => `<span class="pill tag">${esc(dishOf(id)?.vi || id)} · ${n}</span>`).join("")
     : `<span class="small muted">${esc(T("No dish tags in this area yet."))}</span>`;
 
   const byAuthor = {};
@@ -589,11 +672,10 @@ function renderSidebar() {
     const nm = p.authorName || "Traveller";
     byAuthor[nm] = (byAuthor[nm] || 0) + 1;
   }
-  const entries = Object.entries(byAuthor).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const entries = Object.entries(byAuthor).sort((a, b) => b[1] - a[1]).slice(0, 4);
   document.getElementById("contrib").innerHTML = entries.length
     ? entries.map(([name, n]) => `<div class="r"><span class="avatar">${esc(name.slice(0, 1).toUpperCase())}</span>
-        <span><b style="font-size:14.5px">${esc(name)}</b>
-          <span class="small muted" style="display:block">${esc(T("Live posts"))}</span></span>
+        <b style="font-size:14.5px">${esc(name)}</b>
         <span class="amt">${n > 1 ? tf("{n} posts", { n }) : tf("{n} post", { n })}</span></div>`).join("")
     : `<span class="small muted">${esc(T("No live posts in this filter yet."))}</span>`;
 }

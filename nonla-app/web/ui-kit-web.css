@@ -177,12 +177,12 @@ h1,h2{font-weight:800;letter-spacing:-.03em;color:var(--sea-deep)}
 .moment-pin .mp-acts{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
 .moment-pin .mp-acts .btn{padding:6px 11px;min-height:34px;font-size:12.5px}
 
-.web-composer{margin-bottom:20px;display:grid;gap:12px}
+.web-composer{margin-bottom:18px;display:grid;gap:10px;padding:16px 18px}
 .web-composer textarea,.web-composer input[type="number"],.web-composer select{
-  width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--glass-border);
-  background:rgba(255,255,255,.86);color:var(--sea-deep);font:inherit;font-size:14px
+  width:100%;padding:9px 13px;border-radius:14px;border:1px solid rgba(11,42,74,.08);
+  background:rgba(244,249,255,.78);color:var(--sea-deep);font:inherit;font-size:14px
 }
-.web-composer textarea{min-height:84px;resize:vertical}
+.web-composer textarea{min-height:62px;padding:10px 14px;resize:vertical}
 .web-comp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .web-comp-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
 .web-comp-prev{max-height:180px;border-radius:14px;object-fit:cover;border:1px solid var(--glass-border)}

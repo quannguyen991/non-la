@@ -93,7 +93,13 @@ export const DICH_CONG_DONG = {
     "Could not complete research — try again.": "Chưa tra cứu xong — vui lòng thử lại.",
     "Cloud sync": "Đồng bộ Cloud",
     "This device": "Trên thiết bị này",
-    "optional": "tuỳ chọn"
+    "optional": "tuỳ chọn",
+    "Mood": "Cảm xúc",
+    "Tag": "Gắn thẻ",
+    "Rate": "Đánh giá",
+    "Trending dishes": "Món nổi bật",
+    "Contributors": "Thành viên nổi bật",
+    "Examples": "Mẫu tham khảo"
   },
   "ko": {
     "Follow": "팔로우",
@@ -184,7 +190,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "클라우드 동기화",
     "This device": "이 기기",
     "optional": "선택",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "기분",
+    "Tag": "태그",
+    "Rate": "평점",
+    "Trending dishes": "인기 음식",
+    "Contributors": "활동 멤버",
+    "Examples": "예시"
   },
   "zh": {
     "Follow": "关注",
@@ -275,7 +287,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "云端同步",
     "This device": "此设备",
     "optional": "可选",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "心情",
+    "Tag": "标记",
+    "Rate": "评分",
+    "Trending dishes": "热门美食",
+    "Contributors": "活跃旅友",
+    "Examples": "示例"
   },
   "ja": {
     "Follow": "フォロー",
@@ -366,7 +384,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "クラウド同期",
     "This device": "この端末",
     "optional": "任意",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "気分",
+    "Tag": "タグ",
+    "Rate": "評価",
+    "Trending dishes": "人気の料理",
+    "Contributors": "投稿メンバー",
+    "Examples": "サンプル"
   },
   "ru": {
     "Follow": "Подписаться",
@@ -457,7 +481,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "Облачная синхронизация",
     "This device": "На этом устройстве",
     "optional": "необяз.",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "Настроение",
+    "Tag": "Тег",
+    "Rate": "Оценка",
+    "Trending dishes": "Популярные блюда",
+    "Contributors": "Авторы",
+    "Examples": "Примеры"
   },
   "fr": {
     "Follow": "Suivre",
@@ -548,7 +578,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "Synchro cloud",
     "This device": "Cet appareil",
     "optional": "optionnel",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "Humeur",
+    "Tag": "Taguer",
+    "Rate": "Note",
+    "Trending dishes": "Plats tendance",
+    "Contributors": "Contributeurs",
+    "Examples": "Exemples"
   },
   "th": {
     "Follow": "ติดตาม",
@@ -639,7 +675,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "ซิงก์คลาวด์",
     "This device": "อุปกรณ์นี้",
     "optional": "ไม่บังคับ",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "อารมณ์",
+    "Tag": "แท็ก",
+    "Rate": "ให้คะแนน",
+    "Trending dishes": "เมนูยอดนิยม",
+    "Contributors": "ผู้แบ่งปัน",
+    "Examples": "ตัวอย่าง"
   },
   "ms": {
     "Follow": "Ikuti",
@@ -730,7 +772,13 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "Segerak awan",
     "This device": "Peranti ini",
     "optional": "pilihan",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "Mood",
+    "Tag": "Tag",
+    "Rate": "Nilai",
+    "Trending dishes": "Hidangan popular",
+    "Contributors": "Penyumbang",
+    "Examples": "Contoh"
   },
   "de": {
     "Follow": "Folgen",
@@ -821,6 +869,12 @@ export const DICH_CONG_DONG = {
     "Cloud sync": "Cloud-Sync",
     "This device": "Dieses Gerät",
     "optional": "optional",
-    "Check-in": "Check-in"
+    "Check-in": "Check-in",
+    "Mood": "Stimmung",
+    "Tag": "Taggen",
+    "Rate": "Bewerten",
+    "Trending dishes": "Beliebte Gerichte",
+    "Contributors": "Beitragende",
+    "Examples": "Beispiele"
   }
 };
