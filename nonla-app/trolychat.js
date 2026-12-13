@@ -18,8 +18,8 @@
    người này đang ở đâu.
    ═══════════════════════════════════════════════════════════════ */
 
-import { diemTroLy } from "./tro-ly.js";
-import { t as T } from "./i18n.js";
+import { diemTroLy, VoiceLily, buildTravelDiscovery } from "./tro-ly.js";
+import { t as T, lang as curLang } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -31,29 +31,60 @@ const render = (t) => esc(t)
 const ICON_CHAT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5h-8.5L6.5 20v-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 10.5h7M8.5 13h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const ICON_X = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_GUI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_MIC = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
+const ICON_PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`;
+const ICON_VOL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const ICON_STOP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>`;
 
-const M = { host: null, zone: () => "", zoneName: () => "", history: [], busy: false, zoneCu: "" };
+const M = {
+  host: null,
+  zone: () => "",
+  zoneName: () => "",
+  getState: () => ({}),
+  history: [],
+  busy: false,
+  zoneCu: "",
+  voiceOn: false,
+  listening: false,
+  micCtrl: null,
+  unsub: null,
+  speakMap: new Map(),
+  seq: 0,
+};
 
-export function mount({ host, zone, zoneName }) {
+export function mount({ host, zone, zoneName, getState }) {
   if (M.host) return;
   M.host = host; M.zone = zone; M.zoneName = zoneName;
+  if (typeof getState === "function") M.getState = getState;
   host.insertAdjacentHTML("beforeend", `
     <button class="tlfab" id="tlFab" aria-label="${esc(T("Ask the Nón Lá helper"))}" aria-expanded="false">${ICON_CHAT}</button>
     <section class="tlpanel" id="tlPanel" hidden aria-label="${esc(T("Nón Lá helper"))}">
       <header class="tlhead">
         <span class="tlava"><img src="assets/motifs/trong-dong-v2.webp" alt="" aria-hidden="true"></span>
         <span class="tlname"><b>${esc(T("Nón Lá helper"))}</b><i id="tlZone"></i></span>
+        <button class="tl-vbtn" id="tlVoiceBtn" type="button" aria-pressed="false" aria-label="${esc(T("Voice · Lily"))}">${ICON_MIC}<span>Lily</span></button>
         <button class="tlx" id="tlClose" aria-label="${esc(T("Close the helper"))}">${ICON_X}</button>
       </header>
+      <div class="tl-vbar" id="tlVoiceBar" hidden>
+        <span class="tl-orb" id="tlOrb" aria-hidden="true">${ICON_VOL}</span>
+        <div class="tl-vinfo">
+          <b id="tlVstatus">Kokoro Lily · bf_lily</b>
+          <small id="tlVsub">${esc(T("Tap mic to talk with Lily"))}</small>
+        </div>
+        <button class="tl-vmode" id="tlVoiceMode" type="button">Auto VN/EN</button>
+        <button class="tl-vtalk" id="tlVoiceTalk" type="button" aria-label="${esc(T("Speak to AI"))}">${ICON_MIC}</button>
+        <button class="tl-vstop" id="tlVoiceStop" type="button" aria-label="${esc(T("Stop voice"))}">${ICON_STOP}</button>
+      </div>
       <div class="tllog" id="tlLog" aria-live="polite"></div>
       <div class="tlgoi" id="tlGoi"></div>
       <form class="tlask" id="tlForm">
+        <button class="tl-iconbtn" id="tlNearBtn" type="button" title="${esc(T("I'm here — where can I travel?"))}" aria-label="${esc(T("I'm here — where can I travel?"))}">${ICON_PIN}</button>
         <input id="tlInput" autocomplete="off" maxlength="800" enterkeyhint="send"
           placeholder="${esc(T("Is 45k for cao lầu normal?"))}">
+        <button class="tl-iconbtn mic" id="tlMicBtn" type="button" aria-label="${esc(T("Speak to AI"))}">${ICON_MIC}</button>
         <button class="tlsend" type="submit" aria-label="${esc(T("Send"))}">${ICON_GUI}</button>
       </form>
-      <p class="tlfoot">AI helper · answers from this area's reference prices, not a field survey ·
-        questions are not stored</p>
+      <p class="tlfoot">AI helper · Kokoro Lily voice · prices &amp; links from local dataset · questions are not stored</p>
     </section>`);
 
   const fab = host.querySelector("#tlFab");
@@ -71,15 +102,48 @@ export function mount({ host, zone, zoneName }) {
   document.addEventListener("click", () => { henTranhDe(); setTimeout(tranhDe, 1200); }, true);
   setInterval(() => { if (!document.hidden) (window.requestIdleCallback || setTimeout)(tranhDe); }, 4000);
   host.querySelector("#tlClose").onclick = () => mo(false);
+  host.querySelector("#tlVoiceBtn").onclick = () => {
+    M.voiceOn = !M.voiceOn;
+    if (M.voiceOn) {
+      VoiceLily.preload();
+      const greet = (curLang?.() || "en") === "en"
+        ? `Hi, I'm Lily from Nón Lá. Ask me about ${M.zoneName()}, nearby destinations, reviews, or TikTok spots.`
+        : `Chào bạn, mình là Lily. Bạn muốn hỏi giá, địa điểm đi chơi hay quán ngon ở ${M.zoneName()} cứ nói với mình nhé.`;
+      VoiceLily.speak(greet, {
+        enFallback: `Hi, I'm Lily from Nón Lá. Ask me about ${M.zoneName()}, nearby destinations, reviews, or TikTok spots.`,
+      });
+    } else {
+      stopMicTl();
+      VoiceLily.stop();
+    }
+    syncVoiceTl();
+  };
+  host.querySelector("#tlVoiceMode").onclick = () => {
+    VoiceLily.setMode(VoiceLily.getState().mode === "kokoro" ? "auto" : "kokoro");
+  };
+  host.querySelector("#tlVoiceStop").onclick = () => { stopMicTl(); VoiceLily.stop(); };
+  host.querySelector("#tlVoiceTalk").onclick = () => toggleMicTl();
+  host.querySelector("#tlMicBtn").onclick = () => toggleMicTl();
+  host.querySelector("#tlNearBtn").onclick = () => askNearMe();
   host.querySelector("#tlLog").addEventListener("click", (e) => {
     const r = e.target.closest("[data-retry]");
-    if (r && M.lastQ) gui(M.lastQ);
+    if (r && M.lastQ) { gui(M.lastQ); return; }
+    const sp = e.target.closest("[data-speak]");
+    if (sp) {
+      const item = M.speakMap.get(sp.dataset.speak);
+      if (item) { VoiceLily.preload(); VoiceLily.speak(item.text, { enFallback: item.en }); }
+    }
   });
   host.querySelector("#tlForm").onsubmit = (e) => { e.preventDefault(); gui(host.querySelector("#tlInput").value); };
   host.querySelector("#tlGoi").onclick = (e) => {
     const b = e.target.closest("[data-goi]");
-    if (b) gui(b.dataset.goi);
+    if (b) {
+      if (b.dataset.near === "1") askNearMe();
+      else gui(b.dataset.goi);
+    }
   };
+  M.unsub = VoiceLily.subscribe(syncVoiceTl);
+  syncVoiceTl();
 }
 
 /** Ẩn nút nổi ở những màn cần cả màn hình. */
@@ -127,10 +191,99 @@ const henTranhDe = () => { clearTimeout(henDe); henDe = setTimeout(tranhDe, 140)
 
 export const isOpen = () => !!M.host && !M.host.querySelector("#tlPanel").hidden;
 
+function syncVoiceTl() {
+  if (!M.host) return;
+  const vs = VoiceLily.getState();
+  const btn = M.host.querySelector("#tlVoiceBtn");
+  const bar = M.host.querySelector("#tlVoiceBar");
+  const orb = M.host.querySelector("#tlOrb");
+  const st = M.host.querySelector("#tlVstatus");
+  const sub = M.host.querySelector("#tlVsub");
+  const mode = M.host.querySelector("#tlVoiceMode");
+  const micBtn = M.host.querySelector("#tlMicBtn");
+  const talkBtn = M.host.querySelector("#tlVoiceTalk");
+  if (btn) btn.setAttribute("aria-pressed", String(M.voiceOn));
+  if (bar) bar.hidden = !M.voiceOn && !vs.speaking && !M.listening;
+  if (orb) {
+    orb.classList.toggle("speaking", !!vs.speaking);
+    orb.classList.toggle("listening", !!M.listening);
+  }
+  if (micBtn) micBtn.classList.toggle("on", !!M.listening);
+  if (talkBtn) talkBtn.classList.toggle("on", !!M.listening);
+  if (mode) mode.textContent = vs.mode === "kokoro" ? "Kokoro Lily (EN)" : "Auto VN/EN";
+  if (st) {
+    st.textContent = vs.status === "loading"
+      ? `Kokoro Lily · ${vs.progress}%`
+      : vs.status === "ready"
+        ? "Kokoro Lily (bf_lily) · Ready"
+        : "Kokoro Lily · Voice Chat";
+  }
+  if (sub) {
+    sub.textContent = M.listening
+      ? T("Listening to you…")
+      : vs.speaking
+        ? T("Lily is speaking…")
+        : T("Tap mic to talk with Lily");
+  }
+}
+
+function stopMicTl() {
+  if (M.micCtrl) { M.micCtrl.stop(); M.micCtrl = null; }
+  M.listening = false;
+  syncVoiceTl();
+}
+
+function toggleMicTl() {
+  if (M.listening) { stopMicTl(); return; }
+  if (!M.voiceOn) { M.voiceOn = true; VoiceLily.preload(); }
+  const langCode = (curLang?.() || "vi") === "en" ? "en-GB" : "vi-VN";
+  M.listening = true;
+  syncVoiceTl();
+  M.micCtrl = VoiceLily.listen({
+    lang: langCode,
+    onInterim: (txt) => {
+      const inp = M.host?.querySelector("#tlInput");
+      if (inp) inp.value = txt;
+    },
+    onFinal: (finalTxt) => {
+      M.listening = false; M.micCtrl = null; syncVoiceTl();
+      const inp = M.host?.querySelector("#tlInput");
+      if (inp) inp.value = "";
+      gui(finalTxt, { fromVoice: true });
+    },
+    onEnd: () => { M.listening = false; M.micCtrl = null; syncVoiceTl(); },
+    onError: () => { M.listening = false; M.micCtrl = null; syncVoiceTl(); },
+  });
+}
+
+function askNearMe() {
+  if (M.busy) return;
+  const q = (curLang?.() || "vi") === "en"
+    ? "I'm here — where can I travel? Suggest places with Google Maps links, reviews, and TikTok videos."
+    : "Tôi đang ở đây, có thể đi du lịch những đâu? Gợi ý địa điểm kèm link Google Maps, bài review và TikTok.";
+  const finish = (coords) => gui(q, { useGps: true, coords });
+  const S = M.getState?.() || {};
+  if (Array.isArray(S.me) && S.me.length >= 2) return finish({ lat: S.me[0], lng: S.me[1] });
+  if (!navigator.geolocation) return finish(null);
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (S) S.me = [coords.lat, coords.lng];
+      finish(coords);
+    },
+    () => finish(null),
+    { enableHighAccuracy: false, timeout: 3500, maximumAge: 120000 }
+  );
+}
+
 function mo(on) {
   const panel = M.host.querySelector("#tlPanel");
   M.host.querySelector("#tlFab").setAttribute("aria-expanded", String(on));
   if (!on) {
+    stopMicTl();
+    VoiceLily.stop();
+    M.voiceOn = false;
+    syncVoiceTl();
     // Đóng: chạy hiệu ứng trượt xuống, rồi animationend mới ẩn.
     if (panel.hidden) return;
     panel.classList.remove("tl-open");
@@ -145,24 +298,42 @@ function mo(on) {
   if (z !== M.zoneCu) {
     M.zoneCu = z;
     M.history = [];
+    M.speakMap.clear();
     M.host.querySelector("#tlLog").innerHTML = `
       <div class="tlhero" aria-hidden="true"><img src="assets/motifs/trong-dong-v2.webp" alt=""></div>`;
-    bong("bot", `Hỏi mình về giá ở **${M.zoneName()}** — tiếng Việt hay tiếng Anh đều được.`);
+    bong("bot", `Hỏi mình về giá, địa điểm đi chơi hay review ở **${M.zoneName()}** — gõ hoặc bấm mic nói chuyện với Lily.`);
     goiY();
   }
-  M.host.querySelector("#tlZone").textContent = M.zoneName();
+  M.host.querySelector("#tlZone").textContent = `${M.zoneName()} · Kokoro Lily`;
+  syncVoiceTl();
   setTimeout(() => M.host.querySelector("#tlInput").focus(), 60);
 }
 
 function goiY() {
   const ds = [
-    "Is 45k for a bowl of noodles normal here?",
-    "What should I pay for a coffee?",
-    "Any vegetarian places nearby?",
-    T("Top-rated stays & homestays here?"),
-    T("Local travel tips & itinerary ideas?"),
+    { q: T("I'm here — where can I travel?"), near: true },
+    { q: T("Top spots with Google Maps & TikTok reviews"), near: true },
+    { q: "Is 45k for a bowl of noodles normal here?" },
+    { q: "What should I pay for a coffee?" },
+    { q: T("Top-rated stays & homestays here?") },
+    { q: T("Local travel tips & itinerary ideas?") },
   ];
-  M.host.querySelector("#tlGoi").innerHTML = ds.map((q) => `<button class="tlchip" data-goi="${esc(q)}">${esc(q)}</button>`).join("");
+  M.host.querySelector("#tlGoi").innerHTML = ds.map((x) => `<button class="tlchip" data-goi="${esc(x.q)}"${x.near ? ' data-near="1"' : ""}>${esc(x.q)}</button>`).join("");
+}
+
+function renderBotCards(disc) {
+  if (!disc) return "";
+  const dests = (disc.destinations || []).slice(0, 3);
+  const places = (disc.places || []).slice(0, 3);
+  const rev = (disc.gmapsReviews || [])[0] || (disc.fbReviews || [])[0] || null;
+  const tts = (disc.tiktoks || []).slice(0, 3);
+  if (!dests.length && !places.length && !rev && !tts.length) return "";
+  return `<div class="tl-cards">
+    ${dests.length ? `<div class="tl-crow">${dests.map((d) => `<a class="tl-cardlink" href="${esc(d.mapsUrl)}" target="_blank" rel="noopener noreferrer"><b>${esc(d.name)}</b><span>${d.distKm != null ? `${d.distKm} km · ` : ""}Google Maps ↗</span></a>`).join("")}</div>` : ""}
+    ${places.length ? `<div class="tl-crow">${places.map((p) => `<a class="tl-cardlink place" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer"><b>${esc(p.name)}</b><span>★ ${p.rating.toFixed(1)} · Maps ↗</span></a>`).join("")}</div>` : ""}
+    ${rev ? `<div class="tl-revmini"><b>${esc(rev.name || rev.title)}</b><p>${esc(rev.quote || rev.excerpt)}</p>${(rev.mapsUrl || rev.url) ? `<a href="${esc(rev.mapsUrl || rev.url)}" target="_blank" rel="noopener noreferrer">${esc(T("Read review"))} ↗</a>` : ""}</div>` : ""}
+    ${tts.length ? `<div class="tl-ttrow">${tts.map((t) => `<a class="tl-ttmini" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(t.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='assets/illus/quan-restaurant.jpg'"><div><b>@${esc(t.author)}</b><span>${esc(t.title)}</span></div></a>`).join("")}</div>` : ""}
+  </div>`;
 }
 
 function bong(who, text) {
@@ -175,7 +346,9 @@ function bong(who, text) {
   return el;
 }
 
-async function gui(raw) {
+const wantsCards = (q) => /(ở đây|quanh đây|gần đây|đi đâu|du lịch|gợi ý|review|tiktok|google maps|maps|địa điểm|quán|khách sạn|homestay|where can i|near me|around here|recommend|spot|hotel|stay|tip)/i.test(String(q || ""));
+
+async function gui(raw, opts = {}) {
   const q = String(raw || "").trim().slice(0, 800);
   if (!q || M.busy) return;
   M.lastQ = q;
@@ -184,34 +357,68 @@ async function gui(raw) {
   input.value = "";
   M.host.querySelector("#tlGoi").innerHTML = "";
   bong("me", q);
+
+  const S = M.getState?.() || {};
+  const showCards = opts.useGps || wantsCards(q);
+  const disc = (showCards && S.maps)
+    ? buildTravelDiscovery(S, {
+      lat: opts.coords?.lat,
+      lng: opts.coords?.lng,
+      zone: opts.useGps ? "" : M.zone(),
+      query: q,
+    })
+    : null;
+
   if (!navigator.onLine) {
+    if (disc) {
+      const msg = (curLang?.() || "vi") === "en" ? disc.summaryEn : disc.summaryVi;
+      const sid = `tl_${++M.seq}`;
+      M.speakMap.set(sid, { text: msg, en: disc.summaryEn });
+      const out = bong("bot", msg);
+      out.insertAdjacentHTML("beforeend", `${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`);
+      if (M.voiceOn || opts.fromVoice) VoiceLily.speak(msg, { enFallback: disc.summaryEn });
+      return;
+    }
     bong("bot", "The helper needs a connection. Menu scanning and the local price table still work offline.");
     return;
   }
   M.busy = true;
   const out = bong("bot", "");
   out.innerHTML = `<span class="tlthink" aria-label="thinking"><i></i><i></i><i></i></span>`;
+  let replyText = "";
   try {
     const messages = [...M.history, { role: "user", content: q }].slice(-10);
     const res = await fetch(diemTroLy(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ zone: M.zone(), messages }),
+      body: JSON.stringify({ zone: disc?.zone || M.zone(), messages }),
     });
     const j = await res.json().catch(() => ({}));
     if (res.status === 503) throw new Error("The helper is not switched on for this app yet.");
     if (res.status === 429) throw new Error("Too many questions in a few minutes — wait a little and ask again.");
     if (!res.ok) throw new Error("The helper did not answer — try again in a moment.");
-    out.innerHTML = render(j.text || "");
-    M.history.push({ role: "user", content: q }, { role: "assistant", content: j.text || "" });
+    replyText = j.text || "";
+    const sid = `tl_${++M.seq}`;
+    const enFall = disc?.summaryEn || replyText;
+    M.speakMap.set(sid, { text: replyText, en: enFall });
+    out.innerHTML = `${render(replyText)}${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`;
+    M.history.push({ role: "user", content: q }, { role: "assistant", content: replyText });
+    if (M.voiceOn || opts.fromVoice) VoiceLily.speak(replyText, { enFallback: enFall });
   } catch (e) {
-    // Không tới được máy chủ: nói rõ vì sao, và cho bấm thử lại đúng câu vừa hỏi.
-    const local = /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || "");
-    const msg = e.message === "Failed to fetch"
-      ? (local ? "The helper answers on the deployed app, not on this local server." : "Could not reach the helper — check the connection.")
-      : e.message;
-    out.classList.add("err");
-    out.innerHTML = `${render(msg)}<button class="tlretry" data-retry="1" type="button">${esc(T("Try again"))}</button>`;
+    if (disc) {
+      replyText = (curLang?.() || "vi") === "en" ? disc.summaryEn : disc.summaryVi;
+      const sid = `tl_${++M.seq}`;
+      M.speakMap.set(sid, { text: replyText, en: disc.summaryEn });
+      out.innerHTML = `${render(replyText)}${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`;
+      if (M.voiceOn || opts.fromVoice) VoiceLily.speak(replyText, { enFallback: disc.summaryEn });
+    } else {
+      const local = /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || "");
+      const msg = e.message === "Failed to fetch"
+        ? (local ? "The helper answers on the deployed app, not on this local server." : "Could not reach the helper — check the connection.")
+        : e.message;
+      out.classList.add("err");
+      out.innerHTML = `${render(msg)}<button class="tlretry" data-retry="1" type="button">${esc(T("Try again"))}</button>`;
+    }
   } finally {
     M.busy = false;
     M.host.querySelector("#tlLog").scrollTop = 1e9;

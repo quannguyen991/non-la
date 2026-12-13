@@ -18,7 +18,7 @@
 import { hieuYeuCau, docMucTieu } from "./kehoach-parse.js";
 import { SO_THICH, khungMon, conSeed, chonCucBo, kiemAI, monCuaVung, WHY_MAX_SAU } from "./khungchi.js";
 import { nhomCuaDanhMuc } from "./monla.js";
-import { diemTroLy } from "./tro-ly.js";
+import { diemTroLy, VoiceLily, buildTravelDiscovery } from "./tro-ly.js";
 import * as CD from "./chuyendi.js";
 import { lichNgay, lapNganSach } from "./kehoach-chitiet.js";
 import { giaiNgay } from "./lotrinh.js";
@@ -31,6 +31,11 @@ let busy = false;
 let DEEP = false;       // chế độ Deep research
 let ATT = [];           // tệp đính kèm [{id,name,kind,url,text,busy}]
 let khTick = 0;
+let voiceCallOn = false;
+let micCtrl = null;
+let micListening = false;
+let unsubVoice = null;
+const SPEAK_BANK = new Map();
 const BUOC_SAU = ["Reading your request", "Checking price ranges", "Reasoning over the data", "Ranking places by rating", "Verifying against the data"];
 let wired = false;
 
@@ -58,6 +63,11 @@ const P = {
   flame: '<path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2 2 2.2C11 8.5 11.2 5.5 12 3Z"/>',
   route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
   fish: '<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2Z"/><circle cx="8" cy="11" r=".6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/>',
+  vol: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  ext: '<path d="M14 4h6v6M10 14L20 4M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/>',
+  play: '<polygon points="7 5 19 12 7 19 7 5"/>',
 };
 const ic = (k, c = "") => `<svg class="kh-i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || ""}</svg>`;
 
@@ -84,15 +94,25 @@ export function open(ctx, openTrips) {
   onTrips = openTrips || null;
   wire();
   MSG = []; ATT = []; DEEP = false;
+  SPEAK_BANK.clear();
+  stopMic();
+  VoiceLily.stop();
   const r = root();
   r.hidden = false;
   document.body.classList.add("kh-open");
   shell();
   renderMsgs();
+  if (unsubVoice) unsubVoice();
+  unsubVoice = VoiceLily.subscribe(syncVoiceUi);
+  syncVoiceUi();
   setTimeout(() => $("#khIn")?.focus(), 80);
 }
 
 function close() {
+  stopMic();
+  VoiceLily.stop();
+  voiceCallOn = false;
+  if (unsubVoice) { unsubVoice(); unsubVoice = null; }
   const r = root();
   if (r) { r.hidden = true; r.innerHTML = ""; }
   document.body.classList.remove("kh-open");
@@ -112,17 +132,35 @@ function shell() {
     <header class="kh-top">
       <button class="kh-rb" data-kh="close" aria-label="${esc(T("Close"))}">${ic("x")}</button>
       <b class="kh-title">${ic("spark", "kh-sp")}${esc(T("Plan with AI"))}</b>
-      <button class="kh-rb" id="khReset" data-kh="reset" aria-label="${esc(T("New plan"))}" disabled>${ic("plus")}</button>
+      <div class="kh-top-r">
+        <button type="button" class="kh-vpill" id="khVoiceBtn" data-kh="voiceCall" aria-pressed="false" aria-label="${esc(T("Voice · Lily"))}">${ic("mic")}<span>${esc(T("Voice · Lily"))}</span></button>
+        <button class="kh-rb" id="khReset" data-kh="reset" aria-label="${esc(T("New plan"))}" disabled>${ic("plus")}</button>
+      </div>
     </header>
+    <div class="kh-vbar" id="khVbar" hidden>
+      <span class="kh-vorb" id="khVorb" aria-hidden="true">${ic("vol")}</span>
+      <div class="kh-vinfo">
+        <b id="khVstatus">Kokoro Lily · bf_lily</b>
+        <small id="khVsub">${esc(T("Tap mic to talk with Lily"))}</small>
+      </div>
+      <button type="button" class="kh-vmode" id="khVmode" data-kh="voiceMode">Auto VN/EN</button>
+      <button type="button" class="kh-vtalk" id="khVtalk" data-kh="mic" aria-label="${esc(T("Speak to AI"))}">${ic("mic")}</button>
+      <button type="button" class="kh-vstop" data-kh="voiceStop" aria-label="${esc(T("Stop voice"))}">${ic("stop")}</button>
+    </div>
     <main class="kh-main" id="khMain"></main>
     <form class="kh-comp" data-kh="form" autocomplete="off">
       <div class="kh-att" id="khAtt" hidden></div>
       <div class="kh-row">
         <button type="button" class="kh-pl" data-kh="attach" aria-label="${esc(T("Attach a photo or file"))}">${ic("clip")}</button>
+        <button type="button" class="kh-pl kh-nearbtn" data-kh="nearme" title="${esc(T("I'm here — where can I travel?"))}" aria-label="${esc(T("I'm here — where can I travel?"))}">${ic("pin")}</button>
         <textarea id="khIn" rows="1" maxlength="300" placeholder="${esc(T("Describe your trip…"))}" aria-label="${esc(T("Describe your trip…"))}"></textarea>
+        <button type="button" class="kh-pl kh-micbtn" id="khMicBtn" data-kh="mic" aria-label="${esc(T("Speak to AI"))}">${ic("mic")}</button>
         <button type="submit" class="kh-send" id="khSend" disabled aria-label="${esc(T("Send"))}">${ic("send")}</button>
       </div>
-      <div class="kh-modes"><button type="button" class="kh-deep" id="khDeep" data-kh="deep" aria-pressed="false">${ic("spark")}${esc(T("Deep research"))}</button></div>
+      <div class="kh-modes">
+        <button type="button" class="kh-deep" id="khDeep" data-kh="deep" aria-pressed="false">${ic("spark")}${esc(T("Deep research"))}</button>
+        <button type="button" class="kh-deep kh-near-pill" data-kh="nearme">${ic("pin")}${esc(T("Where from here?"))}</button>
+      </div>
       <input type="file" id="khFile" accept="image/*,.txt,.md,.csv,.json,text/plain" multiple hidden>
     </form>`;
 }
@@ -163,6 +201,16 @@ function hello(ten) {
   return `<section class="kh-hello">
     <span class="kh-orb" aria-hidden="true">${ic("spark")}</span>
     <h1><span class="l">${esc(T("Where to next,"))}</span><b>${esc(ten || zoneName(C.S.zone))}?</b></h1>
+    <div class="kh-sug-feat">
+      <button type="button" class="kh-sg feat near" data-kh="nearme">
+        <span class="kh-sgi">${ic("pin")}</span>
+        <div class="kh-sgt"><b>${esc(T("I'm here — where can I travel?"))}</b><small>${esc(T("Google Maps, reviews & TikTok videos"))}</small></div>
+      </button>
+      <button type="button" class="kh-sg feat voice" data-kh="voiceCall">
+        <span class="kh-sgi">${ic("mic")}</span>
+        <div class="kh-sgt"><b>${esc(T("Talk with Lily (Kokoro Voice)"))}</b><small>${esc(T("Interactive voice travel chat"))}</small></div>
+      </button>
+    </div>
     <div class="kh-sug">${GOI_Y.map((g, i) => `<button class="kh-sg t${i}" data-kh="sug" data-i="${i}"><span class="kh-sgi">${ic(g.icon)}</span><span>${esc(T(g.label))}</span></button>`).join("")}</div>
   </section>`;
 }
@@ -177,6 +225,7 @@ function msgHtml(m) {
       <ol>${BUOC_SAU.map((k, i) => `<li class="${i < m.step ? "done" : i === m.step ? "now" : ""}"><span class="kh-sd">${i < m.step ? ic("check") : ""}</span>${esc(T(k))}</li>`).join("")}</ol></div></div>`;
   }
   if (m.typing) return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-dots" aria-label="…"><i></i><i></i><i></i></div></div>`;
+  if (m.discovery) return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-card kh-dcard">${discoveryHtml(m)}</div></div>`;
   return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-card">${planHtml(m.plan)}</div></div>`;
 }
 
@@ -327,18 +376,103 @@ function planHtml(p) {
     const [cls, t] = hi <= b ? ["ok", "Within your budget"] : lo > b ? ["hi", "Above your budget"] : ["mid", "Partly within budget"];
     fit = `<span class="kh-fit ${cls}">${esc(T(t))}</span>`;
   }
+  const extras = buildTravelDiscovery(C.S, { zone: p.zone, lang: C.curLang?.() || "en" });
+  const sid = `p_${p.id}`;
+  SPEAK_BANK.set(sid, {
+    text: `${zoneName(p.zone)} ${p.days} ${T("Days")}. ${extras.summaryVi}`,
+    en: `${zoneName(p.zone)} for ${p.days} days. ${extras.summaryEn}`,
+  });
   return `
-    <p class="kh-lead">${esc(T("Here is your plan"))}</p>
+    <div class="kh-lead-row">
+      <p class="kh-lead">${esc(T("Here is your plan"))}</p>
+      <button type="button" class="kh-speak" data-kh="speak" data-sid="${esc(sid)}">${ic("vol")}<span>Kokoro Lily</span></button>
+    </div>
     ${chips(p)}
     <div class="kh-sum"><div><small>${esc(T("Food, per person"))}</small><b>${hi > 0 ? `${esc(vnd(lo))}–${esc(vnd(hi))}` : "—"}</b></div><span class="kh-est">${esc(T("Estimate"))}</span></div>
     ${fit}
     ${p.budgetVnd && hi > 0 && hi < p.budgetVnd ? `<p class="kh-left">${esc(T("Left for stay, transport and tickets"))}: <b>${esc(vnd(p.budgetVnd - hi))}</b>+</p>` : ""}
     ${dias}
     ${p.deep ? checksHtml(p) : ""}
+    ${extrasHtml(extras)}
     <p class="kh-note">${esc(T("Food and dining only. Stay, transport and tickets are not included."))} ${esc(T(seed ? "From Nón Lá reference ranges, not surveyed yet. Estimates, not quotes." : "From Nón Lá price ranges. Estimates, not quotes."))}</p>
     <div class="kh-act">
       <button class="kh-btn pri" data-kh="use" data-i="${p.id}">${esc(T("Use this plan"))}</button>
       <button class="kh-btn" data-kh="share" data-i="${p.id}">${ic("share")}${esc(T("Share"))}</button>
+    </div>`;
+}
+
+function renderAiRichText(raw) {
+  return esc(raw || "")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\n/g, "<br>");
+}
+
+function extrasHtml(d) {
+  if (!d) return "";
+  const hasRevs = (d.gmapsReviews?.length || 0) + (d.fbReviews?.length || 0) > 0;
+  const hasTt = (d.tiktoks?.length || 0) > 0;
+  if (!hasRevs && !hasTt) return "";
+  return `
+    ${hasRevs ? `<section class="kh-disc-blk">
+      <h4>${ic("star")}${esc(T("Reviews & community tips"))}</h4>
+      <div class="kh-rev-list">
+        ${(d.gmapsReviews || []).slice(0, 2).map((r) => `<div class="kh-revc">
+          <div class="kh-revh"><b>${esc(r.name)}</b><span>★ ${r.rating.toFixed(1)}</span></div>
+          ${r.quote ? `<p>“${esc(r.quote)}”</p>` : ""}
+          <a class="kh-glink" href="${esc(r.mapsUrl)}" target="_blank" rel="noopener noreferrer">${ic("pin")}<span>Google Maps</span>${ic("ext")}</a>
+        </div>`).join("")}
+        ${(d.fbReviews || []).slice(0, 2).map((f) => `<div class="kh-revc fb">
+          <div class="kh-revh"><b>${esc(f.title)}</b><span>${esc(f.group)}</span></div>
+          ${f.excerpt ? `<p>${esc(f.excerpt)}</p>` : ""}
+          ${f.url ? `<a class="kh-glink" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(T("Read review"))}</span>${ic("ext")}</a>` : ""}
+        </div>`).join("")}
+      </div>
+    </section>` : ""}
+    ${hasTt ? `<section class="kh-disc-blk">
+      <h4>${ic("play")}${esc(T("TikTok reviews"))}</h4>
+      <div class="kh-tt-strip">${(d.tiktoks || []).map((t) => `
+        <a class="kh-tt-card" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="kh-tt-th"><img src="${esc(t.thumb)}" alt="${esc(t.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='assets/illus/quan-restaurant.jpg'"><em>TikTok</em></div>
+          <div class="kh-tt-bd"><b>@${esc(t.author)}</b><span>${esc(t.title)}</span>${t.priceHint ? `<small>${esc(t.priceHint)}</small>` : ""}</div>
+        </a>`).join("")}
+      </div>
+    </section>` : ""}`;
+}
+
+function discoveryHtml(m) {
+  const d = m.discovery;
+  const sid = m.sid;
+  return `
+    <div class="kh-lead-row">
+      <p class="kh-lead">${ic("pin")}<span>${esc(d.zoneName)}${d.fromGps ? ` · ${esc(T("Near you"))}` : ""}</span></p>
+      <button type="button" class="kh-speak" data-kh="speak" data-sid="${esc(sid)}">${ic("vol")}<span>Kokoro Lily</span></button>
+    </div>
+    <p class="kh-ai-txt">${renderAiRichText(m.text)}</p>
+    ${(d.destinations || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("route")}${esc(T("Where you can travel from here"))}</h4>
+      <div class="kh-dest-grid">${d.destinations.map((x) => `<article class="kh-dest">
+        <div class="kh-dest-h"><b>${esc(x.name)}</b>${x.distKm != null ? `<span>${esc(String(x.distKm))} km</span>` : ""}</div>
+        ${x.travel ? `<small>${esc(x.travel)}</small>` : ""}
+        ${x.tip ? `<p>${esc(x.tip)}</p>` : ""}
+        <div class="kh-dest-links">
+          <a class="kh-glink" href="${esc(x.mapsUrl)}" target="_blank" rel="noopener noreferrer">${ic("pin")}<span>Google Maps</span>${ic("ext")}</a>
+          <a class="kh-glink dir" href="${esc(x.dirUrl)}" target="_blank" rel="noopener noreferrer">${ic("route")}<span>${esc(T("Directions"))}</span></a>
+        </div>
+      </article>`).join("")}</div>
+    </section>` : ""}
+    ${(d.places || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("flame")}${esc(T("Top recommended places"))}</h4>
+      <div class="kh-pl-list">${d.places.map((p) => `<div class="kh-plc">
+        <div class="kh-plc-i">
+          <b>${esc(p.name)}</b>
+          <small>★ ${p.rating.toFixed(1)}${p.reviews ? ` (${p.reviews.toLocaleString("en-US")})` : ""}${p.distKm != null ? ` · ${p.distKm} km` : ""}${p.address ? ` · ${esc(p.address)}` : ""}</small>
+        </div>
+        <a class="kh-glink" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>
+      </div>`).join("")}</div>
+    </section>` : ""}
+    ${extrasHtml(d)}
+    <div class="kh-act" style="margin-top:12px">
+      <button type="button" class="kh-btn" data-kh="planFromHere" data-z="${esc(d.zone)}">${ic("cal")}${esc(T("Make a 2-day plan here"))}</button>
     </div>`;
 }
 
@@ -396,9 +530,166 @@ async function lap(p, { deep = false, must = null, onStep = () => {} } = {}) {
 
 let MEM = null;                         // điều đã hiểu từ các tin trước trong cuộc trò chuyện
 
-async function gui(text) {
+function isDiscoveryIntent(t) {
+  const s = String(t || "").trim();
+  if (!s || ATT.length) return false;
+  if (/\b\d+\s*(ngày|ngay|days?|đêm|nights?)\b/i.test(s) && !/(google maps|tiktok|review|ở đây|here)/i.test(s)) return false;
+  return /(tôi đang ở đây|đang ở đây|ở đây đi đâu|quanh đây|gần đây|đi du lịch.*đâu|đi đâu|gợi ý.*(du lịch|địa điểm|chỗ|quán|nơi)|where can i (go|travel)|i['’]m here|near me|around here|recommend|review|tiktok|google maps|chỗ nào vui|đi chơi đâu)/i.test(s);
+}
+
+function getGpsQuick() {
+  if (Array.isArray(C?.S?.me) && C.S.me.length >= 2) {
+    return Promise.resolve({ lat: C.S.me[0], lng: C.S.me[1] });
+  }
+  if (!navigator.geolocation) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (C?.S) C.S.me = [coords.lat, coords.lng];
+        resolve(coords);
+      },
+      () => resolve(null),
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 120000 }
+    );
+  });
+}
+
+function syncVoiceUi() {
+  const bar = $("#khVbar");
+  const btn = $("#khVoiceBtn");
+  const orb = $("#khVorb");
+  const st = $("#khVstatus");
+  const sub = $("#khVsub");
+  const vmode = $("#khVmode");
+  const micBtn = $("#khMicBtn");
+  const talkBtn = $("#khVtalk");
+  const vs = VoiceLily.getState();
+  if (btn) btn.setAttribute("aria-pressed", String(voiceCallOn));
+  if (bar) bar.hidden = !voiceCallOn && !vs.speaking && !micListening;
+  if (orb) {
+    orb.classList.toggle("speaking", !!vs.speaking);
+    orb.classList.toggle("listening", !!micListening);
+  }
+  if (micBtn) micBtn.classList.toggle("on", !!micListening);
+  if (talkBtn) talkBtn.classList.toggle("on", !!micListening);
+  if (vmode) vmode.textContent = vs.mode === "kokoro" ? "Kokoro Lily (EN)" : "Auto VN/EN";
+  if (st) {
+    st.textContent = vs.status === "loading"
+      ? `Kokoro Lily · ${vs.progress}%`
+      : vs.status === "ready"
+        ? "Kokoro Lily (bf_lily) · Ready"
+        : "Kokoro Lily · Voice Chat";
+  }
+  if (sub) {
+    sub.textContent = micListening
+      ? T("Listening to you…")
+      : vs.speaking
+        ? T("Lily is speaking…")
+        : T("Tap mic to talk with Lily");
+  }
+}
+
+function stopMic() {
+  if (micCtrl) { micCtrl.stop(); micCtrl = null; }
+  micListening = false;
+  syncVoiceUi();
+}
+
+function toggleMic() {
+  if (micListening) { stopMic(); return; }
+  if (!voiceCallOn) { voiceCallOn = true; VoiceLily.preload(); }
+  const langCode = (C.curLang?.() || "vi") === "en" ? "en-GB" : "vi-VN";
+  micListening = true;
+  syncVoiceUi();
+  micCtrl = VoiceLily.listen({
+    lang: langCode,
+    onInterim: (txt) => { const inp = $("#khIn"); if (inp) { inp.value = txt; sendOk(); } },
+    onFinal: (finalTxt) => {
+      micListening = false; micCtrl = null; syncVoiceUi();
+      const inp = $("#khIn"); if (inp) { inp.value = ""; inp.style.height = "auto"; sendOk(); }
+      gui(finalTxt, { fromVoice: true });
+    },
+    onEnd: () => { micListening = false; micCtrl = null; syncVoiceUi(); },
+    onError: (err) => {
+      micListening = false; micCtrl = null; syncVoiceUi();
+      if (err === "unsupported") C.toast(T("Voice input is not supported on this browser"));
+    },
+  });
+}
+
+async function handleNearMe() {
+  if (busy) return;
+  const coords = await getGpsQuick();
+  const isVi = (C.curLang?.() || "vi") === "vi";
+  const prompt = isVi
+    ? "Tôi đang ở đây, có thể đi du lịch những đâu? Gợi ý địa điểm kèm link Google Maps, bài review và TikTok."
+    : "I'm here right now — where can I travel? Suggest destinations, Google Maps links, reviews, and TikTok videos.";
+  await handleDiscovery(prompt, { useGps: true, coords });
+}
+
+async function handleDiscovery(t, { useGps = false, coords = null, fromVoice = false, forceZone = "" } = {}) {
+  busy = true;
+  MSG.push({ role: "user", text: t });
+  MSG.push({ role: "ai", typing: true, deep: false, step: 0 });
+  renderMsgs();
+  sendOk();
+
+  const zones = Object.keys(C.S.prices || {});
+  const parsed = hieuYeuCau(t, { zoneCur: forceZone || C.S.zone, zones });
+  const namedCity = !parsed.doan.includes("zone");
+  const gps = coords || (useGps ? await getGpsQuick() : (Array.isArray(C.S.me) ? { lat: C.S.me[0], lng: C.S.me[1] } : null));
+  const pickedZone = forceZone || (namedCity ? parsed.zone : (useGps || /(đây|quanh đây|gần đây|here|near me)/i.test(t) ? "" : (MEM?.zone || C.S.zone)));
+  const disc = buildTravelDiscovery(C.S, {
+    lat: gps?.lat,
+    lng: gps?.lng,
+    zone: pickedZone,
+    query: t,
+    lang: C.curLang?.() || "vi",
+  });
+  MEM = { ...(MEM || {}), zone: disc.zone, days: MEM?.days || 2, soThich: MEM?.soThich || ["noodles", "coffee"], must: MEM?.must || { sights: [], dishes: [] } };
+
+  const isVi = (C.curLang?.() || "vi") === "vi";
+  let aiText = isVi ? disc.summaryVi : disc.summaryEn;
+  if (navigator.onLine) {
+    try {
+      const ctl = new AbortController();
+      const tm = setTimeout(() => ctl.abort(), 11_000);
+      const res = await fetch(diemTroLy(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctl.signal,
+        body: JSON.stringify({
+          zone: disc.zone,
+          messages: [{ role: "user", content: t.slice(0, 780) }],
+        }),
+      });
+      clearTimeout(tm);
+      if (res.ok) {
+        const j = await res.json().catch(() => ({}));
+        if (j?.text) aiText = j.text;
+      }
+    } catch { /* giữ bản tổng hợp trực tiếp từ dữ liệu app */ }
+  }
+
+  const sid = `d_${Date.now()}`;
+  SPEAK_BANK.set(sid, { text: aiText, en: disc.summaryEn });
+  MSG = MSG.filter((m) => !m.typing);
+  MSG.push({ role: "ai", discovery: disc, text: aiText, sid });
+  busy = false;
+  renderMsgs();
+  sendOk();
+  if (voiceCallOn || fromVoice) {
+    VoiceLily.speak(aiText, { enFallback: disc.summaryEn });
+  }
+}
+
+async function gui(text, opts = {}) {
   const t = String(text || "").trim();
   if ((!t && !ATT.length) || busy || ATT.some((x) => x.busy)) return;
+  if (isDiscoveryIntent(t) || opts.forceDiscovery) {
+    return handleDiscovery(t, opts);
+  }
   busy = true;
   const att = ATT; ATT = [];
   const deep = DEEP;
@@ -555,8 +846,47 @@ function wire() {
     if (!b) return;
     const k = b.dataset.kh;
     if (k === "close") return close();
-    if (k === "reset") { if (!busy) { MSG = []; MEM = null; renderMsgs(); } return; }
+    if (k === "reset") { if (!busy) { MSG = []; MEM = null; VoiceLily.stop(); renderMsgs(); } return; }
     if (k === "attach") return $("#khFile")?.click();
+    if (k === "nearme") return handleNearMe();
+    if (k === "mic") return toggleMic();
+    if (k === "voiceCall") {
+      voiceCallOn = !voiceCallOn;
+      if (voiceCallOn) {
+        VoiceLily.preload();
+        const isVi = (C.curLang?.() || "vi") === "vi";
+        const lastAi = [...MSG].reverse().find((m) => m.sid && SPEAK_BANK.has(m.sid));
+        if (lastAi) {
+          const sp = SPEAK_BANK.get(lastAi.sid);
+          VoiceLily.speak(sp.text, { enFallback: sp.en });
+        } else {
+          VoiceLily.speak(
+            isVi ? `Chào bạn, mình là Lily. Bạn đang ở ${zoneName(C.S.zone)}, hãy hỏi mình muốn đi đâu hoặc bấm ghim vị trí nhé.`
+              : `Hello, I'm Lily from Nón Lá. Ask me where to travel nearby or tap the location pin to explore.`,
+            { enFallback: `Hello, I'm Lily from Nón Lá. Ask me where to travel nearby or tap the location pin to explore.` }
+          );
+        }
+      } else {
+        stopMic();
+        VoiceLily.stop();
+      }
+      syncVoiceUi();
+      return;
+    }
+    if (k === "voiceStop") { stopMic(); VoiceLily.stop(); return; }
+    if (k === "voiceMode") {
+      VoiceLily.setMode(VoiceLily.getState().mode === "kokoro" ? "auto" : "kokoro");
+      return;
+    }
+    if (k === "speak") {
+      const sp = SPEAK_BANK.get(b.dataset.sid);
+      if (sp) { VoiceLily.preload(); VoiceLily.speak(sp.text, { enFallback: sp.en }); }
+      return;
+    }
+    if (k === "planFromHere") {
+      const z = b.dataset.z || C.S.zone;
+      return gui(`2 days in ${zoneName(z)}, local food and coffee`);
+    }
     if (k === "deep") { DEEP = !DEEP; b.setAttribute("aria-pressed", String(DEEP)); return; }
     if (k === "rmatt") { const i = ATT.findIndex((a) => a.id === b.dataset.i); if (i >= 0) { if (ATT[i].url) URL.revokeObjectURL(ATT[i].url); ATT.splice(i, 1); renderAtt(); } return; }
     if (k === "sug") { const g = GOI_Y[Number(b.dataset.i)]; if (g) gui(g.text); return; }

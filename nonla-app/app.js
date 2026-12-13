@@ -7591,6 +7591,7 @@ async function boot() {
     host: $("#app"),
     zone: () => S.zone,
     zoneName: () => { const z = S.prices[S.zone]; return z ? (z.en || z.name) : ""; },
+    getState: () => S,
   });
   TroLy.syncTab(S.tab);
 
