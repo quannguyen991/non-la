@@ -6284,13 +6284,16 @@ async function submitPost() {
   if ((draft.photos || []).length > 1) return dangNhieuAnh(draft, draft.photos);
   /* Kiểm duyệt KHÔNG chặn bài: bài đi lên ngay, còn lý do do lớp luật/AI tìm
      ra được ghi kèm (cột posts.review) để người duyệt xem lại sau. */
-  /* Chưa có máy chủ thì bài KHÔNG rơi vào hư không (xem submitPostLocally). */
-  if (!Cloud.ready()) {
+  /* Chưa có máy chủ hoặc người dùng chọn "Chỉ mình tôi" thì lưu thẳng xuống máy. */
+  if (!Cloud.ready() || draft.audience === "only_me") {
     const review = await kiemDuyetBai(draft).catch(() => []);
     return submitPostLocally({ ...draft, review: review.length ? review.join(",") : null });
   }
 
-  if (!(await needAuth())) return;
+  if (!(await needAuth())) {
+    const review = await kiemDuyetBai(draft).catch(() => []);
+    return submitPostLocally({ ...draft, review: review.length ? review.join(",") : null });
+  }
 
   busy(true, "Posting…");
   let draftCuoi = { ...draft, review: null };
