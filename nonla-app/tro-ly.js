@@ -156,7 +156,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     ? [Number(opts.lat), Number(opts.lng)]
     : (Array.isArray(S.me) && S.me.length >= 2 ? S.me : null);
 
-  let zone = opts.zone ? normZoneId(opts.zone) : "";
+  let zone = opts.zone ? (String(opts.zone).trim() === "danang-han" ? "danang-hanriver" : String(opts.zone).trim()) : "";
   let distToZoneKm = null;
   if (!zone || !maps[zone]) {
     if (origin) {
@@ -171,10 +171,12 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     const d = haversineKm(origin, maps[zone].center);
     if (d != null) distToZoneKm = Number(d.toFixed(1));
   }
-  if (!zone) zone = normZoneId(S.zone || "hoian-oldtown");
+  if (!zone) zone = String(S.zone || "hoian-oldtown");
+  if (zone === "danang-han" && maps["danang-hanriver"]) zone = "danang-hanriver";
+  const nz = normZoneId(zone);
 
   const refPoint = origin || maps[zone]?.center || null;
-  const zoneMeta = prices[zone] || {};
+  const zoneMeta = prices[zone] || prices[nz] || {};
   const zoneName = String(zoneMeta.en || zoneMeta.name || maps[zone]?.name || zone).split(" · ")[0];
 
   const qRaw = String(opts.query || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -217,7 +219,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
   }
   if (destinations.length < 4) {
     const otherZones = Object.entries(maps)
-      .filter(([zid]) => normZoneId(zid) !== zone && maps[zid]?.center)
+      .filter(([zid]) => normZoneId(zid) !== nz && maps[zid]?.center)
       .map(([zid, z]) => {
         const pm = prices[zid] || {};
         const nm = String(pm.en || pm.name || z.name || zid).split(" · ")[0];
@@ -249,7 +251,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
   /* 2. Địa điểm / Quán nổi bật gần đây */
   const candidates = [];
   for (const r of S.gmapsTopReviews || []) {
-    if (r && normZoneId(r.zone) === zone && r.name) {
+    if (r && normZoneId(r.zone) === nz && r.name) {
       candidates.push({
         name: r.name, category: r.sub_type || r.category || "Top spot",
         rating: Number(r.rating || 4.6), reviews: Number(r.reviews || 0),
@@ -258,7 +260,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     }
   }
   for (const e of S.entertainments || []) {
-    if (e && normZoneId(e.zone) === zone && e.name) {
+    if (e && normZoneId(e.zone) === nz && e.name) {
       candidates.push({
         name: e.name, category: e.sub_type || e.category || "Attraction",
         rating: Number(e.rating || 4.5), reviews: Number(e.reviews || 0),
@@ -267,7 +269,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     }
   }
   for (const h of S.hotels || []) {
-    if (h && normZoneId(h.zone) === zone && h.name) {
+    if (h && normZoneId(h.zone) === nz && h.name) {
       candidates.push({
         name: h.name, category: h.sub_type || "Stay",
         rating: Number(h.rating || 4.5), reviews: Number(h.reviews || 0),
@@ -276,7 +278,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     }
   }
   for (const p of S.places || []) {
-    if (p && normZoneId(p.zone) === zone && p.name && (p.rating >= 4.2 || p.googleSource)) {
+    if (p && normZoneId(p.zone) === nz && p.name && (p.rating >= 4.2 || p.googleSource)) {
       candidates.push({
         name: p.name, category: p.tier || "Food & cafe",
         rating: Number(p.rating || 4.3), reviews: Number(p.reviews || 0),
@@ -308,7 +310,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
 
   /* 3. Bài review thực tế (Google Maps top reviews + Hội nhóm Facebook du lịch) */
   const gmapsReviews = (S.gmapsTopReviews || [])
-    .filter((r) => r && normZoneId(r.zone) === zone && Array.isArray(r.top_reviews) && r.top_reviews.length)
+    .filter((r) => r && normZoneId(r.zone) === nz && Array.isArray(r.top_reviews) && r.top_reviews.length)
     .map((r) => ({ r, _s: ratingScore(r) + matchBoost(`${r.name} ${r.top_reviews[0]?.text || ""}`) }))
     .sort((a, b) => b._s - a._s)
     .slice(0, 3)
@@ -322,7 +324,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     }));
 
   const fbPool = [
-    ...(S.fbTips || []).filter((t) => t && normZoneId(t.zone) === zone),
+    ...(S.fbTips || []).filter((t) => t && normZoneId(t.zone) === nz),
     ...(S.fbTips || []).filter((t) => t && t.zone === "vietnam-wide"),
   ];
   const seenFb = new Set();
@@ -345,7 +347,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
 
   /* 4. Video TikTok review khớp vùng */
   const tiktoks = (S.tiktokReviews || [])
-    .filter((t) => t && normZoneId(t.zone) === zone && safeHttpUrl(t.url))
+    .filter((t) => t && normZoneId(t.zone) === nz && safeHttpUrl(t.url))
     .map((t) => ({
       t,
       _s: Number(t.plays || t.likes || 100) + matchBoost(`${t.title} ${t.caption} ${t.matched_place || ""}`) * 50000,
