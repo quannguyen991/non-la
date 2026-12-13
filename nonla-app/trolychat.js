@@ -19,7 +19,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import { diemTroLy, VoiceLily, buildTravelDiscovery } from "./tro-ly.js";
-import { t as T, lang as curLang } from "./i18n.js";
+import { t as T, current as curLang } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
