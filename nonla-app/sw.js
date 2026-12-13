@@ -183,7 +183,7 @@
 // v211: hợp nhất 969 điểm Google Maps (872 có top_reviews) & 343 bài kinh nghiệm nhóm Facebook 14 vùng + toàn quốc Việt Nam.
 // v212: đồng bộ 100% kho lưu trú (1.363 khách sạn/homestay), mở rộng 15+ tỉnh toàn quốc lên app di động, gắn TikTok & mẹo Facebook lên trang địa điểm web & nạp dữ liệu thực tế cho Trợ lý Nón Lá.
 // v213: thay ảnh chào mừng sắc nét hơn, lọc sạch URL ảnh lỗi & thêm fallback an toàn, nạp dữ liệu theo tầng (trì hoãn tệp 9 MB) + debounce tìm kiếm, nâng cấp Reels dùng video TikTok & upload kèm caption, bổ sung kết bạn & chia sẻ địa điểm giữa bạn bè.
-const CACHE = "nonla-v217";
+const CACHE = "nonla-v218";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

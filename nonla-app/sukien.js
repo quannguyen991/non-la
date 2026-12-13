@@ -208,19 +208,31 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
   const mapsUrl = item.maps_url || (item.latitude && item.longitude ? `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}` : "");
   const formattedHours = formatOpeningHours(item.opening_schedule, item.status, T);
   const catLabel = eventCategoryLabel(item.group || item.category || item.sub_type, T);
-  const loc = item.district || item.province || "";
+  const loc = item.venue || item.district || item.province || "";
   const showEn = T("Address") !== "Địa chỉ";
   const titleText = (showEn && item.en_name) ? item.en_name : item.name;
   const descText = (showEn && item.en_description) ? item.en_description : (item.description || item.en_description || "");
+  const statusBadge = item.ongoing
+    ? `<span class="ev-status live"><i></i>${esc(T("Ongoing"))}</span>`
+    : item.upcoming
+      ? `<span class="ev-status up">${esc(T("Upcoming"))}</span>`
+      : item.iconic
+        ? `<span class="ev-status ico">${esc(T("Iconic Vietnam"))}</span>`
+        : "";
+  const articles = Array.isArray(item.articles) ? item.articles.filter((a) => a?.title && a?.url) : [];
+  const linkedTt = Array.isArray(item.linked_tiktoks) ? item.linked_tiktoks.filter((t) => t?.url) : [];
+  const linkedFb = Array.isArray(item.linked_fb_tips) ? item.linked_fb_tips.filter((f) => f?.url) : [];
+  const nearby = Array.isArray(item.nearby_spots) ? item.nearby_spots.filter((s) => s?.name) : [];
 
   return `
     <div class="ev-detail">
       ${photo ? `
         <figure class="ph" style="aspect-ratio:16/10;overflow:hidden;border-radius:24px;position:relative">
-          <img src="${esc(photo)}" alt="${esc(titleText)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb=1;this.src=(location.pathname.indexOf('/web/')>-1?'../':'')+'assets/illus/quan-restaurant.jpg'}">
+          <img src="${esc(photo)}" alt="${esc(titleText)}" loading="eager" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb=1;this.src=(location.pathname.indexOf('/web/')>-1?'../':'')+'assets/illus/quan-restaurant.jpg'}">
+          ${statusBadge}
           <figcaption>${item.photo_ai ? "" : (item.source && !/google/i.test(item.source) ? esc(titleText) : `${esc(titleText)} · Google Maps`)}</figcaption>
         </figure>
-      ` : ""}
+      ` : statusBadge}
 
       <h3 style="font-size:22px;font-weight:800;letter-spacing:-.025em;color:var(--sea-deep,#0B2A4A);margin-top:12px">${esc(titleText)}</h3>
       ${item.en_name && item.en_name !== titleText ? `<p class="small muted" style="margin:2px 0 4px">${esc(item.en_name)}</p>` : (item.en_name && titleText === item.en_name && item.name !== item.en_name ? `<p class="small muted" style="margin:2px 0 4px">${esc(item.name)}</p>` : "")}
@@ -233,11 +245,27 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
       ${descText ? `<p style="font-size:14.5px;line-height:1.5;color:var(--muc,#0B2236);margin:10px 0">${esc(descText)}</p>` : ""}
 
       <div class="todo" style="margin-top:14px">
-        ${item.address ? `
+        ${(item.venue || item.address) ? `
           <div>
             <span class="ic">${SVG_PIN}</span>
-            <b>${esc(T("Address")) || "Address"}</b>
-            <small>${esc(item.address)}</small>
+            <b>${esc(T("Venue & address"))}</b>
+            <small>${item.venue ? `<strong>${esc(item.venue)}</strong>${item.address && item.address !== item.venue ? `<br>${esc(item.address)}` : ""}` : esc(item.address)}</small>
+          </div>
+        ` : ""}
+
+        ${item.ticket_info ? `
+          <div>
+            <span class="ic">${SVG_CLOCK}</span>
+            <b>${esc(T("Tickets & entry"))}</b>
+            <small>${esc(item.ticket_info)}</small>
+          </div>
+        ` : ""}
+
+        ${item.how_to_get_there ? `
+          <div>
+            <span class="ic">${SVG_PIN}</span>
+            <b>${esc(T("How to get there"))}</b>
+            <small>${esc(item.how_to_get_there)}</small>
           </div>
         ` : ""}
 
@@ -258,9 +286,53 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
         ` : ""}
       </div>
 
+      ${articles.length ? `
+        <div class="ev-block">
+          <h4 class="ev-subh">${esc(T("Related press & news"))}</h4>
+          <div class="ev-news-list">
+            ${articles.map((a) => `
+              <a class="ev-news-card" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">
+                <span class="ev-news-src">${esc(a.source || "News")}${a.published ? ` · ${esc(a.published)}` : ""}</span>
+                <b>${esc(a.title)}</b>
+              </a>`).join("")}
+          </div>
+        </div>` : ""}
+
+      ${(linkedTt.length || linkedFb.length) ? `
+        <div class="ev-block">
+          <h4 class="ev-subh">${esc(T("TikTok & Facebook highlights"))}</h4>
+          <div class="ev-linked-strip">
+            ${linkedTt.map((t) => {
+              const th = t.thumb && !/^https?:\/\//.test(t.thumb) ? `${basePath}${t.thumb}` : (t.thumb || `${basePath}assets/illus/quan-restaurant.jpg`);
+              return `<a class="ev-link-card" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">
+                <img src="${esc(th)}" alt="" loading="lazy" onerror="this.src='${esc(basePath)}assets/illus/quan-restaurant.jpg'">
+                <div><small>TikTok · @${esc(t.author || "tiktok")}</small><b>${esc(t.title)}</b></div>
+              </a>`;
+            }).join("")}
+            ${linkedFb.map((f) => `
+              <a class="ev-link-card fb" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">
+                <div><small>Facebook · ${esc(f.group || "Community")}</small><b>${esc(f.title)}</b></div>
+              </a>`).join("")}
+          </div>
+        </div>` : ""}
+
+      ${nearby.length ? `
+        <div class="ev-block">
+          <h4 class="ev-subh">${esc(T("Eat & explore nearby"))}</h4>
+          <div class="ev-nearby-pills">
+            ${nearby.map((s) => `
+              <a class="ev-nearby-chip" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.street || item.province || ""}`)}" target="_blank" rel="noopener noreferrer">
+                <b>${esc(s.name)}</b>${s.street ? ` <small>· ${esc(s.street.split(",")[0])}</small>` : ""}
+              </a>`).join("")}
+          </div>
+        </div>` : ""}
+
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px">
+        <button type="button" class="btn pri" data-ai-research="${esc(titleText)}" data-ai-zone="${esc(item.zone || "")}" style="flex:1 1 170px">
+          ${esc(T("Deep Research with AI"))}
+        </button>
         ${mapsUrl ? `
-          <a class="btn pri" href="${esc(mapsUrl)}" target="_blank" rel="noopener" style="flex:1 1 160px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">
+          <a class="btn sec" href="${esc(mapsUrl)}" target="_blank" rel="noopener" style="flex:1 1 140px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">
             ${esc(T("View on Google Maps"))}
           </a>
         ` : ""}
@@ -281,12 +353,15 @@ export function iconicVietnamHTML(events = [], { cat = "all", T = (s) => s, esc 
   if (!list.length) return "";
   const filtered = cat === "all"
     ? list
-    : cat === "upcoming"
-      ? list.filter((x) => x.upcoming)
-      : list.filter((x) => (cat === "festival" ? (x.event_type === "festival" || x.event_type === "national-milestone") : x.event_type === cat));
+    : cat === "ongoing"
+      ? list.filter((x) => x.ongoing)
+      : cat === "upcoming"
+        ? list.filter((x) => x.upcoming)
+        : list.filter((x) => (cat === "festival" ? (x.event_type === "festival" || x.event_type === "national-milestone") : x.event_type === cat));
   const showEn = T("Address") !== "Địa chỉ";
   const cats = [
     ["all", T("All")],
+    ["ongoing", T("Ongoing")],
     ["upcoming", T("Upcoming 2027")],
     ["light-show", T("Light Shows")],
     ["concert", T("Concerts")],
@@ -297,15 +372,17 @@ export function iconicVietnamHTML(events = [], { cat = "all", T = (s) => s, esc 
     const ph = it.photo_url ? `${basePath}${it.photo_url}` : `${basePath}assets/illus/quan-restaurant.jpg`;
     const shortTitle = (showEn ? (it.short_en || it.en_name) : (it.short_name || it.name)) || it.name;
     const whenShort = (it.when || "").split("·")[0].trim();
+    const placeShort = (it.venue || it.province || "Vietnam").split("·")[0].split(",")[0].trim();
+    const artCount = Array.isArray(it.articles) ? it.articles.length : 0;
     return `
       <button type="button" class="icv-card" data-iconic-id="${esc(it.id)}" aria-label="${esc(shortTitle)}">
         <span class="icv-art">
           <img src="${esc(ph)}" alt="${esc(shortTitle)}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${esc(basePath)}assets/illus/quan-restaurant.jpg'">
           <span class="icv-tag">${esc(it.sub_type || it.category || "Vietnam")}</span>
-          ${it.upcoming ? `<span class="icv-up">${esc(T("Upcoming"))}</span>` : ""}
+          ${it.ongoing ? `<span class="icv-live"><i></i>${esc(T("Ongoing"))}</span>` : (it.upcoming ? `<span class="icv-up">${esc(T("Upcoming"))}</span>` : "")}
           <span class="icv-glass">
             <b>${esc(shortTitle)}</b>
-            <small>${esc(it.province || "Vietnam")}${whenShort ? ` · ${esc(whenShort)}` : ""}</small>
+            <small>${esc(placeShort)}${whenShort ? ` · ${esc(whenShort)}` : ""}${artCount ? ` · ${artCount} ${esc(T("News"))}` : ""}</small>
           </span>
         </span>
       </button>`;

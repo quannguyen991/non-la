@@ -707,3 +707,25 @@
   filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
 .pm-dock button[aria-pressed="true"]{background:var(--then);color:#fff;box-shadow:0 6px 14px -4px rgba(11,42,74,.6)}
 .pm-dock button:active{transform:scale(.95)}
+
+/* ═══ v218 Studio Composer IG / FB ═══ */
+.fb-studio-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fb-studio-head .fbh{margin:0;text-align:left}
+.fb-st-modes{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:rgba(11,42,74,.07)}
+.fb-st-m{border:0;border-radius:999px;padding:6px 12px;background:transparent;color:var(--muc-nhat);font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.fb-st-m.on{background:var(--then);color:#fff}
+.fbwho-m{display:grid;gap:2px}
+.fbaud-sel{border:1px solid rgba(11,42,74,.14);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.85);color:var(--sea-deep);font:700 11.5px/1.2 var(--body);cursor:pointer}
+.fb-moods,.fb-tag-chips,.fb-flt-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.fb-moods::-webkit-scrollbar,.fb-flt-row::-webkit-scrollbar{display:none}
+.fb-mchip,.fb-fchip,.fb-ht{flex:none;border:1px solid rgba(11,42,74,.14);border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.82);color:var(--sea-deep);font:700 12px/1.2 var(--body);cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:transform .14s,background .14s}
+.fb-mchip:active,.fb-fchip:active,.fb-ht:active{transform:scale(.94)}
+.fb-mchip.on,.fb-fchip.on{background:var(--then);color:#FBF7EC;border-color:var(--then)}
+.fb-body-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fb-hashtags{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.fb-hashtags::-webkit-scrollbar{display:none}
+.fb-cnt{font-size:11.5px;font-weight:700;color:var(--muc-nhat);flex:none}
+.fb-star-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:4px 0 8px;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid var(--vien-in);font-size:13px;font-weight:700;color:var(--sea-deep)}
+.fb-stars-in{display:flex;gap:4px}
+.fb-sb{border:0;background:transparent;padding:2px 4px;font-size:21px;line-height:1;color:#D8D2C0;cursor:pointer;touch-action:manipulation;transition:transform .12s,color .12s}
+.fb-sb.on{color:#E8A317;transform:scale(1.08)}

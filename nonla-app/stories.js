@@ -101,7 +101,23 @@ export function zoneGroup(zone, cfg, { dishes = [], seedPosts = [], maps = {} } 
   return { id: `zone:${zone}`, kind: "zone", zone, label: city, sub: area, cover, frames, sig: String(frames.length), sample: true };
 }
 
-/** Bài ảnh thật trong 24 giờ → các khung `photo`. */
+/** Ảnh thật hoặc story tự tạo trong 24 giờ → các khung `photo` / `custom`. */
+export const MY_STORIES_KEY = "nl.stories.mine.v1";
+
+export function loadCustomStories(now = Date.now()) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MY_STORIES_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((s) => s && (now - Date.parse(s.createdAt || 0)) < DAY_MS);
+  } catch { return []; }
+}
+
+function saveCustomStory(item) {
+  const cur = loadCustomStories();
+  cur.push(item);
+  try { localStorage.setItem(MY_STORIES_KEY, JSON.stringify(cur.slice(-12))); return true; } catch { return false; }
+}
+
 export function photoFrames(posts, imgOf, now = Date.now()) {
   return (posts || [])
     .filter((p) => Date.parse(p.createdAt) > now - DAY_MS && imgOf(p))
@@ -116,11 +132,18 @@ export function photoFrames(posts, imgOf, now = Date.now()) {
  * Toàn bộ hàng tin, theo thứ tự hiển thị. `follows(name)` cho biết có theo dõi
  * tên đó không. Hàm thuần: không đọc DOM, không gọi mạng.
  */
-export function buildGroups({ zone, prices = {}, dishes = [], seedAll = {}, maps = {}, mine = [], posts = [], imgOf = () => "", follows = () => false, now = Date.now() } = {}) {
+export function buildGroups({ zone, prices = {}, dishes = [], seedAll = {}, maps = {}, mine = [], customMine = [], posts = [], imgOf = () => "", follows = () => false, now = Date.now() } = {}) {
   const out = [];
-  const myFrames = photoFrames(mine, imgOf, now);
+  const customFrames = (customMine || [])
+    .filter((c) => c && Date.parse(c.createdAt) > now - DAY_MS)
+    .map((c) => ({
+      type: "custom", id: `cs:${c.id}`, postId: null, img: c.img || "", bgCss: c.bgCss || "",
+      who: c.who || "You", body: c.body || "", sticker: c.sticker || "", at: c.createdAt,
+    }));
+  const myFrames = [...photoFrames(mine, imgOf, now), ...customFrames];
   if (myFrames.length) {
-    out.push({ id: "mine", kind: "mine", label: "", cover: myFrames[myFrames.length - 1].img, frames: myFrames, sig: myFrames[myFrames.length - 1].id });
+    const last = myFrames[myFrames.length - 1];
+    out.push({ id: "mine", kind: "mine", label: "", cover: last.img || coverFor(zone, maps), frames: myFrames, sig: last.id });
   }
   const by = new Map();
   for (const p of posts || []) {
@@ -167,7 +190,7 @@ const IC = {
 };
 
 export function stripHtml(groups) {
-  const add = `<button class="fb-sc fb-sc-add" data-cact="compose" aria-label="${esc(T("Your story"))}">
+  const add = `<button class="fb-sc fb-sc-add" data-cact="storynew" aria-label="${esc(T("Your story"))}">
     <span class="fb-sc-top">${IC.photo}</span><span class="fb-sc-plus">${IC.plus}</span>
     <b>${esc(T("Your story"))}</b></button>`;
   const cards = groups.map((g, i) => `<button class="fb-sc${daXem(g) ? " seen" : ""}" data-cstory="${i}">
@@ -209,6 +232,13 @@ function frameHtml(f) {
         <span class="stv-by">${esc(f.who)}${f.country ? ` · ${esc(f.country)}` : ""}</span>
       </div>`;
   }
+  if (f.type === "custom") {
+    return `${f.img ? `<div class="stv-bg"><img src="${esc(f.img)}" alt=""></div>` : `<div class="stv-bg" style="background:${esc(f.bgCss || "linear-gradient(150deg,#0B2A4A,#1D6FD8)")}"></div>`}<div class="stv-shade"></div>
+      <div class="stv-custom-center">
+        ${f.sticker ? `<span class="stv-st-pill">${esc(f.sticker)}</span>` : ""}
+        ${f.body ? `<h2>${esc(f.body)}</h2>` : ""}
+      </div>`;
+  }
   return `<div class="stv-bg"><img src="${esc(f.img)}" alt=""></div><div class="stv-shade"></div>
     <div class="stv-cap">
       ${f.paid ? `<span class="stv-pill">${esc(vnd(f.paid))}</span>` : ""}
@@ -222,6 +252,110 @@ function frameHtml(f) {
  * @param {object} group     một phần tử của buildGroups()
  * @param {{onThread?:(postId:string)=>void, onClose?:()=>void}} cb
  */
+export function openCreator(app, { zone = "", places = [], events = [], onSaved = () => {}, onToast = () => {} } = {}) {
+  if (!app) return;
+  const BGS = [
+    ["Sky", "linear-gradient(150deg,#0B2A4A,#2F7DE1 65%,#7CC3FF)"],
+    ["Sunset", "linear-gradient(150deg,#5B1E4E,#D95B43 58%,#F3B562)"],
+    ["Neon", "linear-gradient(150deg,#0F172A,#2563EB 55%,#06B6D4)"],
+    ["Matcha", "linear-gradient(150deg,#114232,#2A7B62 60%,#A7E3C1)"],
+    ["Gold", "linear-gradient(150deg,#2C1E0F,#8C621B 58%,#E0B93F)"],
+  ];
+  let chosenBg = BGS[0][1];
+  let dataUrl = "";
+  const spots = [
+    ...(Array.isArray(events) ? events.filter((e) => e?.iconic).slice(0, 12).map((e) => e.short_name || e.name) : []),
+    ...(Array.isArray(places) ? places.filter((p) => p?.zone === zone).slice(0, 16).map((p) => p.name) : []),
+  ];
+  const el = document.createElement("div");
+  el.className = "rsh";
+  el.innerHTML = `<div class="rsh-card rsh-story-studio" role="dialog" aria-label="${esc(T("Your story"))}">
+    <div class="rsh-grab"></div>
+    <div class="rsh-hd"><h3>${esc(T("Create 24h Story"))}</h3><button type="button" class="rsh-x" data-stx="cancel" aria-label="${esc(T("Close"))}">${IC.close}</button></div>
+    <div class="stv-preview" id="stPreview" style="background:${esc(chosenBg)}">
+      <img id="stPrevImg" hidden alt="">
+      <div class="stv-prev-inner">
+        <span class="stv-st-pill" id="stPrevTag" hidden></span>
+        <p id="stPrevTxt">${esc(T("Tap to type story text…"))}</p>
+      </div>
+    </div>
+    <div class="rsh-bgs" role="group" aria-label="Background">
+      <label class="rsh-up-pill">${IC.photo}<span>${esc(T("Photo"))}</span><input id="stPhoto" type="file" accept="image/*" hidden></label>
+      ${BGS.map(([nm, bg], i) => `<button type="button" class="rsh-bgdot${i === 0 ? " on" : ""}" data-stbg="${esc(bg)}" aria-label="${esc(nm)}" style="background:${esc(bg)}"></button>`).join("")}
+    </div>
+    <input id="stText" type="text" maxlength="140" placeholder="${esc(T("Write text on your story…"))}" aria-label="${esc(T("Write text on your story…"))}">
+    <select id="stSpot" aria-label="${esc(T("Tag a place or event"))}">
+      <option value="">${esc(T("Tag a place or event (optional)"))}</option>
+      ${spots.map((s) => `<option value="${esc(s)}">📍 ${esc(s)}</option>`).join("")}
+    </select>
+    <button type="button" class="btn pri" data-stx="save">${esc(T("Publish story"))}</button>
+  </div>`;
+  app.append(el);
+  const prevBox = el.querySelector("#stPreview");
+  const prevImg = el.querySelector("#stPrevImg");
+  const prevTxt = el.querySelector("#stPrevTxt");
+  const prevTag = el.querySelector("#stPrevTag");
+  el.querySelector("#stText").oninput = (e) => {
+    const v = e.target.value.trim();
+    prevTxt.textContent = v || T("Tap to type story text…");
+  };
+  el.querySelector("#stSpot").onchange = (e) => {
+    const v = e.target.value.trim();
+    prevTag.hidden = !v;
+    prevTag.textContent = v ? `📍 ${v}` : "";
+  };
+  el.querySelector("#stPhoto").onchange = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 720 / Math.max(im.width, im.height, 1));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(im.width * k));
+        cv.height = Math.max(1, Math.round(im.height * k));
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        dataUrl = cv.toDataURL("image/jpeg", 0.72);
+        prevImg.src = dataUrl;
+        prevImg.hidden = false;
+      };
+      im.src = String(rd.result || "");
+    };
+    rd.readAsDataURL(f);
+  };
+  el.addEventListener("click", (ev) => {
+    if (ev.target === el) { el.remove(); return; }
+    const bgBtn = ev.target.closest("[data-stbg]");
+    if (bgBtn) {
+      chosenBg = bgBtn.dataset.stbg;
+      dataUrl = "";
+      prevImg.hidden = true;
+      prevBox.style.background = chosenBg;
+      el.querySelectorAll("[data-stbg]").forEach((b) => b.classList.toggle("on", b === bgBtn));
+      return;
+    }
+    const act = ev.target.closest("[data-stx]");
+    if (!act) return;
+    if (act.dataset.stx === "cancel") { el.remove(); return; }
+    const body = el.querySelector("#stText").value.trim();
+    const spot = el.querySelector("#stSpot").value.trim();
+    if (!body && !dataUrl) { onToast(T("Add a photo or short note")); return; }
+    saveCustomStory({
+      id: Date.now().toString(36),
+      img: dataUrl,
+      bgCss: chosenBg,
+      body,
+      sticker: spot ? `📍 ${spot}` : "",
+      zone,
+      createdAt: new Date().toISOString(),
+    });
+    el.remove();
+    onToast(T("Story shared for 24h"));
+    onSaved();
+  });
+}
+
 export function openViewer(app, group, cb = {}) {
   closeViewer();
   const root = document.createElement("div");

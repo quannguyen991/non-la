@@ -27,9 +27,9 @@ import { tiktokChoVung } from "./sukien.js";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], zone: "", zoneName: "", alerts: [], tiktoks: [], cb: {},
+const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], events: [], zone: "", zoneName: "", alerts: [], tiktoks: [], cb: {},
   view: "feed", cat: "", pinPosts: [], allPins: [], maps: {}, dots: null, showDots: false,
-  stories: [], localReels: [], reelAt: 0, activeFriend: "all" };
+  stories: [], localReels: [], reelAt: 0, activeFriend: "all", wiredDbl: false };
 
 /* ── bài mẫu ship kèm app ─────────────────────────────────────
    VÌ SAO CÓ CHÚNG
@@ -230,6 +230,7 @@ async function paint() {
 
 /* Ảnh của một bài: ba nguồn, ba loại bài (xem chú thích ở postHtml). */
 const imgOf = (p) => (p.seed ? p.photo : p.local ? Local.photoUrl(p) : (p.photoPath ? photoUrl(p.photoPath) : ""));
+const imgsOf = (p) => (p.seed ? (p.photo ? [p.photo] : []) : p.local ? Local.photoUrls(p) : (Array.isArray(p.photoPaths) && p.photoPaths.length ? p.photoPaths.map(photoUrl) : (p.photoPath ? [photoUrl(p.photoPath)] : [])));
 
 /** Reel = video thật trên máy trước, rồi reel ảnh mẫu của vùng đang mở. */
 function reelItems() {
@@ -244,7 +245,7 @@ function reelItems() {
 }
 
 const postCtx = () => ({
-  places: M.places, dishes: M.dishes, imgOf, isSaved: AnhUI.isSaved,
+  places: M.places, dishes: M.dishes, imgOf, imgsOf, isSaved: AnhUI.isSaved,
   reelIndex: (p) => reelItems().findIndex((r) => r.kind === "video" && String(r.postId) === String(p.id)),
 });
 
@@ -459,13 +460,41 @@ async function discardStuck() {
   await paint();
 }
 
-export async function open({ host, zone, zoneName = "", alerts = [], tiktoks = [], places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onOpenSharedSpot, onToast }) {
+export async function open({ host, zone, zoneName = "", alerts = [], tiktoks = [], events = [], places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onOpenSharedSpot, onToast }) {
   M.host = host; M.zone = zone; M.zoneName = zoneName || zone; M.alerts = Array.isArray(alerts) ? alerts : [];
   M.tiktoks = Array.isArray(tiktoks) ? tiktoks : [];
+  M.events = Array.isArray(events) ? events : [];
   M.places = places; M.dishes = dishes; M.maps = maps; M.dots = null;
   M.view = "feed";                  // quay lại tab Cộng đồng luôn bắt đầu ở bảng tin, không tự mở bản đồ
   M.cb = { onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onOpenSharedSpot, onToast };
   M.posts = []; M.seed = []; M.pinPosts = []; M.stories = []; M.localReels = []; M.reelAt = 0; M.activeFriend = "all";
+  if (host && !M.wiredDbl) {
+    M.wiredDbl = true;
+    let lastTapTime = 0, lastTapId = "";
+    host.addEventListener("click", (ev) => {
+      const pic = ev.target.closest(".fb-pic[data-dblike]");
+      if (!pic || ev.target.closest("button, a, summary, .fb-react-tray")) return;
+      const now = Date.now(), id = pic.dataset.dblike;
+      if (id === lastTapId && now - lastTapTime < 300) {
+        lastTapTime = 0;
+        if (!Social.daThich(id)) {
+          Social.setReaction(id, "❤️");
+          const btn = pic.querySelector(`[data-clike="${CSS.escape(id)}"]`);
+          const p = findPost(id);
+          if (btn) {
+            btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
+            btn.querySelector("span")?.remove();
+            const n = p ? Social.soThich(p) : 1;
+            if (n) btn.insertAdjacentHTML("beforeend", `<span>${n}</span>`);
+          }
+        }
+        const pop = pic.querySelector(".fb-heart-pop");
+        if (pop) { pop.classList.remove("go"); void pop.offsetWidth; pop.classList.add("go"); }
+      } else {
+        lastTapTime = now; lastTapId = id;
+      }
+    });
+  }
   await paint();                       // vẽ khung ngay, đừng để màn hình trắng
   await refresh();
 }
@@ -506,7 +535,7 @@ export async function refresh() {
   try {
     M.stories = Stories.buildGroups({
       zone: M.zone, prices: await Stories.loadPrices(), dishes: M.dishes, seedAll: await loadSeed(),
-      maps: M.maps, mine: moi, posts: M.posts.filter((p) => !p.video), imgOf, follows: Social.dangTheoDoi,
+      maps: M.maps, mine: moi, customMine: Stories.loadCustomStories(), posts: M.posts.filter((p) => !p.video), imgOf, follows: Social.dangTheoDoi,
     });
   } catch { M.stories = []; }
   await paint();
@@ -646,9 +675,23 @@ export function dishOptionsFor(placeId, { places = [], dishes = [] } = {}) {
  * #v-community. Đây đúng là cái bẫy README kể: thẻ mở bên trong một khối
  * đang hidden thì bấm mà không thấy gì.
  */
-export function composer({ places = [], dishes = [], place = null } = {}) {
+export function composer({ places = [], dishes = [], events = [], friends = [], place = null, initialMood = "" } = {}) {
   const ten = (Local.name() || "You").trim();
-  const chan = ready() ? "Travellers" : "This phone only";
+  const chan = ready() ? "Public · Travellers" : "Public · This phone";
+  const MOODS = [
+    "📍 Check-in", "🍜 Eating good", "🎶 Concert", "🌅 Sunset", "☕ Café chill", "🎉 Festival",
+  ];
+  const FILTERS = [
+    ["none", "Original"],
+    ["warm", "Warm Film"],
+    ["coastal", "Coastal"],
+    ["neon", "Night Neon"],
+    ["vintage", "Vintage"],
+  ];
+  const HASHTAGS = ["#Vietnam2027", "#CheckIn", "#AnNgon", "#Concert", "#LeHoi", "#ReviewThat"];
+  const evList = (Array.isArray(events) && events.length ? events : M.events || [])
+    .filter((e) => e && (e.iconic || e.ongoing || e.upcoming)).slice(0, 30);
+  const frList = Array.isArray(friends) && friends.length ? friends : Social.listFriends();
   const ic = {
     photo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     place: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 1 1 12 0C18 15.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10.5" r="2.2" fill="currentColor"/></svg>',
@@ -658,16 +701,48 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg>',
   };
   return `
-    <h3 class="fbh">${esc(T("Create post"))}</h3>
+    <div class="fb-studio-head">
+      <h3 class="fbh">${esc(T("Create post"))}</h3>
+      <div class="fb-st-modes" role="tablist">
+        <button type="button" class="fb-st-m on" aria-selected="true">${esc(T("Post"))}</button>
+        <button type="button" class="fb-st-m" data-cact="storynew">${esc(T("Your story"))}</button>
+        <button type="button" class="fb-st-m" data-cact="reelnew">${esc(T("Reels"))}</button>
+      </div>
+    </div>
     <div class="fbwho">
       <span class="fbav" aria-hidden="true">${esc(ten[0].toUpperCase())}</span>
-      <span><b>${esc(ten)}</b>
-        <span class="fbaud">${esc(chan)}</span></span>
+      <span class="fbwho-m"><b>${esc(ten)}</b>
+        <span class="fbwho-row">
+          <select id="cfAudience" class="fbaud-sel" aria-label="${esc(T("Audience"))}">
+            <option value="public">🌐 ${esc(T("Public"))} · ${esc(chan.split("·")[1]?.trim() || "App")}</option>
+            <option value="friends">👥 ${esc(T("Friends"))}</option>
+            <option value="only_me">🔒 ${esc(T("Only me"))}</option>
+          </select>
+        </span>
+      </span>
     </div>
-    <textarea id="cfBody" class="fbtext" maxlength="600" rows="4"
-      placeholder="What did you eat here, and what did you pay?"></textarea>
+    <input type="hidden" id="cfMood" value="${esc(initialMood)}">
+    <input type="hidden" id="cfFilter" value="none">
+    <input type="hidden" id="cfTagged" value="">
+    <div class="fb-moods" role="group" aria-label="${esc(T("Mood & activity"))}">
+      ${MOODS.map((m) => `<button type="button" class="fb-mchip${initialMood === m ? " on" : ""}" data-cfmood="${esc(m)}">${esc(m)}</button>`).join("")}
+    </div>
+    <textarea id="cfBody" class="fbtext" maxlength="600" rows="3"
+      placeholder="${esc(T("Share photos, what you paid, or an event check-in…"))}"></textarea>
+    <div class="fb-body-meta">
+      <div class="fb-hashtags">${HASHTAGS.map((h) => `<button type="button" class="fb-ht" data-cfht="${h}">${h}</button>`).join("")}</div>
+      <span id="cfCount" class="fb-cnt">0/600</span>
+    </div>
 
     <div id="cfPreview" class="cpreview" hidden></div>
+    <div id="cfFilterRow" class="fb-flt-row" hidden>
+      ${FILTERS.map(([k, lb]) => `<button type="button" class="fb-fchip${k === "none" ? " on" : ""}" data-cfflt="${k}">${esc(lb)}</button>`).join("")}
+    </div>
+
+    <div class="fb-star-row" role="group" aria-label="${esc(T("Rating"))}">
+      <span>${esc(T("Rating"))}:</span>
+      <div class="fb-stars-in" id="cfStarBtns">${[1,2,3,4,5].map((n) => `<button type="button" class="fb-sb" data-cfstar="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
+    </div>
 
     <div id="cfNear" class="cnear" aria-live="polite"></div>
 
@@ -681,6 +756,10 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
           <label class="fld"><span>Place <small>optional</small></span>
             <input id="cfPlaceQ" type="search" autocomplete="off" placeholder="Search a name or a street">
             <select id="cfPlace">${placeOptions(places, "", place || "")}</select></label>
+          ${evList.length ? `<label class="fld"><span>${esc(T("Event"))} <small>optional</small></span>
+            <select id="cfEvent"><option value="">—</option>
+              ${evList.map((ev) => `<option value="${esc(ev.id)}">${esc(ev.short_name || ev.name)}</option>`).join("")}
+            </select></label>` : ""}
           <label class="fld"><span>Type of place <small>optional</small></span>
             <select id="cfCat"><option value="">—</option>
               ${CATEGORIES.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("")}
@@ -708,6 +787,9 @@ export function composer({ places = [], dishes = [], place = null } = {}) {
       <details class="fbtool">
         <summary aria-label="Recommend" title="Recommend">${ic.thumb}</summary>
         <div class="fbtray">
+          ${frList.length ? `<div class="fld"><span>${esc(T("Tag friends"))} <small>optional</small></span>
+            <div class="fb-tag-chips">${frList.map((f) => `<button type="button" class="fb-mchip" data-cftag="${esc(f.name)}">@${esc(f.name)}</button>`).join("")}</div>
+          </div>` : ""}
           <label class="fld row2"><input id="cfRcm" type="checkbox"><span>Recommend this place to other travellers
             <small>counts toward the travellers' list, not a score from Nón Lá</small></span></label>
           <label class="fld row2"><input id="cfReturn" type="checkbox"><span>${esc(T("I'd come back"))}</span></label>
@@ -843,6 +925,32 @@ export function handleClick(target) {
   if (target.closest("[data-cact='reelnew']")) {
     const app = document.getElementById("app");
     Reels.themReel(app, { zone: M.zone, onToast: (m) => M.cb.onToast?.(m), onSaved: () => { M.reelAt = 0; refresh(); } });
+    return true;
+  }
+  if (target.closest("[data-cact='storynew']")) {
+    const app = document.getElementById("app");
+    Stories.openCreator(app, { zone: M.zone, places: M.places, events: M.events, onToast: (m) => M.cb.onToast?.(m), onSaved: () => refresh() });
+    return true;
+  }
+  const rxBtn = target.closest("[data-creact]");
+  if (rxBtn) {
+    const id = rxBtn.dataset.pid, em = rxBtn.dataset.creact;
+    const chosen = Social.setReaction(id, em);
+    const wrap = rxBtn.closest(".fb-react-wrap");
+    const likeEl = wrap?.querySelector("[data-clike]");
+    const p = findPost(id);
+    if (likeEl) {
+      likeEl.classList.toggle("on", !!chosen);
+      likeEl.setAttribute("aria-pressed", String(!!chosen));
+      likeEl.querySelector("svg, .fb-emj")?.remove();
+      likeEl.insertAdjacentHTML("afterbegin", chosen && chosen !== "❤️"
+        ? `<span class="fb-emj">${chosen}</span>`
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>');
+      likeEl.querySelector("span:not(.fb-emj)")?.remove();
+      const n = p ? Social.soThich(p) : (chosen ? 1 : 0);
+      if (n) likeEl.insertAdjacentHTML("beforeend", `<span>${n}</span>`);
+    }
+    wrap?.querySelectorAll("[data-creact]").forEach((x) => x.classList.toggle("on", x.dataset.creact === chosen));
     return true;
   }
   const fsh = target.closest("[data-fshare]");

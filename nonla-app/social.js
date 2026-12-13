@@ -17,6 +17,7 @@ const KEY = {
   friends: "nl.social.friends",
   shared: "nl.social.sharedPlaces",
   code: "nl.social.myCode",
+  react: "nl.social.reactions",
 };
 
 function read(k) {
@@ -37,7 +38,36 @@ const toggle = (k, id) => {
 
 export const daThich = (postId) => !!read(KEY.likes)[String(postId)];
 export const soThich = (p) => (Number(p.likes) || 0) + (daThich(p.id) ? 1 : 0);
-export const thichBai = (postId) => toggle(KEY.likes, postId);
+export const thichBai = (postId) => {
+  const on = toggle(KEY.likes, postId);
+  const r = read(KEY.react);
+  if (!on && r[String(postId)]) { delete r[String(postId)]; write(KEY.react, r); }
+  return on;
+};
+
+export const REACTIONS = [
+  ["❤️", "Like"],
+  ["🔥", "Fire"],
+  ["😋", "Yum"],
+  ["😍", "Love"],
+  ["👍", "Helpful"],
+];
+export const getReaction = (postId) => read(KEY.react)[String(postId)] || (daThich(postId) ? "❤️" : "");
+export function setReaction(postId, emoji) {
+  const k = String(postId);
+  const r = read(KEY.react);
+  const l = read(KEY.likes);
+  if (!emoji || r[k] === emoji) {
+    delete r[k];
+    delete l[k];
+  } else {
+    r[k] = emoji;
+    l[k] = 1;
+  }
+  write(KEY.react, r);
+  write(KEY.likes, l);
+  return r[k] || "";
+}
 
 export const daThichBinhLuan = (commentId) => !!read(KEY.clike)[String(commentId)];
 export const soThichBinhLuan = (c) => (Number(c.likes) || 0) + (daThichBinhLuan(c.id) ? 1 : 0);

@@ -18,7 +18,7 @@
    người này đang ở đâu.
    ═══════════════════════════════════════════════════════════════ */
 
-import { diemTroLy, VoiceLily, buildTravelDiscovery } from "./tro-ly.js";
+import { diemTroLy, VoiceLily, buildTravelDiscovery, runDeepResearch } from "./tro-ly.js";
 import { t as T, current as curLang } from "./i18n.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
@@ -63,6 +63,7 @@ const M = {
   busy: false,
   zoneCu: "",
   voiceOn: false,
+  researchOn: false,
   listening: false,
   micCtrl: null,
   unsub: null,
@@ -80,6 +81,7 @@ export function mount({ host, zone, zoneName, getState }) {
       <header class="tlhead">
         <span class="tlava"><img src="assets/motifs/trong-dong-v2.webp" alt="" aria-hidden="true"></span>
         <span class="tlname"><b>${esc(T("Nón Lá helper"))}</b><i id="tlZone"></i></span>
+        <button class="tl-vbtn" id="tlResBtn" type="button" aria-pressed="false" aria-label="${esc(T("Web Research"))}"><span>Research</span></button>
         <button class="tl-vbtn" id="tlVoiceBtn" type="button" aria-pressed="false" aria-label="${esc(T("Voice · Lily"))}">${ICON_MIC}<span>Lily</span></button>
         <button class="tlx" id="tlClear" type="button" title="${esc(T("Clear chat"))}" aria-label="${esc(T("Clear chat"))}">${ICON_TRASH}</button>
         <button class="tlx" id="tlClose" aria-label="${esc(T("Close the helper"))}">${ICON_X}</button>
@@ -149,6 +151,10 @@ export function mount({ host, zone, zoneName, getState }) {
     }
     syncVoiceTl();
   };
+  host.querySelector("#tlResBtn").onclick = () => {
+    M.researchOn = !M.researchOn;
+    host.querySelector("#tlResBtn")?.setAttribute("aria-pressed", String(M.researchOn));
+  };
   host.querySelector("#tlVoiceMode").onclick = () => {
     VoiceLily.setMode(VoiceLily.getState().mode === "kokoro" ? "auto" : "kokoro");
   };
@@ -170,6 +176,7 @@ export function mount({ host, zone, zoneName, getState }) {
     const b = e.target.closest("[data-goi]");
     if (b) {
       if (b.dataset.near === "1") askNearMe();
+      else if (b.dataset.res === "1") gui(b.dataset.goi, { forceResearch: true });
       else gui(b.dataset.goi);
     }
   };
@@ -178,6 +185,12 @@ export function mount({ host, zone, zoneName, getState }) {
 }
 
 /** Ẩn nút nổi ở những màn cần cả màn hình. */
+export function research(query, { zone = "" } = {}) {
+  if (!M.host) return;
+  mo(true);
+  gui(query, { forceResearch: true, forceZone: zone });
+}
+
 export function syncTab(tab, { fullscreen = false } = {}) {
   const fab = M.host?.querySelector("#tlFab");
   if (fab) fab.hidden = tab === "scan" || fullscreen;
@@ -337,10 +350,11 @@ function mo(on) {
       log.innerHTML = "";
       for (const ent of M.entries) {
         const el = bong(ent.who, ent.text || "");
-        if (ent.who === "bot" && (ent.disc || ent.sid)) {
+        if (ent.who === "bot" && (ent.disc || ent.res || ent.sid)) {
           const sid = ent.sid || `tl_${++M.seq}`;
           M.speakMap.set(sid, { text: ent.text || "", en: ent.en || ent.text || "" });
-          el.insertAdjacentHTML("beforeend", `${renderBotCards(ent.disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`);
+          const cards = ent.res ? renderResearchCards(ent.res) : renderBotCards(ent.disc);
+          el.insertAdjacentHTML("beforeend", `${cards}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`);
         }
       }
       M.host.querySelector("#tlGoi").innerHTML = "";
@@ -360,14 +374,29 @@ function mo(on) {
 
 function goiY() {
   const ds = [
+    { q: T("Research events & live news"), res: true },
     { q: T("I'm here — where can I travel?"), near: true },
     { q: T("Top spots with Google Maps & TikTok reviews"), near: true },
     { q: "Is 45k for a bowl of noodles normal here?" },
     { q: "What should I pay for a coffee?" },
     { q: T("Top-rated stays & homestays here?") },
-    { q: T("Local travel tips & itinerary ideas?") },
   ];
-  M.host.querySelector("#tlGoi").innerHTML = ds.map((x) => `<button class="tlchip" data-goi="${esc(x.q)}"${x.near ? ' data-near="1"' : ""}>${esc(x.q)}</button>`).join("");
+  M.host.querySelector("#tlGoi").innerHTML = ds.map((x) => `<button class="tlchip" data-goi="${esc(x.q)}"${x.near ? ' data-near="1"' : ""}${x.res ? ' data-res="1"' : ""}>${esc(x.q)}</button>`).join("");
+}
+
+function renderResearchCards(r) {
+  if (!r) return "";
+  const arts = (r.articles || []).slice(0, 3);
+  const vens = [...(r.venues || []).slice(0, 2).map((v) => ({ name: v.name, mapsUrl: v.maps_url })), ...(r.places || []).slice(0, 2).map((p) => ({ name: p.name, mapsUrl: p.mapsUrl }))];
+  const evs = (r.events || []).slice(0, 3);
+  const tts = (r.tiktoks || []).slice(0, 2);
+  if (!arts.length && !vens.length && !evs.length && !tts.length) return "";
+  return `<div class="tl-cards">
+    ${arts.length ? `<div class="tl-revmini"><b>${esc(T("Related press & news"))}</b>${arts.map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:4px;font-weight:700">${esc(a.source || "News")}: ${esc(a.title)} ↗</a>`).join("")}</div>` : ""}
+    ${vens.length ? `<div class="tl-crow">${vens.map((v) => `<a class="tl-cardlink place" href="${esc(v.mapsUrl)}" target="_blank" rel="noopener noreferrer"><b>${esc(v.name)}</b><span>Google Maps ↗</span></a>`).join("")}</div>` : ""}
+    ${evs.length ? `<div class="tl-crow">${evs.map((e) => `<a class="tl-cardlink" href="${esc(e.mapsUrl)}" target="_blank" rel="noopener noreferrer"><b>${esc(e.name)}</b><span>${esc(e.when || e.venue || "Vietnam")}</span></a>`).join("")}</div>` : ""}
+    ${tts.length ? `<div class="tl-ttrow">${tts.map((t) => `<a class="tl-ttmini" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(t.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='assets/illus/quan-restaurant.jpg'"><div><b>@${esc(t.author)}</b><span>${esc(t.title)}</span></div></a>`).join("")}</div>` : ""}
+  </div>`;
 }
 
 function renderBotCards(disc) {
@@ -396,6 +425,7 @@ function bong(who, text) {
 }
 
 const wantsCards = (q) => /(ở đây|quanh đây|gần đây|đi đâu|du lịch|gợi ý|review|tiktok|google maps|maps|địa điểm|quán|khách sạn|homestay|where can i|near me|around here|recommend|spot|hotel|stay|tip)/i.test(String(q || ""));
+const wantsResearch = (q) => M.researchOn || /\b(research|tra cứu|tìm hiểu|bài báo|tin tức|press|news|sự kiện|event|concert|festival|lễ hội|countdown|apec|bitexco|diff|hozo|show|wikipedia)\b/i.test(String(q || ""));
 
 async function gui(raw, opts = {}) {
   const q = String(raw || "").trim().slice(0, 800);
@@ -408,6 +438,30 @@ async function gui(raw, opts = {}) {
   bong("me", q);
 
   const S = M.getState?.() || {};
+  if (opts.forceResearch || wantsResearch(q)) {
+    M.busy = true;
+    const out = bong("bot", "");
+    out.innerHTML = `<span class="tlthink" aria-label="thinking"><i></i><i></i><i></i></span>`;
+    try {
+      const lang = curLang?.() || "en";
+      const res = await runDeepResearch({ query: q, zone: opts.forceZone || M.zone(), lang, state: S });
+      const replyText = lang === "vi" ? res.summaryVi : res.summaryEn;
+      const sid = `tl_${++M.seq}`;
+      M.speakMap.set(sid, { text: replyText, en: res.summaryEn });
+      out.innerHTML = `${render(replyText)}${renderResearchCards(res)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`;
+      M.history.push({ role: "user", content: q }, { role: "assistant", content: replyText });
+      M.entries = [...M.entries, { who: "me", text: q }, { who: "bot", text: replyText, res, sid, en: res.summaryEn }].slice(-24);
+      saveTlZone(M.zone(), { history: M.history, entries: M.entries });
+      if (M.voiceOn || opts.fromVoice) VoiceLily.speak(replyText, { enFallback: res.summaryEn });
+    } catch {
+      out.classList.add("err");
+      out.innerHTML = `${render(T("Could not complete research — try again."))}<button class="tlretry" data-retry="1" type="button">${esc(T("Try again"))}</button>`;
+    } finally {
+      M.busy = false;
+      M.host.querySelector("#tlLog").scrollTop = 1e9;
+    }
+    return;
+  }
   const showCards = opts.useGps || wantsCards(q);
   const disc = (showCards && S.maps)
     ? buildTravelDiscovery(S, {

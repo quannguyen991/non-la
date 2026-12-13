@@ -217,6 +217,13 @@ const [places, prices, maps, famous, crawled, tiktokList, fbTipsList, gmapsRevie
 {
   const host = document.getElementById("iconicHomeHost");
   const dlg = document.getElementById("iconicModal");
+  window.__nonlaResearchState = {
+    zone: zid,
+    events: eventsList,
+    tiktokReviews: tiktokList,
+    fbTips: fbTipsList,
+    gmapsTopReviews: gmapsReviewsList,
+  };
   let icCat = "all";
   const paintIconic = () => {
     if (!host) return;
@@ -230,6 +237,13 @@ const [places, prices, maps, famous, crawled, tiktokList, fbTipsList, gmapsRevie
         if (!it || !dlg) return;
         dlg.innerHTML = `<div style="padding:18px;max-width:620px">${suKienDetailHTML(it, T, esc, { basePath: "../" })}</div>`;
         dlg.querySelector("[data-act='close']")?.addEventListener("click", () => dlg.close());
+        dlg.querySelector("[data-ai-research]")?.addEventListener("click", (ev) => {
+          const btn = ev.currentTarget;
+          const q = btn.dataset.aiResearch || it.name;
+          const z = btn.dataset.aiZone || it.zone || zid;
+          dlg.close();
+          window.__nonlaResearch?.(q, z);
+        });
         dlg.showModal();
       };
     });

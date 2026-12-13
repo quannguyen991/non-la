@@ -18,7 +18,7 @@
 import { hieuYeuCau, docMucTieu } from "./kehoach-parse.js";
 import { SO_THICH, khungMon, conSeed, chonCucBo, kiemAI, monCuaVung, WHY_MAX_SAU } from "./khungchi.js";
 import { nhomCuaDanhMuc } from "./monla.js";
-import { diemTroLy, VoiceLily, buildTravelDiscovery } from "./tro-ly.js";
+import { diemTroLy, VoiceLily, buildTravelDiscovery, runDeepResearch } from "./tro-ly.js";
 import * as CD from "./chuyendi.js";
 import { lichNgay, lapNganSach } from "./kehoach-chitiet.js";
 import { giaiNgay } from "./lotrinh.js";
@@ -29,6 +29,7 @@ let onTrips = null;
 let MSG = [];           // [{role:'user'|'ai', ...}]
 let busy = false;
 let DEEP = false;       // chế độ Deep research
+let WEB_RES = false;    // chế độ Tra cứu Web & Báo chí trực tiếp
 let ATT = [];           // tệp đính kèm [{id,name,kind,url,text,busy}]
 let khTick = 0;
 let voiceCallOn = false;
@@ -82,6 +83,7 @@ const sightName = (zone, ref) => {
 
 /* ── gợi ý: nhãn dịch được, nội dung gửi đi luôn là câu chuẩn đọc được ── */
 const GOI_Y = [
+  { icon: "spark", label: "Research events & live news", text: "Research Countdown 2027 & Bitexco light show news" },
   { icon: "noodle", label: "Noodle crawl", text: "2 days in Hội An, noodles and coffee" },
   { icon: "cal", label: "Weekend, small budget", text: "A weekend in Hà Nội, noodles and snacks, 1 million" },
   { icon: "fish", label: "Seafood & sweets", text: "3 days in Đà Nẵng, seafood and sweets" },
@@ -122,6 +124,8 @@ function rebuildSpeakBank() {
   for (const m of MSG) {
     if (m.discovery && m.sid) {
       SPEAK_BANK.set(m.sid, { text: m.text || m.discovery.summaryVi, en: m.discovery.summaryEn });
+    } else if (m.research && m.sid) {
+      SPEAK_BANK.set(m.sid, { text: m.text || m.research.summaryVi, en: m.research.summaryEn });
     } else if (m.plan) {
       const ex = buildTravelDiscovery(C.S, { zone: m.plan.zone, lang: C.curLang?.() || "en" });
       SPEAK_BANK.set(`p_${m.plan.id}`, {
@@ -205,6 +209,7 @@ function shell() {
       </div>
       <div class="kh-modes">
         <button type="button" class="kh-deep" id="khDeep" data-kh="deep" aria-pressed="false">${ic("spark")}${esc(T("Deep research"))}</button>
+        <button type="button" class="kh-deep" id="khWebRes" data-kh="webres" aria-pressed="false">${ic("ext")}${esc(T("Web Research"))}</button>
         <button type="button" class="kh-deep kh-near-pill" data-kh="nearme">${ic("pin")}${esc(T("Where from here?"))}</button>
       </div>
       <input type="file" id="khFile" accept="image/*,.txt,.md,.csv,.json,text/plain" multiple hidden>
@@ -271,6 +276,7 @@ function msgHtml(m) {
       <ol>${BUOC_SAU.map((k, i) => `<li class="${i < m.step ? "done" : i === m.step ? "now" : ""}"><span class="kh-sd">${i < m.step ? ic("check") : ""}</span>${esc(T(k))}</li>`).join("")}</ol></div></div>`;
   }
   if (m.typing) return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-dots" aria-label="…"><i></i><i></i><i></i></div></div>`;
+  if (m.research) return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-card kh-dcard kh-rcard">${researchHtml(m)}</div></div>`;
   if (m.discovery) return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-card kh-dcard">${discoveryHtml(m)}</div></div>`;
   return `<div class="kh-ai"><span class="kh-av">${ic("spark")}</span><div class="kh-card">${planHtml(m.plan)}</div></div>`;
 }
@@ -495,6 +501,52 @@ function extrasHtml(d) {
     </section>` : ""}`;
 }
 
+function researchHtml(m) {
+  const r = m.research;
+  const sid = m.sid;
+  return `
+    <div class="kh-lead-row">
+      <p class="kh-lead">${ic("spark")}<span>${esc(T("Web Research"))} · ${esc(r.query)}</span></p>
+      <button type="button" class="kh-speak" data-kh="speak" data-sid="${esc(sid)}">${ic("vol")}<span>Kokoro Lily</span></button>
+    </div>
+    <p class="kh-ai-txt">${renderAiRichText(m.text)}</p>
+    ${(r.articles || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("ext")}${esc(T("Related press & news"))}</h4>
+      <div class="kh-hstrip">${r.articles.map((a) => `<a class="kh-revc-mini kh-news-mini" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="kh-revh"><b>${esc(a.source || "News")}</b>${a.published ? `<span>${esc(a.published)}</span>` : ""}</div>
+        <p>${esc(a.title)}</p>
+      </a>`).join("")}</div>
+    </section>` : ""}
+    ${(r.venues || []).length || (r.places || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("pin")}${esc(T("Venue & address"))}</h4>
+      <div class="kh-pl-list">${[...(r.venues || []).slice(0, 2).map((v) => ({ name: v.name, sub: v.address, mapsUrl: v.maps_url })), ...(r.places || []).slice(0, 2).map((p) => ({ name: p.name, sub: p.street, mapsUrl: p.mapsUrl }))].map((x) => `<div class="kh-plc">
+        <div class="kh-plc-i"><b>${esc(x.name)}</b><small>${esc(x.sub || "Vietnam")}</small></div>
+        <a class="kh-glink" href="${esc(x.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>
+      </div>`).join("")}</div>
+    </section>` : ""}
+    ${(r.events || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("spark")}${esc(T("Iconic Vietnam events"))}</h4>
+      <div class="kh-hstrip">${r.events.map((ev) => `<article class="kh-evmini">
+        <div class="kh-evmini-th"><img src="${esc(ev.photo || "assets/illus/quan-restaurant.jpg")}" alt="${esc(ev.name)}" loading="lazy" onerror="this.src='assets/illus/quan-restaurant.jpg'">${ev.ongoing ? `<em class="live">Live</em>` : (ev.upcoming ? `<em>2027</em>` : "")}</div>
+        <div class="kh-evmini-bd">
+          <b>${esc(ev.name)}</b>
+          ${ev.venue ? `<small>${esc(ev.venue.split("·")[0])}</small>` : ""}
+          <div class="kh-dest-links">
+            ${ev.mapsUrl ? `<a class="kh-glink" href="${esc(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>` : ""}
+            ${ev.tiktokUrl ? `<a class="kh-glink dir" href="${esc(ev.tiktokUrl)}" target="_blank" rel="noopener noreferrer">TikTok</a>` : ""}
+          </div>
+        </div>
+      </article>`).join("")}</div>
+    </section>` : ""}
+    ${(r.wiki || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("spark")}Wikipedia</h4>
+      <div class="kh-hstrip">${r.wiki.map((w) => `<a class="kh-revc-mini" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="kh-revh"><b>${esc(w.title)}</b><span>${esc((w.lang || "vi").toUpperCase())}</span></div>
+        <p>${esc(w.extract)}</p>
+      </a>`).join("")}</div>
+    </section>` : ""}`;
+}
+
 function discoveryHtml(m) {
   const d = m.discovery;
   const sid = m.sid;
@@ -603,6 +655,12 @@ async function lap(p, { deep = false, must = null, onStep = () => {} } = {}) {
 }
 
 let MEM = null;                         // điều đã hiểu từ các tin trước trong cuộc trò chuyện
+
+function isResearchIntent(t) {
+  const s = String(t || "").trim();
+  if (!s || ATT.length) return false;
+  return WEB_RES || /\b(research|tra cứu|tìm hiểu|bài báo|tin tức|press|news|sự kiện|event|concert|festival|lễ hội|countdown|apec|bitexco|diff|hozo|show|wikipedia)\b/i.test(s);
+}
 
 function isDiscoveryIntent(t) {
   const s = String(t || "").trim();
@@ -759,9 +817,35 @@ async function handleDiscovery(t, { useGps = false, coords = null, fromVoice = f
   }
 }
 
+async function handleResearch(t, { fromVoice = false, forceZone = "" } = {}) {
+  busy = true;
+  MSG.push({ role: "user", text: t });
+  MSG.push({ role: "ai", typing: true, deep: false, step: 0 });
+  renderMsgs();
+  sendOk();
+
+  const lang = C.curLang?.() || "vi";
+  const res = await runDeepResearch({ query: t, zone: forceZone || MEM?.zone || C.S.zone, lang, state: C.S });
+  const aiText = lang === "vi" ? res.summaryVi : res.summaryEn;
+  const sid = `r_${Date.now()}`;
+  SPEAK_BANK.set(sid, { text: aiText, en: res.summaryEn });
+  MSG = MSG.filter((m) => !m.typing);
+  MSG.push({ role: "ai", research: res, text: aiText, sid });
+  busy = false;
+  saveKhHistory();
+  renderMsgs();
+  sendOk();
+  if (voiceCallOn || fromVoice) {
+    VoiceLily.speak(aiText, { enFallback: res.summaryEn });
+  }
+}
+
 async function gui(text, opts = {}) {
   const t = String(text || "").trim();
   if ((!t && !ATT.length) || busy || ATT.some((x) => x.busy)) return;
+  if (isResearchIntent(t) || opts.forceResearch) {
+    return handleResearch(t, opts);
+  }
   if (isDiscoveryIntent(t) || opts.forceDiscovery) {
     return handleDiscovery(t, opts);
   }
@@ -965,6 +1049,7 @@ function wire() {
       return gui(`2 days in ${zoneName(z)}, local food and coffee`);
     }
     if (k === "deep") { DEEP = !DEEP; b.setAttribute("aria-pressed", String(DEEP)); return; }
+    if (k === "webres") { WEB_RES = !WEB_RES; b.setAttribute("aria-pressed", String(WEB_RES)); return; }
     if (k === "rmatt") { const i = ATT.findIndex((a) => a.id === b.dataset.i); if (i >= 0) { if (ATT[i].url) URL.revokeObjectURL(ATT[i].url); ATT.splice(i, 1); renderAtt(); } return; }
     if (k === "sug") { const g = GOI_Y[Number(b.dataset.i)]; if (g) gui(g.text); return; }
     if (k === "use") return dungKeHoach(b.dataset.i);

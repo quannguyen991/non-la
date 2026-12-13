@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = path.join(GOC, "nonla-app");
-const OUT = path.join(APP, ".pages-build");
+const OUT = process.env.NONLA_PAGES_OUT ? path.resolve(process.env.NONLA_PAGES_OUT) : path.join(APP, ".pages-build");
 const args = new Set(process.argv.slice(2));
 const skipTests = args.has("--skip-tests");
 const dryRun = args.has("--dry-run");

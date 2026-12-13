@@ -112,6 +112,17 @@ export async function savePost(draft, { photo = null, far = false, video = null,
     lat: draft.lat ?? null,
     lng: draft.lng ?? null,
     photo,                                  // Blob, không phải path
+    extraPhotos: Array.isArray(draft.extraPhotos) ? draft.extraPhotos.slice(0, 5) : [],
+    layout: draft.layout || "grid",
+    filter: draft.filter || "none",
+    mood: draft.mood || "",
+    audience: draft.audience || "public",
+    eventId: draft.eventId || "",
+    eventName: draft.eventName || "",
+    placeName: draft.placeName || "",
+    taggedFriends: Array.isArray(draft.taggedFriends) ? draft.taggedFriends.slice(0, 8) : [],
+    tiktokUrl: draft.tiktokUrl || "",
+    tiktokId: draft.tiktokId || "",
     /* Reel: Blob video ngắn nằm cạnh ảnh poster (`photo`). Chỉ có ở máy này —
        chưa có cột video trên máy chủ (supabase/reels.sql là bản nháp). */
     video: video || null,
@@ -211,6 +222,20 @@ export function photoUrl(post) {
   const u = URL.createObjectURL(post.photo);
   URLS.set(post.id, u);
   return u;
+}
+export function photoUrls(post) {
+  const out = [];
+  const main = photoUrl(post);
+  if (main) out.push(main);
+  if (Array.isArray(post?.extraPhotos)) {
+    post.extraPhotos.forEach((b, idx) => {
+      if (!(b instanceof Blob)) return;
+      const k = `${post.id}:x:${idx}`;
+      if (!URLS.has(k)) URLS.set(k, URL.createObjectURL(b));
+      out.push(URLS.get(k));
+    });
+  }
+  return out;
 }
 /* Cùng cách giữ URL như ảnh: một Map theo id, không sinh URL mới mỗi lần vẽ. */
 const VURLS = new Map();

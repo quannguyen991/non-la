@@ -293,6 +293,9 @@
 .kh-tt-bd b{font-size:11.5px;color:#7DBEFF}
 .kh-tt-bd span{font-size:12.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kh-tt-bd small{font-size:11px;color:#E0B93F;font-weight:700}
+.kh-news-mini{text-decoration:none;color:inherit;display:grid;gap:4px}
+.kh-evmini-th em.live{background:rgba(13,148,136,.9);color:#fff}
+.kh-evmini-bd small{font-size:11px;color:#4A6178;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 @media (prefers-reduced-motion:reduce){.kh-vorb.speaking,.kh-vorb.listening{animation:none}}
 
@@ -316,3 +319,4 @@
 .kh-more{margin-top:8px}
 .kh-more summary{font-size:12.5px;font-weight:700;color:#1D6FD8;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(234,242,251,.85)}
 .kh-ai-txt{margin:2px 0 8px;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kh-rcard .kh-ai-txt{display:block;-webkit-line-clamp:unset}

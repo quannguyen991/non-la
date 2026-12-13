@@ -76,8 +76,13 @@ export function nguCanhTroLy(zid, { prices, places, dishes, maps, fbTips = [], g
 
   const evZone = (Array.isArray(events) ? events : []).filter((e) => e && normZ(e.zone) === nz);
   const evIconic = (Array.isArray(events) ? events : []).filter((e) => e && e.iconic && normZ(e.zone) !== nz);
-  const eventLines = [...evZone.slice(0, 6), ...evIconic.slice(0, 8)]
-    .map((e) => `${e.en_name || e.name}${e.province ? ` (${e.province})` : ""}${e.when ? ` [${e.when}]` : ""}: ${e.en_description || e.description || e.sub_type || ""}`.slice(0, 220))
+  const eventLines = [...evZone.slice(0, 8), ...evIconic.slice(0, 12)]
+    .map((e) => {
+      const st = e.ongoing ? "[Ongoing] " : e.upcoming ? "[Upcoming 2027] " : "";
+      const loc = e.venue || e.address || e.province || "";
+      const news = Array.isArray(e.articles) && e.articles[0]?.title ? ` · News: ${e.articles[0].title}` : "";
+      return `${st}${e.en_name || e.name}${loc ? ` @ ${loc}` : ""}${e.when ? ` [${e.when}]` : ""}: ${e.en_description || e.description || e.sub_type || ""}${news}`.slice(0, 240);
+    })
     .join("\n");
 
   return `You are the Nón Lá helper — a calm, concrete local-price and travel assistant inside a travel app
@@ -110,6 +115,12 @@ ${sightLines || "(none described)"}${stayLines ? `\n\nSTAYS & HOMESTAYS IN THIS 
 export function diemTroLy(loc = globalThis.location) {
   const host = loc?.hostname || "";
   return /\.(vercel\.app|pages\.dev)$/.test(host) ? "/api/tro-ly" : "https://nonla-etm.pages.dev/api/tro-ly";
+}
+
+/** Địa chỉ hàm AI Research trực tuyến. */
+export function diemResearch(loc = globalThis.location) {
+  const host = loc?.hostname || "";
+  return /\.(vercel\.app|pages\.dev)$/.test(host) ? "/api/research" : "https://nonla-etm.pages.dev/api/research";
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -381,9 +392,13 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
       name: e.short_name || e.name,
       enName: e.short_en || e.en_name || "",
       when: (e.when || "").split("·")[0].trim(),
+      venue: e.venue || e.address || "",
       photo: e.photo_url || "assets/illus/quan-restaurant.jpg",
+      ongoing: !!e.ongoing,
       upcoming: !!e.upcoming,
+      ticket: e.ticket_info || "",
       highlights: Array.isArray(e.highlights) ? e.highlights : [],
+      articles: Array.isArray(e.articles) ? e.articles.slice(0, 2) : [],
       mapsUrl: safeHttpUrl(e.maps_url) || gmapsSearchUrl(e.name, e.province || "Vietnam", [e.latitude, e.longitude]),
       tiktokUrl: safeHttpUrl(e.tiktok_url),
       fbUrl: safeHttpUrl(e.fb_url),
@@ -407,6 +422,188 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     events,
     summaryVi,
     summaryEn,
+  };
+}
+
+const normSearch = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
+/** Tra cứu toàn văn không dấu tức thì trên toàn bộ kho dữ liệu đã nối của Nón Lá. */
+export function localResearch({ query = "", zone = "", lang = "en", events = [], places = [], hotels = [], gmapsReviews = [], tiktoks = [], fbTips = [], prices = {}, dishes = [] } = {}) {
+  const qN = normSearch(query);
+  const stop = new Set(["what", "where", "when", "about", "vietnam", "viet", "nam", "event", "events", "su", "kien", "tin", "tuc", "cho", "o", "dau", "tim", "kiem", "research", "deep", "sau", "moi", "nhat", "va", "voi", "cua", "tai"]);
+  const tokens = qN.split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !stop.has(w));
+  const nz = normZoneId(zone);
+  const scoreTxt = (txt) => {
+    if (!tokens.length) return 0;
+    const hay = normSearch(txt);
+    let sc = 0;
+    for (const t of tokens) if (hay.includes(t)) sc += (t.length >= 4 ? 3 : 1);
+    return sc;
+  };
+
+  const evMatched = (Array.isArray(events) ? events : [])
+    .map((e) => ({
+      e,
+      s: scoreTxt(`${e.name} ${e.en_name || ""} ${e.short_name || ""} ${e.venue || ""} ${e.address || ""} ${e.province || ""} ${e.description || ""} ${e.sub_type || ""}`)
+        + (e.iconic ? 2 : 0) + (e.ongoing ? 2 : e.upcoming ? 1 : 0) + (nz && normZoneId(e.zone) === nz ? 2 : 0),
+    }))
+    .filter((x) => x.s >= (tokens.length ? 3 : 2))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 5)
+    .map(({ e }) => ({
+      id: e.id,
+      name: (lang === "en" && e.short_en) ? e.short_en : (e.short_name || e.name),
+      fullName: e.name,
+      when: e.when || "",
+      venue: e.venue || e.address || e.province || "",
+      ticket: e.ticket_info || "",
+      ongoing: !!e.ongoing,
+      upcoming: !!e.upcoming,
+      photo: e.photo_url || "assets/illus/quan-restaurant.jpg",
+      mapsUrl: safeHttpUrl(e.maps_url) || gmapsSearchUrl(e.venue || e.name, e.province || "Vietnam", [e.latitude, e.longitude]),
+      tiktokUrl: safeHttpUrl(e.tiktok_url),
+      fbUrl: safeHttpUrl(e.fb_url),
+      articles: Array.isArray(e.articles) ? e.articles.slice(0, 3) : [],
+      nearbySpots: Array.isArray(e.nearby_spots) ? e.nearby_spots.slice(0, 3) : [],
+    }));
+
+  const evArticles = [];
+  const seenArt = new Set();
+  for (const ev of evMatched) {
+    for (const a of ev.articles) {
+      if (!a?.url || seenArt.has(a.url)) continue;
+      seenArt.add(a.url);
+      evArticles.push(a);
+    }
+  }
+
+  const placePool = [
+    ...(Array.isArray(gmapsReviews) ? gmapsReviews : []).map((r) => ({ name: r.name, street: r.address || "", rating: r.rating, zone: r.zone, mapsUrl: r.maps_url, category: r.sub_type || "Top spot" })),
+    ...(Array.isArray(hotels) ? hotels : []).map((h) => ({ name: h.name, street: h.address || "", rating: h.rating, zone: h.zone, mapsUrl: h.maps_url, category: h.sub_type || "Stay" })),
+    ...(Array.isArray(places) ? places : []).map((p) => ({ name: p.name, street: p.street || p.ganPho || "", rating: p.rating, zone: p.zone, mapsUrl: p.mapsUrl || p.maps_url, at: p.at, category: p.tier || "Food & cafe" })),
+  ];
+  const seenPl = new Set();
+  const matchedPlaces = [];
+  for (const p of placePool) {
+    if (!p?.name) continue;
+    const sc = scoreTxt(`${p.name} ${p.street} ${p.category}`) + (nz && normZoneId(p.zone) === nz ? 2 : 0);
+    if (tokens.length && sc < 3) continue;
+    const k = p.name.toLowerCase();
+    if (seenPl.has(k)) continue;
+    seenPl.add(k);
+    matchedPlaces.push({
+      name: p.name,
+      street: p.street,
+      category: p.category,
+      rating: Number(p.rating || 0) || null,
+      mapsUrl: gmapsSearchUrl(p.name, p.street || "Vietnam", p.at, p.mapsUrl),
+      _s: sc + (Number(p.rating || 0) * 0.5),
+    });
+  }
+  matchedPlaces.sort((a, b) => b._s - a._s);
+
+  const matchedTiktoks = (Array.isArray(tiktoks) ? tiktoks : [])
+    .filter((t) => t && safeHttpUrl(t.url))
+    .map((t) => ({ t, s: scoreTxt(`${t.title} ${t.caption} ${t.matched_place || ""} ${t.hashtags?.join(" ") || ""}`) + (nz && normZoneId(t.zone) === nz ? 1 : 0) }))
+    .filter((x) => !tokens.length || x.s >= 3)
+    .sort((a, b) => b.s - a.s || Number(b.t.likes || 0) - Number(a.t.likes || 0))
+    .slice(0, 4)
+    .map(({ t }) => ({
+      title: String(t.title || t.caption || "").slice(0, 90),
+      author: t.author || "tiktok",
+      thumb: t.thumb || "assets/illus/quan-restaurant.jpg",
+      url: safeHttpUrl(t.url),
+    }));
+
+  const matchedFb = (Array.isArray(fbTips) ? fbTips : [])
+    .map((f) => ({ f, s: scoreTxt(`${f.title || ""} ${f.content || ""} ${f.province || ""}`) + (nz && normZoneId(f.zone) === nz ? 1 : 0) }))
+    .filter((x) => !tokens.length || x.s >= 3)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 3)
+    .map(({ f }) => ({
+      title: String(f.title || f.province || "Facebook Community"),
+      group: f.group || f.group_name || "Cộng đồng Du lịch",
+      excerpt: String((Array.isArray(f.tips) && f.tips[0]) || f.content || "").slice(0, 150),
+      url: safeHttpUrl(f.post_url),
+    }));
+
+  return {
+    events: evMatched,
+    articles: evArticles.slice(0, 4),
+    places: matchedPlaces.slice(0, 4),
+    tiktoks: matchedTiktoks,
+    fbTips: matchedFb,
+  };
+}
+
+/** Chạy tra cứu kết hợp kho cục bộ (tức thì) + máy chủ /api/research (báo chí, Wikipedia, OSM). */
+export async function runDeepResearch({ query = "", zone = "", lang = "en", state = {} } = {}) {
+  const q = String(query || "").trim();
+  const loc = localResearch({
+    query: q,
+    zone: zone || state.zone || "",
+    lang,
+    events: state.events || [],
+    places: state.places || [],
+    hotels: state.hotels || [],
+    gmapsReviews: state.gmapsTopReviews || [],
+    tiktoks: state.tiktokReviews || [],
+    fbTips: state.fbTips || [],
+    prices: state.prices || {},
+    dishes: state.dishes || [],
+  });
+
+  let live = null;
+  if (typeof navigator === "undefined" || navigator.onLine !== false) {
+    try {
+      const ctl = new AbortController();
+      const tm = setTimeout(() => ctl.abort(), 14_000);
+      const r = await fetch(diemResearch(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctl.signal,
+        body: JSON.stringify({ query: q.slice(0, 280), zone: zone || state.zone || "", lang }),
+      });
+      clearTimeout(tm);
+      if (r.ok) live = await r.json().catch(() => null);
+    } catch { live = null; }
+  }
+
+  const seenArt = new Set();
+  const articles = [];
+  for (const a of [...(live?.articles || []), ...loc.articles]) {
+    if (!a?.url || seenArt.has(a.url)) continue;
+    seenArt.add(a.url);
+    articles.push(a);
+    if (articles.length >= 5) break;
+  }
+
+  const topEv = loc.events[0];
+  const topVenue = live?.venues?.[0];
+  const defaultVi = topEv
+    ? `**${topEv.name}** (${topEv.when || "Việt Nam"})${topEv.venue ? ` tại **${topEv.venue}**` : ""}. Đã ghép sẵn bài báo, Google Maps & TikTok liên quan.`
+    : topVenue
+      ? `Tìm thấy địa điểm **${topVenue.name}** (${topVenue.address}) cùng ${articles.length} bài báo liên quan.`
+      : `Kết quả tra cứu cho **${q}**: ${loc.places.length} địa điểm, ${articles.length} bài báo & ${loc.tiktoks.length} video TikTok.`;
+  const defaultEn = topEv
+    ? `**${topEv.name}** (${topEv.when || "Vietnam"})${topEv.venue ? ` at **${topEv.venue}**` : ""}. Related press articles, Google Maps & TikTok attached.`
+    : topVenue
+      ? `Found **${topVenue.name}** (${topVenue.address}) with ${articles.length} live press articles.`
+      : `Research for **${q}**: ${loc.places.length} spots, ${articles.length} articles & ${loc.tiktoks.length} TikTok clips.`;
+
+  return {
+    query: q,
+    summaryVi: (lang === "vi" && live?.summary) ? live.summary : defaultVi,
+    summaryEn: (lang !== "vi" && live?.summary) ? live.summary : defaultEn,
+    events: loc.events,
+    articles,
+    wiki: Array.isArray(live?.wiki) ? live.wiki : [],
+    venues: Array.isArray(live?.venues) ? live.venues : [],
+    places: loc.places,
+    tiktoks: loc.tiktoks,
+    fbTips: loc.fbTips,
+    liveOk: !!live?.ok,
+    fetchedAt: live?.fetchedAt || new Date().toISOString(),
   };
 }
 

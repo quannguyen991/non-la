@@ -39,6 +39,8 @@ const I = {
   save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h11v16.4l-5.5-4-5.5 4z"/></svg>',
   more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>',
   photo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.8" fill="currentColor" stroke="none"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>',
+  story: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>',
 };
 
 export function topHtml() {
@@ -115,14 +117,20 @@ export function sectionHtml(title, actionHtml = "") {
   return `<div class="fb-sec"><h2>${esc(title)}</h2>${actionHtml}</div>`;
 }
 
-/** Thanh tạo bài: một dòng, ảnh và video là hai nút tròn. */
+/** Thanh tạo bài kiểu Facebook/Instagram: 2 tầng kính mờ + 4 lối tắt. */
 export function composerBarHtml() {
   const ten = (Local.name() || "You").trim();
-  return `<div class="fb-comp">
-    ${avHtml(ten)}
-    <button class="fb-comp-ph" data-cact="compose">${esc(T("What did you eat today?"))}</button>
-    <button class="fb-comp-ic g" data-cact="compose" aria-label="${esc(T("Photo"))}">${I.photo}</button>
-    <button class="fb-comp-ic o" data-cact="reelnew" aria-label="${esc(T("New reel"))}">${I.vid}</button>
+  return `<div class="fb-comp-card">
+    <div class="fb-comp-top">
+      ${avHtml(ten)}
+      <button class="fb-comp-ph" data-cact="compose">${esc(T("Where are you? Share photos, eats, or events…"))}</button>
+    </div>
+    <div class="fb-comp-acts" role="group" aria-label="${esc(T("Create post"))}">
+      <button type="button" class="fb-qact ph" data-cact="compose">${I.photo}<span>${esc(T("Photo"))}</span></button>
+      <button type="button" class="fb-qact vd" data-cact="reelnew">${I.vid}<span>${esc(T("Reels"))}</span></button>
+      <button type="button" class="fb-qact st" data-cact="storynew">${I.story}<span>${esc(T("Your story"))}</span></button>
+      <button type="button" class="fb-qact ck" data-cact="compose-checkin">${I.pin}<span>${esc(T("Check in"))}</span></button>
+    </div>
   </div>`;
 }
 
@@ -159,12 +167,18 @@ function menuHtml(p) {
 function actionsHtml(p, ctx, onImage) {
   const id = esc(String(p.id));
   const liked = Social.daThich(p.id);
+  const emoji = Social.getReaction(p.id);
   const n = Social.soThich(p);
   const k = Number(p.commentCount) || 0;
   const canComment = p.commentCount != null || p.local || p.seed || commentsOn();
   const saved = ctx.isSaved(p.id);
+  const rxBtns = (Social.REACTIONS || [["❤️", "Like"], ["🔥", "Fire"], ["😋", "Yum"], ["😍", "Love"], ["👍", "Helpful"]])
+    .map(([em]) => `<button type="button" class="fb-rx-em${emoji === em ? " on" : ""}" data-creact="${em}" data-pid="${id}">${em}</button>`).join("");
   return `<div class="fb-act${onImage ? " on-img" : ""}">
-    <button class="fb-ab${liked ? " on" : ""}" data-clike="${id}" aria-pressed="${liked}" aria-label="${esc(T("Like"))}">${I.heart}${n ? `<span>${n}</span>` : ""}</button>
+    <div class="fb-react-wrap">
+      <button class="fb-ab${liked ? " on" : ""}" data-clike="${id}" aria-pressed="${liked}" aria-label="${esc(T("Like"))}">${emoji && emoji !== "❤️" ? `<span class="fb-emj">${emoji}</span>` : I.heart}${n ? `<span>${n}</span>` : ""}</button>
+      <div class="fb-react-tray" role="group" aria-label="${esc(T("Reactions"))}">${rxBtns}</div>
+    </div>
     ${canComment ? `<button class="fb-ab" data-cthread="${id}" aria-label="${esc(T("Comments"))}">${I.chat}${k ? `<span>${k}</span>` : ""}</button>` : ""}
     <button class="fb-ab" data-fshare="${id}" data-ptitle="${esc(p.dishId || p.authorName || "")}" aria-label="${esc(T("Share"))}">${I.send}</button>
     <button class="fb-ab${saved ? " on" : ""}" data-fsave="${id}" aria-pressed="${saved}" aria-label="${esc(T("Save"))}">${I.save}</button>
@@ -172,32 +186,38 @@ function actionsHtml(p, ctx, onImage) {
   </div>`;
 }
 
-/**
- * Một thẻ bài.
- * ctx: { places, dishes, imgOf(p), reelIndex(p) → số hoặc -1, isSaved(id) }
- */
 export function postCardHtml(p, ctx) {
   const img = ctx.imgOf(p);
-  const gallery = !p.seed && !p.local && (p.photoPaths || []).length > 1 ? p.photoPaths.length : 0;
+  const allImgs = typeof ctx.imgsOf === "function" ? ctx.imgsOf(p) : (img ? [img] : []);
+  const multi = allImgs.length > 1 ? allImgs : [];
+  const flt = esc(p.filter || "none");
+  const gallery = !p.seed && !p.local && (p.photoPaths || []).length > 1 ? p.photoPaths.length : (multi.length > 1 ? multi.length : 0);
   const ri = p.video ? ctx.reelIndex(p) : -1;
   const who = p.authorAvatar || p.authorFrame
     ? avatarHtml({ name: p.authorName, url: p.authorAvatar ? avatarUrl(p.authorAvatar) : "", frame: p.authorFrame, cls: "av av-sm" })
     : avHtml(p.authorName);
-  const meta = [p.authorCountry, ago(p.createdAt)].filter(Boolean).join(" · ");
+  const aud = p.audience === "friends" ? T("Friends") : p.audience === "only_me" ? T("Only me") : "";
+  const meta = [p.authorCountry, ago(p.createdAt), aud].filter(Boolean).join(" · ");
   const tags = `${p.seed ? `<span class="fb-tag">${esc(T("Sample"))}</span>` : ""}${p.local ? `<span class="fb-tag warm">${esc(T("This phone only"))}</span>` : ""}${p.far ? `<span class="fb-tag warm">${esc(T("Posted away from the venue"))}</span>` : ""}`;
-  const head = `<header class="fb-ph">${who}<div class="fb-who"><b>${esc(p.authorName)}</b><small>${esc(meta)}</small></div>${tags}</header>`;
+  const head = `<header class="fb-ph">${who}<div class="fb-who"><b>${esc(p.authorName)}${p.mood ? ` <span class="fb-mood">· ${esc(p.mood)}</span>` : ""}${Array.isArray(p.taggedFriends) && p.taggedFriends.length ? ` <span class="fb-with">· ${esc(T("with"))} ${esc(p.taggedFriends.slice(0, 2).join(", "))}</span>` : ""}</b><small>${esc(meta)}</small></div>${tags}</header>`;
   const strip = (inner) => (inner.trim() ? `<div class="fb-strip-tx">${inner}</div>` : "");
   const body = [
     titleHtml(p, ctx) ? `<div class="fb-title">${titleHtml(p, ctx)}</div>` : "",
+    p.eventName ? `<span class="fb-ev-pill">🎉 ${esc(p.eventName)}</span>` : "",
     p.stars ? `<span class="fb-stars" aria-label="${p.stars}/5">${"★".repeat(p.stars)}<i>${"★".repeat(5 - p.stars)}</i></span>` : "",
     p.repostOf ? `<p class="fb-repost">${esc(T("Reposted"))}${p.repostAuthor ? ` · ${esc(p.repostAuthor)}` : ""}</p>` : "",
     p.body ? `<p class="fb-tx">${esc(p.body)}</p>` : "",
   ].join("");
 
-  if (img) {
+  if (img || multi.length) {
+    const id = esc(String(p.id));
+    const mediaEl = multi.length
+      ? `<div class="fb-car" data-filter="${flt}">${multi.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`).join("")}</div><div class="fb-car-dots">${multi.map((_, idx) => `<i class="${idx === 0 ? "on" : ""}"></i>`).join("")}</div>`
+      : `<img src="${esc(img)}" data-filter="${flt}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
     return `<article class="fb-post has-img${p.seed ? " seed" : ""}">
-      <div class="fb-pic"${ri >= 0 ? ` data-creel="${ri}" role="button" tabindex="0"` : ""}>
-        <img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+      <div class="fb-pic" data-dblike="${id}"${ri >= 0 ? ` data-creel="${ri}" role="button" tabindex="0"` : ""}>
+        ${mediaEl}
+        <span class="fb-heart-pop" aria-hidden="true">${I.heart}</span>
         ${head}
         ${ri >= 0 ? `<span class="fb-play">${I.play}</span>` : ""}
         ${gallery ? `<span class="fb-more-n">+${gallery - 1}</span>` : ""}

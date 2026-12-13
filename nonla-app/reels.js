@@ -26,6 +26,18 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
 export const MAX_MS = 15_000;
 export const MAX_BYTES = 8 * 1024 * 1024;
 export const MAX_CAPTION = 200;
+export const IG_FILTERS = [
+  ["none", "Original"],
+  ["warm", "Warm Film"],
+  ["coastal", "Coastal"],
+  ["neon", "Night Neon"],
+  ["vintage", "Vintage"],
+];
+
+function extractTikTokId(url) {
+  const m = String(url || "").match(/\/video\/(\d+)/i);
+  return m?.[1] || "";
+}
 
 /** Video có hợp lệ không: trả mã lỗi hoặc null. Hàm thuần. */
 export function kiemVideo({ bytes, ms }) {
@@ -41,10 +53,17 @@ export function kiemVideo({ bytes, ms }) {
  * `locals` là bài trên máy có `video`; `seed` là bài mẫu của vùng đang mở.
  */
 export function reelsFrom({ locals = [], seed = [], tiktoks = [], cover = "", videoUrl = () => "", photoUrl = () => "" } = {}) {
-  const real = locals.filter((p) => p?.video).map((p) => ({
+  const real = locals.filter((p) => p?.video || p?.tiktokId).map((p) => (p.video ? {
     id: `v:${p.id}`, postId: p.id, kind: "video", local: true,
-    src: videoUrl(p), poster: photoUrl(p), who: p.authorName || "", country: "",
+    src: videoUrl(p), poster: photoUrl(p), filter: p.filter || "none",
+    who: p.authorName || "", country: "",
     paid: p.paidVnd ?? null, dish: p.placeName || "", body: p.body || "", ms: p.videoMs || 0,
+  } : {
+    id: `vtt:${p.id}`, postId: p.id, kind: "tiktok", local: true, sample: false,
+    videoId: p.tiktokId, url: p.tiktokUrl || "", poster: cover,
+    who: p.authorName || "You", country: "", category: "travel",
+    paid: p.paidVnd ?? null, dish: p.placeName || "", matchedPlace: p.placeName || "",
+    body: p.body || "", likes: 1,
   }));
   if (Array.isArray(tiktoks) && tiktoks.length) {
     const ttItems = tiktoks.filter((t) => t && t.url).map((t) => ({
@@ -88,6 +107,7 @@ const IC = {
   feed: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2.5"/><rect x="4" y="14" width="16" height="6" rx="2.5"/></svg>',
   reel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="4.5"/><path d="M4 9h16M9.5 3.5 12 9M14.5 3.5 17 9"/></svg>',
   map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+  save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h11v16.4l-5.5-4-5.5 4z"/></svg>',
 };
 export { IC as REEL_ICONS };
 
@@ -128,19 +148,22 @@ function itemHtml(r, i) {
   const liked = Social.daThich(r.postId);
   const n = Social.soThich({ id: r.postId, likes: r.likes || 0 });
   const media = r.kind === "video"
-    ? `<video class="rls-vid" src="${esc(r.src)}" poster="${esc(r.poster)}" playsinline loop muted preload="metadata"></video>`
+    ? `<video class="rls-vid" data-filter="${esc(r.filter || "none")}" src="${esc(r.src)}" poster="${esc(r.poster)}" playsinline loop muted preload="metadata"></video>`
     : r.kind === "tiktok"
       ? `<div class="rls-photo rls-tt-wrap" data-tt-vid="${esc(r.videoId || "")}"><img src="${esc(r.poster || "assets/illus/quan-restaurant.jpg")}" alt="${esc(r.dish || "")}" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb=1;this.src='assets/illus/quan-restaurant.jpg'}"></div>`
       : `<div class="rls-photo">${r.imgs.map((u, k) => `<img src="${esc(u)}" alt="" style="--k:${k}">`).join("")}</div>`;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem("nl.saved") || "[]").includes(String(r.postId)); } catch { return false; } })();
   const badgeTxt = r.kind === "tiktok" ? "TikTok" : (r.sample ? T("Sample") : T("This phone only"));
   return `<section class="rls-item" data-i="${i}" data-rcat="${esc(r.category || "all")}">
     ${media}<div class="rls-shade"></div>
+    <span class="rls-heart-pop" aria-hidden="true">${IC.heart}</span>
     ${r.kind === "video" ? `<div class="rls-bar"><i></i></div>` : ""}
     ${r.kind === "tiktok" && r.videoId ? `<button type="button" class="rls-play-tt" data-r="playtt" aria-label="${esc(T("Play video"))}">${IC.play}<span>${esc(T("Play video"))}</span></button>` : ""}
     <span class="rls-tag">${esc(badgeTxt)}</span>
     <div class="rls-side">
       <button class="rls-a${liked ? " on" : ""}" data-r="like" aria-pressed="${liked}" aria-label="${esc(T("Like"))}"><b>${IC.heart}</b>${n ? `<span>${n}</span>` : ""}</button>
       <button class="rls-a" data-r="comment" aria-label="${esc(T("Comments"))}"><b>${IC.chat}</b></button>
+      <button class="rls-a${saved ? " on" : ""}" data-r="save" aria-pressed="${saved}" aria-label="${esc(T("Save"))}"><b>${IC.save}</b></button>
       <button class="rls-a" data-r="share" aria-label="${esc(T("Share"))}"><b>${IC.send}</b></button>
       ${r.kind === "video" ? `<button class="rls-a" data-r="mute" aria-label="${esc(T("Sound"))}"><b>${R?.muted === false ? IC.sound : IC.mute}</b></button>
         <button class="rls-a" data-r="del" aria-label="${esc(T("Delete"))}"><b>${IC.trash}</b></button>` : ""}
@@ -205,6 +228,7 @@ export function show(app, ctx) {
   const start = Math.max(0, Math.min(items.length - 1, ctx.start || 0));
   if (start) root.querySelector(".rls-scroll").scrollTop = start * root.querySelector(".rls-scroll").clientHeight;
 
+  let lastTap = 0;
   root.addEventListener("click", async (e) => {
     const rf = e.target.closest("[data-rfilter]");
     if (rf) {
@@ -220,7 +244,24 @@ export function show(app, ctx) {
     if (vw) { if (vw.dataset.rview !== "reels") ctx.onView(vw.dataset.rview); return; }
     const b = e.target.closest("[data-r]");
     const item = e.target.closest(".rls-item");
-    if (!b && item) {                         // chạm vào hình: tạm dừng / phát tiếp
+    if (!b && item) {
+      const now = Date.now();
+      const rObj = ctx.items[Number(item.dataset.i)];
+      if (now - lastTap < 280 && rObj) {
+        lastTap = 0;
+        if (!Social.daThich(rObj.postId)) Social.thichBai(rObj.postId);
+        const lb = item.querySelector('[data-r="like"]');
+        if (lb) {
+          const n = Social.soThich({ id: rObj.postId, likes: rObj.likes || 0 });
+          lb.classList.add("on"); lb.setAttribute("aria-pressed", "true");
+          lb.querySelector("span")?.remove();
+          if (n) lb.insertAdjacentHTML("beforeend", `<span>${n}</span>`);
+        }
+        const pop = item.querySelector(".rls-heart-pop");
+        if (pop) { pop.classList.remove("go"); void pop.offsetWidth; pop.classList.add("go"); }
+        return;
+      }
+      lastTap = now;
       const v = item.querySelector("video");
       if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); }
       return;
@@ -230,6 +271,19 @@ export function show(app, ctx) {
     const a = b.dataset.r;
     if (a === "new") return ctx.onNew();
     if (!r) return;
+    if (a === "save") {
+      try {
+        const list = JSON.parse(localStorage.getItem("nl.saved") || "[]");
+        const k = String(r.postId);
+        const idx = list.indexOf(k);
+        if (idx >= 0) list.splice(idx, 1); else list.push(k);
+        localStorage.setItem("nl.saved", JSON.stringify(list));
+        b.classList.toggle("on", idx < 0);
+        b.setAttribute("aria-pressed", String(idx < 0));
+        ctx.onToast(idx < 0 ? T("Saved") : T("Removed"));
+      } catch {}
+      return;
+    }
     if (a === "playtt") {
       const wrap = item.querySelector(".rls-tt-wrap");
       if (wrap && r.videoId && !wrap.querySelector("iframe")) {
@@ -313,40 +367,94 @@ export const loiVideo = (code) => T(LOI[code] || LOI.type);
  */
 export async function themReel(app, ctx) {
   if ((await Local.countVideos()) >= Local.MAX_VIDEOS) return ctx.onToast(loiVideo("full"));
-  const inp = document.createElement("input");
-  inp.type = "file"; inp.accept = "video/*"; inp.hidden = true;
-  app.append(inp);
-  inp.addEventListener("change", async () => {
-    const file = inp.files?.[0];
-    inp.remove();
-    if (!file) return;
-    let info;
-    try { info = await docVideo(file); } catch (c) { return ctx.onToast(loiVideo(c)); }
-    openSheet(app, ctx, file, info);
-  }, { once: true });
-  inp.click();
+  openStudio(app, ctx);
 }
 
-function openSheet(app, ctx, file, info) {
-  const url = URL.createObjectURL(file);
+function openStudio(app, ctx) {
+  let mode = "file";
+  let file = null;
+  let info = null;
+  let objUrl = "";
+  let filter = "none";
+  const HASHTAGS = ["#Vietnam2027", "#CheckIn", "#AnNgon", "#Concert", "#LeHoi", "#ReviewThat"];
   const el = document.createElement("div");
   el.className = "rsh";
-  el.innerHTML = `<div class="rsh-card" role="dialog" aria-label="${esc(T("New reel"))}">
-      <div class="rsh-grab"></div>
-      <h3>${esc(T("New reel"))}</h3>
-      <video src="${esc(url)}" poster="${esc(URL.createObjectURL(info.poster))}" playsinline muted loop controls preload="metadata"></video>
-      <textarea id="rshBody" maxlength="${MAX_CAPTION}" rows="2" placeholder="${esc(T("Write a caption"))}"></textarea>
+  el.innerHTML = `<div class="rsh-card rsh-reel-studio" role="dialog" aria-label="${esc(T("New reel"))}">
+    <div class="rsh-grab"></div>
+    <div class="rsh-hd"><h3>${esc(T("New reel"))}</h3><button type="button" class="rsh-x" data-rsh="cancel" aria-label="${esc(T("Close"))}">${IC.vid}</button></div>
+    <div class="rsh-tabs" role="tablist">
+      <button type="button" class="rsh-tab on" data-rmode="file">${esc(T("Upload video"))} (≤15s)</button>
+      <button type="button" class="rsh-tab" data-rmode="tiktok">${esc(T("Attach TikTok link"))}</button>
+    </div>
+    <div id="rshFilePane">
+      <label class="rsh-drop" id="rshDrop">
+        ${IC.vid}<b>${esc(T("Pick a short clip (≤15s, ≤8MB)"))}</b>
+        <input id="rshVidIn" type="file" accept="video/*" hidden>
+      </label>
+      <video id="rshVidPrev" hidden playsinline muted loop controls preload="metadata"></video>
+      <div class="rsh-filters" id="rshFilters" hidden>
+        ${IG_FILTERS.map(([k, lb]) => `<button type="button" class="rsh-fchip${k === "none" ? " on" : ""}" data-rflt="${k}">${esc(lb)}</button>`).join("")}
+      </div>
+    </div>
+    <div id="rshTtPane" hidden>
+      <input id="rshTtUrl" type="url" placeholder="https://www.tiktok.com/@.../video/..." aria-label="TikTok URL">
+    </div>
+    <textarea id="rshBody" maxlength="${MAX_CAPTION}" rows="2" placeholder="${esc(T("Write a caption"))}"></textarea>
+    <div class="rsh-tags">${HASHTAGS.map((h) => `<button type="button" class="rsh-ht" data-rht="${h}">${h}</button>`).join("")}</div>
+    <div class="rsh-2col">
       <input id="rshPlace" type="text" maxlength="60" placeholder="${esc(T("Place name or dish (optional)"))}">
       <input id="rshPaid" type="number" inputmode="numeric" placeholder="${esc(T("What you paid (optional)"))}">
-      <label class="rsh-chk"><input id="rshFriend" type="checkbox" checked><span>${esc(T("Also share caption to Friends"))}</span></label>
-      <p class="rsh-note">${esc(T("It stays on this phone."))}</p>
-      <p class="rsh-err" id="rshErr" hidden></p>
-      <button class="btn pri" data-rsh="save">${esc(T("Save to this phone"))}</button>
-      <button class="btn sec" data-rsh="cancel">${esc(T("Cancel"))}</button>
-    </div>`;
+    </div>
+    <label class="rsh-chk"><input id="rshFriend" type="checkbox" checked><span>${esc(T("Also share caption to Friends"))}</span></label>
+    <p class="rsh-note">${esc(T("It stays on this phone."))}</p>
+    <p class="rsh-err" id="rshErr" hidden></p>
+    <button class="btn pri" data-rsh="save">${esc(T("Save to this phone"))}</button>
+    <button class="btn sec" data-rsh="cancel">${esc(T("Cancel"))}</button>
+  </div>`;
   app.append(el);
-  const close = () => { URL.revokeObjectURL(url); el.remove(); };
+  const close = () => { if (objUrl) URL.revokeObjectURL(objUrl); el.remove(); };
+  el.querySelector("#rshVidIn").onchange = async (ev) => {
+    const f = ev.target.files?.[0];
+    if (!f) return;
+    const err = el.querySelector("#rshErr");
+    try {
+      info = await docVideo(f);
+      file = f;
+      if (objUrl) URL.revokeObjectURL(objUrl);
+      objUrl = URL.createObjectURL(f);
+      const v = el.querySelector("#rshVidPrev");
+      v.src = objUrl; v.poster = URL.createObjectURL(info.poster); v.hidden = false;
+      el.querySelector("#rshDrop").hidden = true;
+      el.querySelector("#rshFilters").hidden = false;
+      err.hidden = true;
+    } catch (c) {
+      err.hidden = false; err.textContent = loiVideo(c);
+    }
+  };
   el.addEventListener("click", async (e) => {
+    const rm = e.target.closest("[data-rmode]");
+    if (rm) {
+      mode = rm.dataset.rmode;
+      el.querySelectorAll("[data-rmode]").forEach((x) => x.classList.toggle("on", x === rm));
+      el.querySelector("#rshFilePane").hidden = mode !== "file";
+      el.querySelector("#rshTtPane").hidden = mode !== "tiktok";
+      return;
+    }
+    const rf = e.target.closest("[data-rflt]");
+    if (rf) {
+      filter = rf.dataset.rflt || "none";
+      el.querySelectorAll("[data-rflt]").forEach((x) => x.classList.toggle("on", x === rf));
+      const v = el.querySelector("#rshVidPrev");
+      if (v) v.setAttribute("data-filter", filter);
+      return;
+    }
+    const ht = e.target.closest("[data-rht]");
+    if (ht) {
+      const tb = el.querySelector("#rshBody");
+      const cur = tb.value.trim();
+      tb.value = (cur ? `${cur} ${ht.dataset.rht}` : ht.dataset.rht).slice(0, MAX_CAPTION);
+      return;
+    }
     const b = e.target.closest("[data-rsh]");
     if (!b) { if (e.target === el) close(); return; }
     if (b.dataset.rsh === "cancel") return close();
@@ -358,10 +466,24 @@ function openSheet(app, ctx, file, info) {
     if (paid != null && !(Number.isFinite(paid) && paid >= 1000 && paid <= 10_000_000)) {
       err.hidden = false; err.textContent = T("That price doesn't look right"); return;
     }
+    if (mode === "file" && (!file || !info)) {
+      err.hidden = false; err.textContent = T("Pick a short clip (≤15s, ≤8MB)"); return;
+    }
+    const ttUrl = mode === "tiktok" ? (el.querySelector("#rshTtUrl")?.value || "").trim() : "";
+    const ttId = mode === "tiktok" ? extractTikTokId(ttUrl) : "";
+    if (mode === "tiktok" && !ttId) {
+      err.hidden = false; err.textContent = T("Paste a valid TikTok video link"); return;
+    }
     b.disabled = true;
     try {
-      const draft = { placeId: "", placeName, zone: ctx.zone, body, paidVnd: paid };
-      await Local.savePost({ ...draft, review: luatBaiDang(draft).join(",") }, { photo: info.poster, video: file, videoMs: info.ms });
+      const draft = {
+        placeId: "", placeName, zone: ctx.zone, body, paidVnd: paid, filter,
+        ...(ttId ? { tiktokUrl: ttUrl, tiktokId: ttId } : {}),
+      };
+      await Local.savePost(
+        { ...draft, review: luatBaiDang(draft).join(",") },
+        mode === "file" ? { photo: info.poster, video: file, videoMs: info.ms } : { photo: null, video: null }
+      );
       if (el.querySelector("#rshFriend")?.checked && (placeName || body)) {
         Social.sharePlace({ name: placeName || body.slice(0, 48), zone: ctx.zone, note: body, by: Local.name() || "You", byMe: true });
       }

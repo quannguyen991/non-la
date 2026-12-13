@@ -5841,6 +5841,7 @@ function renderCommunity() {
     zoneName: zoneEn(),
     alerts,
     tiktoks: S.tiktokReviews || [],
+    events: S.events || [],
     places: S.places,
     dishes: S.dishes,
     onOpenPlace: (id) => showPlace(id),
@@ -6016,13 +6017,73 @@ async function sendCommentReport(id, reason) {
   }
 }
 
-function openComposer(placeId = "", mapAt = null) {
+function openComposer(placeId = "", mapAt = null, initialMood = "") {
   CF_FILES = [];                                // soạn bài mới: chưa có ảnh nào
   const cho = S.places.filter((p) => p.zone === S.zone || p.id === placeId);
   openSheet(Community.composer({
     // Hàng trăm quán thật mỗi vùng: chỉ liệt kê vùng đang mở (và quán đang chọn).
     places: cho,
-    dishes: S.dishes, place: placeId }));
+    dishes: S.dishes,
+    events: S.events || [],
+    friends: Social.listFriends(),
+    place: placeId,
+    initialMood,
+  }));
+  const shBody = $("#sheet");
+  const cfBody = $("#cfBody"), cfCnt = $("#cfCount");
+  if (cfBody && cfCnt) {
+    cfBody.addEventListener("input", () => {
+      cfCnt.textContent = `${cfBody.value.length}/600`;
+    });
+  }
+  if (shBody) {
+    shBody.addEventListener("click", (ev) => {
+      const mBtn = ev.target.closest("[data-cfmood]");
+      if (mBtn) {
+        const inp = $("#cfMood");
+        const val = mBtn.dataset.cfmood || "";
+        const next = inp?.value === val ? "" : val;
+        if (inp) inp.value = next;
+        shBody.querySelectorAll("[data-cfmood]").forEach((x) => x.classList.toggle("on", x.dataset.cfmood === next));
+        return;
+      }
+      const htBtn = ev.target.closest("[data-cfht]");
+      if (htBtn && cfBody) {
+        const tag = htBtn.dataset.cfht || "";
+        const cur = cfBody.value.trim();
+        cfBody.value = (cur ? `${cur} ${tag}` : tag).slice(0, 600);
+        if (cfCnt) cfCnt.textContent = `${cfBody.value.length}/600`;
+        return;
+      }
+      const sBtn = ev.target.closest("[data-cfstar]");
+      if (sBtn) {
+        const n = Number(sBtn.dataset.cfstar || 0);
+        const sel = $("#cfStars");
+        if (sel) sel.value = String(n);
+        shBody.querySelectorAll("[data-cfstar]").forEach((x) => x.classList.toggle("on", Number(x.dataset.cfstar) <= n));
+        return;
+      }
+      const fBtn = ev.target.closest("[data-cfflt]");
+      if (fBtn) {
+        const f = fBtn.dataset.cfflt || "none";
+        const inp = $("#cfFilter");
+        if (inp) inp.value = f;
+        shBody.querySelectorAll("[data-cfflt]").forEach((x) => x.classList.toggle("on", x.dataset.cfflt === f));
+        shBody.querySelectorAll("#cfPreview img").forEach((im) => im.setAttribute("data-filter", f));
+        return;
+      }
+      const tBtn = ev.target.closest("[data-cftag]");
+      if (tBtn) {
+        const inp = $("#cfTagged");
+        const cur = (inp?.value || "").split("|").filter(Boolean);
+        const nm = tBtn.dataset.cftag;
+        const idx = cur.indexOf(nm);
+        if (idx >= 0) cur.splice(idx, 1); else cur.push(nm);
+        if (inp) inp.value = cur.join("|");
+        tBtn.classList.toggle("on", idx < 0);
+      }
+    });
+  }
   /* Ô tìm quán: lọc lại danh sách theo tên và địa chỉ mỗi lần gõ. Giữ quán
      đang chọn trong danh sách để gõ tiếp không làm mất lựa chọn đã có. */
   const q = $("#cfPlaceQ");
@@ -6112,15 +6173,17 @@ async function nhoAnhChon(ph) {
 }
 
 function veAnhChon() {
-  const box = $("#cfPreview"), ph = $("#cfPhoto");
+  const box = $("#cfPreview"), ph = $("#cfPhoto"), fltRow = $("#cfFilterRow");
   if (!box || !ph) return;
   for (const u of (box._urls || [])) URL.revokeObjectURL(u);
   const fs = CF_FILES;
   const boCuc = $("#cfLayout")?.value || "grid";           // giữ bố cục đã chọn khi thêm/bớt ảnh
+  const flt = $("#cfFilter")?.value || "none";
   box._urls = fs.map((f) => URL.createObjectURL(f));
   box.hidden = !fs.length;
+  if (fltRow) fltRow.hidden = !fs.length;
   box.innerHTML = fs.length
-    ? `<div class="cpv-grid${fs.length === 1 ? " one" : ""}">${box._urls.map((u) => `<img src="${u}" alt="">`).join("")}</div>
+    ? `<div class="cpv-grid${fs.length === 1 ? " one" : ""}">${box._urls.map((u) => `<img src="${u}" data-filter="${esc(flt)}" alt="">`).join("")}</div>
        <p class="cpv-bar"><span>${fs.length} photo${fs.length > 1 ? "s" : ""}, one post</span>
        <button type="button" class="btn sec" id="cfPvClear">Remove photos</button></p>
        ${fs.length > 1 ? `<label class="fld cpv-lay"><span>Layout</span>
@@ -6137,6 +6200,9 @@ function veAnhChon() {
 
 function readDraft() {
   const num = (id) => { const v = $(id)?.value?.trim(); return v ? Number(v) : null; };
+  const evSel = $("#cfEvent");
+  const eventId = evSel?.value || "";
+  const eventName = eventId ? (evSel.options[evSel.selectedIndex]?.textContent || "").trim() : "";
   return {
     placeId: $("#cfPlace")?.value || "",
     zone: S.zone,
@@ -6148,6 +6214,12 @@ function readDraft() {
     photo: CF_FILES[0] || null,
     photos: [...CF_FILES],
     layout: $("#cfLayout")?.value || "grid",
+    filter: $("#cfFilter")?.value || "none",
+    mood: $("#cfMood")?.value || "",
+    audience: $("#cfAudience")?.value || "public",
+    eventId,
+    eventName,
+    taggedFriends: ($("#cfTagged")?.value || "").split("|").filter(Boolean),
     coords: null,
     category: $("#cfCat")?.value || null,
     recommend: !!$("#cfRcm")?.checked,
@@ -6284,7 +6356,21 @@ async function submitPost() {
    được bao nhiêu. Không có máy chủ thì lưu từng ảnh xuống máy. */
 async function dangNhieuAnh(draft, fotos) {
   if (!Cloud.ready()) {
-    for (const f of fotos) await submitPostLocally({ ...draft, photo: f, photos: null, review: null });
+    const blobs = [];
+    for (const f of fotos.slice(0, 6)) {
+      try { blobs.push(await compress(f)); } catch {}
+    }
+    const place = S.places.find((p) => p.id === draft.placeId);
+    const far = farFrom(place, blobs[0]?.coords || S.me);
+    await Local.savePost({
+      ...draft, zone: S.zone, photo: null, photos: null, review: null,
+      extraPhotos: blobs.slice(1).map((x) => x.blob),
+    }, { photo: blobs[0]?.blob || null, far });
+    History.add("post", { id: draft.placeId, label: draft.placeId, local: 1, zone: S.zone }).then(scheduleSync);
+    S.notes = null;
+    closeSheet();
+    toast(T("Saved to this phone"));
+    renderCommunity();
     return;
   }
   if (!(await needAuth())) return;
@@ -6484,7 +6570,21 @@ document.addEventListener("click", async (ev) => {
     if (ca.dataset.cact === "flush") return flushOutbox();
     if (ca.dataset.cact === "submit") return submitPost();
     if (ca.dataset.cact === "csend") return sendComment(ca.dataset.post);
+    if (ca.dataset.cact === "storynew" || ca.dataset.cact === "reelnew") {
+      if (ca.closest("#sheet")) closeSheet();
+      if (Community.handleClick(ca)) return;
+    }
+    if (ca.dataset.cact === "compose-checkin") return openComposer(ca.dataset.place || "", null, "📍 Check-in");
     return openComposer(ca.dataset.place || "");
+  }
+
+  const aiRes = el("[data-ai-research]");
+  if (aiRes) {
+    const q = aiRes.dataset.aiResearch || "";
+    const z = aiRes.dataset.aiZone || S.zone;
+    closeSheet();
+    TroLy.research(q, { zone: z });
+    return;
   }
 
   if (el("#scanBtn")) {

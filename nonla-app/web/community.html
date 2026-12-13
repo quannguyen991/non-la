@@ -131,7 +131,7 @@ document.getElementById("ctaMap").innerHTML = `${I.pin}<span>${esc(T("Open photo
 document.getElementById("openMapLink").textContent = T("Open full interactive map");
 
 const zid = zoneId();
-const [com, places, dishes, prices, insights, tiktokRaw, fbTipsRaw, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
+const [com, places, dishes, prices, insights, tiktokRaw, fbTipsRaw, eventsRaw, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
   load("community").catch(() => ({ posts: {} })),
   load("places"),
   load("dishes"),
@@ -139,16 +139,26 @@ const [com, places, dishes, prices, insights, tiktokRaw, fbTipsRaw, livePostsRaw
   fetch("../data/_crawl/social_travel_insights.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   fetch("../data/_crawl/tiktok_reviews.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
   fetch("../data/_crawl/fb_travel_tips.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
+  fetch("../data/_crawl/su_kien_vietnam.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
   Cloud.ready() ? Cloud.listPosts({ limit: 40 }).catch(() => []) : Promise.resolve([]),
   Cloud.ready() ? Cloud.listPhotoPins({ limit: 120 }).catch(() => []) : Promise.resolve([]),
   Cloud.ready() ? Cloud.pullRanges().catch(() => []) : Promise.resolve([]),
 ]);
 
-let livePosts = Array.isArray(livePostsRaw) ? livePostsRaw : [];
+const WEB_LOCAL_KEY = "nl.web.localposts.v1";
+const loadWebLocalPosts = () => {
+  try { const a = JSON.parse(localStorage.getItem(WEB_LOCAL_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+};
+const saveWebLocalPosts = (arr) => {
+  try { localStorage.setItem(WEB_LOCAL_KEY, JSON.stringify(arr.slice(0, 20))); } catch {}
+};
+
+let livePosts = [...loadWebLocalPosts(), ...(Array.isArray(livePostsRaw) ? livePostsRaw : [])];
 let livePins = Array.isArray(livePinsRaw) ? livePinsRaw : [];
 const liveRanges = Array.isArray(liveRangesRaw) ? liveRangesRaw : [];
 const tiktokReviews = Array.isArray(tiktokRaw) ? tiktokRaw : [];
 const fbTips = Array.isArray(fbTipsRaw) ? fbTipsRaw : [];
+const eventsList = (Array.isArray(eventsRaw) ? eventsRaw : []).filter((x) => x && (x.iconic || x.ongoing || x.upcoming)).slice(0, 36);
 let ttCategory = "all";
 let ttQuery = "";
 let ttSort = "views";
@@ -233,6 +243,7 @@ function renderScopeAndFilters() {
 }
 
 function imgUrlForPost(p) {
+  if (p.localDataUrl) return p.localDataUrl;
   if (p.photoPath) return Cloud.photoUrl(p.photoPath);
   const d = dishOf(p.dishId);
   if (d) return dishPhoto(d.id);
@@ -287,29 +298,45 @@ function renderPinStrip() {
 }
 
 let composerFile = null;
+let composerDataUrl = "";
 function renderComposer() {
   const panel = document.getElementById("composerPanel");
-  if (!signedIn()) {
-    panel.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-      <div>
-        <h2 style="font-size:19px;margin:0">${esc(T("Share a moment"))}</h2>
-        <p class="small muted" style="margin:4px 0 0">${esc(T("Sign in to post photos, comment, or contribute prices. Reading is always open."))}</p>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn pri" href="login.html">${I.shield}${esc(T("Sign in to post"))}</a>
-        <a class="btn sec" href="signup.html">${I.userPlus}${esc(T("Create account"))}</a>
-      </div>
-    </div>`;
-    return;
-  }
+  const isCloud = signedIn();
+  const em = Auth.profile()?.email || Auth.user()?.email || "";
+  const authorDisp = isCloud ? ((em.split("@")[0] || "Traveller").slice(0, 32)) : (localStorage.getItem("nl.local.name") || "Traveller");
   const zonePlaces = places.places.filter((p) => p.zone === zid).slice(0, 120);
+  const MOODS = ["📍 Check-in", "🍜 Eating good", "🎶 Concert", "🌅 Sunset", "☕ Café chill", "🎉 Festival"];
+  const FILTERS = [["none", "Original"], ["warm", "Warm Film"], ["coastal", "Coastal"], ["neon", "Night Neon"], ["vintage", "Vintage"]];
+  const HASHTAGS = ["#Vietnam2027", "#CheckIn", "#AnNgon", "#Concert", "#LeHoi"];
+
   panel.innerHTML = `
-    <div class="sect-head" style="margin-bottom:4px">
-      <h2 style="font-size:19px">${esc(T("Share a moment"))}</h2>
-      <span class="small muted" style="margin-left:auto">${esc(zoneTitle(zid))}</span>
+    <div class="sect-head" style="margin-bottom:8px;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="avatar">${esc(authorDisp[0].toUpperCase())}</span>
+        <div>
+          <h2 style="font-size:18px;margin:0">${esc(T("Share a moment"))}</h2>
+          <span class="small muted">${esc(zoneTitle(zid))} · ${isCloud ? esc(T("Cloud sync")) : esc(T("This device"))}</span>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="wcAudience" class="wc-aud" aria-label="${esc(T("Audience"))}">
+          <option value="public">🌐 ${esc(T("Public"))}</option>
+          <option value="friends">👥 ${esc(T("Friends"))}</option>
+          <option value="only_me">🔒 ${esc(T("Only me"))}</option>
+        </select>
+        ${!isCloud ? `<a class="btn sec" href="login.html" style="min-height:36px;padding:6px 12px;font-size:12.5px">${I.shield}${esc(T("Sign in to post"))}</a>` : ""}
+      </div>
     </div>
-    <textarea id="wcBody" maxlength="600" placeholder="${esc(T("Write what you saw, ate, or paid…"))}"></textarea>
-    <div class="web-comp-row">
+    <input type="hidden" id="wcMood" value="">
+    <input type="hidden" id="wcFilter" value="none">
+    <input type="hidden" id="wcStars" value="">
+    <div class="wc-moods">${MOODS.map((m) => `<button type="button" class="wc-chip" data-wcmood="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+    <textarea id="wcBody" maxlength="600" placeholder="${esc(T("Share photos, what you paid, or an event check-in…"))}"></textarea>
+    <div class="wc-meta">
+      <div class="wc-moods">${HASHTAGS.map((h) => `<button type="button" class="wc-chip" data-wcht="${h}">${h}</button>`).join("")}</div>
+      <div class="wc-stars" aria-label="${esc(T("Rating"))}">${[1,2,3,4,5].map((n) => `<button type="button" class="wc-star" data-wcstar="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
+    </div>
+    <div class="web-comp-row" style="grid-template-columns:repeat(4,minmax(0,1fr))">
       <select id="wcCat" aria-label="${esc(T("Type of place"))}">
         ${visibleCategories.map(([id, label]) => `<option value="${esc(id)}">${esc(T(label))}</option>`).join("")}
       </select>
@@ -317,9 +344,16 @@ function renderComposer() {
         <option value="">${esc(T("Place (optional)"))}</option>
         ${zonePlaces.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}
       </select>
+      <select id="wcEvent" aria-label="${esc(T("Event"))}">
+        <option value="">🎉 ${esc(T("Event"))} (${esc(T("optional"))})</option>
+        ${eventsList.map((ev) => `<option value="${esc(ev.id)}">${esc(ev.short_name || ev.name)}</option>`).join("")}
+      </select>
       <input id="wcPaid" type="number" inputmode="numeric" min="1000" max="50000000" placeholder="${esc(T("Price paid (VND, optional)"))}">
     </div>
     <img id="wcPreview" class="web-comp-prev" hidden alt="">
+    <div id="wcFilterRow" class="wc-moods" hidden style="margin-top:8px">
+      ${FILTERS.map(([k, lb]) => `<button type="button" class="wc-chip${k === "none" ? " on" : ""}" data-wcflt="${k}">${esc(lb)}</button>`).join("")}
+    </div>
     <div class="web-comp-foot">
       <label class="btn sec" style="cursor:pointer">${I.camera}<span>${esc(T("Attach photo"))}</span>
         <input id="wcPhoto" type="file" accept="image/*" hidden>
@@ -328,13 +362,62 @@ function renderComposer() {
       <button type="button" class="btn pri" id="wcSubmit">${esc(T("Publish moment"))}</button>
     </div>`;
 
+  panel.addEventListener("click", (ev) => {
+    const mb = ev.target.closest("[data-wcmood]");
+    if (mb) {
+      const inp = document.getElementById("wcMood");
+      const nxt = inp.value === mb.dataset.wcmood ? "" : mb.dataset.wcmood;
+      inp.value = nxt;
+      panel.querySelectorAll("[data-wcmood]").forEach((x) => x.classList.toggle("on", x.dataset.wcmood === nxt));
+      return;
+    }
+    const hb = ev.target.closest("[data-wcht]");
+    if (hb) {
+      const tb = document.getElementById("wcBody");
+      const cur = tb.value.trim();
+      tb.value = (cur ? `${cur} ${hb.dataset.wcht}` : hb.dataset.wcht).slice(0, 600);
+      return;
+    }
+    const sb = ev.target.closest("[data-wcstar]");
+    if (sb) {
+      const n = Number(sb.dataset.wcstar || 0);
+      document.getElementById("wcStars").value = String(n);
+      panel.querySelectorAll("[data-wcstar]").forEach((x) => x.classList.toggle("on", Number(x.dataset.wcstar) <= n));
+      return;
+    }
+    const fb = ev.target.closest("[data-wcflt]");
+    if (fb) {
+      const f = fb.dataset.wcflt || "none";
+      document.getElementById("wcFilter").value = f;
+      panel.querySelectorAll("[data-wcflt]").forEach((x) => x.classList.toggle("on", x.dataset.wcflt === f));
+      document.getElementById("wcPreview").setAttribute("data-filter", f);
+    }
+  });
+
   const fileInput = document.getElementById("wcPhoto");
   const preview = document.getElementById("wcPreview");
+  const fltRow = document.getElementById("wcFilterRow");
   fileInput.onchange = () => {
     composerFile = fileInput.files?.[0] || null;
-    if (!composerFile) { preview.hidden = true; preview.removeAttribute("src"); return; }
+    composerDataUrl = "";
+    if (!composerFile) { preview.hidden = true; if (fltRow) fltRow.hidden = true; preview.removeAttribute("src"); return; }
     preview.src = URL.createObjectURL(composerFile);
     preview.hidden = false;
+    if (fltRow) fltRow.hidden = false;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 900 / Math.max(im.width, im.height, 1));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(im.width * k));
+        cv.height = Math.max(1, Math.round(im.height * k));
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        composerDataUrl = cv.toDataURL("image/jpeg", 0.72);
+      };
+      im.src = String(rd.result || "");
+    };
+    rd.readAsDataURL(composerFile);
   };
 
   document.getElementById("wcSubmit").onclick = async () => {
@@ -343,6 +426,13 @@ function renderComposer() {
     const body = document.getElementById("wcBody").value.trim();
     const cat = document.getElementById("wcCat").value || "street-food";
     const placeId = document.getElementById("wcPlace").value || "";
+    const evSel = document.getElementById("wcEvent");
+    const eventId = evSel?.value || "";
+    const eventName = eventId ? (evSel.options[evSel.selectedIndex]?.textContent || "").trim() : "";
+    const mood = document.getElementById("wcMood").value || "";
+    const filter = document.getElementById("wcFilter").value || "none";
+    const starsVal = Number(document.getElementById("wcStars").value || 0) || null;
+    const audience = document.getElementById("wcAudience")?.value || "public";
     const paidRaw = Number(document.getElementById("wcPaid").value);
     const paidVnd = Number.isFinite(paidRaw) && paidRaw > 0 ? Math.round(paidRaw) : null;
     if (body.length < 4 && !composerFile) {
@@ -351,10 +441,38 @@ function renderComposer() {
     }
     btn.disabled = true;
     status.textContent = T("Publishing…");
+    if (!isCloud) {
+      const localCreated = {
+        id: `wl-${Date.now().toString(36)}`,
+        zone: zid,
+        placeId,
+        dishId: null,
+        paidVnd,
+        stars: starsVal,
+        body,
+        category: cat,
+        mood,
+        filter,
+        audience,
+        eventId,
+        eventName,
+        localDataUrl: composerDataUrl || "",
+        authorName: authorDisp,
+        createdAt: new Date().toISOString(),
+        localWeb: true,
+      };
+      const saved = [localCreated, ...loadWebLocalPosts()];
+      saveWebLocalPosts(saved);
+      livePosts = [localCreated, ...livePosts];
+      composerFile = null; composerDataUrl = "";
+      renderStats();
+      renderComposer();
+      paintAll();
+      document.getElementById("wcStatus").textContent = T("Saved to this device");
+      return;
+    }
     try {
-      const em = Auth.profile()?.email || Auth.user()?.email || "";
-      const nick = (em.split("@")[0] || "Traveller").slice(0, 32);
-      await Cloud.ensureProfile(nick).catch(() => {});
+      await Cloud.ensureProfile(authorDisp).catch(() => {});
       let photoPath = null;
       let photoHash = null;
       if (composerFile && Auth.user()?.id) {
@@ -367,15 +485,15 @@ function renderComposer() {
         placeId,
         dishId: null,
         paidVnd,
-        stars: null,
+        stars: starsVal,
         worthReturn: null,
         body,
         category: cat,
         recommend: false,
       }, { photoPath, photoHash });
-      livePosts = [created, ...livePosts];
+      livePosts = [{ ...created, mood, filter, audience, eventName }, ...livePosts];
       if (photoPath) livePins = [created, ...livePins];
-      composerFile = null;
+      composerFile = null; composerDataUrl = "";
       renderStats();
       renderComposer();
       paintAll();
@@ -391,18 +509,21 @@ function postCardHtml(p, isSample = false) {
   const c = cardDataForPost(p);
   const pl = placeOf(p.placeId);
   const liked = Social.daThich(p.id);
+  const emoji = Social.getReaction(p.id);
   const likes = Social.soThich(p);
   const ccount = Number(p.commentCount) || 0;
+  const rxBtns = Social.REACTIONS.map(([em]) => `<button type="button" class="wc-rx${emoji === em ? " on" : ""}" data-wcreact="${em}" data-pid="${esc(String(p.id))}">${em}</button>`).join("");
   return `<article class="post" data-post-id="${esc(String(p.id))}">
-    ${c.imgUrl ? `<div class="ph"><img src="${esc(c.imgUrl)}" alt="${esc(c.title)}" loading="lazy">
+    ${c.imgUrl ? `<div class="ph" data-wdbl="${esc(String(p.id))}"><img src="${esc(c.imgUrl)}" data-filter="${esc(p.filter || "none")}" alt="${esc(c.title)}" loading="lazy">
       <span class="tagpos pill tag">${esc(c.tag)}</span></div>` : ""}
     <div class="body">
       <div class="byline">
         <span class="avatar">${esc((p.authorName || "?").slice(0, 1).toUpperCase())}</span>
-        <span><b style="color:var(--muc)">${esc(p.authorName || T("Traveller"))}</b>
+        <span><b style="color:var(--muc)">${esc(p.authorName || T("Traveller"))}</b>${p.mood ? ` · ${esc(p.mood)}` : ""}
           ${p.authorCountry ? ` · ${esc(p.authorCountry)}` : ""} · ${isSample ? tf("{h}h ago", { h: p.hoursAgo || 1 }) : ago(p.createdAt)} · ${esc(zoneTitle(p.zone || zid))}</span>
-        ${isSample ? `<span class="pill seed" style="margin-left:auto">${esc(T("sample"))}</span>` : `<span class="pill tag" style="margin-left:auto">${esc(c.tag)}</span>`}
+        ${isSample ? `<span class="pill seed" style="margin-left:auto">${esc(T("sample"))}</span>` : (p.localWeb ? `<span class="pill ok soft" style="margin-left:auto">${esc(T("This device"))}</span>` : `<span class="pill tag" style="margin-left:auto">${esc(c.tag)}</span>`)}
       </div>
+      ${p.eventName ? `<span class="pill tag" style="margin:6px 0 4px;display:inline-flex">🎉 ${esc(p.eventName)}</span>` : ""}
       <h3>${esc(c.title)}</h3>
       ${c.body ? `<p>${esc(c.body)}</p>` : ""}
       <div class="foot">
@@ -411,8 +532,8 @@ function postCardHtml(p, isSample = false) {
         ${pl ? `<a href="place.html?id=${encodeURIComponent(pl.id)}">${I.pin}${esc(pl.street || pl.name)}</a>` : ""}
       </div>
       <div class="post-actions">
-        ${isSample ? "" : `<button type="button" class="post-act" data-like="${esc(String(p.id))}" aria-pressed="${liked}">${I.heart}<span>${likes || T("Like")}</span></button>`}
-        ${isSample ? "" : `<button type="button" class="post-act" data-comments="${esc(String(p.id))}">${I.chat}<span>${ccount || T("Comments")}</span></button>`}
+        ${isSample ? "" : `<div class="wc-rx-wrap"><button type="button" class="post-act" data-like="${esc(String(p.id))}" aria-pressed="${liked}">${emoji && emoji !== "❤️" ? `<span style="font-size:15px">${emoji}</span>` : I.heart}<span>${likes || T("Like")}</span></button><div class="wc-rx-tray">${rxBtns}</div></div>`}
+        ${isSample || p.localWeb ? "" : `<button type="button" class="post-act" data-comments="${esc(String(p.id))}">${I.chat}<span>${ccount || T("Comments")}</span></button>`}
         <button type="button" class="post-act" data-share-card="${esc(String(p.id))}">${I.upload}<span>${esc(T("Share card"))}</span></button>
       </div>
       <div class="web-comments" id="cmt-${esc(String(p.id))}" hidden></div>
@@ -517,6 +638,13 @@ function findAnyPost(id) {
 }
 
 document.getElementById("main").addEventListener("click", async (e) => {
+  const rxBtn = e.target.closest("[data-wcreact]");
+  if (rxBtn) {
+    const id = rxBtn.dataset.pid, em = rxBtn.dataset.wcreact;
+    Social.setReaction(id, em);
+    renderFeed();
+    return;
+  }
   const likeBtn = e.target.closest("[data-like]");
   if (likeBtn) {
     const id = likeBtn.dataset.like;
@@ -541,6 +669,12 @@ document.getElementById("main").addEventListener("click", async (e) => {
     if (!p) return;
     shareOrDownloadCard(cardDataForPost(p)).catch(() => {});
   }
+});
+document.getElementById("main").addEventListener("dblclick", (e) => {
+  const ph = e.target.closest("[data-wdbl]");
+  if (!ph) return;
+  const id = ph.dataset.wdbl;
+  if (!Social.daThich(id)) { Social.setReaction(id, "❤️"); renderFeed(); }
 });
 
 function openTikTokModal(item) {
