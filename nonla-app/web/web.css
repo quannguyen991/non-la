@@ -776,6 +776,8 @@ dialog.tt-modal::backdrop{background:rgba(11,42,74,.52);backdrop-filter:blur(3px
 .ev-nearby-chip{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--vien-in);font-size:12px;color:#0B2A4A;text-decoration:none}
 /* v220 Web Composer IG/FB/Threads Studio + Minimal Feed/Sidebar + 60fps */
 .post,.tt-card,.fb-card,.gm-spot-card{content-visibility:auto;contain-intrinsic-size:320px 360px}
+.post .foot{border-top:0;margin:8px 0 0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.post .foot:empty{display:none}
 [data-filter="warm"]{filter:contrast(1.06) saturate(1.24) sepia(.18) brightness(1.03)}
 [data-filter="coastal"]{filter:contrast(1.05) saturate(1.22) hue-rotate(-8deg) brightness(1.04)}
 [data-filter="neon"]{filter:contrast(1.18) saturate(1.42) brightness(.96)}
