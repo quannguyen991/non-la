@@ -63,7 +63,7 @@ export function friendsPaneHtml({ friends = [], shared = [], activeFriend = "all
           <h2>${esc(T("Friends & shared spots"))}</h2>
           <p>${esc(T("Connect with friends and trade places worth visiting across Vietnam."))}</p>
         </div>
-        ${vuiImg("sticker-friends", { cls: "fr-hero-st", size: 92 })}
+        ${vuiImg("sticker-friends", { cls: "fr-hero-st", size: 92, eager: true })}
       </div>
       <div class="fr-hero-acts">
         <button type="button" class="btn pri" data-cact="copyinvite">${esc(T("Copy invite link"))}</button>

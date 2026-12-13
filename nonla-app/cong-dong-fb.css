@@ -9,7 +9,7 @@
 
 /* ── đầu trang + chip ── */
 .fb-top{margin:2px 0 4px}
-.fb-h1{font:800 40px/1.02 var(--disp);letter-spacing:-.03em;color:var(--sea-deep);margin:0}
+.fb-h1{font:800 40px/1.02 var(--disp);letter-spacing:-.03em;color:var(--sea-deep);margin:0;padding-right:80px}
 .fb-chips{display:flex;gap:8px;margin:14px -18px 16px;padding:0 18px;overflow-x:auto;scrollbar-width:none}
 .fb-chips::-webkit-scrollbar{display:none}
 .fb-chip{flex:none;height:44px;padding:0 16px;border:0;border-radius:999px;display:flex;align-items:center;gap:8px;
@@ -301,10 +301,10 @@
 .fr-kicker b{color:var(--sea-deep)}
 .fr-hero-st{flex:none;width:86px;height:auto;filter:drop-shadow(0 8px 14px rgba(11,42,74,.16))}
 .fr-hero-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fr-hero-acts .btn{margin:0;min-height:42px;font-size:13.5px}
-.fr-add{display:flex;gap:8px}
-.fr-add input{flex:1;min-width:0;border:1px solid rgba(29,111,216,.22);border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.92);font-size:14px;color:var(--sea-deep)}
-.fr-add .btn{margin:0;flex:none;padding:0 16px;min-height:40px;font-size:13.5px}
+.fr-hero-acts .btn{margin:0;width:auto;min-height:42px;font-size:13.5px}
+.fr-add{display:flex;gap:8px;align-items:center}
+.fr-add input{flex:1 1 auto;min-width:0;border:1px solid rgba(29,111,216,.22);border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.92);font-size:14px;color:var(--sea-deep)}
+.fr-add .btn{margin:0;width:auto!important;flex:0 0 auto;padding:0 18px;min-height:40px;font-size:13.5px;white-space:nowrap}
 .fr-pills{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 14px;padding:2px 18px}
 .fr-pills::-webkit-scrollbar{display:none}
 .fr-pill{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(11,42,74,.12);background:#fff;color:var(--sea-deep);font-size:13px;font-weight:700;white-space:nowrap}
