@@ -103,6 +103,16 @@
     <div class="dishes3" id="dishStrip"></div>
   </section>
 
+  <section class="panel pad" id="tiktokHomeSection" style="margin-bottom:22px">
+    <div class="sect-head">
+      <span class="spark" aria-hidden="true"></span>
+      <h2 id="ttHomeHeading">TikTok picks here</h2>
+      <a class="more" id="ttHomeMore" href="community.html#tiktokReviews">See all</a>
+    </div>
+    <p class="small muted" id="ttHomeSub" style="margin:-6px 0 12px"></p>
+    <div class="tt-web-grid" id="ttHomeGrid"></div>
+  </section>
+
   <section class="toolkit-grid" id="toolkit" aria-label="Before you fly (72h checklist)">
     <article class="panel pad tk-card">
       <div class="sect-head"><span class="spark" aria-hidden="true"></span><h2>Dietary &amp; allergy filters</h2></div>
@@ -142,6 +152,7 @@ import { chrome, paintZoneName, zonePicker, load, zoneId, I, esc, money,
          placePhoto, dishPhoto, photo, verdictPill, signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T, current as curLang } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
+import { tiktokChoVung, tiktokCardHTML } from "../sukien.js";
 import { CURRENCY_LIST, getCurrency, defaultCurrencyForLang, convertFromVnd, formatForeign } from "../tiente.js";
 import { DIET_PROFILES, buildAllergyCard } from "../diung.js";
 import { PREFLIGHT_ITEMS, checkPassportValidity, loadChecklist, toggleChecklistItem } from "../truockhibay.js";
@@ -167,6 +178,7 @@ const [places, prices, maps, famous] = await Promise.all([
   load("places"), load("prices"), load("maps"),
   load("famous").catch(() => ({ places: [] }))]);
 const crawled = await fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []);
+const tiktokList = await fetch("../data/_crawl/tiktok_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []);
 places.places = mergeCrawled(places.places, crawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 const famInZone = (famous.places || []).filter((f) => {
@@ -276,6 +288,18 @@ if (fxSel) {
     curCode = getCurrency(fxSel.value)?.code || "USD";
     try { localStorage.setItem(CURRENCY_KEY, curCode); } catch { /* noop */ }
     paintDishStrip();
+
+(() => {
+  const sec = document.getElementById("tiktokHomeSection");
+  const grid = document.getElementById("ttHomeGrid");
+  if (!sec || !grid) return;
+  const picks = tiktokChoVung(zid, tiktokList, { category: "all", limit: 4 });
+  if (!picks.length) { sec.hidden = true; return; }
+  document.getElementById("ttHomeHeading").textContent = T("TikTok picks here");
+  document.getElementById("ttHomeSub").textContent = T("Real food, travel & check-in videos from this area");
+  document.getElementById("ttHomeMore").textContent = T("See all");
+  grid.innerHTML = picks.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("");
+})();
     paintFares();
   };
 }
@@ -294,6 +318,18 @@ function paintDishStrip() {
   }).join("");
 }
 paintDishStrip();
+
+(() => {
+  const sec = document.getElementById("tiktokHomeSection");
+  const grid = document.getElementById("ttHomeGrid");
+  if (!sec || !grid) return;
+  const picks = tiktokChoVung(zid, tiktokList, { category: "all", limit: 4 });
+  if (!picks.length) { sec.hidden = true; return; }
+  document.getElementById("ttHomeHeading").textContent = T("TikTok picks here");
+  document.getElementById("ttHomeSub").textContent = T("Real food, travel & check-in videos from this area");
+  document.getElementById("ttHomeMore").textContent = T("See all");
+  grid.innerHTML = picks.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("");
+})();
 
 /* ── Bộ công cụ du khách Wave 1–3 trên bản web ────────────────── */
 const isVi = curLang() === "vi";

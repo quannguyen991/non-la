@@ -41,6 +41,16 @@
     <div class="moment-strip" id="pinStrip"></div>
   </section>
 
+  <section class="panel pad tt-web-section" id="tiktokReviews" aria-label="TikTok reviews & check-ins" style="margin-bottom:22px">
+    <div class="sect-head">
+      <span class="spark"></span><h2 id="ttComHeading">TikTok reviews &amp; check-ins</h2>
+      <span class="pill tag" style="margin-left:auto" id="ttComCount"></span>
+    </div>
+    <p class="small muted" style="margin:-4px 0 12px" id="ttComSub"></p>
+    <div class="chiprow" id="ttComCats" style="margin-bottom:14px"></div>
+    <div class="tt-web-grid" id="ttComGrid"></div>
+  </section>
+
   <div class="com-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;
     padding-bottom:40px">
     <div>
@@ -82,6 +92,7 @@ import * as Auth from "../auth.js";
 import * as Cloud from "../cloud.js";
 import * as Social from "../social.js";
 import * as CanhBao from "../canhbao.js";
+import { tiktokChoVung, tiktokCardHTML, tiktokCategoryLabel } from "../sukien.js";
 import { CATEGORIES, categoryLabel } from "../posts.js";
 import { compress } from "../photo.js";
 import { shareOrDownloadCard } from "../sharecard.js";
@@ -98,12 +109,13 @@ document.getElementById("ctaMap").innerHTML = `${I.pin}<span>${esc(T("Open photo
 document.getElementById("openMapLink").textContent = T("Open full interactive map");
 
 const zid = zoneId();
-const [com, places, dishes, prices, insights, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
+const [com, places, dishes, prices, insights, tiktokRaw, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
   load("community").catch(() => ({ posts: {} })),
   load("places"),
   load("dishes"),
   load("prices"),
   fetch("../data/_crawl/social_travel_insights.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  fetch("../data/_crawl/tiktok_reviews.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
   Cloud.ready() ? Cloud.listPosts({ limit: 40 }).catch(() => []) : Promise.resolve([]),
   Cloud.ready() ? Cloud.listPhotoPins({ limit: 120 }).catch(() => []) : Promise.resolve([]),
   Cloud.ready() ? Cloud.pullRanges().catch(() => []) : Promise.resolve([]),
@@ -112,6 +124,8 @@ const [com, places, dishes, prices, insights, livePostsRaw, livePinsRaw, liveRan
 let livePosts = Array.isArray(livePostsRaw) ? livePostsRaw : [];
 let livePins = Array.isArray(livePinsRaw) ? livePinsRaw : [];
 const liveRanges = Array.isArray(liveRangesRaw) ? liveRangesRaw : [];
+const tiktokReviews = Array.isArray(tiktokRaw) ? tiktokRaw : [];
+let ttCategory = "all";
 const samplePosts = (com.posts?.[zid] || []).map((p) => ({ ...p, seed: true, zone: zid }));
 
 const placeOf = (id) => places.places.find((p) => p.id === id);
@@ -499,9 +513,41 @@ document.getElementById("main").addEventListener("click", async (e) => {
   }
 });
 
+function renderTikTokSection() {
+  const sec = document.getElementById("tiktokReviews");
+  const grid = document.getElementById("ttComGrid");
+  const catsEl = document.getElementById("ttComCats");
+  if (!sec || !grid || !catsEl) return;
+  const targetZone = scope === "all" ? "all" : zid;
+  const pool = tiktokChoVung(targetZone, tiktokReviews, { category: "all", limit: 36 });
+  if (!pool.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  document.getElementById("ttComHeading").textContent = T("TikTok reviews & check-ins");
+  document.getElementById("ttComSub").textContent = T("Real food, travel & check-in videos from this area");
+  const catsPresent = new Set(pool.map((x) => x.category || "travel"));
+  if (ttCategory !== "all" && !catsPresent.has(ttCategory)) ttCategory = "all";
+  const defs = [["all", T("All")]];
+  for (const c of ["food", "checkin", "travel", "stay"]) {
+    if (catsPresent.has(c)) defs.push([c, tiktokCategoryLabel(c, T)]);
+  }
+  catsEl.innerHTML = defs.map(([k, lbl]) =>
+    `<button type="button" class="chip" data-tt-web-cat="${esc(k)}" aria-pressed="${String(k === ttCategory)}">${esc(lbl)}</button>`
+  ).join("");
+  const shown = ttCategory === "all" ? pool.slice(0, 8) : pool.filter((x) => (x.category || "travel") === ttCategory).slice(0, 8);
+  document.getElementById("ttComCount").textContent = `${shown.length}/${pool.length}`;
+  grid.innerHTML = shown.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("");
+  catsEl.onclick = (ev) => {
+    const b = ev.target.closest("[data-tt-web-cat]");
+    if (!b) return;
+    ttCategory = b.dataset.ttWebCat || "all";
+    renderTikTokSection();
+  };
+}
+
 function paintAll() {
   renderScopeAndFilters();
   renderPinStrip();
+  renderTikTokSection();
   renderFeed();
   renderSidebar();
 }

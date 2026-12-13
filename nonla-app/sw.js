@@ -177,7 +177,9 @@
 // v205: thêm favicon.ico thật, gắn ?v=205 cache-busting cho toàn bộ logo/icon, dọn sạch sắc xanh lá dư trong shadow/overlay/chua-cau.webp & sửa z-index Skip/maplegend.
 // v206: đóng gói .ico vào build Pages để /favicon.ico trả đúng ảnh ICO, mở z-index:auto trên .wc-foot để nút Skip nhận click trực tiếp.
 // v207: hợp nhất dữ liệu quán ăn, nhà hàng, điểm du lịch, check-in mới & đồng bộ cache.
-const CACHE = "nonla-v208";
+// v208: đồng bộ dữ liệu Google Maps có ảnh xác thực & bộ công cụ hoàn chỉnh.
+// v209: thêm 168 video TikTok review quán ăn, du lịch, check-in 14 vùng kèm link xem trực tiếp.
+const CACHE = "nonla-v209";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

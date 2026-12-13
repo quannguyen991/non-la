@@ -371,7 +371,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "So sánh khoảng giá VND, ước tính ngoại tệ và giá đi lại khắp 14 điểm đến Việt Nam trước khi gọi món.",
     "14 destinations": "14 điểm đến",
     "Search places, streets, or dishes…": "Tìm quán, tên đường hoặc món ăn…",
-    "Clear": "Xoá"
+    "Clear": "Xoá",
+    "TikTok reviews & check-ins": "Review & check-in trên TikTok",
+    "Real food, travel & check-in videos from this area": "Video ăn uống, du lịch & check-in thực tế tại khu vực này",
+    "Watch on TikTok": "Xem trên TikTok",
+    "Food & drinks": "Ăn uống",
+    "Check-in": "Check-in",
+    "Travel": "Du lịch",
+    "Stays": "Lưu trú",
+    "Real TikTok reviews": "Video review TikTok thực tế",
+    "TikTok picks here": "Gợi ý TikTok quanh đây",
+    "Curated videos": "Video chọn lọc"
   },
   "ko": {
     "Share my profile": "내 프로필 공유",
@@ -727,7 +737,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "주문 전 베트남 14개 지역의 VND 가격대, 외화 환산, 교통 요금을 미리 비교해 보세요.",
     "14 destinations": "14개 여행지",
     "Search places, streets, or dishes…": "장소, 거리 또는 요리 검색…",
-    "Clear": "지우기"
+    "Clear": "지우기",
+    "TikTok reviews & check-ins": "TikTok 리뷰 및 체크인",
+    "Real food, travel & check-in videos from this area": "이 지역의 실제 맛집·여행·체크인 영상",
+    "Watch on TikTok": "TikTok에서 보기",
+    "Food & drinks": "음식 및 음료",
+    "Check-in": "체크인",
+    "Travel": "여행",
+    "Stays": "숙박",
+    "Real TikTok reviews": "실제 TikTok 리뷰",
+    "TikTok picks here": "이 지역 TikTok 추천",
+    "Curated videos": "엄선된 영상"
   },
   "zh": {
     "Share my profile": "分享我的资料",
@@ -1083,7 +1103,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "点餐前对比越南 14 个目的地的越南盾价格区间、外币估算和当地交通费。",
     "14 destinations": "14 个目的地",
     "Search places, streets, or dishes…": "搜索地点、街道或菜品…",
-    "Clear": "清除"
+    "Clear": "清除",
+    "TikTok reviews & check-ins": "TikTok 探店与打卡",
+    "Real food, travel & check-in videos from this area": "该区域真实的美食、旅行与打卡视频",
+    "Watch on TikTok": "在 TikTok 观看",
+    "Food & drinks": "美食饮品",
+    "Check-in": "打卡",
+    "Travel": "旅行",
+    "Stays": "住宿",
+    "Real TikTok reviews": "真实 TikTok 探店视频",
+    "TikTok picks here": "当地 TikTok 精选",
+    "Curated videos": "精选视频"
   },
   "ja": {
     "Share my profile": "プロフィールを共有",
@@ -1439,7 +1469,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "注文前にベトナム14地域のVND相場・外貨目安・交通費を比較できます。",
     "14 destinations": "14エリア",
     "Search places, streets, or dishes…": "店名・通り・料理を検索…",
-    "Clear": "クリア"
+    "Clear": "クリア",
+    "TikTok reviews & check-ins": "TikTok レビュー＆チェックイン",
+    "Real food, travel & check-in videos from this area": "このエリアのリアルなグルメ・旅行・チェックイン動画",
+    "Watch on TikTok": "TikTok で見る",
+    "Food & drinks": "グルメ・ドリンク",
+    "Check-in": "チェックイン",
+    "Travel": "旅行",
+    "Stays": "宿泊",
+    "Real TikTok reviews": "リアルな TikTok レビュー",
+    "TikTok picks here": "このエリアの TikTok おすすめ",
+    "Curated videos": "厳選動画"
   },
   "ru": {
     "Share my profile": "Поделиться профилем",
@@ -1795,7 +1835,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Сравните цены в VND, примерный курс и тарифы по 14 районам Вьетнама перед заказом.",
     "14 destinations": "14 направлений",
     "Search places, streets, or dishes…": "Поиск заведений, улиц или блюд…",
-    "Clear": "Очистить"
+    "Clear": "Очистить",
+    "TikTok reviews & check-ins": "Обзоры и чекины из TikTok",
+    "Real food, travel & check-in videos from this area": "Реальные видео о еде, путешествиях и красивых местах рядом",
+    "Watch on TikTok": "Смотреть в TikTok",
+    "Food & drinks": "Еда и напитки",
+    "Check-in": "Места для фото",
+    "Travel": "Путешествия",
+    "Stays": "Проживание",
+    "Real TikTok reviews": "Реальные обзоры TikTok",
+    "TikTok picks here": "Подборка TikTok здесь",
+    "Curated videos": "Подборка видео"
   },
   "fr": {
     "Share my profile": "Partager mon profil",
@@ -2151,7 +2201,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Comparez les prix en VND, devises et tarifs dans 14 destinations au Viêt Nam avant de commander.",
     "14 destinations": "14 destinations",
     "Search places, streets, or dishes…": "Rechercher lieux, rues ou plats…",
-    "Clear": "Effacer"
+    "Clear": "Effacer",
+    "TikTok reviews & check-ins": "Avis & check-ins TikTok",
+    "Real food, travel & check-in videos from this area": "Vraies vidéos cuisine, voyage et spots photo du quartier",
+    "Watch on TikTok": "Voir sur TikTok",
+    "Food & drinks": "Cuisine & boissons",
+    "Check-in": "Spots photo",
+    "Travel": "Voyage",
+    "Stays": "Hébergement",
+    "Real TikTok reviews": "Vrais avis TikTok",
+    "TikTok picks here": "Sélection TikTok du coin",
+    "Curated videos": "Vidéos sélectionnées"
   },
   "th": {
     "Share my profile": "แชร์โปรไฟล์ของฉัน",
@@ -2507,7 +2567,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "เปรียบเทียบราคา VND เงินตราต่างประเทศ และค่าเดินทางใน 14 พื้นที่ทั่วเวียดนามก่อนสั่ง",
     "14 destinations": "14 จุดหมาย",
     "Search places, streets, or dishes…": "ค้นหาร้าน ถนน หรือเมนู…",
-    "Clear": "ล้าง"
+    "Clear": "ล้าง",
+    "TikTok reviews & check-ins": "รีวิวและเช็กอินจาก TikTok",
+    "Real food, travel & check-in videos from this area": "วิดีโอรีวิวอาหาร ที่เที่ยว และจุดเช็กอินจริงในย่านนี้",
+    "Watch on TikTok": "ดูบน TikTok",
+    "Food & drinks": "อาหารและเครื่องดื่ม",
+    "Check-in": "เช็กอิน",
+    "Travel": "ท่องเที่ยว",
+    "Stays": "ที่พัก",
+    "Real TikTok reviews": "รีวิวจริงจาก TikTok",
+    "TikTok picks here": "คลิปแนะนำจาก TikTok",
+    "Curated videos": "วิดีโอคัดสรร"
   },
   "ms": {
     "Share my profile": "Kongsi profil saya",
@@ -2863,7 +2933,17 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Bandingkan julat VND, anggaran mata wang dan tambang di 14 destinasi Vietnam sebelum memesan.",
     "14 destinations": "14 destinasi",
     "Search places, streets, or dishes…": "Cari tempat, jalan atau hidangan…",
-    "Clear": "Padam"
+    "Clear": "Padam",
+    "TikTok reviews & check-ins": "Ulasan & daftar masuk TikTok",
+    "Real food, travel & check-in videos from this area": "Video makanan, pelancongan & tempat bergambar sebenar di sini",
+    "Watch on TikTok": "Tonton di TikTok",
+    "Food & drinks": "Makanan & minuman",
+    "Check-in": "Daftar masuk",
+    "Travel": "Pelancongan",
+    "Stays": "Penginapan",
+    "Real TikTok reviews": "Ulasan TikTok sebenar",
+    "TikTok picks here": "Pilihan TikTok di sini",
+    "Curated videos": "Video pilihan"
   },
   "de": {
     "Share my profile": "Mein Profil teilen",
@@ -3219,6 +3299,16 @@ export const DICH_PHU = {
     "Compare typical VND ranges, foreign currency estimates, and local fares across 14 Vietnam destinations before you order.": "Vergleiche VND-Spannen, Währungsschätzungen und Fahrpreise an 14 Orten in Vietnam vor dem Bestellen.",
     "14 destinations": "14 Reiseziele",
     "Search places, streets, or dishes…": "Orte, Straßen oder Gerichte suchen…",
-    "Clear": "Löschen"
+    "Clear": "Löschen",
+    "TikTok reviews & check-ins": "TikTok-Bewertungen & Check-ins",
+    "Real food, travel & check-in videos from this area": "Echte Food-, Reise- & Fotospot-Videos aus dieser Gegend",
+    "Watch on TikTok": "Auf TikTok ansehen",
+    "Food & drinks": "Essen & Trinken",
+    "Check-in": "Check-in",
+    "Travel": "Reisen",
+    "Stays": "Unterkünfte",
+    "Real TikTok reviews": "Echte TikTok-Reviews",
+    "TikTok picks here": "TikTok-Tipps hier",
+    "Curated videos": "Ausgewählte Videos"
   }
 };

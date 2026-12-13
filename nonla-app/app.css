@@ -2481,3 +2481,46 @@ details.compass summary small{opacity:.7}
 @media (max-width:420px){
   .em-nums,.pf-dates{grid-template-columns:1fr}
 }
+
+/* ── TikTok reviews & check-ins rail (Nearby & Place sheet) ─────────── */
+.tt-section{margin-top:22px}
+.tt-chips{display:flex;gap:7px;overflow-x:auto;padding:2px var(--pad-x) 8px;margin:0 calc(-1 * var(--pad-x)) 4px;scrollbar-width:none}
+.tt-chips::-webkit-scrollbar{display:none}
+.tt-chip{flex:0 0 auto;min-height:36px;padding:0 13px;border-radius:var(--pill);border:1.5px solid var(--line);
+  background:rgba(255,255,255,.92);color:var(--then);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.tt-chip:active{transform:scale(.96)}
+.tt-chip[aria-pressed="true"]{background:var(--then);border-color:var(--then);color:var(--giay,#FBF7EC)}
+.tt-rail,.tt-place-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;
+  padding:4px var(--pad-x) 10px;margin:0 calc(-1 * var(--pad-x));scrollbar-width:none}
+.tt-rail::-webkit-scrollbar,.tt-place-rail::-webkit-scrollbar{display:none}
+.tt-card{flex:0 0 186px;scroll-snap-align:start;display:flex;flex-direction:column;text-decoration:none;
+  color:inherit;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 3px 10px rgba(11,42,74,.06);transition:transform .18s ease,border-color .18s ease}
+.tt-card:active{transform:scale(.98)}
+.tt-thumb{position:relative;aspect-ratio:4/5;overflow:hidden;
+  background:linear-gradient(155deg,#0B2A4A 0%,#12406E 58%,#1D6FD8 100%)}
+.tt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tt-thumb::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,42,74,.28) 0%,transparent 38%,transparent 58%,rgba(11,42,74,.58) 100%)}
+.tt-cat{position:absolute;top:9px;left:9px;z-index:2;padding:3px 8px;border-radius:var(--pill);
+  background:rgba(11,42,74,.82);color:#FBF7EC;font-size:10.5px;font-weight:700;letter-spacing:.01em;
+  border:1px solid rgba(251,247,236,.22);backdrop-filter:blur(4px)}
+.tt-views{position:absolute;left:9px;bottom:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:var(--pill);background:rgba(11,42,74,.78);color:#FBF7EC;
+  font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.tt-views svg{width:11px;height:11px}
+.tt-play{position:absolute;right:9px;bottom:9px;z-index:2;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(201,162,39,.94);color:#0B2A4A;
+  box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.tt-play svg{width:13px;height:13px;margin-left:1px}
+.tt-body{flex:1;display:flex;flex-direction:column;gap:6px;padding:10px 11px 11px;min-width:0}
+.tt-title{font-size:13px;line-height:1.35;font-weight:700;color:var(--then);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tt-poi{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muc-nhat);min-width:0}
+.tt-poi svg{width:12px;height:12px;flex:0 0 auto;color:var(--dong-chu)}
+.tt-poi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-foot{margin-top:auto;padding-top:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px}
+.tt-author{color:var(--muc-nhat);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-weight:700;color:#1D6FD8}
+.tt-place-rail .tt-card{flex:0 0 172px}

@@ -71,6 +71,7 @@ for (const f of [
   "su_kien_vietnam.json",
   "vui_choi_vietnam.json",
   "khach_san_vietnam.json",
+  "tiktok_reviews.json",
 ]) {
   const src = path.join(APP, "data", "_crawl", f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(crawlOut, f));

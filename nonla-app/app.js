@@ -241,6 +241,8 @@ const S = {
   taxLog: [],                        // các lần so hai tấm thực đơn
   liveRanges: {},                    // dải giá cộng đồng theo từng vùng từ Supabase
   lastScanRows: [],                  // các món vừa quét để chia sẻ giá 1 chạm
+  tiktokReviews: [],                 // video TikTok review quán ăn / check-in / du lịch
+  ttCat: "all",                      // bộ lọc danh mục TikTok đang chọn ở Nearby
   _rk: { eat: "", map: "", me: "" },
 };
 
@@ -3084,6 +3086,12 @@ function eventsRailHTML() {
   return SuKien.suKienRailHTML(items, T, esc);
 }
 
+function tiktokRailSectionHTML() {
+  if (!S.tiktokReviews?.length) return "";
+  const zoneItems = SuKien.tiktokChoVung(S.zone, S.tiktokReviews, { category: "all", limit: 30 });
+  return SuKien.tiktokRailHTML(zoneItems, { cat: S.ttCat || "all", T, esc });
+}
+
 function canhBaoTeaserHTML(alerts) {
   if (!alerts || !alerts.length) return "";
   return CanhBao.canhBaoTeaserHTML(alerts, curLang(), T, esc);
@@ -3280,6 +3288,8 @@ function renderMap() {
     <div class="dk-trips">${tripsSectionHTML()}</div>
 
     ${eventsRailHTML()}
+
+    ${tiktokRailSectionHTML()}
 
     ${canhBaoTeaserHTML(alerts)}
 
@@ -3594,6 +3604,10 @@ function showPlace(id, metres = null) {
         <span class="amt">${st ? money(st.p50) : "—"}<small>typical</small></span>
       </button>`;
     }).join("")}
+    ${(() => {
+      const ttMatches = SuKien.tiktokChoDiaDiem(p.name, p.zone, S.tiktokReviews || [], 3);
+      return ttMatches.length ? SuKien.tiktokPlaceMatchesHTML(ttMatches, { T, esc }) : "";
+    })()}
     ${/* Hashtag lấy từ MÓN trước, tên quán sau: người ta gắn #caolau vào
           video chứ gần như không ai gắn tên một hàng quán nhỏ. */""}
     ${outsideHTML({ name: p.name, at: p.at, kind: "place", addr: diaChi(p),
@@ -6925,6 +6939,14 @@ document.addEventListener("click", async (ev) => {
     if (item) openSheet(SuKien.suKienDetailHTML(item, T, esc));
     return;
   }
+  const ttCatBtn = ev.target.closest?.("[data-tt-cat]");
+  if (ttCatBtn) {
+    S.ttCat = ttCatBtn.dataset.ttCat || "all";
+    const sec = $("#tiktokReviews");
+    const html = tiktokRailSectionHTML();
+    if (sec && html) sec.outerHTML = html;
+    return;
+  }
 
   /* Nút bấm mở hộp chọn tệp. Không đặt <label for> vì cùng một khối
      manualBlock() được chèn ở nhiều chỗ, và hai id trùng nhau thì nhãn
@@ -7436,12 +7458,14 @@ async function napSuKienVaVuiChoi() {
   if (S.eventsLoaded) return;
   S.eventsLoaded = true;
   try {
-    const [sk, vc] = await Promise.all([
+    const [sk, vc, tt] = await Promise.all([
       fetch("data/_crawl/su_kien_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/vui_choi_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch("data/_crawl/tiktok_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]);
     S.events = sk;
     S.entertainments = vc;
+    S.tiktokReviews = Array.isArray(tt) ? tt : [];
     if (S.tab === "map") renderMap();
   } catch {
     S.eventsLoaded = false;

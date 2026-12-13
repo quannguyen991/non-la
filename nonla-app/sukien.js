@@ -248,3 +248,154 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
     </div>
   `;
 }
+
+/* ── TikTok reviews & check-ins (data/_crawl/tiktok_reviews.json) ── */
+const SVG_PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px;display:block"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+const SVG_EXT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;flex:0 0 auto"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`;
+
+function normTt(s) {
+  return String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const TT_GENERIC = new Set([
+  "quan", "nha", "hang", "cafe", "ca", "phe", "coffee", "tea", "tra", "hotel", "homestay", "resort", "villa",
+  "pho", "bun", "com", "banh", "mi", "lau", "nuong", "hai", "san", "an", "ngon", "co", "ba", "ong", "chu", "em",
+  "hoi", "an", "ha", "noi", "hoan", "kiem", "sai", "gon", "1", "da", "nang", "my", "khe", "hue", "lat",
+  "nha", "trang", "phu", "quoc", "ninh", "binh", "long", "quy", "nhon", "can", "tho", "sapa", "sa", "pa",
+  "viet", "nam", "vietnam", "street", "old", "town", "city", "center", "beach", "market", "cho", "dem",
+]);
+
+export function formatCompactCount(n) {
+  const v = Number(n || 0);
+  if (!Number.isFinite(v) || v <= 0) return "";
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+  return String(Math.round(v));
+}
+
+export function tiktokCategoryLabel(cat, T = (s) => s) {
+  if (cat === "food") return T("Food & drinks");
+  if (cat === "checkin") return T("Check-in");
+  if (cat === "stay") return T("Stays");
+  return T("Travel");
+}
+
+export function tiktokChoVung(zoneId, list = [], { category = "all", limit = 12 } = {}) {
+  if (!Array.isArray(list) || !list.length) return [];
+  let filtered = zoneId && zoneId !== "all"
+    ? list.filter((x) => x && x.zone === zoneId)
+    : list.filter(Boolean);
+  if (category && category !== "all") {
+    filtered = filtered.filter((x) => (x.category || "travel") === category);
+  }
+  const sorted = [...filtered].sort((a, b) => {
+    const tDiff = (b.thumb ? 1 : 0) - (a.thumb ? 1 : 0);
+    if (tDiff) return tDiff;
+    return (Number(b.plays || 0) + Number(b.likes || 0) * 10) - (Number(a.plays || 0) + Number(a.likes || 0) * 10);
+  });
+  return sorted.slice(0, limit);
+}
+
+export function tiktokChoDiaDiem(placeName, zoneId, list = [], limit = 3) {
+  if (!placeName || !Array.isArray(list) || !list.length) return [];
+  const normName = normTt(placeName);
+  if (normName.length < 5) return [];
+  const tokens = normName.split(" ").filter((w) => w.length >= 2 && !TT_GENERIC.has(w));
+  const pool = zoneId ? list.filter((x) => !x.zone || x.zone === zoneId) : list;
+  const out = [];
+  for (const it of pool) {
+    const mp = normTt(it.matched_place || "");
+    if (mp && mp === normName) {
+      out.push(it);
+      continue;
+    }
+    const hay = ` ${normTt(it.poi_name || "")} ${normTt(it.caption || "")} ${normTt(it.title || "")} `;
+    if (hay.includes(` ${normName} `)) {
+      out.push(it);
+      continue;
+    }
+    if (tokens.length >= 2 && tokens.every((tk) => hay.includes(` ${tk} `))) {
+      out.push(it);
+    }
+  }
+  return out.slice(0, limit);
+}
+
+export function tiktokCardHTML(item, { T = (s) => s, esc = (s) => String(s || ""), basePath = "" } = {}) {
+  if (!item || !item.url) return "";
+  const thumb = item.thumb ? `${basePath}${item.thumb}` : "";
+  const views = formatCompactCount(item.plays || item.likes);
+  const catLbl = tiktokCategoryLabel(item.category, T);
+  const title = item.title || item.caption || `@${item.author || "tiktok"}`;
+  const author = item.author ? `@${item.author}` : (item.author_name || "TikTok");
+  const poi = item.matched_place || item.poi_name || "";
+
+  return `
+    <a class="tt-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}">
+      <div class="tt-thumb">
+        ${thumb ? `<img src="${esc(thumb)}" alt="${esc(title)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
+        <span class="tt-cat">${esc(catLbl)}</span>
+        ${views ? `<span class="tt-views">${SVG_PLAY}<span>${esc(views)}</span></span>` : ""}
+        <span class="tt-play" aria-hidden="true">${SVG_PLAY}</span>
+      </div>
+      <div class="tt-body">
+        <b class="tt-title">${esc(title)}</b>
+        ${poi ? `<span class="tt-poi">${SVG_PIN}<span>${esc(poi)}</span></span>` : ""}
+        <span class="tt-foot">
+          <span class="tt-author">${esc(author)}</span>
+          <span class="tt-cta">${esc(T("Watch on TikTok"))}${SVG_EXT}</span>
+        </span>
+      </div>
+    </a>
+  `;
+}
+
+export function tiktokRailHTML(allZoneItems, { cat = "all", T = (s) => s, esc = (s) => String(s || ""), basePath = "" } = {}) {
+  if (!Array.isArray(allZoneItems) || !allZoneItems.length) return "";
+  const catsPresent = new Set(allZoneItems.map((x) => x.category || "travel"));
+  const filterDefs = [["all", T("All")]];
+  for (const c of ["food", "checkin", "travel", "stay"]) {
+    if (catsPresent.has(c)) filterDefs.push([c, tiktokCategoryLabel(c, T)]);
+  }
+  const activeCat = cat !== "all" && catsPresent.has(cat) ? cat : "all";
+  const shown = activeCat === "all"
+    ? allZoneItems.slice(0, 12)
+    : allZoneItems.filter((x) => (x.category || "travel") === activeCat).slice(0, 12);
+
+  return `
+    <section class="tt-section" id="tiktokReviews">
+      <div class="sect-row">
+        <h2>${esc(T("TikTok reviews & check-ins"))}</h2>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="note">${esc(T("Curated videos"))}</span>
+      </div>
+      <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Real food, travel & check-in videos from this area"))}</p>
+      ${filterDefs.length > 2 ? `
+        <div class="tt-chips" role="group" aria-label="${esc(T("TikTok reviews & check-ins"))}">
+          ${filterDefs.map(([k, lbl]) => `<button type="button" class="tt-chip" data-tt-cat="${esc(k)}" aria-pressed="${String(k === activeCat)}">${esc(lbl)}</button>`).join("")}
+        </div>
+      ` : ""}
+      <div class="tt-rail">
+        ${shown.map((it) => tiktokCardHTML(it, { T, esc, basePath })).join("")}
+      </div>
+    </section>
+  `;
+}
+
+export function tiktokPlaceMatchesHTML(items, { T = (s) => s, esc = (s) => String(s || ""), basePath = "" } = {}) {
+  if (!Array.isArray(items) || !items.length) return "";
+  return `
+    <h2 class="sect">${esc(T("Real TikTok reviews"))}</h2>
+    <div class="tt-place-rail">
+      ${items.map((it) => tiktokCardHTML(it, { T, esc, basePath })).join("")}
+    </div>
+  `;
+}
