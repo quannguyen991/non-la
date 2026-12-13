@@ -381,7 +381,19 @@ export const DICH_PHU = {
     "Stays": "Lưu trú",
     "Real TikTok reviews": "Video review TikTok thực tế",
     "TikTok picks here": "Gợi ý TikTok quanh đây",
-    "Curated videos": "Video chọn lọc"
+    "Curated videos": "Video chọn lọc",
+    "Details": "Chi tiết",
+    "Price mention": "Giá tham khảo nhắc tới",
+    "Views": "Lượt xem",
+    "Likes": "Thích",
+    "Saves": "Lượt lưu",
+    "Duration": "Thời lượng",
+    "Most viewed": "Xem nhiều nhất",
+    "Most saved": "Lưu nhiều nhất",
+    "Newest": "Mới nhất",
+    "Load more": "Xem thêm",
+    "Search spots, dishes, check-ins…": "Tìm quán, món ăn, góc check-in…",
+    "No videos match this filter.": "Chưa có video nào khớp bộ lọc này."
   },
   "ko": {
     "Share my profile": "내 프로필 공유",
@@ -747,7 +759,19 @@ export const DICH_PHU = {
     "Stays": "숙박",
     "Real TikTok reviews": "실제 TikTok 리뷰",
     "TikTok picks here": "이 지역 TikTok 추천",
-    "Curated videos": "엄선된 영상"
+    "Curated videos": "엄선된 영상",
+    "Details": "상세 정보",
+    "Price mention": "언급된 가격",
+    "Views": "조회수",
+    "Likes": "좋아요",
+    "Saves": "저장",
+    "Duration": "길이",
+    "Most viewed": "조회수순",
+    "Most saved": "저장순",
+    "Newest": "최신순",
+    "Load more": "더 보기",
+    "Search spots, dishes, check-ins…": "맛집·음식·체크인 검색…",
+    "No videos match this filter.": "이 필터에 맞는 영상이 없습니다."
   },
   "zh": {
     "Share my profile": "分享我的资料",
@@ -1113,7 +1137,19 @@ export const DICH_PHU = {
     "Stays": "住宿",
     "Real TikTok reviews": "真实 TikTok 探店视频",
     "TikTok picks here": "当地 TikTok 精选",
-    "Curated videos": "精选视频"
+    "Curated videos": "精选视频",
+    "Details": "详情",
+    "Price mention": "提及价格",
+    "Views": "播放量",
+    "Likes": "点赞",
+    "Saves": "收藏",
+    "Duration": "时长",
+    "Most viewed": "最多播放",
+    "Most saved": "最多收藏",
+    "Newest": "最新",
+    "Load more": "加载更多",
+    "Search spots, dishes, check-ins…": "搜索店名、美食、打卡点…",
+    "No videos match this filter.": "没有符合该筛选条件的视频。"
   },
   "ja": {
     "Share my profile": "プロフィールを共有",
@@ -1479,7 +1515,19 @@ export const DICH_PHU = {
     "Stays": "宿泊",
     "Real TikTok reviews": "リアルな TikTok レビュー",
     "TikTok picks here": "このエリアの TikTok おすすめ",
-    "Curated videos": "厳選動画"
+    "Curated videos": "厳選動画",
+    "Details": "詳細",
+    "Price mention": "言及価格",
+    "Views": "再生数",
+    "Likes": "いいね",
+    "Saves": "保存数",
+    "Duration": "再生時間",
+    "Most viewed": "再生数順",
+    "Most saved": "保存数順",
+    "Newest": "新着順",
+    "Load more": "もっと見る",
+    "Search spots, dishes, check-ins…": "スポット・料理・映えカフェを検索…",
+    "No videos match this filter.": "条件に一致する動画がありません。"
   },
   "ru": {
     "Share my profile": "Поделиться профилем",
@@ -1845,7 +1893,19 @@ export const DICH_PHU = {
     "Stays": "Проживание",
     "Real TikTok reviews": "Реальные обзоры TikTok",
     "TikTok picks here": "Подборка TikTok здесь",
-    "Curated videos": "Подборка видео"
+    "Curated videos": "Подборка видео",
+    "Details": "Подробнее",
+    "Price mention": "Упомянутая цена",
+    "Views": "Просмотры",
+    "Likes": "Лайки",
+    "Saves": "Сохранения",
+    "Duration": "Длительность",
+    "Most viewed": "По просмотрам",
+    "Most saved": "По сохранениям",
+    "Newest": "Сначала новые",
+    "Load more": "Показать ещё",
+    "Search spots, dishes, check-ins…": "Поиск мест, блюд, чекинов…",
+    "No videos match this filter.": "Нет видео по этому фильтру."
   },
   "fr": {
     "Share my profile": "Partager mon profil",
@@ -2211,7 +2271,19 @@ export const DICH_PHU = {
     "Stays": "Hébergement",
     "Real TikTok reviews": "Vrais avis TikTok",
     "TikTok picks here": "Sélection TikTok du coin",
-    "Curated videos": "Vidéos sélectionnées"
+    "Curated videos": "Vidéos sélectionnées",
+    "Details": "Détails",
+    "Price mention": "Prix mentionné",
+    "Views": "Vues",
+    "Likes": "J'aime",
+    "Saves": "Enregistrements",
+    "Duration": "Durée",
+    "Most viewed": "Les plus vues",
+    "Most saved": "Les plus enregistrées",
+    "Newest": "Plus récentes",
+    "Load more": "Voir plus",
+    "Search spots, dishes, check-ins…": "Rechercher lieux, plats, spots…",
+    "No videos match this filter.": "Aucune vidéo ne correspond à ce filtre."
   },
   "th": {
     "Share my profile": "แชร์โปรไฟล์ของฉัน",
@@ -2577,7 +2649,19 @@ export const DICH_PHU = {
     "Stays": "ที่พัก",
     "Real TikTok reviews": "รีวิวจริงจาก TikTok",
     "TikTok picks here": "คลิปแนะนำจาก TikTok",
-    "Curated videos": "วิดีโอคัดสรร"
+    "Curated videos": "วิดีโอคัดสรร",
+    "Details": "รายละเอียด",
+    "Price mention": "ราคาที่กล่าวถึง",
+    "Views": "ยอดดู",
+    "Likes": "ถูกใจ",
+    "Saves": "บันทึก",
+    "Duration": "ความยาว",
+    "Most viewed": "ยอดดูสูงสุด",
+    "Most saved": "บันทึกสูงสุด",
+    "Newest": "ใหม่ล่าสุด",
+    "Load more": "โหลดเพิ่ม",
+    "Search spots, dishes, check-ins…": "ค้นหาร้าน อาหาร จุดเช็กอิน…",
+    "No videos match this filter.": "ไม่พบวิดีโอที่ตรงกับตัวกรองนี้"
   },
   "ms": {
     "Share my profile": "Kongsi profil saya",
@@ -2943,7 +3027,19 @@ export const DICH_PHU = {
     "Stays": "Penginapan",
     "Real TikTok reviews": "Ulasan TikTok sebenar",
     "TikTok picks here": "Pilihan TikTok di sini",
-    "Curated videos": "Video pilihan"
+    "Curated videos": "Video pilihan",
+    "Details": "Butiran",
+    "Price mention": "Harga disebut",
+    "Views": "Tontonan",
+    "Likes": "Suka",
+    "Saves": "Simpanan",
+    "Duration": "Tempoh",
+    "Most viewed": "Paling banyak ditonton",
+    "Most saved": "Paling banyak disimpan",
+    "Newest": "Terkini",
+    "Load more": "Muat lagi",
+    "Search spots, dishes, check-ins…": "Cari tempat, hidangan, daftar masuk…",
+    "No videos match this filter.": "Tiada video sepadan dengan penapis ini."
   },
   "de": {
     "Share my profile": "Mein Profil teilen",
@@ -3309,6 +3405,18 @@ export const DICH_PHU = {
     "Stays": "Unterkünfte",
     "Real TikTok reviews": "Echte TikTok-Reviews",
     "TikTok picks here": "TikTok-Tipps hier",
-    "Curated videos": "Ausgewählte Videos"
+    "Curated videos": "Ausgewählte Videos",
+    "Details": "Details",
+    "Price mention": "Genannter Preis",
+    "Views": "Aufrufe",
+    "Likes": "Gefällt mir",
+    "Saves": "Gespeichert",
+    "Duration": "Dauer",
+    "Most viewed": "Meistgesehen",
+    "Most saved": "Meistgespeichert",
+    "Newest": "Neueste",
+    "Load more": "Mehr laden",
+    "Search spots, dishes, check-ins…": "Orte, Gerichte, Check-ins suchen…",
+    "No videos match this filter.": "Keine Videos für diesen Filter gefunden."
   }
 };

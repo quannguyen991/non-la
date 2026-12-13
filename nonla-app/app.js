@@ -3088,8 +3088,34 @@ function eventsRailHTML() {
 
 function tiktokRailSectionHTML() {
   if (!S.tiktokReviews?.length) return "";
-  const zoneItems = SuKien.tiktokChoVung(S.zone, S.tiktokReviews, { category: "all", limit: 30 });
+  const zoneItems = SuKien.tiktokChoVung(S.zone, S.tiktokReviews, { category: "all", limit: 60 });
   return SuKien.tiktokRailHTML(zoneItems, { cat: S.ttCat || "all", T, esc });
+}
+
+function renderTikTokExplorer({ cat = S.ttExpCat || "all", q = S.ttExpQ || "", sort = S.ttExpSort || "views" } = {}) {
+  S.ttExpCat = cat; S.ttExpQ = q; S.ttExpSort = sort;
+  const zoneItems = SuKien.tiktokChoVung(S.zone, S.tiktokReviews || [], { category: "all", limit: 60 });
+  const html = SuKien.tiktokExplorerHTML(zoneItems, { cat, q, sort, T, esc });
+  const cur = $("#ttExplorer");
+  if (cur) {
+    const focusSearch = document.activeElement?.id === "ttSearchIn";
+    cur.outerHTML = html;
+    bindTikTokExplorer();
+    if (focusSearch) {
+      const inp = $("#ttSearchIn");
+      if (inp) { inp.focus(); const len = inp.value.length; inp.setSelectionRange(len, len); }
+    }
+  } else {
+    openSheet(html);
+    bindTikTokExplorer();
+  }
+}
+
+function bindTikTokExplorer() {
+  const sIn = $("#ttSearchIn");
+  const sSel = $("#ttSortSel");
+  if (sIn) sIn.oninput = () => renderTikTokExplorer({ q: sIn.value });
+  if (sSel) sSel.onchange = () => renderTikTokExplorer({ sort: sSel.value });
 }
 
 function canhBaoTeaserHTML(alerts) {
@@ -6945,6 +6971,23 @@ document.addEventListener("click", async (ev) => {
     const sec = $("#tiktokReviews");
     const html = tiktokRailSectionHTML();
     if (sec && html) sec.outerHTML = html;
+    return;
+  }
+  const ttOpenBtn = ev.target.closest?.("[data-tt-open]");
+  if (ttOpenBtn) {
+    const id = ttOpenBtn.dataset.ttOpen;
+    const item = (S.tiktokReviews || []).find((x) => x.id === id);
+    if (item) openSheet(SuKien.tiktokDetailHTML(item, { T, esc }));
+    return;
+  }
+  if (el("[data-act='ttBrowseAll']")) {
+    S.ttExpCat = S.ttCat || "all"; S.ttExpQ = ""; S.ttExpSort = "views";
+    renderTikTokExplorer();
+    return;
+  }
+  const ttExpCatBtn = ev.target.closest?.("[data-tt-exp-cat]");
+  if (ttExpCatBtn) {
+    renderTikTokExplorer({ cat: ttExpCatBtn.dataset.ttExpCat || "all" });
     return;
   }
 

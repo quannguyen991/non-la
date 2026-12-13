@@ -288,7 +288,15 @@ export function tiktokCategoryLabel(cat, T = (s) => s) {
   return T("Travel");
 }
 
-export function tiktokChoVung(zoneId, list = [], { category = "all", limit = 12 } = {}) {
+export function formatDuration(sec) {
+  const s = Math.round(Number(sec || 0));
+  if (!Number.isFinite(s) || s <= 0) return "";
+  const m = Math.floor(s / 60);
+  const rem = String(s % 60).padStart(2, "0");
+  return `${m}:${rem}`;
+}
+
+export function tiktokChoVung(zoneId, list = [], { category = "all", sort = "views", q = "", limit = 16 } = {}) {
   if (!Array.isArray(list) || !list.length) return [];
   let filtered = zoneId && zoneId !== "all"
     ? list.filter((x) => x && x.zone === zoneId)
@@ -296,12 +304,46 @@ export function tiktokChoVung(zoneId, list = [], { category = "all", limit = 12 
   if (category && category !== "all") {
     filtered = filtered.filter((x) => (x.category || "travel") === category);
   }
+  const needle = normTt(q);
+  if (needle) {
+    filtered = filtered.filter((x) => {
+      const hay = normTt([x.title, x.caption, x.poi_name, x.poi_address, x.address_hint, x.matched_place, x.author, ...(x.hashtags || [])].join(" "));
+      return hay.includes(needle);
+    });
+  }
   const sorted = [...filtered].sort((a, b) => {
     const tDiff = (b.thumb ? 1 : 0) - (a.thumb ? 1 : 0);
     if (tDiff) return tDiff;
+    if (sort === "saves") return (Number(b.saves || 0) * 5 + Number(b.likes || 0)) - (Number(a.saves || 0) * 5 + Number(a.likes || 0));
+    if (sort === "newest") return String(b.published_at || "").localeCompare(String(a.published_at || "")) || (Number(b.plays || 0) - Number(a.plays || 0));
     return (Number(b.plays || 0) + Number(b.likes || 0) * 10) - (Number(a.plays || 0) + Number(a.likes || 0) * 10);
   });
   return sorted.slice(0, limit);
+}
+
+/** Mix categories evenly when showing "all" so rails don't show 10 food cards in a row. */
+export function tiktokBalancedMix(list = [], limit = 16) {
+  if (!Array.isArray(list) || !list.length) return [];
+  const buckets = new Map();
+  for (const c of ["food", "checkin", "travel", "stay"]) buckets.set(c, []);
+  for (const it of list) {
+    const k = buckets.has(it.category) ? it.category : "travel";
+    buckets.get(k).push(it);
+  }
+  const out = [];
+  let round = 0;
+  while (out.length < limit) {
+    let added = false;
+    for (const arr of buckets.values()) {
+      if (round < arr.length && out.length < limit) {
+        out.push(arr[round]);
+        added = true;
+      }
+    }
+    if (!added) break;
+    round++;
+  }
+  return out;
 }
 
 export function tiktokChoDiaDiem(placeName, zoneId, list = [], limit = 3) {
@@ -333,28 +375,86 @@ export function tiktokCardHTML(item, { T = (s) => s, esc = (s) => String(s || ""
   if (!item || !item.url) return "";
   const thumb = item.thumb ? `${basePath}${item.thumb}` : "";
   const views = formatCompactCount(item.plays || item.likes);
+  const dur = formatDuration(item.duration_sec);
   const catLbl = tiktokCategoryLabel(item.category, T);
   const title = item.title || item.caption || `@${item.author || "tiktok"}`;
   const author = item.author ? `@${item.author}` : (item.author_name || "TikTok");
-  const poi = item.matched_place || item.poi_name || "";
+  const loc = item.matched_place || item.address_hint || item.poi_address || item.poi_name || "";
 
   return `
-    <a class="tt-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}">
-      <div class="tt-thumb">
-        ${thumb ? `<img src="${esc(thumb)}" alt="${esc(title)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
-        <span class="tt-cat">${esc(catLbl)}</span>
-        ${views ? `<span class="tt-views">${SVG_PLAY}<span>${esc(views)}</span></span>` : ""}
-        <span class="tt-play" aria-hidden="true">${SVG_PLAY}</span>
-      </div>
-      <div class="tt-body">
-        <b class="tt-title">${esc(title)}</b>
-        ${poi ? `<span class="tt-poi">${SVG_PIN}<span>${esc(poi)}</span></span>` : ""}
-        <span class="tt-foot">
-          <span class="tt-author">${esc(author)}</span>
-          <span class="tt-cta">${esc(T("Watch on TikTok"))}${SVG_EXT}</span>
+    <article class="tt-card" data-tt-id="${esc(item.id)}">
+      <button type="button" class="tt-open" data-tt-open="${esc(item.id)}" aria-label="${esc(title)}">
+        <span class="tt-thumb">
+          ${thumb ? `<img src="${esc(thumb)}" alt="${esc(title)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
+          <span class="tt-cat">${esc(catLbl)}</span>
+          ${dur ? `<span class="tt-dur">${esc(dur)}</span>` : ""}
+          ${views ? `<span class="tt-views">${SVG_PLAY}<span>${esc(views)}</span></span>` : ""}
+          <span class="tt-play" aria-hidden="true">${SVG_PLAY}</span>
         </span>
+        <span class="tt-body">
+          <b class="tt-title">${esc(title)}</b>
+          ${item.price_hint ? `<span class="tt-price-badge">${esc(item.price_hint)}</span>` : ""}
+          ${loc ? `<span class="tt-poi">${SVG_PIN}<span>${esc(loc)}</span></span>` : ""}
+        </span>
+      </button>
+      <div class="tt-foot">
+        <span class="tt-author">${esc(author)}</span>
+        <a class="tt-cta" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(T("Watch on TikTok"))}${SVG_EXT}</a>
       </div>
-    </a>
+    </article>
+  `;
+}
+
+export function tiktokDetailHTML(item, { T = (s) => s, esc = (s) => String(s || ""), basePath = "", closeAttr = `data-act="close"` } = {}) {
+  if (!item) return "";
+  const thumb = item.thumb ? `${basePath}${item.thumb}` : "";
+  const catLbl = tiktokCategoryLabel(item.category, T);
+  const author = item.author ? `@${item.author}` : "";
+  const authorDisplay = item.author_name && item.author_name !== item.author
+    ? `${item.author_name} (${author})`
+    : (author || "TikTok");
+  const dur = formatDuration(item.duration_sec);
+  const locText = item.matched_place || item.address_hint || item.poi_address || item.poi_name || "";
+  const mapsUrl = item.maps_url || (locText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locText)}` : "");
+  const stats = [
+    [T("Views"), formatCompactCount(item.plays)],
+    [T("Likes"), formatCompactCount(item.likes)],
+    [T("Saves"), formatCompactCount(item.saves)],
+    [T("Comments"), formatCompactCount(item.comments)],
+  ].filter(([, v]) => v);
+  const tags = Array.isArray(item.hashtags) ? item.hashtags.filter(Boolean).slice(0, 6) : [];
+
+  return `
+    <div class="tt-detail">
+      ${thumb ? `
+        <a class="tt-detail-hero" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+          <img src="${esc(thumb)}" alt="${esc(item.title || "")}" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <span class="tt-cat">${esc(catLbl)}</span>
+          ${dur ? `<span class="tt-dur">${esc(dur)}</span>` : ""}
+          <span class="tt-detail-play">${SVG_PLAY}<span>${esc(T("Watch on TikTok"))}</span></span>
+        </a>
+      ` : ""}
+      <h3 class="tt-detail-h">${esc(item.title || item.caption || authorDisplay)}</h3>
+      <p class="src">${esc(authorDisplay)}${item.published_at ? ` · ${esc(item.published_at)}` : ""}${dur ? ` · ${esc(T("Duration"))} ${esc(dur)}` : ""}</p>
+      ${item.caption ? `<p class="tt-detail-cap">${esc(item.caption)}</p>` : ""}
+      ${stats.length ? `
+        <div class="tt-stats-row">
+          ${stats.map(([lbl, val]) => `<div class="tt-stat"><b>${esc(val)}</b><span>${esc(lbl)}</span></div>`).join("")}
+        </div>
+      ` : ""}
+      ${(locText || item.price_hint) ? `
+        <div class="todo" style="margin-top:12px">
+          ${locText ? `<div><span class="ic">${SVG_PIN}</span><b>${esc(T("Address"))}</b><small>${esc(locText)}${item.poi_address && item.poi_address !== locText ? ` — ${esc(item.poi_address)}` : ""}</small></div>` : ""}
+          ${item.price_hint ? `<div><span class="ic">${SVG_CLOCK}</span><b>${esc(T("Price mention"))}</b><small>${esc(item.price_hint)}</small></div>` : ""}
+        </div>
+      ` : ""}
+      ${tags.length ? `<div class="tt-tags">${tags.map((tg) => `<span>#${esc(tg)}</span>`).join("")}</div>` : ""}
+      <div class="tt-detail-acts">
+        <a class="btn pri" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${SVG_PLAY}<span>${esc(T("Watch on TikTok"))}</span></a>
+        ${mapsUrl ? `<a class="btn sec" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${esc(T("View on Google Maps"))}</a>` : ""}
+        <button type="button" class="btn sec" ${closeAttr}>${esc(T("Close"))}</button>
+      </div>
+    </div>
   `;
 }
 
@@ -367,15 +467,17 @@ export function tiktokRailHTML(allZoneItems, { cat = "all", T = (s) => s, esc = 
   }
   const activeCat = cat !== "all" && catsPresent.has(cat) ? cat : "all";
   const shown = activeCat === "all"
-    ? allZoneItems.slice(0, 12)
-    : allZoneItems.filter((x) => (x.category || "travel") === activeCat).slice(0, 12);
+    ? tiktokBalancedMix(allZoneItems, 16)
+    : allZoneItems.filter((x) => (x.category || "travel") === activeCat).slice(0, 16);
 
   return `
     <section class="tt-section" id="tiktokReviews">
       <div class="sect-row">
         <h2>${esc(T("TikTok reviews & check-ins"))}</h2>
         <span class="rule" aria-hidden="true"></span>
-        <span class="note">${esc(T("Curated videos"))}</span>
+        ${allZoneItems.length > 6
+          ? `<button type="button" class="act" data-act="ttBrowseAll">${esc(T("See all"))} (${allZoneItems.length})</button>`
+          : `<span class="note">${esc(T("Curated videos"))}</span>`}
       </div>
       <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Real food, travel & check-in videos from this area"))}</p>
       ${filterDefs.length > 2 ? `
@@ -387,6 +489,40 @@ export function tiktokRailHTML(allZoneItems, { cat = "all", T = (s) => s, esc = 
         ${shown.map((it) => tiktokCardHTML(it, { T, esc, basePath })).join("")}
       </div>
     </section>
+  `;
+}
+
+export function tiktokExplorerHTML(allZoneItems, { cat = "all", q = "", sort = "views", T = (s) => s, esc = (s) => String(s || ""), basePath = "" } = {}) {
+  const catsPresent = new Set(allZoneItems.map((x) => x.category || "travel"));
+  const filterDefs = [["all", T("All")]];
+  for (const c of ["food", "checkin", "travel", "stay"]) {
+    if (catsPresent.has(c)) filterDefs.push([c, tiktokCategoryLabel(c, T)]);
+  }
+  const shown = tiktokChoVung("all", allZoneItems, { category: cat, q, sort, limit: 60 });
+  return `
+    <div class="tt-explorer" id="ttExplorer">
+      <h3>${esc(T("TikTok reviews & check-ins"))}</h3>
+      <p class="src">${esc(T("Real food, travel & check-in videos from this area"))} · ${shown.length}/${allZoneItems.length}</p>
+      <div class="tt-exp-tools">
+        <input id="ttSearchIn" class="tt-search-in" type="search" value="${esc(q)}" placeholder="${esc(T("Search spots, dishes, check-ins…"))}" aria-label="${esc(T("Search spots, dishes, check-ins…"))}">
+        <select id="ttSortSel" class="tt-sort-sel" aria-label="${esc(T("Details"))}">
+          <option value="views"${sort === "views" ? " selected" : ""}>${esc(T("Most viewed"))}</option>
+          <option value="saves"${sort === "saves" ? " selected" : ""}>${esc(T("Most saved"))}</option>
+          <option value="newest"${sort === "newest" ? " selected" : ""}>${esc(T("Newest"))}</option>
+        </select>
+      </div>
+      ${filterDefs.length > 2 ? `
+        <div class="tt-chips" role="group" style="margin-top:8px">
+          ${filterDefs.map(([k, lbl]) => `<button type="button" class="tt-chip" data-tt-exp-cat="${esc(k)}" aria-pressed="${String(k === cat)}">${esc(lbl)}</button>`).join("")}
+        </div>
+      ` : ""}
+      <div class="tt-grid-2" id="ttExpGrid">
+        ${shown.length
+          ? shown.map((it) => tiktokCardHTML(it, { T, esc, basePath })).join("")
+          : `<p class="ex-empty">${esc(T("No videos match this filter."))}</p>`}
+      </div>
+      <button type="button" class="btn sec" style="margin-top:14px" data-act="close">${esc(T("Close"))}</button>
+    </div>
   `;
 }
 

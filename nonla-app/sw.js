@@ -179,7 +179,8 @@
 // v207: hợp nhất dữ liệu quán ăn, nhà hàng, điểm du lịch, check-in mới & đồng bộ cache.
 // v208: đồng bộ dữ liệu Google Maps có ảnh xác thực & bộ công cụ hoàn chỉnh.
 // v209: thêm 168 video TikTok review quán ăn, du lịch, check-in 14 vùng kèm link xem trực tiếp.
-const CACHE = "nonla-v209";
+// v210: mở rộng 700 video TikTok chi tiết 4 nhóm + +462 địa điểm Google Maps mới, sheet chi tiết, tìm kiếm & sắp xếp.
+const CACHE = "nonla-v210";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

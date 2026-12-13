@@ -47,9 +47,15 @@
       <span class="pill tag" style="margin-left:auto" id="ttComCount"></span>
     </div>
     <p class="small muted" style="margin:-4px 0 12px" id="ttComSub"></p>
+    <div class="tt-web-tools">
+      <input id="ttWebSearch" class="tt-web-search" type="search" placeholder="Search spots, dishes, check-ins…" aria-label="Search spots, dishes, check-ins…">
+      <select id="ttWebSort" class="tt-web-sort" aria-label="Details"></select>
+    </div>
     <div class="chiprow" id="ttComCats" style="margin-bottom:14px"></div>
     <div class="tt-web-grid" id="ttComGrid"></div>
+    <div id="ttComMoreWrap" style="margin-top:16px;text-align:center"></div>
   </section>
+  <dialog id="ttModal" class="tt-modal"></dialog>
 
   <div class="com-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;
     padding-bottom:40px">
@@ -92,7 +98,7 @@ import * as Auth from "../auth.js";
 import * as Cloud from "../cloud.js";
 import * as Social from "../social.js";
 import * as CanhBao from "../canhbao.js";
-import { tiktokChoVung, tiktokCardHTML, tiktokCategoryLabel } from "../sukien.js";
+import { tiktokChoVung, tiktokBalancedMix, tiktokCardHTML, tiktokDetailHTML, tiktokCategoryLabel } from "../sukien.js";
 import { CATEGORIES, categoryLabel } from "../posts.js";
 import { compress } from "../photo.js";
 import { shareOrDownloadCard } from "../sharecard.js";
@@ -126,6 +132,9 @@ let livePins = Array.isArray(livePinsRaw) ? livePinsRaw : [];
 const liveRanges = Array.isArray(liveRangesRaw) ? liveRangesRaw : [];
 const tiktokReviews = Array.isArray(tiktokRaw) ? tiktokRaw : [];
 let ttCategory = "all";
+let ttQuery = "";
+let ttSort = "views";
+let ttLimit = 12;
 const samplePosts = (com.posts?.[zid] || []).map((p) => ({ ...p, seed: true, zone: zid }));
 
 const placeOf = (id) => places.places.find((p) => p.id === id);
@@ -513,18 +522,44 @@ document.getElementById("main").addEventListener("click", async (e) => {
   }
 });
 
+function openTikTokModal(item) {
+  const dlg = document.getElementById("ttModal");
+  if (!dlg || !item) return;
+  dlg.innerHTML = tiktokDetailHTML(item, { T, esc, basePath: "../", closeAttr: `data-tt-close="1"` });
+  dlg.showModal();
+  dlg.onclick = (ev) => {
+    if (ev.target === dlg || ev.target.closest("[data-tt-close]")) dlg.close();
+  };
+}
+
 function renderTikTokSection() {
   const sec = document.getElementById("tiktokReviews");
   const grid = document.getElementById("ttComGrid");
   const catsEl = document.getElementById("ttComCats");
+  const sIn = document.getElementById("ttWebSearch");
+  const sSel = document.getElementById("ttWebSort");
+  const moreWrap = document.getElementById("ttComMoreWrap");
   if (!sec || !grid || !catsEl) return;
   const targetZone = scope === "all" ? "all" : zid;
-  const pool = tiktokChoVung(targetZone, tiktokReviews, { category: "all", limit: 36 });
-  if (!pool.length) { sec.hidden = true; return; }
+  const zoneAll = tiktokChoVung(targetZone, tiktokReviews, { category: "all", limit: 1000 });
+  if (!zoneAll.length) { sec.hidden = true; return; }
   sec.hidden = false;
   document.getElementById("ttComHeading").textContent = T("TikTok reviews & check-ins");
   document.getElementById("ttComSub").textContent = T("Real food, travel & check-in videos from this area");
-  const catsPresent = new Set(pool.map((x) => x.category || "travel"));
+  if (sIn) {
+    sIn.placeholder = T("Search spots, dishes, check-ins…");
+    sIn.oninput = () => { ttQuery = sIn.value; ttLimit = 12; renderTikTokSection(); };
+  }
+  if (sSel) {
+    sSel.innerHTML = [
+      ["views", T("Most viewed")],
+      ["saves", T("Most saved")],
+      ["newest", T("Newest")],
+    ].map(([v, lbl]) => `<option value="${v}"${ttSort === v ? " selected" : ""}>${esc(lbl)}</option>`).join("");
+    sSel.onchange = () => { ttSort = sSel.value; ttLimit = 12; renderTikTokSection(); };
+  }
+
+  const catsPresent = new Set(zoneAll.map((x) => x.category || "travel"));
   if (ttCategory !== "all" && !catsPresent.has(ttCategory)) ttCategory = "all";
   const defs = [["all", T("All")]];
   for (const c of ["food", "checkin", "travel", "stay"]) {
@@ -533,14 +568,37 @@ function renderTikTokSection() {
   catsEl.innerHTML = defs.map(([k, lbl]) =>
     `<button type="button" class="chip" data-tt-web-cat="${esc(k)}" aria-pressed="${String(k === ttCategory)}">${esc(lbl)}</button>`
   ).join("");
-  const shown = ttCategory === "all" ? pool.slice(0, 8) : pool.filter((x) => (x.category || "travel") === ttCategory).slice(0, 8);
-  document.getElementById("ttComCount").textContent = `${shown.length}/${pool.length}`;
-  grid.innerHTML = shown.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("");
+
+  const filtered = tiktokChoVung(targetZone, tiktokReviews, { category: ttCategory, sort: ttSort, q: ttQuery, limit: 1000 });
+  const ordered = (ttCategory === "all" && !ttQuery && ttSort === "views")
+    ? tiktokBalancedMix(filtered, ttLimit)
+    : filtered.slice(0, ttLimit);
+
+  document.getElementById("ttComCount").textContent = `${ordered.length}/${filtered.length}`;
+  grid.innerHTML = ordered.length
+    ? ordered.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("")
+    : `<p class="small muted">${esc(T("No videos match this filter."))}</p>`;
+
+  if (moreWrap) {
+    moreWrap.innerHTML = filtered.length > ordered.length
+      ? `<button type="button" class="btn sec" id="ttComMoreBtn">${esc(T("Load more"))} (${filtered.length - ordered.length})</button>`
+      : "";
+    const moreBtn = document.getElementById("ttComMoreBtn");
+    if (moreBtn) moreBtn.onclick = () => { ttLimit += 12; renderTikTokSection(); };
+  }
+
   catsEl.onclick = (ev) => {
     const b = ev.target.closest("[data-tt-web-cat]");
     if (!b) return;
     ttCategory = b.dataset.ttWebCat || "all";
+    ttLimit = 12;
     renderTikTokSection();
+  };
+  grid.onclick = (ev) => {
+    const b = ev.target.closest("[data-tt-open]");
+    if (!b) return;
+    const item = tiktokReviews.find((x) => x.id === b.dataset.ttOpen);
+    if (item) openTikTokModal(item);
   };
 }
 
