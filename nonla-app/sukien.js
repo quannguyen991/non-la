@@ -300,7 +300,7 @@ export function iconicVietnamHTML(events = [], { cat = "all", T = (s) => s, esc 
     return `
       <button type="button" class="icv-card" data-iconic-id="${esc(it.id)}" aria-label="${esc(shortTitle)}">
         <span class="icv-art">
-          <img src="${esc(ph)}" alt="${esc(shortTitle)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${esc(basePath)}assets/illus/quan-restaurant.jpg'">
+          <img src="${esc(ph)}" alt="${esc(shortTitle)}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${esc(basePath)}assets/illus/quan-restaurant.jpg'">
           <span class="icv-tag">${esc(it.sub_type || it.category || "Vietnam")}</span>
           ${it.upcoming ? `<span class="icv-up">${esc(T("Upcoming"))}</span>` : ""}
           <span class="icv-glass">
