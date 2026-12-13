@@ -57,6 +57,21 @@
   </section>
   <dialog id="ttModal" class="tt-modal"></dialog>
 
+  <section class="panel pad fb-web-section" id="fbTravelTips" aria-label="Facebook travel groups & tips" style="margin-bottom:22px">
+    <div class="sect-head">
+      <span class="spark"></span><h2 id="fbComHeading">Facebook travel groups &amp; tips</h2>
+      <span class="pill tag" style="margin-left:auto" id="fbComCount"></span>
+    </div>
+    <p class="small muted" style="margin:-4px 0 12px" id="fbComSub"></p>
+    <div class="tt-web-tools">
+      <input id="fbWebSearch" class="tt-web-search" type="search" placeholder="Search tips, spots, or keywords…" aria-label="Search tips, spots, or keywords…">
+    </div>
+    <div class="chiprow" id="fbComCats" style="margin-bottom:14px"></div>
+    <div class="fb-web-grid" id="fbComGrid"></div>
+    <div id="fbComMoreWrap" style="margin-top:16px;text-align:center"></div>
+  </section>
+  <dialog id="fbTipModal" class="tt-modal"></dialog>
+
   <div class="com-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;
     padding-bottom:40px">
     <div>
@@ -98,7 +113,8 @@ import * as Auth from "../auth.js";
 import * as Cloud from "../cloud.js";
 import * as Social from "../social.js";
 import * as CanhBao from "../canhbao.js";
-import { tiktokChoVung, tiktokBalancedMix, tiktokCardHTML, tiktokDetailHTML, tiktokCategoryLabel } from "../sukien.js";
+import { tiktokChoVung, tiktokBalancedMix, tiktokCardHTML, tiktokDetailHTML, tiktokCategoryLabel,
+         fbTipsChoVung, fbTipsBalancedMix, fbTipCardHTML, fbTipDetailHTML, fbTipCategoryLabel } from "../sukien.js";
 import { CATEGORIES, categoryLabel } from "../posts.js";
 import { compress } from "../photo.js";
 import { shareOrDownloadCard } from "../sharecard.js";
@@ -115,13 +131,14 @@ document.getElementById("ctaMap").innerHTML = `${I.pin}<span>${esc(T("Open photo
 document.getElementById("openMapLink").textContent = T("Open full interactive map");
 
 const zid = zoneId();
-const [com, places, dishes, prices, insights, tiktokRaw, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
+const [com, places, dishes, prices, insights, tiktokRaw, fbTipsRaw, livePostsRaw, livePinsRaw, liveRangesRaw] = await Promise.all([
   load("community").catch(() => ({ posts: {} })),
   load("places"),
   load("dishes"),
   load("prices"),
   fetch("../data/_crawl/social_travel_insights.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   fetch("../data/_crawl/tiktok_reviews.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
+  fetch("../data/_crawl/fb_travel_tips.json").then((r) => (r.ok ? r.json() : [])).catch(() => []),
   Cloud.ready() ? Cloud.listPosts({ limit: 40 }).catch(() => []) : Promise.resolve([]),
   Cloud.ready() ? Cloud.listPhotoPins({ limit: 120 }).catch(() => []) : Promise.resolve([]),
   Cloud.ready() ? Cloud.pullRanges().catch(() => []) : Promise.resolve([]),
@@ -131,10 +148,14 @@ let livePosts = Array.isArray(livePostsRaw) ? livePostsRaw : [];
 let livePins = Array.isArray(livePinsRaw) ? livePinsRaw : [];
 const liveRanges = Array.isArray(liveRangesRaw) ? liveRangesRaw : [];
 const tiktokReviews = Array.isArray(tiktokRaw) ? tiktokRaw : [];
+const fbTips = Array.isArray(fbTipsRaw) ? fbTipsRaw : [];
 let ttCategory = "all";
 let ttQuery = "";
 let ttSort = "views";
 let ttLimit = 12;
+let fbCategory = "all";
+let fbQuery = "";
+let fbLimit = 9;
 const samplePosts = (com.posts?.[zid] || []).map((p) => ({ ...p, seed: true, zone: zid }));
 
 const placeOf = (id) => places.places.find((p) => p.id === id);
@@ -602,10 +623,81 @@ function renderTikTokSection() {
   };
 }
 
+function openFbTipModal(item) {
+  const dlg = document.getElementById("fbTipModal");
+  if (!dlg || !item) return;
+  dlg.innerHTML = fbTipDetailHTML(item, { T, esc, closeAttr: `data-fb-close="1"` });
+  dlg.showModal();
+  dlg.onclick = (ev) => {
+    if (ev.target === dlg || ev.target.closest("[data-fb-close]")) dlg.close();
+  };
+}
+
+function renderFbTipsSection() {
+  const sec = document.getElementById("fbTravelTips");
+  const grid = document.getElementById("fbComGrid");
+  const catsEl = document.getElementById("fbComCats");
+  const sIn = document.getElementById("fbWebSearch");
+  const moreWrap = document.getElementById("fbComMoreWrap");
+  if (!sec || !grid || !catsEl) return;
+  const targetZone = scope === "all" ? "all" : zid;
+  const zoneAll = fbTipsChoVung(targetZone, fbTips, { category: "all", limit: 1000 });
+  if (!zoneAll.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  document.getElementById("fbComHeading").textContent = T("Facebook travel groups & tips");
+  document.getElementById("fbComSub").textContent = `${T("Real itineraries, food picks & local tips from travel groups")} · ${scope === "all" ? T("All Vietnam") : zoneTitle(zid)}`;
+  if (sIn) {
+    sIn.placeholder = T("Search tips, spots, or keywords…");
+    sIn.oninput = () => { fbQuery = sIn.value; fbLimit = 9; renderFbTipsSection(); };
+  }
+  const catsPresent = new Set(zoneAll.map((x) => x.category || "tips"));
+  if (fbCategory !== "all" && !catsPresent.has(fbCategory)) fbCategory = "all";
+  const defs = [["all", T("All")]];
+  for (const c of ["itinerary", "food-rcm", "stay-rcm", "tips", "budget", "checkin-rcm", "transport"]) {
+    if (catsPresent.has(c)) defs.push([c, fbTipCategoryLabel(c, T)]);
+  }
+  catsEl.innerHTML = defs.map(([k, lbl]) =>
+    `<button type="button" class="chip" data-fb-web-cat="${esc(k)}" aria-pressed="${String(k === fbCategory)}">${esc(lbl)}</button>`
+  ).join("");
+
+  const filtered = fbTipsChoVung(targetZone, fbTips, { category: fbCategory, q: fbQuery, limit: 1000 });
+  const ordered = (fbCategory === "all" && !fbQuery)
+    ? fbTipsBalancedMix(filtered, fbLimit)
+    : filtered.slice(0, fbLimit);
+
+  document.getElementById("fbComCount").textContent = `${ordered.length}/${filtered.length}`;
+  grid.innerHTML = ordered.length
+    ? ordered.map((it) => fbTipCardHTML(it, { T, esc })).join("")
+    : `<p class="small muted">${esc(T("No tips match this filter."))}</p>`;
+
+  if (moreWrap) {
+    moreWrap.innerHTML = filtered.length > ordered.length
+      ? `<button type="button" class="btn sec" id="fbComMoreBtn">${esc(T("Load more"))} (${filtered.length - ordered.length})</button>`
+      : "";
+    const moreBtn = document.getElementById("fbComMoreBtn");
+    if (moreBtn) moreBtn.onclick = () => { fbLimit += 9; renderFbTipsSection(); };
+  }
+
+  catsEl.onclick = (ev) => {
+    const b = ev.target.closest("[data-fb-web-cat]");
+    if (!b) return;
+    fbCategory = b.dataset.fbWebCat || "all";
+    fbLimit = 9;
+    renderFbTipsSection();
+  };
+  grid.onclick = (ev) => {
+    const b = ev.target.closest("[data-fb-open]");
+    if (!b) return;
+    const item = fbTips.find((x) => x.id === b.dataset.fbOpen);
+    if (item) openFbTipModal(item);
+  };
+}
+
 function paintAll() {
   renderScopeAndFilters();
   renderPinStrip();
   renderTikTokSection();
+  renderFbTipsSection();
   renderFeed();
   renderSidebar();
 }

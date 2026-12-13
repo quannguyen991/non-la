@@ -72,6 +72,9 @@ for (const f of [
   "vui_choi_vietnam.json",
   "khach_san_vietnam.json",
   "tiktok_reviews.json",
+  "fb_travel_tips.json",
+  "gmaps_top_reviews.json",
+  "vietnam_places_expanded.json",
 ]) {
   const src = path.join(APP, "data", "_crawl", f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(crawlOut, f));

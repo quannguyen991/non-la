@@ -55,39 +55,42 @@ export function formatOpeningHours(schedule, status, T = (s) => s) {
 
 export function matchZone(item, zoneId) {
   if (!item) return false;
-  if (item.zone && item.zone === zoneId) return true;
+  const z = zoneId === "danang-hanriver" ? "danang-han" : zoneId;
+  const iz = item.zone === "danang-hanriver" ? "danang-han" : item.zone;
+  if (iz === "vietnam-wide") return z === "vietnam-wide";
+  if (iz) return iz === z;
   const norm = (s) => (s || "").toLowerCase();
   const text = norm(item.province) + " " + norm(item.district) + " " + norm(item.address) + " " + norm(item.name);
 
-  if (zoneId === "hanoi-hoankiem") {
+  if (z === "hanoi-hoankiem") {
     if (/hồ chí minh|sài gòn|quận 1|đà nẵng|hội an|quảng nam|huế|thừa thiên/i.test(norm(item.province) + " " + norm(item.district))) return false;
     return /hà nội|ha noi|hoàn kiếm|ba đình|tây hồ|long biên|gia lâm|ninh bình|tràng an|bái đính|hạ long|mai châu|bát tràng/.test(text);
   }
-  if (zoneId === "hcmc-district1") {
+  if (z === "hcmc-district1") {
     if (/hà nội|ba đình|hoàn kiếm|quảng bình|phong nha|quảng nam|hội an|thừa thiên|huế|đà nẵng|quảng trị/i.test(text)) return false;
     if (/đường hồ chí minh|hồ chí minh tây|nhánh tây/i.test(text) && !/tp\.?\s*hồ chí minh|sài gòn/i.test(norm(item.province) + " " + norm(item.district))) return false;
     return /hồ chí minh|ho chi minh|sài gòn|sai gon|quận 1|quận 3|quận 5|bến thành|bạch đằng|củ chi|cần giờ|vũng tàu|cần thơ|bến tre|tiền giang|mỹ tho/.test(text);
   }
-  if (zoneId === "hoian-oldtown") {
+  if (z === "hoian-oldtown") {
     if (/quận 1|hà nội|hải châu|sơn trà|thừa thiên|liên chiểu/i.test(text)) return false;
     return /hội an|hoi an|quảng nam|cẩm thanh|thanh hà|an bàng|trà quế|cẩm nam|mỹ sơn/.test(text);
   }
-  if (zoneId === "hue-citadel") {
+  if (z === "hue-citadel") {
     if (/hội an|quận 1|hà nội|đà nẵng|hải châu|sơn trà/i.test(text)) return false;
     return /huế|hue|thừa thiên|lăng cô|bạch mã|thủy xuân|hương thủy|phú vang/.test(text);
   }
-  if (zoneId && zoneId.startsWith("danang")) {
+  if (z && z.startsWith("danang")) {
     if (/hội an|cẩm thanh|thừa thiên/i.test(text)) return false;
     return /đà nẵng|da nang|sơn trà|mỹ khê|ngũ hành sơn|hải vân|bà nà|sông hàn|hòa vang|hải châu|liên chiểu/.test(text);
   }
-  if (zoneId === "dalat-center") return /đà lạt|da lat|lâm đồng|lam dong|hồ xuân hương|langbiang|tuyền lâm/.test(text);
-  if (zoneId === "nhatrang-beach") return /nha trang|khánh hòa|khanh hoa|tháp bà|vinpearl|hòn chồng/.test(text);
-  if (zoneId === "phuquoc-duongdong") return /phú quốc|phu quoc|dương đông|bãi sao|hàm ninh|hòn thơm/.test(text);
-  if (zoneId === "ninhbinh-tamcoc") return /ninh bình|ninh binh|tràng an|tam cốc|hang múa|bái đính|hoa lư/.test(text);
-  if (zoneId === "halong-baichay") return /hạ long|ha long|bãi cháy|tuần châu|quảng ninh|hòn gai/.test(text);
-  if (zoneId === "quynhon-center") return /quy nhơn|quy nhon|bình định|eo gió|kỳ co|ghềnh ráng/.test(text);
-  if (zoneId === "cantho-ninhkieu") return /cần thơ|can tho|ninh kiều|cái răng|cồn sơn|bình thủy/.test(text);
-  if (zoneId === "sapa-town") return /sa pa|sapa|lào cai|fansipan|cát cát|tả van|hàm rồng/.test(text);
+  if (z === "dalat-center") return /đà lạt|da lat|lâm đồng|lam dong|hồ xuân hương|langbiang|tuyền lâm/.test(text);
+  if (z === "nhatrang-beach") return /nha trang|khánh hòa|khanh hoa|tháp bà|vinpearl|hòn chồng/.test(text);
+  if (z === "phuquoc-duongdong") return /phú quốc|phu quoc|dương đông|bãi sao|hàm ninh|hòn thơm/.test(text);
+  if (z === "ninhbinh-tamcoc") return /ninh bình|ninh binh|tràng an|tam cốc|hang múa|bái đính|hoa lư/.test(text);
+  if (z === "halong-baichay") return /hạ long|ha long|bãi cháy|tuần châu|quảng ninh|hòn gai/.test(text);
+  if (z === "quynhon-center") return /quy nhơn|quy nhon|bình định|eo gió|kỳ co|ghềnh ráng/.test(text);
+  if (z === "cantho-ninhkieu") return /cần thơ|can tho|ninh kiều|cái răng|cồn sơn|bình thủy/.test(text);
+  if (z === "sapa-town") return /sa pa|sapa|lào cai|fansipan|cát cát|tả van|hàm rồng/.test(text);
   return false;
 }
 
@@ -533,5 +536,319 @@ export function tiktokPlaceMatchesHTML(items, { T = (s) => s, esc = (s) => Strin
     <div class="tt-place-rail">
       ${items.map((it) => tiktokCardHTML(it, { T, esc, basePath })).join("")}
     </div>
+  `;
+}
+
+/* ── Facebook travel groups & tips (data/_crawl/fb_travel_tips.json) ── */
+const FB_CAT_ORDER = ["itinerary", "food-rcm", "stay-rcm", "tips", "budget", "checkin-rcm", "transport"];
+const normZoneId = (z) => (z === "danang-hanriver" ? "danang-han" : String(z || "").trim());
+const normPlaceId = (id) => String(id || "").trim().replace(/^gmaps-/, "");
+
+export function fbTipCategoryLabel(cat, T = (s) => s) {
+  if (cat === "itinerary") return T("Itinerary");
+  if (cat === "food-rcm") return T("Food picks");
+  if (cat === "stay-rcm") return T("Stay picks");
+  if (cat === "tips") return T("Local tips");
+  if (cat === "budget") return T("Budget");
+  if (cat === "checkin-rcm") return T("Check-in");
+  if (cat === "transport") return T("Getting around");
+  return T("Travel tips");
+}
+
+export function fbTipsChoVung(zoneId, list = [], { category = "all", q = "", limit = 16 } = {}) {
+  if (!Array.isArray(list) || !list.length) return [];
+  const nz = normZoneId(zoneId);
+  let filtered = nz && nz !== "all"
+    ? list.filter((x) => x && normZoneId(x.zone) === nz)
+    : list.filter(Boolean);
+  if (category && category !== "all") {
+    filtered = filtered.filter((x) => (x.category || "tips") === category);
+  }
+  const needle = normTt(q);
+  if (needle) {
+    filtered = filtered.filter((x) => {
+      const hay = normTt([
+        x.title, x.content, x.group_name, x.author, x.province, x.budget_hint,
+        ...(x.tips || []), ...(x.recommended_spots || []),
+      ].join(" "));
+      return hay.includes(needle);
+    });
+  }
+  const scoreFb = (x) => {
+    const tipsS = Array.isArray(x.tips) && x.tips.length ? 30 : 0;
+    const spotsS = Array.isArray(x.recommended_spots) && x.recommended_spots.length ? 20 : 0;
+    const budS = x.budget_hint ? 15 : 0;
+    const engS = Math.log10((Number(x.reactions || 0) + Number(x.comments_count || 0) * 2) + 1) * 10;
+    return tipsS + spotsS + budS + engS;
+  };
+  const sorted = [...filtered].sort((a, b) => scoreFb(b) - scoreFb(a));
+  return sorted.slice(0, limit);
+}
+
+export function fbTipsBalancedMix(list = [], limit = 16) {
+  if (!Array.isArray(list) || !list.length) return [];
+  const buckets = new Map();
+  for (const c of FB_CAT_ORDER) buckets.set(c, []);
+  for (const it of list) {
+    const k = buckets.has(it.category) ? it.category : "tips";
+    buckets.get(k).push(it);
+  }
+  const out = [];
+  let round = 0;
+  while (out.length < limit) {
+    let added = false;
+    for (const arr of buckets.values()) {
+      if (round < arr.length && out.length < limit) {
+        out.push(arr[round]);
+        added = true;
+      }
+    }
+    if (!added) break;
+    round++;
+  }
+  return out;
+}
+
+export function fbTipCardHTML(item, { T = (s) => s, esc = (s) => String(s || "") } = {}) {
+  if (!item) return "";
+  const catLbl = fbTipCategoryLabel(item.category, T);
+  const groupLbl = item.group_name || item.source || "Facebook Travel Groups";
+  const title = item.title || (item.content || "").split(/\r?\n/)[0] || groupLbl;
+  const tips = Array.isArray(item.tips) ? item.tips.filter(Boolean).slice(0, 2) : [];
+  const spots = Array.isArray(item.recommended_spots) ? item.recommended_spots.filter(Boolean).slice(0, 3) : [];
+  const fallbackBody = !tips.length && item.content ? String(item.content).replace(/\s+/g, " ").trim().slice(0, 140) : "";
+  const reacts = Number(item.reactions || 0);
+  const cmts = Number(item.comments_count || 0);
+  const metaParts = [item.province, item.author && item.author !== "Anonymous participant" ? item.author : ""].filter(Boolean);
+
+  return `
+    <article class="fb-card" data-fb-id="${esc(item.id)}">
+      <button type="button" class="fb-open" data-fb-open="${esc(item.id)}" aria-label="${esc(title)}">
+        <span class="fb-top">
+          <span class="fb-cat">${esc(catLbl)}</span>
+          <span class="fb-group">${esc(groupLbl)}</span>
+        </span>
+        <b class="fb-title">${esc(title)}</b>
+        ${tips.length
+          ? `<ul class="fb-bullets">${tips.map((tp) => `<li>${esc(tp.length > 96 ? `${tp.slice(0, 95)}…` : tp)}</li>`).join("")}</ul>`
+          : (fallbackBody ? `<p class="fb-snippet">${esc(fallbackBody)}${item.content?.length > 140 ? "…" : ""}</p>` : "")}
+        ${spots.length
+          ? `<div class="fb-spots">${spots.map((sp) => `<span class="fb-spot-tag">${esc(sp)}</span>`).join("")}</div>`
+          : ""}
+        ${item.budget_hint ? `<span class="fb-budget">${esc(item.budget_hint)}</span>` : ""}
+      </button>
+      <div class="fb-foot">
+        <span class="fb-meta">${esc(metaParts.join(" · ") || groupLbl)}${(reacts || cmts) ? ` · ${reacts ? `${reacts} ${esc(T("reactions"))}` : ""}${reacts && cmts ? " · " : ""}${cmts ? `${cmts} ${esc(T("comments"))}` : ""}` : ""}</span>
+        ${item.post_url
+          ? `<a class="fb-cta" href="${esc(item.post_url)}" target="_blank" rel="noopener noreferrer">${esc(T("Read tip"))}${SVG_EXT}</a>`
+          : `<button type="button" class="fb-cta-btn" data-fb-open="${esc(item.id)}">${esc(T("Read tip"))}</button>`}
+      </div>
+    </article>
+  `;
+}
+
+export function fbTipDetailHTML(item, { T = (s) => s, esc = (s) => String(s || ""), closeAttr = `data-act="close"` } = {}) {
+  if (!item) return "";
+  const catLbl = fbTipCategoryLabel(item.category, T);
+  const groupLbl = item.group_name || item.source || "Facebook Travel Groups";
+  const tips = Array.isArray(item.tips) ? item.tips.filter(Boolean) : [];
+  const spots = Array.isArray(item.recommended_spots) ? item.recommended_spots.filter(Boolean) : [];
+  const reacts = Number(item.reactions || 0);
+  const cmts = Number(item.comments_count || 0);
+  const metaParts = [
+    groupLbl,
+    item.province,
+    item.author && item.author !== "Anonymous participant" ? item.author : "",
+  ].filter(Boolean);
+
+  return `
+    <div class="fb-detail">
+      <div class="fb-detail-badges">
+        <span class="fb-cat">${esc(catLbl)}</span>
+        ${item.budget_hint ? `<span class="fb-budget">${esc(item.budget_hint)}</span>` : ""}
+      </div>
+      <h3 class="fb-detail-h">${esc(item.title || groupLbl)}</h3>
+      <p class="src">${esc(metaParts.join(" · "))}${(reacts || cmts) ? ` · ${reacts ? `${reacts} ${esc(T("reactions"))}` : ""}${reacts && cmts ? " · " : ""}${cmts ? `${cmts} ${esc(T("comments"))}` : ""}` : ""}</p>
+      ${item.budget_hint ? `
+        <div class="fb-detail-box">
+          <b>${esc(T("Budget hint"))}</b>
+          <span>${esc(item.budget_hint)}</span>
+        </div>
+      ` : ""}
+      ${tips.length ? `
+        <div class="fb-detail-block">
+          <b>${esc(T("Key takeaways"))}</b>
+          <ul class="fb-detail-bullets">${tips.map((tp) => `<li>${esc(tp)}</li>`).join("")}</ul>
+        </div>
+      ` : ""}
+      ${spots.length ? `
+        <div class="fb-detail-block">
+          <b>${esc(T("Recommended spots"))}</b>
+          <div class="fb-spots" style="margin-top:6px">${spots.map((sp) => `<span class="fb-spot-tag">${esc(sp)}</span>`).join("")}</div>
+        </div>
+      ` : ""}
+      ${item.content ? `
+        <div class="fb-detail-block">
+          <b>${esc(T("Full post"))}</b>
+          <p class="fb-detail-body">${esc(item.content)}</p>
+        </div>
+      ` : ""}
+      <div class="fb-detail-acts">
+        ${item.post_url ? `<a class="btn pri" href="${esc(item.post_url)}" target="_blank" rel="noopener noreferrer">${esc(T("View on Facebook"))}${SVG_EXT}</a>` : ""}
+        <button type="button" class="btn sec" ${closeAttr}>${esc(T("Close"))}</button>
+      </div>
+    </div>
+  `;
+}
+
+export function fbTipsRailHTML(zoneItems, { cat = "all", T = (s) => s, esc = (s) => String(s || "") } = {}) {
+  if (!Array.isArray(zoneItems) || !zoneItems.length) return "";
+  const catsPresent = new Set(zoneItems.map((x) => x.category || "tips"));
+  const filterDefs = [["all", T("All")]];
+  for (const c of FB_CAT_ORDER) {
+    if (catsPresent.has(c)) filterDefs.push([c, fbTipCategoryLabel(c, T)]);
+  }
+  const activeCat = cat !== "all" && catsPresent.has(cat) ? cat : "all";
+  const shown = activeCat === "all"
+    ? fbTipsBalancedMix(zoneItems, 12)
+    : zoneItems.filter((x) => (x.category || "tips") === activeCat).slice(0, 12);
+
+  return `
+    <section class="fb-section" id="fbTravelTips">
+      <div class="sect-row">
+        <h2>${esc(T("Facebook travel groups & tips"))}</h2>
+        <span class="rule" aria-hidden="true"></span>
+        ${zoneItems.length > 4
+          ? `<button type="button" class="act" data-act="fbBrowseAll">${esc(T("See all"))} (${zoneItems.length})</button>`
+          : `<span class="note">${esc(T("Travel tips"))}</span>`}
+      </div>
+      <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Real itineraries, food picks & local tips from travel groups"))}</p>
+      ${filterDefs.length > 2 ? `
+        <div class="fb-chips" role="group" aria-label="${esc(T("Facebook travel groups & tips"))}">
+          ${filterDefs.map(([k, lbl]) => `<button type="button" class="fb-chip" data-fb-cat="${esc(k)}" aria-pressed="${String(k === activeCat)}">${esc(lbl)}</button>`).join("")}
+        </div>
+      ` : ""}
+      <div class="fb-rail">
+        ${shown.map((it) => fbTipCardHTML(it, { T, esc })).join("")}
+      </div>
+    </section>
+  `;
+}
+
+export function fbTipsExplorerHTML(zoneItems, { cat = "all", q = "", T = (s) => s, esc = (s) => String(s || "") } = {}) {
+  const catsPresent = new Set(zoneItems.map((x) => x.category || "tips"));
+  const filterDefs = [["all", T("All")]];
+  for (const c of FB_CAT_ORDER) {
+    if (catsPresent.has(c)) filterDefs.push([c, fbTipCategoryLabel(c, T)]);
+  }
+  const shown = fbTipsChoVung("all", zoneItems, { category: cat, q, limit: 80 });
+  return `
+    <div class="fb-explorer" id="fbExplorer">
+      <h3>${esc(T("Facebook travel groups & tips"))}</h3>
+      <p class="src">${esc(T("Real itineraries, food picks & local tips from travel groups"))} · ${shown.length}/${zoneItems.length}</p>
+      <div class="fb-exp-tools">
+        <input id="fbSearchIn" class="tt-search-in" type="search" value="${esc(q)}" placeholder="${esc(T("Search tips, spots, or keywords…"))}" aria-label="${esc(T("Search tips, spots, or keywords…"))}">
+      </div>
+      ${filterDefs.length > 2 ? `
+        <div class="fb-chips" role="group" style="margin-top:8px">
+          ${filterDefs.map(([k, lbl]) => `<button type="button" class="fb-chip" data-fb-exp-cat="${esc(k)}" aria-pressed="${String(k === cat)}">${esc(lbl)}</button>`).join("")}
+        </div>
+      ` : ""}
+      <div class="fb-grid-2" id="fbExpGrid">
+        ${shown.length
+          ? shown.map((it) => fbTipCardHTML(it, { T, esc })).join("")
+          : `<p class="ex-empty">${esc(T("No tips match this filter."))}</p>`}
+      </div>
+      <button type="button" class="btn sec" style="margin-top:14px" data-act="close">${esc(T("Close"))}</button>
+    </div>
+  `;
+}
+
+/* ── Google Maps top reviews (data/_crawl/gmaps_top_reviews.json) ── */
+export function gmapsReviewsForPlace(place, reviewsList = []) {
+  if (!place || !Array.isArray(reviewsList) || !reviewsList.length) return null;
+  const candPids = new Set([
+    normPlaceId(place.googlePlaceId),
+    normPlaceId(place.place_id),
+    normPlaceId(place.id),
+  ].filter(Boolean));
+  for (const r of reviewsList) {
+    const rPid = normPlaceId(r.place_id);
+    if (rPid && candPids.has(rPid)) return r;
+  }
+  const pName = normTt(place.name);
+  if (pName.length < 3) return null;
+  const pZone = normZoneId(place.zone);
+  for (const r of reviewsList) {
+    if (normTt(r.name) !== pName) continue;
+    const rZone = normZoneId(r.zone);
+    if (!pZone || !rZone || rZone === "vietnam-wide" || pZone === rZone) return r;
+  }
+  return null;
+}
+
+export function gmapsTopSpotsForZone(zoneId, reviewsList = [], limit = 6) {
+  if (!Array.isArray(reviewsList) || !reviewsList.length) return [];
+  const nz = normZoneId(zoneId);
+  const pool = nz && nz !== "all"
+    ? reviewsList.filter((x) => x && normZoneId(x.zone) === nz && Array.isArray(x.top_reviews) && x.top_reviews.length > 0)
+    : reviewsList.filter((x) => x && Array.isArray(x.top_reviews) && x.top_reviews.length > 0);
+  const sc = (x) => (x.photo_url ? 10 : 0) + Number(x.rating || 4.5) * Math.log10((Number(x.reviews || 10)) + 1);
+  return [...pool].sort((a, b) => sc(b) - sc(a)).slice(0, limit);
+}
+
+export function gmapsReviewsHTML(matchOrList, { T = (s) => s, esc = (s) => String(s || "") } = {}) {
+  if (!matchOrList) return "";
+  if (Array.isArray(matchOrList)) {
+    if (!matchOrList.length) return "";
+    return `
+      <div class="gm-spot-grid">
+        ${matchOrList.map((v) => {
+          const snip = (v.top_reviews || [])[0];
+          const rating = Number(v.rating) > 0 ? Number(v.rating).toFixed(1) : "";
+          const revCount = Number(v.reviews || 0);
+          return `
+            <article class="gm-spot-card">
+              ${v.photo_url ? `<div class="gm-spot-ph"><img src="${esc(v.photo_url)}" alt="${esc(v.name)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>` : ""}
+              <div class="gm-spot-body">
+                <div class="gm-spot-top">
+                  ${v.sub_type ? `<span class="gm-spot-sub">${esc(v.sub_type)}</span>` : ""}
+                  ${rating ? `<span class="gm-spot-rate">${SVG_STAR} <b>${esc(rating)}</b>${revCount ? ` <small>(${esc(revCount.toLocaleString())})</small>` : ""}</span>` : ""}
+                </div>
+                <h4 class="gm-spot-name">${esc(v.name)}</h4>
+                ${v.address ? `<p class="gm-spot-addr">${esc(v.address)}</p>` : ""}
+                ${snip?.text ? `<blockquote class="gm-spot-quote">“${esc(snip.text.length > 150 ? `${snip.text.slice(0, 149)}…` : snip.text)}”<cite>— ${esc(snip.reviewer || "Google Maps")}</cite></blockquote>` : ""}
+                ${v.maps_url ? `<a class="gm-spot-link" href="${esc(v.maps_url)}" target="_blank" rel="noopener noreferrer">${esc(T("View on Google Maps"))}${SVG_EXT}</a>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  const revs = Array.isArray(matchOrList.top_reviews) ? matchOrList.top_reviews.filter((r) => r && r.text) : [];
+  if (!revs.length) return "";
+  const rating = Number(matchOrList.rating) > 0 ? Number(matchOrList.rating).toFixed(1) : "";
+  const revCount = Number(matchOrList.reviews || 0);
+  return `
+    <section class="gm-rev-section">
+      <div class="gm-rev-head">
+        <h2 class="sect" style="margin:0">${esc(T("Google Maps reviews"))}</h2>
+        ${rating ? `<span class="gm-rev-score">${SVG_STAR} <b>${esc(rating)}</b>${revCount ? ` <small>(${esc(revCount.toLocaleString())} ${esc(T("Reviews"))})</small>` : ""}</span>` : ""}
+      </div>
+      <div class="gm-rev-list">
+        ${revs.slice(0, 5).map((r) => `
+          <article class="gm-rev-card">
+            <div class="gm-rev-meta">
+              <b>${esc(r.reviewer || "Google Maps")}</b>
+              <span>${SVG_STAR} ${esc(String(r.rating || rating || 5))}${r.date ? ` · ${esc(r.date)}` : ""}</span>
+            </div>
+            <p class="gm-rev-txt">${esc(r.text)}</p>
+          </article>
+        `).join("")}
+      </div>
+      ${matchOrList.maps_url ? `<a class="gm-rev-all" href="${esc(matchOrList.maps_url)}" target="_blank" rel="noopener noreferrer">${esc(T("View on Google Maps"))}${SVG_EXT}</a>` : ""}
+    </section>
   `;
 }

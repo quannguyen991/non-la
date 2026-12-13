@@ -56,6 +56,7 @@ import { chrome, paintZoneName, zonePicker, load, zoneId, I, esc, money, photo,
          placePhoto, verdictPill, artTransform, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
+import { gmapsReviewsForPlace } from "../sukien.js";
 let dishName = (k) => k;
 
 chrome("map.html");
@@ -64,11 +65,13 @@ paintZoneName();
 zonePicker("zonePick");
 
 const zid = zoneId();
-const [places, maps, prices, dishData, famous, crawled, extCrawled] = await Promise.all([
+const [places, maps, prices, dishData, famous, crawled, extCrawled, gmapsReviews, vnExpanded] = await Promise.all([
   load("places"), load("maps"), load("prices"), load("dishes"),
   load("famous").catch(() => ({ places: [] })),
   fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
-  fetch("../data/_crawl/quan_an_mo_rong.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
+  fetch("../data/_crawl/quan_an_mo_rong.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/vietnam_places_expanded.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
 places.places = mergeCrawled(mergeCrawled(places.places, crawled, maps.zones), extCrawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 dishName = (k) => dishData.dishes.find((d) => d.id === k)?.vi || k;
@@ -131,7 +134,25 @@ const FILTERS = [
   { k: "street", label: "Street food", ico: "bowl", test: (p) => p.tier === "street" },
   { k: "cafe", label: "Coffee", ico: "coffee", test: (p) => (p.known || []).some((k) => /^ca-phe/.test(k)) },
   { k: "sit", label: "Sit-down", ico: "bag", test: (p) => p.tier === "restaurant" },
+  { k: "nationwide", label: "Nationwide Vietnam", ico: "globe", test: () => true },
 ];
+const vnSpots = (Array.isArray(vnExpanded) ? vnExpanded : [])
+  .filter((x) => x && x.name && (x.zone === "vietnam-wide" || !x.zone))
+  .map((x) => ({
+    id: String(x.place_id || "").startsWith("gmaps-") ? x.place_id : `gmaps-${x.place_id || encodeURIComponent(x.name)}`,
+    googlePlaceId: x.place_id || "",
+    name: x.name,
+    zone: x.zone || "vietnam-wide",
+    province: x.province || "",
+    at: Number.isFinite(x.latitude) && Number.isFinite(x.longitude) ? [x.latitude, x.longitude] : null,
+    street: x.address || x.province || "",
+    tier: /cafe|coffee|cà phê/i.test(`${x.category || ""} ${x.sub_type || ""} ${x.name}`) ? "cafe" : "restaurant",
+    known: [],
+    photo: x.photo_url || "",
+    rating: x.rating,
+    reviews: x.reviews,
+    famous: true,
+  }));
 /* Trang chủ gửi bộ lọc qua ?f= — bấm "Coffee" ở ngoài kia thì mở ra đây
    đã lọc sẵn, không bắt người ta chọn lại lần nữa. */
 const wanted = new URLSearchParams(location.search).get("f");
@@ -171,7 +192,7 @@ if (geo?.art) {
 const searchEl = document.getElementById("mapSearch");
 const clearBtn = document.getElementById("mapSearchClear");
 if (searchEl) {
-  const ph = T("Search places, streets, or dishes…");
+  const ph = active === "nationwide" ? T("Search nationwide Vietnam spots…") : T("Search places, streets, or dishes…");
   searchEl.placeholder = ph;
   searchEl.setAttribute("aria-label", ph);
 }
@@ -180,11 +201,17 @@ let qStr = "";
 
 function paint() {
   const f = FILTERS.find((x) => x.k === active) || FILTERS[0];
+  if (searchEl) {
+    const ph = active === "nationwide" ? T("Search nationwide Vietnam spots…") : T("Search places, streets, or dishes…");
+    searchEl.placeholder = ph;
+    searchEl.setAttribute("aria-label", ph);
+  }
   const nq = foldTxt(qStr);
-  const list = mine.filter((p) => {
+  const pool = active === "nationwide" ? [...vnSpots, ...mine] : mine;
+  const list = pool.filter((p) => {
     if (!f.test(p)) return false;
     if (!nq) return true;
-    const hay = foldTxt([p.name, p.street, ...(p.known || []).map((k) => dishName(k))].join(" "));
+    const hay = foldTxt([p.name, p.street, p.province, ...(p.known || []).map((k) => dishName(k))].join(" "));
     return hay.includes(nq);
   });
   document.getElementById("listTitle").textContent = `${tf("{n} spots", { n: list.length })} · ${T(f.label)}`;
@@ -193,7 +220,7 @@ function paint() {
   if (toImg && geo.art) {
     /* Quán thật OSM có hàng trăm mỗi vùng: ghim tối đa 80 quán, ưu tiên quán
        suy ra được món — số còn lại vẫn nằm trong danh sách bên dưới. */
-    const ghim = [...list].sort((a, b) => (b.known || []).length - (a.known || []).length).slice(0, 80);
+    const ghim = [...list].filter((p) => p.at).sort((a, b) => (b.known || []).length - (a.known || []).length).slice(0, 80);
     for (const p of ghim) {
       const q = toImg(p.at);
       const x = (q.x / geo.art.w) * 100, y = (q.y / geo.art.h) * 100;
@@ -214,13 +241,17 @@ function paint() {
     /* Tên món viết ra bằng tiếng Việt, không phải id trong tệp: "cao-lau"
        là khoá dữ liệu, người đọc cần thấy "Cao lầu". */
     const named = (p.known || []).map((k) => dishName(k)).filter(Boolean).slice(0, 3);
+    const gmMatch = gmapsReviewsForPlace(p, gmapsReviews);
+    const firstQuote = gmMatch?.top_reviews?.[0]?.text || "";
+    const ratingVal = p.rating || gmMatch?.rating;
+    const revCount = p.reviews || gmMatch?.reviews || 0;
     return `<a class="spotrow" href="place.html?id=${encodeURIComponent(p.id)}">
       <span class="ph">${photo(placePhoto(p, true), p.name)}</span>
       <span>
         <h4>${esc(p.name)}</h4>
-        <span class="meta">${esc(p.street)} · ${esc(p.tier)}</span>
-        <span class="meta">${named.length ? esc(named.join(" · ")) : "—"}</span>
-        <span class="r2">${verdictPill()} ${p.rating ? `<span class="pill ok soft" style="font-weight:600">⭐ ${p.rating}${p.reviews > 0 ? ` (${p.reviews.toLocaleString()})` : ""}</span>` : ""}
+        <span class="meta">${esc(p.street || p.province || "")} · ${esc(p.tier)}</span>
+        <span class="meta">${firstQuote ? `“${esc(firstQuote.slice(0, 72))}${firstQuote.length > 72 ? "…" : ""}”` : (named.length ? esc(named.join(" · ")) : "—")}</span>
+        <span class="r2">${verdictPill()} ${ratingVal ? `<span class="pill ok soft" style="font-weight:600">⭐ ${ratingVal}${revCount > 0 ? ` (${revCount.toLocaleString()})` : ""}</span>` : ""}
           ${/* Bỏ giá theo từng quán: trường `prices` trong places.json đã gỡ vì
                 nó khai một con số cụ thể tại một hàng quán có tên mà không ai
                 đo. Dải giá của KHU thì vẫn thật và vẫn hiện ở trang món. */""}

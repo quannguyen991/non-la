@@ -114,6 +114,27 @@
   </section>
   <dialog id="ttModal" class="tt-modal"></dialog>
 
+  <section class="panel pad" id="gmapsHomeSection" style="margin-bottom:22px">
+    <div class="sect-head">
+      <span class="spark" aria-hidden="true"></span>
+      <h2 id="gmHomeHeading">Top-rated on Google Maps</h2>
+      <a class="more" href="map.html">See all</a>
+    </div>
+    <p class="small muted" id="gmHomeSub" style="margin:-6px 0 12px"></p>
+    <div id="gmHomeGrid"></div>
+  </section>
+
+  <section class="panel pad" id="fbHomeSection" style="margin-bottom:22px">
+    <div class="sect-head">
+      <span class="spark" aria-hidden="true"></span>
+      <h2 id="fbHomeHeading">Travel group tips &amp; picks</h2>
+      <a class="more" id="fbHomeMore" href="community.html#fbTravelTips">See all</a>
+    </div>
+    <p class="small muted" id="fbHomeSub" style="margin:-6px 0 12px"></p>
+    <div class="fb-web-grid" id="fbHomeGrid"></div>
+  </section>
+  <dialog id="fbTipModal" class="tt-modal"></dialog>
+
   <section class="toolkit-grid" id="toolkit" aria-label="Before you fly (72h checklist)">
     <article class="panel pad tk-card">
       <div class="sect-head"><span class="spark" aria-hidden="true"></span><h2>Dietary &amp; allergy filters</h2></div>
@@ -153,7 +174,9 @@ import { chrome, paintZoneName, zonePicker, load, zoneId, I, esc, money,
          placePhoto, dishPhoto, photo, verdictPill, signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T, current as curLang } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
-import { tiktokChoVung, tiktokBalancedMix, tiktokCardHTML, tiktokDetailHTML } from "../sukien.js";
+import { tiktokChoVung, tiktokBalancedMix, tiktokCardHTML, tiktokDetailHTML,
+         fbTipsChoVung, fbTipsBalancedMix, fbTipCardHTML, fbTipDetailHTML,
+         gmapsTopSpotsForZone, gmapsReviewsHTML } from "../sukien.js";
 import { CURRENCY_LIST, getCurrency, defaultCurrencyForLang, convertFromVnd, formatForeign } from "../tiente.js";
 import { DIET_PROFILES, buildAllergyCard } from "../diung.js";
 import { PREFLIGHT_ITEMS, checkPassportValidity, loadChecklist, toggleChecklistItem } from "../truockhibay.js";
@@ -175,11 +198,13 @@ const zid = zoneId();
 
 /* Số liệu trên đầu trang phải ĐẾM THẬT từ dữ liệu, không viết tay: một
    con số trang trí sai lệch là thứ đầu tiên phá niềm tin của cả trang. */
-const [places, prices, maps, famous] = await Promise.all([
+const [places, prices, maps, famous, crawled, tiktokList, fbTipsList, gmapsReviewsList] = await Promise.all([
   load("places"), load("prices"), load("maps"),
-  load("famous").catch(() => ({ places: [] }))]);
-const crawled = await fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []);
-const tiktokList = await fetch("../data/_crawl/tiktok_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []);
+  load("famous").catch(() => ({ places: [] })),
+  fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/tiktok_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/fb_travel_tips.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
 places.places = mergeCrawled(places.places, crawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 const famInZone = (famous.places || []).filter((f) => {
@@ -289,29 +314,6 @@ if (fxSel) {
     curCode = getCurrency(fxSel.value)?.code || "USD";
     try { localStorage.setItem(CURRENCY_KEY, curCode); } catch { /* noop */ }
     paintDishStrip();
-
-(() => {
-  const sec = document.getElementById("tiktokHomeSection");
-  const grid = document.getElementById("ttHomeGrid");
-  const dlg = document.getElementById("ttModal");
-  if (!sec || !grid) return;
-  const zoneAll = tiktokChoVung(zid, tiktokList, { category: "all", limit: 60 });
-  const picks = tiktokBalancedMix(zoneAll, 8);
-  if (!picks.length) { sec.hidden = true; return; }
-  document.getElementById("ttHomeHeading").textContent = T("TikTok picks here");
-  document.getElementById("ttHomeSub").textContent = T("Real food, travel & check-in videos from this area");
-  document.getElementById("ttHomeMore").textContent = `${T("See all")} (${zoneAll.length})`;
-  grid.innerHTML = picks.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("");
-  grid.onclick = (ev) => {
-    const b = ev.target.closest("[data-tt-open]");
-    if (!b || !dlg) return;
-    const item = tiktokList.find((x) => x.id === b.dataset.ttOpen);
-    if (!item) return;
-    dlg.innerHTML = tiktokDetailHTML(item, { T, esc, basePath: "../", closeAttr: `data-tt-close="1"` });
-    dlg.showModal();
-    dlg.onclick = (e2) => { if (e2.target === dlg || e2.target.closest("[data-tt-close]")) dlg.close(); };
-  };
-})();
     paintFares();
   };
 }
@@ -351,6 +353,40 @@ paintDishStrip();
     dlg.innerHTML = tiktokDetailHTML(item, { T, esc, basePath: "../", closeAttr: `data-tt-close="1"` });
     dlg.showModal();
     dlg.onclick = (e2) => { if (e2.target === dlg || e2.target.closest("[data-tt-close]")) dlg.close(); };
+  };
+})();
+
+(() => {
+  const sec = document.getElementById("gmapsHomeSection");
+  const grid = document.getElementById("gmHomeGrid");
+  if (!sec || !grid) return;
+  const topGm = gmapsTopSpotsForZone(zid, gmapsReviewsList, 6);
+  if (!topGm.length) { sec.hidden = true; return; }
+  document.getElementById("gmHomeHeading").textContent = T("Top-rated on Google Maps");
+  document.getElementById("gmHomeSub").textContent = T("Real customer ratings & review quotes from Google Maps");
+  grid.innerHTML = gmapsReviewsHTML(topGm, { T, esc });
+})();
+
+(() => {
+  const sec = document.getElementById("fbHomeSection");
+  const grid = document.getElementById("fbHomeGrid");
+  const dlg = document.getElementById("fbTipModal");
+  if (!sec || !grid) return;
+  const zoneTips = fbTipsChoVung(zid, fbTipsList, { category: "all", limit: 60 });
+  const picks = fbTipsBalancedMix(zoneTips, 6);
+  if (!picks.length) { sec.hidden = true; return; }
+  document.getElementById("fbHomeHeading").textContent = T("Travel group tips & picks");
+  document.getElementById("fbHomeSub").textContent = T("Real itineraries, food picks & local tips from travel groups");
+  document.getElementById("fbHomeMore").textContent = `${T("See all")} (${zoneTips.length})`;
+  grid.innerHTML = picks.map((it) => fbTipCardHTML(it, { T, esc })).join("");
+  grid.onclick = (ev) => {
+    const b = ev.target.closest("[data-fb-open]");
+    if (!b || !dlg) return;
+    const item = fbTipsList.find((x) => x.id === b.dataset.fbOpen);
+    if (!item) return;
+    dlg.innerHTML = fbTipDetailHTML(item, { T, esc, closeAttr: `data-fb-close="1"` });
+    dlg.showModal();
+    dlg.onclick = (e2) => { if (e2.target === dlg || e2.target.closest("[data-fb-close]")) dlg.close(); };
   };
 })();
 

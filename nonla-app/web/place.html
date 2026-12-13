@@ -23,21 +23,48 @@ import { chrome, paintZoneName, load, I, esc, money, km, distance, photo,
          placePhoto, dishPhoto, verdictPill, signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
+import { gmapsReviewsForPlace, gmapsReviewsHTML } from "../sukien.js";
 
 chrome("place.html");
 dichTrang();
 paintZoneName();
 
 const id = new URLSearchParams(location.search).get("id");
-const [places, prices, dishes, maps, famous] = await Promise.all([
+const [places, prices, dishes, maps, famous, crawled, gmapsReviews, vnExpanded] = await Promise.all([
   load("places"), load("prices"), load("dishes"), load("maps"),
-  load("famous").catch(() => ({ places: [] }))]);
-const crawled = await fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []);
+  load("famous").catch(() => ({ places: [] })),
+  fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/vietnam_places_expanded.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
 places.places = mergeCrawled(places.places, crawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 
 const fam = (famous.places || []).find((x) => x.id === id);
 let p = places.places.find((x) => x.id === id);
+if (!p && id) {
+  const normId = String(id).replace(/^gmaps-/, "");
+  const exp = (Array.isArray(vnExpanded) ? vnExpanded : []).find((x) => x.place_id === id || x.place_id === normId || `gmaps-${x.place_id}` === id)
+    || (Array.isArray(gmapsReviews) ? gmapsReviews : []).find((x) => x.place_id === id || x.place_id === normId || `gmaps-${x.place_id}` === id);
+  if (exp) {
+    p = {
+      id,
+      googlePlaceId: exp.place_id,
+      name: exp.name,
+      zone: exp.zone || "vietnam-wide",
+      province: exp.province || "",
+      at: Number.isFinite(exp.latitude) && Number.isFinite(exp.longitude) ? [exp.latitude, exp.longitude] : null,
+      street: exp.address || exp.province || "",
+      tier: /cafe|coffee|cà phê/i.test(`${exp.category || ""} ${exp.sub_type || ""} ${exp.name}`) ? "cafe" : "restaurant",
+      known: [],
+      phone: exp.phone || "",
+      photo: exp.photo_url || "",
+      mapsUrl: exp.maps_url || "",
+      rating: exp.rating,
+      reviews: exp.reviews,
+      famous: true,
+    };
+  }
+}
 
 if (fam) {
   // Tìm zone gần nhất dựa trên khoảng cách nếu nằm ngoài bbox
@@ -84,8 +111,9 @@ if (!p) {
     <p>${T("That link points at a place this build does not carry. Open the map and pick one.")}</p>
     <a class="btn pri" style="margin-top:16px" href="map.html">${T("Open the map")}</a></div>`;
 } else {
-  const zone = prices.zones[p.zone];
-  const geo = maps.zones[p.zone];
+  const zone = prices.zones[p.zone] || { en: p.province || "Vietnam", name: p.province || "Vietnam", items: {} };
+  const geo = maps.zones[p.zone] || null;
+  const gmMatch = gmapsReviewsForPlace(p, gmapsReviews);
   const dishOf = (k) => dishes.dishes.find((d) => d.id === k);
 
   document.getElementById("crumb").innerHTML =
@@ -163,6 +191,8 @@ if (!p) {
       </div>
 
       ${meter}
+
+      ${gmMatch ? gmapsReviewsHTML(gmMatch, { T, esc }) : ""}
 
       <div class="panel pad" style="margin-top:18px">
         <div class="sect-head"><h2>${T("Signature dishes")}</h2>

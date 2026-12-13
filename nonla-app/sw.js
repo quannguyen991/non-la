@@ -180,7 +180,8 @@
 // v208: đồng bộ dữ liệu Google Maps có ảnh xác thực & bộ công cụ hoàn chỉnh.
 // v209: thêm 168 video TikTok review quán ăn, du lịch, check-in 14 vùng kèm link xem trực tiếp.
 // v210: mở rộng 700 video TikTok chi tiết 4 nhóm + +462 địa điểm Google Maps mới, sheet chi tiết, tìm kiếm & sắp xếp.
-const CACHE = "nonla-v210";
+// v211: hợp nhất 969 điểm Google Maps (872 có top_reviews) & 343 bài kinh nghiệm nhóm Facebook 14 vùng + toàn quốc Việt Nam.
+const CACHE = "nonla-v211";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

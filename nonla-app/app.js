@@ -243,6 +243,9 @@ const S = {
   lastScanRows: [],                  // các món vừa quét để chia sẻ giá 1 chạm
   tiktokReviews: [],                 // video TikTok review quán ăn / check-in / du lịch
   ttCat: "all",                      // bộ lọc danh mục TikTok đang chọn ở Nearby
+  fbTips: [],                        // mẹo & lịch trình từ các nhóm Facebook du lịch
+  fbCat: "all",                      // bộ lọc danh mục Facebook tips ở Nearby
+  gmapsTopReviews: [],               // đánh giá thực tế từ Google Maps
   _rk: { eat: "", map: "", me: "" },
 };
 
@@ -3118,6 +3121,36 @@ function bindTikTokExplorer() {
   if (sSel) sSel.onchange = () => renderTikTokExplorer({ sort: sSel.value });
 }
 
+function fbTipsRailSectionHTML() {
+  if (!S.fbTips?.length) return "";
+  const zoneItems = SuKien.fbTipsChoVung(S.zone, S.fbTips, { category: "all", limit: 80 });
+  return SuKien.fbTipsRailHTML(zoneItems, { cat: S.fbCat || "all", T, esc });
+}
+
+function renderFbTipsExplorer({ cat = S.fbExpCat || "all", q = S.fbExpQ || "" } = {}) {
+  S.fbExpCat = cat; S.fbExpQ = q;
+  const zoneItems = SuKien.fbTipsChoVung(S.zone, S.fbTips || [], { category: "all", limit: 80 });
+  const html = SuKien.fbTipsExplorerHTML(zoneItems, { cat, q, T, esc });
+  const cur = $("#fbExplorer");
+  if (cur) {
+    const focusSearch = document.activeElement?.id === "fbSearchIn";
+    cur.outerHTML = html;
+    bindFbTipsExplorer();
+    if (focusSearch) {
+      const inp = $("#fbSearchIn");
+      if (inp) { inp.focus(); const len = inp.value.length; inp.setSelectionRange(len, len); }
+    }
+  } else {
+    openSheet(html);
+    bindFbTipsExplorer();
+  }
+}
+
+function bindFbTipsExplorer() {
+  const sIn = $("#fbSearchIn");
+  if (sIn) sIn.oninput = () => renderFbTipsExplorer({ q: sIn.value });
+}
+
 function canhBaoTeaserHTML(alerts) {
   if (!alerts || !alerts.length) return "";
   return CanhBao.canhBaoTeaserHTML(alerts, curLang(), T, esc);
@@ -3316,6 +3349,8 @@ function renderMap() {
     ${eventsRailHTML()}
 
     ${tiktokRailSectionHTML()}
+
+    ${fbTipsRailSectionHTML()}
 
     ${canhBaoTeaserHTML(alerts)}
 
@@ -3630,6 +3665,10 @@ function showPlace(id, metres = null) {
         <span class="amt">${st ? money(st.p50) : "—"}<small>typical</small></span>
       </button>`;
     }).join("")}
+    ${(() => {
+      const gmRev = SuKien.gmapsReviewsForPlace(p, S.gmapsTopReviews || []);
+      return gmRev ? SuKien.gmapsReviewsHTML(gmRev, { T, esc }) : "";
+    })()}
     ${(() => {
       const ttMatches = SuKien.tiktokChoDiaDiem(p.name, p.zone, S.tiktokReviews || [], 3);
       return ttMatches.length ? SuKien.tiktokPlaceMatchesHTML(ttMatches, { T, esc }) : "";
@@ -6990,6 +7029,31 @@ document.addEventListener("click", async (ev) => {
     renderTikTokExplorer({ cat: ttExpCatBtn.dataset.ttExpCat || "all" });
     return;
   }
+  const fbCatBtn = ev.target.closest?.("[data-fb-cat]");
+  if (fbCatBtn) {
+    S.fbCat = fbCatBtn.dataset.fbCat || "all";
+    const sec = $("#fbTravelTips");
+    const html = fbTipsRailSectionHTML();
+    if (sec && html) sec.outerHTML = html;
+    return;
+  }
+  const fbOpenBtn = ev.target.closest?.("[data-fb-open]");
+  if (fbOpenBtn) {
+    const id = fbOpenBtn.dataset.fbOpen;
+    const item = (S.fbTips || []).find((x) => x.id === id);
+    if (item) openSheet(SuKien.fbTipDetailHTML(item, { T, esc }));
+    return;
+  }
+  if (el("[data-act='fbBrowseAll']")) {
+    S.fbExpCat = S.fbCat || "all"; S.fbExpQ = "";
+    renderFbTipsExplorer();
+    return;
+  }
+  const fbExpCatBtn = ev.target.closest?.("[data-fb-exp-cat]");
+  if (fbExpCatBtn) {
+    renderFbTipsExplorer({ cat: fbExpCatBtn.dataset.fbExpCat || "all" });
+    return;
+  }
 
   /* Nút bấm mở hộp chọn tệp. Không đặt <label for> vì cùng một khối
      manualBlock() được chèn ở nhiều chỗ, và hai id trùng nhau thì nhãn
@@ -7501,14 +7565,18 @@ async function napSuKienVaVuiChoi() {
   if (S.eventsLoaded) return;
   S.eventsLoaded = true;
   try {
-    const [sk, vc, tt] = await Promise.all([
+    const [sk, vc, tt, fb, gmRev] = await Promise.all([
       fetch("data/_crawl/su_kien_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/vui_choi_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/tiktok_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch("data/_crawl/fb_travel_tips.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch("data/_crawl/gmaps_top_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]);
     S.events = sk;
     S.entertainments = vc;
     S.tiktokReviews = Array.isArray(tt) ? tt : [];
+    S.fbTips = Array.isArray(fb) ? fb : [];
+    S.gmapsTopReviews = Array.isArray(gmRev) ? gmRev : [];
     if (S.tab === "map") renderMap();
   } catch {
     S.eventsLoaded = false;
