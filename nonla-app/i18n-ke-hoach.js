@@ -98,7 +98,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "Triển lãm & Bảo tàng",
     "Festivals": "Lễ hội & Di sản",
     "Global spotlight": "Điểm nhấn quốc tế",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Trình chiếu ánh sáng tòa tháp, siêu concert, diễu binh và triển lãm nổi bật khắp Việt Nam."
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Trình chiếu ánh sáng tòa tháp, siêu concert, diễu binh và triển lãm nổi bật khắp Việt Nam.",
+    "More places": "Xem thêm địa điểm",
+    "Upcoming 2027": "Sắp tới 2027",
+    "Upcoming": "Sắp tới"
   },
   "ko": {
     "Directions": "길 안내",
@@ -192,7 +195,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "전시 & 박물관",
     "Festivals": "축제 & 유산",
     "Global spotlight": "글로벌 하이라이트",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "베트남 전역의 랜드마크 라이트 쇼, 대형 콘서트, 국가 퍼레이드 및 전시를 만나보세요."
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "베트남 전역의 랜드마크 라이트 쇼, 대형 콘서트, 국가 퍼레이드 및 전시를 만나보세요.",
+    "More places": "더 많은 장소",
+    "Upcoming 2027": "예정 2027",
+    "Upcoming": "예정"
   },
   "zh": {
     "Directions": "路线",
@@ -286,7 +292,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "展览与博物馆",
     "Festivals": "文化节庆",
     "Global spotlight": "全球瞩目",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "汇聚越南地标建筑灯光秀、大型演唱会、庆典巡游与艺术展览。"
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "汇聚越南地标建筑灯光秀、大型演唱会、庆典巡游与艺术展览。",
+    "More places": "更多地点",
+    "Upcoming 2027": "2027 即将举办",
+    "Upcoming": "即将举办"
   },
   "ja": {
     "Directions": "道順",
@@ -380,7 +389,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "展示＆博物館",
     "Festivals": "祭り＆文化遺産",
     "Global spotlight": "注目スポット",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "ベトナム各地のライトアップ、大型コンサート、パレード＆展覧会をご紹介。"
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "ベトナム各地のライトアップ、大型コンサート、パレード＆展覧会をご紹介。",
+    "More places": "その他のスポット",
+    "Upcoming 2027": "2027年予定",
+    "Upcoming": "開催予定"
   },
   "ru": {
     "Directions": "Маршрут",
@@ -474,7 +486,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "Выставки и музеи",
     "Festivals": "Фестивали",
     "Global spotlight": "В фокусе мира",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Масштабные световые шоу, концерты, парады и выставки по всему Вьетнаму."
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Масштабные световые шоу, концерты, парады и выставки по всему Вьетнаму.",
+    "More places": "Ещё места",
+    "Upcoming 2027": "Планы 2027",
+    "Upcoming": "Скоро"
   },
   "fr": {
     "Directions": "Itinéraire",
@@ -568,7 +583,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "Expositions",
     "Festivals": "Festivals",
     "Global spotlight": "À la une",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Projections monumentales, méga-concerts, défilés nationaux et expositions au Vietnam."
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Projections monumentales, méga-concerts, défilés nationaux et expositions au Vietnam.",
+    "More places": "Plus de lieux",
+    "Upcoming 2027": "À venir 2027",
+    "Upcoming": "À venir"
   },
   "th": {
     "Directions": "เส้นทาง",
@@ -662,7 +680,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "นิทรรศการ",
     "Festivals": "เทศกาล",
     "Global spotlight": "ไฮไลต์ระดับโลก",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "การแสดงแสงสีบนตึกดัง คอนเสิร์ตใหญ่ ขบวนพาเหรด และนิทรรศการทั่วเวียดนาม"
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "การแสดงแสงสีบนตึกดัง คอนเสิร์ตใหญ่ ขบวนพาเหรด และนิทรรศการทั่วเวียดนาม",
+    "More places": "สถานที่เพิ่มเติม",
+    "Upcoming 2027": "ปี 2027 ที่จะถึง",
+    "Upcoming": "เร็วๆ นี้"
   },
   "ms": {
     "Directions": "Arah",
@@ -756,7 +777,10 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "Pameran",
     "Festivals": "Festival",
     "Global spotlight": "Sorotan global",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Tayangan cahaya mercu tanda, konsert mega, perarakan dan pameran di seluruh Vietnam."
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Tayangan cahaya mercu tanda, konsert mega, perarakan dan pameran di seluruh Vietnam.",
+    "More places": "Lagi lokasi",
+    "Upcoming 2027": "Akan datang 2027",
+    "Upcoming": "Akan datang"
   },
   "de": {
     "Directions": "Route",
@@ -850,6 +874,9 @@ export const DICH_KE_HOACH = {
     "Exhibitions": "Ausstellungen",
     "Festivals": "Festivals",
     "Global spotlight": "Weltweit im Fokus",
-    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Spektakuläre Lichtprojektionen, Megakonzerte, Paraden und Ausstellungen in Vietnam."
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Spektakuläre Lichtprojektionen, Megakonzerte, Paraden und Ausstellungen in Vietnam.",
+    "More places": "Weitere Orte",
+    "Upcoming 2027": "Vorschau 2027",
+    "Upcoming": "Demnächst"
   },
 };

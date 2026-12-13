@@ -455,24 +455,34 @@ function renderAiRichText(raw) {
 
 function extrasHtml(d) {
   if (!d) return "";
-  const hasRevs = (d.gmapsReviews?.length || 0) + (d.fbReviews?.length || 0) > 0;
+  const revs = [
+    ...(d.gmapsReviews || []).slice(0, 2).map((r) => ({
+      ttl: r.name,
+      tag: `★ ${r.rating.toFixed(1)}`,
+      txt: r.quote || "",
+      url: r.mapsUrl,
+      lbl: "Google Maps",
+      fb: false,
+    })),
+    ...(d.fbReviews || []).slice(0, 2).map((f) => ({
+      ttl: f.title,
+      tag: f.group || "Community",
+      txt: f.excerpt || "",
+      url: f.url,
+      lbl: T("Read review"),
+      fb: true,
+    })),
+  ];
   const hasTt = (d.tiktoks?.length || 0) > 0;
-  if (!hasRevs && !hasTt) return "";
+  if (!revs.length && !hasTt) return "";
   return `
-    ${hasRevs ? `<section class="kh-disc-blk">
+    ${revs.length ? `<section class="kh-disc-blk">
       <h4>${ic("star")}${esc(T("Reviews & community tips"))}</h4>
-      <div class="kh-rev-list">
-        ${(d.gmapsReviews || []).slice(0, 2).map((r) => `<div class="kh-revc">
-          <div class="kh-revh"><b>${esc(r.name)}</b><span>★ ${r.rating.toFixed(1)}</span></div>
-          ${r.quote ? `<p>“${esc(r.quote)}”</p>` : ""}
-          <a class="kh-glink" href="${esc(r.mapsUrl)}" target="_blank" rel="noopener noreferrer">${ic("pin")}<span>Google Maps</span>${ic("ext")}</a>
-        </div>`).join("")}
-        ${(d.fbReviews || []).slice(0, 2).map((f) => `<div class="kh-revc fb">
-          <div class="kh-revh"><b>${esc(f.title)}</b><span>${esc(f.group)}</span></div>
-          ${f.excerpt ? `<p>${esc(f.excerpt)}</p>` : ""}
-          ${f.url ? `<a class="kh-glink" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(T("Read review"))}</span>${ic("ext")}</a>` : ""}
-        </div>`).join("")}
-      </div>
+      <div class="kh-rev-strip">${revs.map((rv) => `<article class="kh-revc-mini${rv.fb ? " fb" : ""}">
+        <div class="kh-revh"><b>${esc(rv.ttl)}</b><span>${esc(rv.tag)}</span></div>
+        ${rv.txt ? `<p>${esc(rv.txt)}</p>` : ""}
+        ${rv.url ? `<a class="kh-glink" href="${esc(rv.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(rv.lbl)}</span>${ic("ext")}</a>` : ""}
+      </article>`).join("")}</div>
     </section>` : ""}
     ${hasTt ? `<section class="kh-disc-blk">
       <h4>${ic("play")}${esc(T("TikTok reviews"))}</h4>
@@ -488,6 +498,8 @@ function extrasHtml(d) {
 function discoveryHtml(m) {
   const d = m.discovery;
   const sid = m.sid;
+  const topPlaces = (d.places || []).slice(0, 3);
+  const morePlaces = (d.places || []).slice(3);
   return `
     <div class="kh-lead-row">
       <p class="kh-lead">${ic("pin")}<span>${esc(d.zoneName)}${d.fromGps ? ` · ${esc(T("Near you"))}` : ""}</span></p>
@@ -496,34 +508,39 @@ function discoveryHtml(m) {
     <p class="kh-ai-txt">${renderAiRichText(m.text)}</p>
     ${(d.destinations || []).length ? `<section class="kh-disc-blk">
       <h4>${ic("route")}${esc(T("Where you can travel from here"))}</h4>
-      <div class="kh-dest-grid">${d.destinations.map((x) => `<article class="kh-dest">
+      <div class="kh-hstrip">${d.destinations.map((x) => `<article class="kh-dest-mini">
         <div class="kh-dest-h"><b>${esc(x.name)}</b>${x.distKm != null ? `<span>${esc(String(x.distKm))} km</span>` : ""}</div>
-        ${x.travel ? `<small>${esc(x.travel)}</small>` : ""}
-        ${x.tip ? `<p>${esc(x.tip)}</p>` : ""}
+        ${x.travel ? `<small>${esc(x.travel.split(",")[0])}</small>` : ""}
         <div class="kh-dest-links">
-          <a class="kh-glink" href="${esc(x.mapsUrl)}" target="_blank" rel="noopener noreferrer">${ic("pin")}<span>Google Maps</span>${ic("ext")}</a>
-          <a class="kh-glink dir" href="${esc(x.dirUrl)}" target="_blank" rel="noopener noreferrer">${ic("route")}<span>${esc(T("Directions"))}</span></a>
+          <a class="kh-glink" href="${esc(x.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>
+          <a class="kh-glink dir" href="${esc(x.dirUrl)}" target="_blank" rel="noopener noreferrer">${ic("route")}</a>
         </div>
       </article>`).join("")}</div>
     </section>` : ""}
-    ${(d.places || []).length ? `<section class="kh-disc-blk">
+    ${topPlaces.length ? `<section class="kh-disc-blk">
       <h4>${ic("flame")}${esc(T("Top recommended places"))}</h4>
-      <div class="kh-pl-list">${d.places.map((p) => `<div class="kh-plc">
+      <div class="kh-pl-list">${topPlaces.map((p) => `<div class="kh-plc">
         <div class="kh-plc-i">
           <b>${esc(p.name)}</b>
-          <small>★ ${p.rating.toFixed(1)}${p.reviews ? ` (${p.reviews.toLocaleString("en-US")})` : ""}${p.distKm != null ? ` · ${p.distKm} km` : ""}${p.address ? ` · ${esc(p.address)}` : ""}</small>
+          <small>★ ${p.rating.toFixed(1)}${p.reviews ? ` (${p.reviews.toLocaleString("en-US")})` : ""}${p.distKm != null ? ` · ${p.distKm} km` : ""}</small>
         </div>
         <a class="kh-glink" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>
       </div>`).join("")}</div>
+      ${morePlaces.length ? `<details class="kh-more"><summary>${esc(T("More places"))} (${morePlaces.length})</summary><div class="kh-pl-list" style="margin-top:8px">${morePlaces.map((p) => `<div class="kh-plc">
+        <div class="kh-plc-i"><b>${esc(p.name)}</b><small>★ ${p.rating.toFixed(1)}${p.distKm != null ? ` · ${p.distKm} km` : ""}</small></div>
+        <a class="kh-glink" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>
+      </div>`).join("")}</div></details>` : ""}
     </section>` : ""}
     ${(d.events || []).length ? `<section class="kh-disc-blk">
       <h4>${ic("spark")}${esc(T("Iconic Vietnam events"))}</h4>
-      <div class="kh-dest-grid">${d.events.map((ev) => `<article class="kh-dest">
-        <div class="kh-dest-h"><b>${esc(ev.enName || ev.name)}</b>${ev.when ? `<span>${esc(ev.when)}</span>` : ""}</div>
-        ${ev.highlights?.length ? `<small>${esc(ev.highlights.slice(0, 2).join(" · "))}</small>` : ""}
-        <div class="kh-dest-links">
-          ${ev.mapsUrl ? `<a class="kh-glink" href="${esc(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer">${ic("pin")}<span>Google Maps</span>${ic("ext")}</a>` : ""}
-          ${ev.tiktokUrl ? `<a class="kh-glink dir" href="${esc(ev.tiktokUrl)}" target="_blank" rel="noopener noreferrer">${ic("play")}<span>TikTok</span></a>` : ""}
+      <div class="kh-hstrip">${d.events.map((ev) => `<article class="kh-evmini">
+        <div class="kh-evmini-th"><img src="${esc(ev.photo || "assets/illus/quan-restaurant.jpg")}" alt="${esc(ev.enName || ev.name)}" loading="lazy" onerror="this.src='assets/illus/quan-restaurant.jpg'">${ev.upcoming ? `<em>2027</em>` : ""}</div>
+        <div class="kh-evmini-bd">
+          <b>${esc(ev.enName || ev.name)}</b>
+          <div class="kh-dest-links">
+            ${ev.mapsUrl ? `<a class="kh-glink" href="${esc(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>` : ""}
+            ${ev.tiktokUrl ? `<a class="kh-glink dir" href="${esc(ev.tiktokUrl)}" target="_blank" rel="noopener noreferrer">TikTok</a>` : ""}
+          </div>
         </div>
       </article>`).join("")}</div>
     </section>` : ""}

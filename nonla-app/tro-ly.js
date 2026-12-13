@@ -373,24 +373,26 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     .filter((e) => e && (e.iconic || normZoneId(e.zone) === nz))
     .map((e) => ({
       e,
-      _s: (e.iconic ? 20 : 0) + (normZoneId(e.zone) === nz ? 15 : 0) + matchBoost(`${e.name} ${e.en_name || ""} ${e.sub_type || ""} ${e.description || ""}`),
+      _s: (e.iconic ? 20 : 0) + (e.upcoming ? 6 : 0) + (normZoneId(e.zone) === nz ? 15 : 0) + matchBoost(`${e.name} ${e.en_name || ""} ${e.sub_type || ""} ${e.description || ""}`),
     }))
     .sort((a, b) => b._s - a._s)
-    .slice(0, 3)
+    .slice(0, 4)
     .map(({ e }) => ({
-      name: e.name,
-      enName: e.en_name || "",
-      when: e.when || "",
+      name: e.short_name || e.name,
+      enName: e.short_en || e.en_name || "",
+      when: (e.when || "").split("·")[0].trim(),
+      photo: e.photo_url || "assets/illus/quan-restaurant.jpg",
+      upcoming: !!e.upcoming,
       highlights: Array.isArray(e.highlights) ? e.highlights : [],
       mapsUrl: safeHttpUrl(e.maps_url) || gmapsSearchUrl(e.name, e.province || "Vietnam", [e.latitude, e.longitude]),
       tiktokUrl: safeHttpUrl(e.tiktok_url),
       fbUrl: safeHttpUrl(e.fb_url),
     }));
 
-  const topDestNames = destinations.slice(0, 3).map((d) => d.name).join(", ");
+  const topDestNames = destinations.slice(0, 2).map((d) => d.name).join(", ");
   const topPlaceNames = places.slice(0, 2).map((p) => p.name).join(" & ");
-  const summaryVi = `Từ vị trí quanh ${zoneName}${topDestNames ? `, bạn có thể ghé ${topDestNames}` : ""}.${topPlaceNames ? ` Nổi bật gần đây có ${topPlaceNames}.` : ""} Mình đã gắn sẵn link Google Maps, bài review và video TikTok ngay bên dưới để bạn mở xem trực tiếp.`;
-  const summaryEn = `Around ${zoneName}${topDestNames ? `, you can explore ${topDestNames}` : ""}.${topPlaceNames ? ` Top-rated spots nearby include ${topPlaceNames}.` : ""} I have attached direct Google Maps links, local reviews, and TikTok review videos below.`;
+  const summaryVi = `Gần **${zoneName}**: gợi ý **${topDestNames || zoneName}**${topPlaceNames ? ` và ${topPlaceNames}` : ""}. Kèm sẵn Google Maps, review & TikTok bên dưới.`;
+  const summaryEn = `Near **${zoneName}**: top picks **${topDestNames || zoneName}**${topPlaceNames ? ` and ${topPlaceNames}` : ""}. Google Maps, reviews & TikTok attached below.`;
 
   return {
     zone,

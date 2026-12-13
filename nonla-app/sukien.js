@@ -190,7 +190,6 @@ export function suKienRailHTML(items, T = (s) => s, esc = (s) => String(s || "")
         <span class="rule" aria-hidden="true"></span>
         <span class="note">${esc(T("Curated experiences"))}</span>
       </div>
-      <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Explore events & activities outside the old quarter."))}</p>
       <div class="ev-rail">
         ${items.map((it, idx) => suKienCardHTML(it, idx, T, esc)).join("")}
       </div>
@@ -282,10 +281,13 @@ export function iconicVietnamHTML(events = [], { cat = "all", T = (s) => s, esc 
   if (!list.length) return "";
   const filtered = cat === "all"
     ? list
-    : list.filter((x) => (cat === "festival" ? (x.event_type === "festival" || x.event_type === "national-milestone") : x.event_type === cat));
+    : cat === "upcoming"
+      ? list.filter((x) => x.upcoming)
+      : list.filter((x) => (cat === "festival" ? (x.event_type === "festival" || x.event_type === "national-milestone") : x.event_type === cat));
   const showEn = T("Address") !== "Địa chỉ";
   const cats = [
     ["all", T("All")],
+    ["upcoming", T("Upcoming 2027")],
     ["light-show", T("Light Shows")],
     ["concert", T("Concerts")],
     ["exhibition", T("Exhibitions")],
@@ -293,17 +295,19 @@ export function iconicVietnamHTML(events = [], { cat = "all", T = (s) => s, esc 
   ];
   const cards = (filtered.length ? filtered : list).map((it) => {
     const ph = it.photo_url ? `${basePath}${it.photo_url}` : `${basePath}assets/illus/quan-restaurant.jpg`;
-    const title = (showEn && it.en_name) ? it.en_name : it.name;
+    const shortTitle = (showEn ? (it.short_en || it.en_name) : (it.short_name || it.name)) || it.name;
+    const whenShort = (it.when || "").split("·")[0].trim();
     return `
-      <button type="button" class="icv-card" data-iconic-id="${esc(it.id)}" aria-label="${esc(title)}">
+      <button type="button" class="icv-card" data-iconic-id="${esc(it.id)}" aria-label="${esc(shortTitle)}">
         <span class="icv-art">
-          <img src="${esc(ph)}" alt="${esc(title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${esc(basePath)}assets/illus/quan-restaurant.jpg'">
+          <img src="${esc(ph)}" alt="${esc(shortTitle)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${esc(basePath)}assets/illus/quan-restaurant.jpg'">
           <span class="icv-tag">${esc(it.sub_type || it.category || "Vietnam")}</span>
+          ${it.upcoming ? `<span class="icv-up">${esc(T("Upcoming"))}</span>` : ""}
+          <span class="icv-glass">
+            <b>${esc(shortTitle)}</b>
+            <small>${esc(it.province || "Vietnam")}${whenShort ? ` · ${esc(whenShort)}` : ""}</small>
+          </span>
         </span>
-        <div class="icv-body">
-          <b>${esc(title)}</b>
-          <small>${esc(it.province || "Vietnam")}${it.when ? ` · ${esc(it.when.split("·")[0].trim())}` : ""}</small>
-        </div>
       </button>`;
   }).join("");
   return `
@@ -312,9 +316,8 @@ export function iconicVietnamHTML(events = [], { cat = "all", T = (s) => s, esc 
         <img class="vui-sect-st" src="${esc(basePath)}assets/vui/sticker-star.webp" alt="" aria-hidden="true" width="26" height="26" loading="lazy" onerror="this.remove()">
         <h2>${esc(T("Iconic Vietnam events"))}</h2>
         <span class="rule" aria-hidden="true"></span>
-        <span class="note">${esc(T("Global spotlight"))}</span>
+        <span class="note">${esc(String((filtered.length ? filtered : list).length))}</span>
       </div>
-      <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Landmark light projections, mega concerts, national parades & exhibitions across Vietnam."))}</p>
       <div class="icv-pills">${cats.map(([k, lb]) => `<button type="button" class="icv-pill${cat === k ? " on" : ""}" data-iconic-cat="${k}">${esc(lb)}</button>`).join("")}</div>
       <div class="${grid ? "icv-grid" : "icv-rail"}">${cards}</div>
     </section>
@@ -955,7 +958,6 @@ export function khachSanRailHTML(items, T = (s) => s, esc = (s) => String(s || "
         <span class="rule" aria-hidden="true"></span>
         <span class="note">${esc(T("Curated stays"))}</span>
       </div>
-      <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Hotels, homestays & resorts in this area"))}</p>
       <div class="ev-rail">
         ${items.map((it, idx) => khachSanCardHTML(it, idx, T, esc)).join("")}
       </div>
