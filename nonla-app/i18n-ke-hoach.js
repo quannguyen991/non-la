@@ -89,7 +89,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "Gợi ý điểm du lịch từ vị trí này",
     "Top recommended places": "Địa điểm gợi ý hàng đầu",
     "Make a 2-day plan here": "Lập lịch trình 2 ngày tại đây",
-    "Voice input is not supported on this browser": "Trình duyệt này chưa hỗ trợ nhập giọng nói"
+    "Voice input is not supported on this browser": "Trình duyệt này chưa hỗ trợ nhập giọng nói",
+    "Clear chat": "Xoá lịch sử chat",
+    "Chat history cleared": "Đã xoá lịch sử chat",
+    "Iconic Vietnam events": "Sự kiện dấu ấn Việt Nam",
+    "Light Shows": "Ánh sáng & Drone",
+    "Concerts": "Concert & Âm nhạc",
+    "Exhibitions": "Triển lãm & Bảo tàng",
+    "Festivals": "Lễ hội & Di sản",
+    "Global spotlight": "Điểm nhấn quốc tế",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Trình chiếu ánh sáng tòa tháp, siêu concert, diễu binh và triển lãm nổi bật khắp Việt Nam."
   },
   "ko": {
     "Directions": "길 안내",
@@ -174,7 +183,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "현재 위치에서 갈 수 있는 여행지",
     "Top recommended places": "인기 추천 장소",
     "Make a 2-day plan here": "이곳 2일 일정 만들기",
-    "Voice input is not supported on this browser": "이 브라우저는 음성 입력을 지원하지 않습니다"
+    "Voice input is not supported on this browser": "이 브라우저는 음성 입력을 지원하지 않습니다",
+    "Clear chat": "대화 기록 삭제",
+    "Chat history cleared": "대화 기록이 삭제되었습니다",
+    "Iconic Vietnam events": "베트남 대표 이벤트",
+    "Light Shows": "라이트 & 드론 쇼",
+    "Concerts": "콘서트 & 음악",
+    "Exhibitions": "전시 & 박물관",
+    "Festivals": "축제 & 유산",
+    "Global spotlight": "글로벌 하이라이트",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "베트남 전역의 랜드마크 라이트 쇼, 대형 콘서트, 국가 퍼레이드 및 전시를 만나보세요."
   },
   "zh": {
     "Directions": "路线",
@@ -259,7 +277,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "从当前位置可前往的目的地",
     "Top recommended places": "精选推荐地点",
     "Make a 2-day plan here": "生成这里的 2 日行程",
-    "Voice input is not supported on this browser": "当前浏览器不支持语音输入"
+    "Voice input is not supported on this browser": "当前浏览器不支持语音输入",
+    "Clear chat": "清除聊天记录",
+    "Chat history cleared": "聊天记录已清除",
+    "Iconic Vietnam events": "越南标志性盛会",
+    "Light Shows": "灯光与无人机秀",
+    "Concerts": "演唱会与音乐节",
+    "Exhibitions": "展览与博物馆",
+    "Festivals": "文化节庆",
+    "Global spotlight": "全球瞩目",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "汇聚越南地标建筑灯光秀、大型演唱会、庆典巡游与艺术展览。"
   },
   "ja": {
     "Directions": "道順",
@@ -344,7 +371,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "ここから行ける旅行先",
     "Top recommended places": "おすすめスポット",
     "Make a 2-day plan here": "ここでの2日間プランを作成",
-    "Voice input is not supported on this browser": "このブラウザは音声入力に対応していません"
+    "Voice input is not supported on this browser": "このブラウザは音声入力に対応していません",
+    "Clear chat": "チャット履歴を削除",
+    "Chat history cleared": "チャット履歴を削除しました",
+    "Iconic Vietnam events": "ベトナム象徴的イベント",
+    "Light Shows": "ライト＆ドローン",
+    "Concerts": "コンサート＆音楽",
+    "Exhibitions": "展示＆博物館",
+    "Festivals": "祭り＆文化遺産",
+    "Global spotlight": "注目スポット",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "ベトナム各地のライトアップ、大型コンサート、パレード＆展覧会をご紹介。"
   },
   "ru": {
     "Directions": "Маршрут",
@@ -429,7 +465,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "Куда можно отправиться отсюда",
     "Top recommended places": "Лучшие места поблизости",
     "Make a 2-day plan here": "Составить план на 2 дня здесь",
-    "Voice input is not supported on this browser": "Голосовой ввод не поддерживается в этом браузере"
+    "Voice input is not supported on this browser": "Голосовой ввод не поддерживается в этом браузере",
+    "Clear chat": "Очистить чат",
+    "Chat history cleared": "История чата очищена",
+    "Iconic Vietnam events": "Знаковые события Вьетнама",
+    "Light Shows": "Световые шоу",
+    "Concerts": "Концерты",
+    "Exhibitions": "Выставки и музеи",
+    "Festivals": "Фестивали",
+    "Global spotlight": "В фокусе мира",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Масштабные световые шоу, концерты, парады и выставки по всему Вьетнаму."
   },
   "fr": {
     "Directions": "Itinéraire",
@@ -514,7 +559,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "Destinations accessibles d'ici",
     "Top recommended places": "Lieux recommandés",
     "Make a 2-day plan here": "Créer un itinéraire de 2 jours ici",
-    "Voice input is not supported on this browser": "La saisie vocale n'est pas prise en charge sur ce navigateur"
+    "Voice input is not supported on this browser": "La saisie vocale n'est pas prise en charge sur ce navigateur",
+    "Clear chat": "Effacer l'historique",
+    "Chat history cleared": "Historique effacé",
+    "Iconic Vietnam events": "Événements phares au Vietnam",
+    "Light Shows": "Spectacles lumineux",
+    "Concerts": "Concerts",
+    "Exhibitions": "Expositions",
+    "Festivals": "Festivals",
+    "Global spotlight": "À la une",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Projections monumentales, méga-concerts, défilés nationaux et expositions au Vietnam."
   },
   "th": {
     "Directions": "เส้นทาง",
@@ -599,7 +653,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "สถานที่ท่องเที่ยวแนะนำจากจุดนี้",
     "Top recommended places": "สถานที่แนะนำยอดนิยม",
     "Make a 2-day plan here": "สร้างแพลนเที่ยว 2 วันที่นี่",
-    "Voice input is not supported on this browser": "เบราว์เซอร์นี้ยังไม่รองรับการสั่งงานด้วยเสียง"
+    "Voice input is not supported on this browser": "เบราว์เซอร์นี้ยังไม่รองรับการสั่งงานด้วยเสียง",
+    "Clear chat": "ล้างประวัติแชท",
+    "Chat history cleared": "ล้างประวัติแชทแล้ว",
+    "Iconic Vietnam events": "อีเวนต์ระดับตำนานเวียดนาม",
+    "Light Shows": "แสงสีและโดรน",
+    "Concerts": "คอนเสิร์ต",
+    "Exhibitions": "นิทรรศการ",
+    "Festivals": "เทศกาล",
+    "Global spotlight": "ไฮไลต์ระดับโลก",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "การแสดงแสงสีบนตึกดัง คอนเสิร์ตใหญ่ ขบวนพาเหรด และนิทรรศการทั่วเวียดนาม"
   },
   "ms": {
     "Directions": "Arah",
@@ -684,7 +747,16 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "Destinasi menarik dari sini",
     "Top recommended places": "Tempat disyorkan terbaik",
     "Make a 2-day plan here": "Buat pelan 2 hari di sini",
-    "Voice input is not supported on this browser": "Input suara tidak disokong pada pelayar ini"
+    "Voice input is not supported on this browser": "Input suara tidak disokong pada pelayar ini",
+    "Clear chat": "Padam sejarah sembang",
+    "Chat history cleared": "Sejarah sembang dipadam",
+    "Iconic Vietnam events": "Acara ikonik Vietnam",
+    "Light Shows": "Pertunjukan Cahaya",
+    "Concerts": "Konsert",
+    "Exhibitions": "Pameran",
+    "Festivals": "Festival",
+    "Global spotlight": "Sorotan global",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Tayangan cahaya mercu tanda, konsert mega, perarakan dan pameran di seluruh Vietnam."
   },
   "de": {
     "Directions": "Route",
@@ -769,6 +841,15 @@ export const DICH_KE_HOACH = {
     "Where you can travel from here": "Reiseziele von hier aus",
     "Top recommended places": "Top-Empfehlungen",
     "Make a 2-day plan here": "2-Tages-Plan hier erstellen",
-    "Voice input is not supported on this browser": "Spracheingabe wird von diesem Browser nicht unterstützt"
+    "Voice input is not supported on this browser": "Spracheingabe wird von diesem Browser nicht unterstützt",
+    "Clear chat": "Chatverlauf löschen",
+    "Chat history cleared": "Chatverlauf gelöscht",
+    "Iconic Vietnam events": "Ikonische Vietnam-Events",
+    "Light Shows": "Lichtshows & Drohnen",
+    "Concerts": "Konzerte",
+    "Exhibitions": "Ausstellungen",
+    "Festivals": "Festivals",
+    "Global spotlight": "Weltweit im Fokus",
+    "Landmark light projections, mega concerts, national parades & exhibitions across Vietnam.": "Spektakuläre Lichtprojektionen, Megakonzerte, Paraden und Ausstellungen in Vietnam."
   },
 };

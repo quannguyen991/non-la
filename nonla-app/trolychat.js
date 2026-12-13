@@ -35,6 +35,23 @@ const ICON_MIC = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" 
 const ICON_PIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>`;
 const ICON_VOL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const ICON_STOP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>`;
+const ICON_TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const TL_HIST_KEY = "nl.troly.history.v1";
+
+function readTlStore() {
+  try { return JSON.parse(localStorage.getItem(TL_HIST_KEY) || "{}") || {}; } catch { return {}; }
+}
+
+function saveTlZone(zid, payload) {
+  if (!zid) return;
+  try {
+    const all = readTlStore();
+    if (!payload) delete all[zid];
+    else all[zid] = payload;
+    localStorage.setItem(TL_HIST_KEY, JSON.stringify(all));
+  } catch {}
+}
 
 const M = {
   host: null,
@@ -42,6 +59,7 @@ const M = {
   zoneName: () => "",
   getState: () => ({}),
   history: [],
+  entries: [],
   busy: false,
   zoneCu: "",
   voiceOn: false,
@@ -63,6 +81,7 @@ export function mount({ host, zone, zoneName, getState }) {
         <span class="tlava"><img src="assets/motifs/trong-dong-v2.webp" alt="" aria-hidden="true"></span>
         <span class="tlname"><b>${esc(T("Nón Lá helper"))}</b><i id="tlZone"></i></span>
         <button class="tl-vbtn" id="tlVoiceBtn" type="button" aria-pressed="false" aria-label="${esc(T("Voice · Lily"))}">${ICON_MIC}<span>Lily</span></button>
+        <button class="tlx" id="tlClear" type="button" title="${esc(T("Clear chat"))}" aria-label="${esc(T("Clear chat"))}">${ICON_TRASH}</button>
         <button class="tlx" id="tlClose" aria-label="${esc(T("Close the helper"))}">${ICON_X}</button>
       </header>
       <div class="tl-vbar" id="tlVoiceBar" hidden>
@@ -84,7 +103,7 @@ export function mount({ host, zone, zoneName, getState }) {
         <button class="tl-iconbtn mic" id="tlMicBtn" type="button" aria-label="${esc(T("Speak to AI"))}">${ICON_MIC}</button>
         <button class="tlsend" type="submit" aria-label="${esc(T("Send"))}">${ICON_GUI}</button>
       </form>
-      <p class="tlfoot">AI helper · Kokoro Lily voice · prices &amp; links from local dataset · questions are not stored</p>
+      <p class="tlfoot">AI helper · Kokoro Lily voice · chat saved on this device</p>
     </section>`);
 
   const fab = host.querySelector("#tlFab");
@@ -102,6 +121,18 @@ export function mount({ host, zone, zoneName, getState }) {
   document.addEventListener("click", () => { henTranhDe(); setTimeout(tranhDe, 1200); }, true);
   setInterval(() => { if (!document.hidden) (window.requestIdleCallback || setTimeout)(tranhDe); }, 4000);
   host.querySelector("#tlClose").onclick = () => mo(false);
+  host.querySelector("#tlClear").onclick = () => {
+    const z = M.zone();
+    saveTlZone(z, null);
+    M.history = [];
+    M.entries = [];
+    M.speakMap.clear();
+    VoiceLily.stop();
+    M.host.querySelector("#tlLog").innerHTML = `
+      <div class="tlhero" aria-hidden="true"><img src="assets/motifs/trong-dong-v2.webp" alt=""></div>`;
+    bong("bot", `Hỏi mình về giá, địa điểm đi chơi hay review ở **${M.zoneName()}** — gõ hoặc bấm mic nói chuyện với Lily.`);
+    goiY();
+  };
   host.querySelector("#tlVoiceBtn").onclick = () => {
     M.voiceOn = !M.voiceOn;
     if (M.voiceOn) {
@@ -293,16 +324,34 @@ function mo(on) {
   panel.hidden = false;
   panel.classList.remove("tl-closing");
   panel.classList.remove("tl-open"); void panel.offsetWidth; panel.classList.add("tl-open");
-  /* Đổi vùng thì hội thoại cũ nói về bảng giá khác — bắt đầu lại, và nói ra. */
+  /* Đổi vùng thì nạp lại lịch sử của vùng đó (hoặc khởi tạo lời chào). */
   const z = M.zone();
   if (z !== M.zoneCu) {
     M.zoneCu = z;
-    M.history = [];
     M.speakMap.clear();
-    M.host.querySelector("#tlLog").innerHTML = `
-      <div class="tlhero" aria-hidden="true"><img src="assets/motifs/trong-dong-v2.webp" alt=""></div>`;
-    bong("bot", `Hỏi mình về giá, địa điểm đi chơi hay review ở **${M.zoneName()}** — gõ hoặc bấm mic nói chuyện với Lily.`);
-    goiY();
+    const saved = readTlStore()[z];
+    if (saved && Array.isArray(saved.entries) && saved.entries.length) {
+      M.history = Array.isArray(saved.history) ? saved.history.slice(-10) : [];
+      M.entries = saved.entries.slice(-24);
+      const log = M.host.querySelector("#tlLog");
+      log.innerHTML = "";
+      for (const ent of M.entries) {
+        const el = bong(ent.who, ent.text || "");
+        if (ent.who === "bot" && (ent.disc || ent.sid)) {
+          const sid = ent.sid || `tl_${++M.seq}`;
+          M.speakMap.set(sid, { text: ent.text || "", en: ent.en || ent.text || "" });
+          el.insertAdjacentHTML("beforeend", `${renderBotCards(ent.disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`);
+        }
+      }
+      M.host.querySelector("#tlGoi").innerHTML = "";
+    } else {
+      M.history = [];
+      M.entries = [];
+      M.host.querySelector("#tlLog").innerHTML = `
+        <div class="tlhero" aria-hidden="true"><img src="assets/motifs/trong-dong-v2.webp" alt=""></div>`;
+      bong("bot", `Hỏi mình về giá, địa điểm đi chơi hay review ở **${M.zoneName()}** — gõ hoặc bấm mic nói chuyện với Lily.`);
+      goiY();
+    }
   }
   M.host.querySelector("#tlZone").textContent = `${M.zoneName()} · Kokoro Lily`;
   syncVoiceTl();
@@ -376,6 +425,8 @@ async function gui(raw, opts = {}) {
       M.speakMap.set(sid, { text: msg, en: disc.summaryEn });
       const out = bong("bot", msg);
       out.insertAdjacentHTML("beforeend", `${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`);
+      M.entries = [...M.entries, { who: "me", text: q }, { who: "bot", text: msg, disc, sid, en: disc.summaryEn }].slice(-24);
+      saveTlZone(M.zone(), { history: M.history, entries: M.entries });
       if (M.voiceOn || opts.fromVoice) VoiceLily.speak(msg, { enFallback: disc.summaryEn });
       return;
     }
@@ -403,6 +454,8 @@ async function gui(raw, opts = {}) {
     M.speakMap.set(sid, { text: replyText, en: enFall });
     out.innerHTML = `${render(replyText)}${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`;
     M.history.push({ role: "user", content: q }, { role: "assistant", content: replyText });
+    M.entries = [...M.entries, { who: "me", text: q }, { who: "bot", text: replyText, disc, sid, en: enFall }].slice(-24);
+    saveTlZone(M.zone(), { history: M.history, entries: M.entries });
     if (M.voiceOn || opts.fromVoice) VoiceLily.speak(replyText, { enFallback: enFall });
   } catch (e) {
     if (disc) {
@@ -410,6 +463,8 @@ async function gui(raw, opts = {}) {
       const sid = `tl_${++M.seq}`;
       M.speakMap.set(sid, { text: replyText, en: disc.summaryEn });
       out.innerHTML = `${render(replyText)}${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`;
+      M.entries = [...M.entries, { who: "me", text: q }, { who: "bot", text: replyText, disc, sid, en: disc.summaryEn }].slice(-24);
+      saveTlZone(M.zone(), { history: M.history, entries: M.entries });
       if (M.voiceOn || opts.fromVoice) VoiceLily.speak(replyText, { enFallback: disc.summaryEn });
     } else {
       const local = /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || "");

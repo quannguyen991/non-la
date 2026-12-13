@@ -10,7 +10,7 @@
    giá và ĐÚNG danh sách quán mà phần còn lại của app đang hiện.
    ═══════════════════════════════════════════════════════════════ */
 
-export function nguCanhTroLy(zid, { prices, places, dishes, maps, fbTips = [], gmapsReviews = [], hotels = [], tiktoks = [] }) {
+export function nguCanhTroLy(zid, { prices, places, dishes, maps, fbTips = [], gmapsReviews = [], hotels = [], tiktoks = [], events = [] }) {
   const nz = zid === "danang-hanriver" ? "danang-han" : zid;
   const z = prices.zones[nz] || prices.zones[zid];
   if (!z) return null;
@@ -74,6 +74,12 @@ export function nguCanhTroLy(zid, { prices, places, dishes, maps, fbTips = [], g
     .map((t) => `@${t.author || "tiktok"}: ${t.title || t.caption || ""}${t.price_hint ? ` (${t.price_hint})` : ""}${t.matched_place ? ` — ${t.matched_place}` : ""}`)
     .join("\n");
 
+  const evZone = (Array.isArray(events) ? events : []).filter((e) => e && normZ(e.zone) === nz);
+  const evIconic = (Array.isArray(events) ? events : []).filter((e) => e && e.iconic && normZ(e.zone) !== nz);
+  const eventLines = [...evZone.slice(0, 6), ...evIconic.slice(0, 8)]
+    .map((e) => `${e.en_name || e.name}${e.province ? ` (${e.province})` : ""}${e.when ? ` [${e.when}]` : ""}: ${e.en_description || e.description || e.sub_type || ""}`.slice(0, 220))
+    .join("\n");
+
   return `You are the Nón Lá helper — a calm, concrete local-price and travel assistant inside a travel app
 for Vietnam. The traveller is currently looking at: ${z.en || z.name}.
 
@@ -97,7 +103,7 @@ SOME PLACES IN THIS AREA (sources labelled)
 ${placeLines || "(none recorded)"}
 
 SIGHTS IN THIS AREA
-${sightLines || "(none described)"}${stayLines ? `\n\nSTAYS & HOMESTAYS IN THIS AREA\n${stayLines}` : ""}${reviewLines ? `\n\nTOP-RATED GOOGLE MAPS CUSTOMER IMPRESSIONS\n${reviewLines}` : ""}${tipLines ? `\n\nTRAVEL COMMUNITY TIPS & ITINERARIES\n${tipLines}` : ""}${ttLines ? `\n\nRECENT TIKTOK FOOD & TRAVEL PICKS\n${ttLines}` : ""}`;
+${sightLines || "(none described)"}${stayLines ? `\n\nSTAYS & HOMESTAYS IN THIS AREA\n${stayLines}` : ""}${reviewLines ? `\n\nTOP-RATED GOOGLE MAPS CUSTOMER IMPRESSIONS\n${reviewLines}` : ""}${tipLines ? `\n\nTRAVEL COMMUNITY TIPS & ITINERARIES\n${tipLines}` : ""}${ttLines ? `\n\nRECENT TIKTOK FOOD & TRAVEL PICKS\n${ttLines}` : ""}${eventLines ? `\n\nICONIC VIETNAM EVENTS, CONCERTS, LIGHT SHOWS & EXHIBITIONS\n${eventLines}` : ""}`;
 }
 
 /** Địa chỉ hàm trợ lý: cùng tên miền trên Vercel/Pages, còn lại gọi sang bản Pages. */
@@ -363,6 +369,24 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
       url: safeHttpUrl(t.url),
     }));
 
+  const events = (S.events || [])
+    .filter((e) => e && (e.iconic || normZoneId(e.zone) === nz))
+    .map((e) => ({
+      e,
+      _s: (e.iconic ? 20 : 0) + (normZoneId(e.zone) === nz ? 15 : 0) + matchBoost(`${e.name} ${e.en_name || ""} ${e.sub_type || ""} ${e.description || ""}`),
+    }))
+    .sort((a, b) => b._s - a._s)
+    .slice(0, 3)
+    .map(({ e }) => ({
+      name: e.name,
+      enName: e.en_name || "",
+      when: e.when || "",
+      highlights: Array.isArray(e.highlights) ? e.highlights : [],
+      mapsUrl: safeHttpUrl(e.maps_url) || gmapsSearchUrl(e.name, e.province || "Vietnam", [e.latitude, e.longitude]),
+      tiktokUrl: safeHttpUrl(e.tiktok_url),
+      fbUrl: safeHttpUrl(e.fb_url),
+    }));
+
   const topDestNames = destinations.slice(0, 3).map((d) => d.name).join(", ");
   const topPlaceNames = places.slice(0, 2).map((p) => p.name).join(" & ");
   const summaryVi = `Từ vị trí quanh ${zoneName}${topDestNames ? `, bạn có thể ghé ${topDestNames}` : ""}.${topPlaceNames ? ` Nổi bật gần đây có ${topPlaceNames}.` : ""} Mình đã gắn sẵn link Google Maps, bài review và video TikTok ngay bên dưới để bạn mở xem trực tiếp.`;
@@ -378,6 +402,7 @@ export function buildTravelDiscovery(S = {}, opts = {}) {
     gmapsReviews,
     fbReviews,
     tiktoks,
+    events,
     summaryVi,
     summaryEn,
   };

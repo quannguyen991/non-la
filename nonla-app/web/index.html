@@ -103,6 +103,11 @@
     <div class="dishes3" id="dishStrip"></div>
   </section>
 
+  <section class="panel pad" id="iconicHomeSection" style="margin-bottom:22px">
+    <div id="iconicHomeHost"></div>
+  </section>
+  <dialog id="iconicModal" class="tt-modal"></dialog>
+
   <section class="panel pad" id="tiktokHomeSection" style="margin-bottom:22px">
     <div class="sect-head">
       <img src="../assets/vui/mascot-photo.webp" alt="" aria-hidden="true" width="28" height="28" loading="lazy" style="border-radius:8px;object-fit:contain" onerror="this.remove()">
@@ -176,7 +181,8 @@ import { t as T, current as curLang } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
 import { tiktokChoVung, tiktokBalancedMix, tiktokCardHTML, tiktokDetailHTML,
          fbTipsChoVung, fbTipsBalancedMix, fbTipCardHTML, fbTipDetailHTML,
-         gmapsTopSpotsForZone, gmapsReviewsHTML } from "../sukien.js";
+         gmapsTopSpotsForZone, gmapsReviewsHTML,
+         iconicVietnamHTML, suKienDetailHTML } from "../sukien.js";
 import { CURRENCY_LIST, getCurrency, defaultCurrencyForLang, convertFromVnd, formatForeign } from "../tiente.js";
 import { DIET_PROFILES, buildAllergyCard } from "../diung.js";
 import { PREFLIGHT_ITEMS, checkPassportValidity, loadChecklist, toggleChecklistItem } from "../truockhibay.js";
@@ -198,13 +204,38 @@ const zid = zoneId();
 
 /* Số liệu trên đầu trang phải ĐẾM THẬT từ dữ liệu, không viết tay: một
    con số trang trí sai lệch là thứ đầu tiên phá niềm tin của cả trang. */
-const [places, prices, maps, famous, crawled, tiktokList, fbTipsList, gmapsReviewsList] = await Promise.all([
+const [places, prices, maps, famous, crawled, tiktokList, fbTipsList, gmapsReviewsList, eventsList] = await Promise.all([
   load("places"), load("prices"), load("maps"),
   load("famous").catch(() => ({ places: [] })),
   fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
   fetch("../data/_crawl/tiktok_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
   fetch("../data/_crawl/fb_travel_tips.json").then(r => r.ok ? r.json() : []).catch(() => []),
-  fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
+  fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/su_kien_vietnam.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
+
+/* Iconic Vietnam events showcase (Global Spotlight across Mobile & Desktop) */
+{
+  const host = document.getElementById("iconicHomeHost");
+  const dlg = document.getElementById("iconicModal");
+  let icCat = "all";
+  const paintIconic = () => {
+    if (!host) return;
+    host.innerHTML = iconicVietnamHTML(eventsList, { cat: icCat, T, esc, basePath: "../", grid: true });
+    host.querySelectorAll("[data-iconic-cat]").forEach((b) => {
+      b.onclick = () => { icCat = b.dataset.iconicCat || "all"; paintIconic(); };
+    });
+    host.querySelectorAll("[data-iconic-id]").forEach((b) => {
+      b.onclick = () => {
+        const it = eventsList.find((x) => x && x.id === b.dataset.iconicId);
+        if (!it || !dlg) return;
+        dlg.innerHTML = `<div style="padding:18px;max-width:620px">${suKienDetailHTML(it, T, esc, { basePath: "../" })}</div>`;
+        dlg.querySelector("[data-act='close']")?.addEventListener("click", () => dlg.close());
+        dlg.showModal();
+      };
+    });
+  };
+  paintIconic();
+}
 places.places = mergeCrawled(places.places, crawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 const famInZone = (famous.places || []).filter((f) => {

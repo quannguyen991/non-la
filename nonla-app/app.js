@@ -3087,6 +3087,11 @@ const ganTam = (ds, tam, n) => ds.filter((x) => x.at)
   .map((x) => [tam ? distance(tam, x.at) : 0, x])
   .sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
 
+function iconicSpotlightSectionHTML() {
+  if (!Array.isArray(S.events) || !S.events.some((e) => e?.iconic)) return "";
+  return SuKien.iconicVietnamHTML(S.events, { cat: S.iconicCat || "all", T, esc });
+}
+
 function eventsRailHTML() {
   if (!S.events && !S.entertainments) return "";
   const items = SuKien.suKienChoVung(S.zone, S.events, S.entertainments, { limit: 8 });
@@ -3355,6 +3360,8 @@ function renderMap() {
     <div class="dk-sights">${sightsRailHTML()}</div>
 
     <div class="dk-trips">${tripsSectionHTML()}</div>
+
+    ${iconicSpotlightSectionHTML()}
 
     ${eventsRailHTML()}
 
@@ -7090,6 +7097,21 @@ document.addEventListener("click", async (ev) => {
     const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
     if (!alerts.length) return toast(T("No alerts right now"));
     openSheet(CanhBao.canhBaoSheetHTML(alerts, zoneEn().split(" · ")[0], curLang(), T, esc));
+    return;
+  }
+  const icCatBtn = ev.target.closest?.("[data-iconic-cat]");
+  if (icCatBtn) {
+    S.iconicCat = icCatBtn.dataset.iconicCat || "all";
+    const sec = $("#iconicVietnamSection");
+    const html = iconicSpotlightSectionHTML();
+    if (sec && html) sec.outerHTML = html;
+    return;
+  }
+  const icCardBtn = ev.target.closest?.("[data-iconic-id]");
+  if (icCardBtn) {
+    const id = icCardBtn.dataset.iconicId;
+    const item = (S.events || []).find((x) => x && x.id === id);
+    if (item) openSheet(SuKien.suKienDetailHTML(item, T, esc));
     return;
   }
   const evBtn = ev.target.closest?.("[data-ev-idx]");

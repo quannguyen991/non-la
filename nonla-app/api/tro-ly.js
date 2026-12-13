@@ -38,19 +38,21 @@ async function loadExtraData(req) {
     ? (u) => assets.fetch(new Request(u))
     : (u) => fetch(u);
   const getJson = (f) => doFetch(`${base}/data/_crawl/${f}`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  const [fbTips, gmapsReviews, hotels, tiktoks] = await Promise.all([
+  const [fbTips, gmapsReviews, hotels, tiktoks, events] = await Promise.all([
     getJson("fb_travel_tips.json"),
     getJson("gmaps_top_reviews.json"),
     getJson("khach_san_vietnam.json"),
     getJson("tiktok_reviews.json"),
+    getJson("su_kien_vietnam.json"),
   ]);
   const res = {
     fbTips: Array.isArray(fbTips) ? fbTips : [],
     gmapsReviews: Array.isArray(gmapsReviews) ? gmapsReviews : [],
     hotels: Array.isArray(hotels) ? hotels : [],
     tiktoks: Array.isArray(tiktoks) ? tiktoks : [],
+    events: Array.isArray(events) ? events : [],
   };
-  if (res.fbTips.length || res.gmapsReviews.length || res.hotels.length || res.tiktoks.length) {
+  if (res.fbTips.length || res.gmapsReviews.length || res.hotels.length || res.tiktoks.length || res.events.length) {
     EXTRA_CACHE = res;
   }
   return res;

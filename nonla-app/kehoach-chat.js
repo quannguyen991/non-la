@@ -89,12 +89,58 @@ const GOI_Y = [
 ];
 
 /* ═════════ mở / đóng ═════════ */
+const KH_HIST_KEY = "nl.kehoach.history.v1";
+
+function loadKhHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KH_HIST_KEY) || "null");
+    if (!raw || !Array.isArray(raw.msgs)) return null;
+    return {
+      mem: raw.mem || null,
+      msgs: raw.msgs.filter((m) => m && !m.typing).slice(-20),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveKhHistory() {
+  try {
+    const cleanMsgs = MSG.filter((m) => m && !m.typing).slice(-20).map((m) => (
+      m.att ? { ...m, att: m.att.map((a) => ({ name: a.name, kind: a.kind })) } : m
+    ));
+    localStorage.setItem(KH_HIST_KEY, JSON.stringify({ mem: MEM || null, msgs: cleanMsgs }));
+  } catch { /* chế độ riêng tư */ }
+}
+
+function clearKhHistory() {
+  try { localStorage.removeItem(KH_HIST_KEY); } catch {}
+}
+
+function rebuildSpeakBank() {
+  SPEAK_BANK.clear();
+  for (const m of MSG) {
+    if (m.discovery && m.sid) {
+      SPEAK_BANK.set(m.sid, { text: m.text || m.discovery.summaryVi, en: m.discovery.summaryEn });
+    } else if (m.plan) {
+      const ex = buildTravelDiscovery(C.S, { zone: m.plan.zone, lang: C.curLang?.() || "en" });
+      SPEAK_BANK.set(`p_${m.plan.id}`, {
+        text: `${zoneName(m.plan.zone)} ${m.plan.days} ${T("Days")}. ${ex.summaryVi}`,
+        en: `${zoneName(m.plan.zone)} for ${m.plan.days} days. ${ex.summaryEn}`,
+      });
+    }
+  }
+}
+
 export function open(ctx, openTrips) {
   C = ctx;
   onTrips = openTrips || null;
   wire();
-  MSG = []; ATT = []; DEEP = false;
-  SPEAK_BANK.clear();
+  ATT = []; DEEP = false;
+  const saved = loadKhHistory();
+  MSG = saved?.msgs || [];
+  MEM = saved?.mem || null;
+  rebuildSpeakBank();
   stopMic();
   VoiceLily.stop();
   const r = root();
@@ -470,6 +516,17 @@ function discoveryHtml(m) {
         <a class="kh-glink" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps${ic("ext")}</a>
       </div>`).join("")}</div>
     </section>` : ""}
+    ${(d.events || []).length ? `<section class="kh-disc-blk">
+      <h4>${ic("spark")}${esc(T("Iconic Vietnam events"))}</h4>
+      <div class="kh-dest-grid">${d.events.map((ev) => `<article class="kh-dest">
+        <div class="kh-dest-h"><b>${esc(ev.enName || ev.name)}</b>${ev.when ? `<span>${esc(ev.when)}</span>` : ""}</div>
+        ${ev.highlights?.length ? `<small>${esc(ev.highlights.slice(0, 2).join(" · "))}</small>` : ""}
+        <div class="kh-dest-links">
+          ${ev.mapsUrl ? `<a class="kh-glink" href="${esc(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer">${ic("pin")}<span>Google Maps</span>${ic("ext")}</a>` : ""}
+          ${ev.tiktokUrl ? `<a class="kh-glink dir" href="${esc(ev.tiktokUrl)}" target="_blank" rel="noopener noreferrer">${ic("play")}<span>TikTok</span></a>` : ""}
+        </div>
+      </article>`).join("")}</div>
+    </section>` : ""}
     ${extrasHtml(d)}
     <div class="kh-act" style="margin-top:12px">
       <button type="button" class="kh-btn" data-kh="planFromHere" data-z="${esc(d.zone)}">${ic("cal")}${esc(T("Make a 2-day plan here"))}</button>
@@ -677,6 +734,7 @@ async function handleDiscovery(t, { useGps = false, coords = null, fromVoice = f
   MSG = MSG.filter((m) => !m.typing);
   MSG.push({ role: "ai", discovery: disc, text: aiText, sid });
   busy = false;
+  saveKhHistory();
   renderMsgs();
   sendOk();
   if (voiceCallOn || fromVoice) {
@@ -722,6 +780,7 @@ async function gui(text, opts = {}) {
   MSG = MSG.filter((m) => !m.typing);
   MSG.push({ role: "ai", plan: kq });
   busy = false;
+  saveKhHistory();
   renderMsgs();
   sendOk();
   setTimeout(() => $("#khIn")?.focus(), 50);
@@ -803,6 +862,7 @@ function themDiem(id, d, ref) {
   p.lich = lichCho(p);
   p.stops = p.lich.map((L) => L.refs);
   const m = $("#khMain"); const st = m?.scrollTop || 0;
+  saveKhHistory();
   renderMsgs();
   if (m) m.scrollTop = st;
   C.toast(T("Added to this day"));
@@ -846,7 +906,7 @@ function wire() {
     if (!b) return;
     const k = b.dataset.kh;
     if (k === "close") return close();
-    if (k === "reset") { if (!busy) { MSG = []; MEM = null; VoiceLily.stop(); renderMsgs(); } return; }
+    if (k === "reset") { if (!busy) { MSG = []; MEM = null; clearKhHistory(); SPEAK_BANK.clear(); VoiceLily.stop(); renderMsgs(); C.toast(T("Chat history cleared")); } return; }
     if (k === "attach") return $("#khFile")?.click();
     if (k === "nearme") return handleNearMe();
     if (k === "mic") return toggleMic();

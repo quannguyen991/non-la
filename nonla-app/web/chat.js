@@ -25,6 +25,20 @@ const render = (t) => esc(t)
   .replace(/^[-•]\s+(.*)$/gm, "• $1")
   .replace(/\n/g, "<br>");
 
+const CHAT_HIST_KEY = "nl.webchat.history.v1";
+
+function loadWebChat(zid) {
+  try { return (JSON.parse(localStorage.getItem(CHAT_HIST_KEY) || "{}") || {})[zid] || null; } catch { return null; }
+}
+function saveWebChat(zid, payload) {
+  try {
+    const all = JSON.parse(localStorage.getItem(CHAT_HIST_KEY) || "{}") || {};
+    if (!payload) delete all[zid];
+    else all[zid] = payload;
+    localStorage.setItem(CHAT_HIST_KEY, JSON.stringify(all));
+  } catch {}
+}
+
 export function mountChat() {
   if (document.getElementById("nlChat")) return;
   document.body.insertAdjacentHTML("beforeend", `
@@ -38,6 +52,7 @@ export function mountChat() {
           <b>Nón Lá helper</b>
           <i id="chatZone">…</i>
         </span>
+        <button class="x clear" id="chatClear" type="button" title="Clear chat" aria-label="Clear chat"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button>
         <button class="x" id="chatClose" aria-label="Close">${I.minus}</button>
       </header>
       <div class="log" id="chatLog"></div>
@@ -45,8 +60,7 @@ export function mountChat() {
         <input id="chatInput" autocomplete="off" maxlength="800" placeholder="Is 100k for cao lầu normal?">
         <button class="send" type="submit" aria-label="Send">${I.arrow}</button>
       </form>
-      <p class="foot">AI helper · answers from this area's reference prices, which are not a
-        field survey · your questions are not stored</p>
+      <p class="foot">AI helper · answers from this area's reference prices · chat saved on this device</p>
     </section>`);
   dichTrang();
 
@@ -55,6 +69,7 @@ export function mountChat() {
   const log = document.getElementById("chatLog");
   const form = document.getElementById("chatForm");
   const input = document.getElementById("chatInput");
+  const zid = zoneId();
 
   const open = (on) => {
     box.hidden = !on;
@@ -66,11 +81,12 @@ export function mountChat() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) open(false); });
 
   load("prices").then(({ zones }) => {
-    const z = zones[zoneId()];
+    const z = zones[zid];
     document.getElementById("chatZone").textContent = z ? (z.en || z.name) : "";
   });
 
-  const history = [];
+  let history = [];
+  let logItems = [];
   let busy = false;
 
   const bubble = (who, text) => {
@@ -82,8 +98,27 @@ export function mountChat() {
     return el;
   };
 
-  bubble("bot", "Mình đọc được bảng giá và danh sách quán của khu vực đang mở. Hỏi thử: "
-    + "“45k cho cao lầu có bình thường không?”, “quán chay nào gần đây?”");
+  const renderGreeting = () => {
+    log.innerHTML = "";
+    bubble("bot", "Mình đọc được bảng giá, địa điểm, sự kiện và review của khu vực đang mở. Hỏi thử: "
+      + "“45k cho cao lầu có bình thường không?”, “quán chay nào gần đây?”, “Bitexco hay concert nào đang hot?”");
+  };
+
+  const saved = loadWebChat(zid);
+  if (saved && Array.isArray(saved.logItems) && saved.logItems.length) {
+    history = Array.isArray(saved.history) ? saved.history.slice(-10) : [];
+    logItems = saved.logItems.slice(-24);
+    for (const item of logItems) bubble(item.who, item.text);
+  } else {
+    renderGreeting();
+  }
+
+  document.getElementById("chatClear").onclick = () => {
+    history = [];
+    logItems = [];
+    saveWebChat(zid, null);
+    renderGreeting();
+  };
 
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -99,14 +134,17 @@ export function mountChat() {
       const res = await fetch(diemTroLy(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ zone: zoneId(), messages }),
+        body: JSON.stringify({ zone: zid, messages }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 503) throw new Error(T("The helper is not switched on for this site yet."));
       if (res.status === 429) throw new Error(T("Too many questions in a few minutes — wait a little and ask again."));
       if (!res.ok) throw new Error(T("The helper did not answer — try again in a moment."));
-      out.innerHTML = render(j.text || "");
-      history.push({ role: "user", content: q }, { role: "assistant", content: j.text || "" });
+      const reply = j.text || "";
+      out.innerHTML = render(reply);
+      history.push({ role: "user", content: q }, { role: "assistant", content: reply });
+      logItems = [...logItems, { who: "me", text: q }, { who: "bot", text: reply }].slice(-24);
+      saveWebChat(zid, { history: history.slice(-10), logItems });
     } catch (err) {
       out.innerHTML = render(err.message);
     }

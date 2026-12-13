@@ -2481,7 +2481,7 @@ console.log("\n── đọc câu trả lời của mô hình ──────
   const tl = readFileSync("./trolychat.js", "utf8");
   eq("nút trợ lý tự né nút nhỏ, bỏ qua vùng chạm lớn",
     tl.includes("function tranhDe()") && tl.includes("r.width <= 200 && r.height <= 120"), true);
-  eq("trợ lý không ghi lịch sử xuống máy", /localStorage|indexedDB/.test(readFileSync("./trolychat.js", "utf8").replace(/\/\*[\s\S]*?\*\//g, "")), false);
+  eq("trợ lý lưu lịch sử cục bộ và có nút xoá", /localStorage/.test(tl) && tl.includes("tlClear"), true);
   eq("trợ lý và module chung nằm trong vỏ offline",
     ['"./trolychat.js"', '"./tro-ly.js"'].every((f) => readFileSync("./sw.js", "utf8").includes(f)), true);
 }
