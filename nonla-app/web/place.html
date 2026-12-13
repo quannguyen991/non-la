@@ -23,19 +23,23 @@ import { chrome, paintZoneName, load, I, esc, money, km, distance, photo,
          placePhoto, dishPhoto, verdictPill, signedIn, gate, dichTrang, tf } from "./web.js";
 import { t as T } from "../i18n.js";
 import { mergeCrawled } from "../quan-data.js";
-import { gmapsReviewsForPlace, gmapsReviewsHTML } from "../sukien.js";
+import { gmapsReviewsForPlace, gmapsReviewsHTML, tiktokChoDiaDiem, tiktokChoVung, tiktokCardHTML, tiktokDetailHTML,
+         fbTipsChoVung, fbTipCardHTML, fbTipDetailHTML } from "../sukien.js";
 
 chrome("place.html");
 dichTrang();
 paintZoneName();
 
 const id = new URLSearchParams(location.search).get("id");
-const [places, prices, dishes, maps, famous, crawled, gmapsReviews, vnExpanded] = await Promise.all([
+const [places, prices, dishes, maps, famous, crawled, gmapsReviews, vnExpanded, khachSan, tiktoks, fbTips] = await Promise.all([
   load("places"), load("prices"), load("dishes"), load("maps"),
   load("famous").catch(() => ({ places: [] })),
   fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
   fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
-  fetch("../data/_crawl/vietnam_places_expanded.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
+  fetch("../data/_crawl/vietnam_places_expanded.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/khach_san_vietnam.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/tiktok_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/fb_travel_tips.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
 places.places = mergeCrawled(places.places, crawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 
@@ -44,23 +48,27 @@ let p = places.places.find((x) => x.id === id);
 if (!p && id) {
   const normId = String(id).replace(/^gmaps-/, "");
   const exp = (Array.isArray(vnExpanded) ? vnExpanded : []).find((x) => x.place_id === id || x.place_id === normId || `gmaps-${x.place_id}` === id)
+    || (Array.isArray(khachSan) ? khachSan : []).find((x) => x.place_id === id || x.place_id === normId || `gmaps-${x.place_id}` === id)
     || (Array.isArray(gmapsReviews) ? gmapsReviews : []).find((x) => x.place_id === id || x.place_id === normId || `gmaps-${x.place_id}` === id);
   if (exp) {
     p = {
       id,
       googlePlaceId: exp.place_id,
       name: exp.name,
-      zone: exp.zone || "vietnam-wide",
+      zone: exp.zone === "danang-hanriver" ? "danang-han" : (exp.zone || "vietnam-wide"),
       province: exp.province || "",
       at: Number.isFinite(exp.latitude) && Number.isFinite(exp.longitude) ? [exp.latitude, exp.longitude] : null,
       street: exp.address || exp.province || "",
-      tier: /cafe|coffee|cà phê/i.test(`${exp.category || ""} ${exp.sub_type || ""} ${exp.name}`) ? "cafe" : "restaurant",
+      tier: /khách sạn|homestay|resort|hostel|lưu trú|biệt thự|villa/i.test(`${exp.group || ""} ${exp.category || ""} ${exp.sub_type || ""}`)
+        ? "stay"
+        : (/cafe|coffee|cà phê/i.test(`${exp.category || ""} ${exp.sub_type || ""} ${exp.name}`) ? "cafe" : "restaurant"),
       known: [],
       phone: exp.phone || "",
       photo: exp.photo_url || "",
       mapsUrl: exp.maps_url || "",
       rating: exp.rating,
       reviews: exp.reviews,
+      top_reviews: exp.top_reviews,
       famous: true,
     };
   }
@@ -113,7 +121,20 @@ if (!p) {
 } else {
   const zone = prices.zones[p.zone] || { en: p.province || "Vietnam", name: p.province || "Vietnam", items: {} };
   const geo = maps.zones[p.zone] || null;
-  const gmMatch = gmapsReviewsForPlace(p, gmapsReviews);
+  const gmMatch = gmapsReviewsForPlace(p, gmapsReviews)
+    || (Array.isArray(p.top_reviews) && p.top_reviews.length ? p : null);
+  const hasCoreZone = !!(p.zone && prices.zones[p.zone]);
+  const placeTts = tiktokChoDiaDiem(p.name, hasCoreZone ? p.zone : "", tiktoks, 4);
+  const shownTts = placeTts.length ? placeTts : (hasCoreZone ? tiktokChoVung(p.zone, tiktoks, { limit: 3 }) : []);
+  const shownFbs = (() => {
+    const zf = hasCoreZone ? fbTipsChoVung(p.zone, fbTips, { limit: 4 }) : [];
+    if (zf.length >= 2) return zf;
+    const pf = p.province ? fbTipsChoVung("all", fbTips, { q: p.province, limit: 4 }) : [];
+    const seen = new Set(zf.map((x) => x.id));
+    for (const it of pf) if (!seen.has(it.id)) { zf.push(it); seen.add(it.id); }
+    if (zf.length) return zf.slice(0, 4);
+    return fbTipsChoVung("vietnam-wide", fbTips, { limit: 3 });
+  })();
   const dishOf = (k) => dishes.dishes.find((d) => d.id === k);
 
   document.getElementById("crumb").innerHTML =
@@ -194,6 +215,24 @@ if (!p) {
 
       ${gmMatch ? gmapsReviewsHTML(gmMatch, { T, esc }) : ""}
 
+      ${shownTts.length ? `<section class="panel pad" id="placeTikTok" style="margin-top:18px">
+        <div class="sect-row" style="margin-bottom:10px">
+          <h2>${esc(placeTts.length ? T("Real TikTok reviews") : T("TikTok reviews & check-ins"))}</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+          ${shownTts.map((it) => tiktokCardHTML(it, { T, esc, basePath: "../" })).join("")}
+        </div>
+      </section>` : ""}
+
+      ${shownFbs.length ? `<section class="panel pad" id="placeFbTips" style="margin-top:18px">
+        <div class="sect-row" style="margin-bottom:10px">
+          <h2>${esc(T("Facebook travel groups & tips"))}</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
+          ${shownFbs.map((it) => fbTipCardHTML(it, { T, esc })).join("")}
+        </div>
+      </section>` : ""}
+
       <div class="panel pad" style="margin-top:18px">
         <div class="sect-head"><h2>${T("Signature dishes")}</h2>
           <a class="more" href="scan.html">${T("Check a menu")}</a></div>
@@ -252,6 +291,36 @@ if (!p) {
 
   /* Lưu vào cùng khoá localStorage mà app dùng, để hai bản không có hai
      danh sách "đã lưu" khác nhau trên cùng một máy. */
+  const dlg = document.createElement("dialog");
+  dlg.className = "tt-modal";
+  dlg.innerHTML = `<div class="tt-modal-body" id="placeModalBody"></div>`;
+  document.body.appendChild(dlg);
+  const dlgBody = dlg.querySelector("#placeModalBody");
+  const ttMap = new Map(shownTts.map((x) => [x.id, x]));
+  const fbMap = new Map(shownFbs.map((x) => [x.id, x]));
+  page.addEventListener("click", (e) => {
+    const tBtn = e.target.closest("[data-tt-open]");
+    if (tBtn) {
+      const it = ttMap.get(tBtn.dataset.ttOpen);
+      if (it) {
+        dlgBody.innerHTML = tiktokDetailHTML(it, { T, esc, basePath: "../", closeAttr: 'data-dlg-close="1"' });
+        dlg.showModal();
+      }
+      return;
+    }
+    const fBtn = e.target.closest("[data-fb-open]");
+    if (fBtn) {
+      const it = fbMap.get(fBtn.dataset.fbOpen);
+      if (it) {
+        dlgBody.innerHTML = fbTipDetailHTML(it, { T, esc, closeAttr: 'data-dlg-close="1"' });
+        dlg.showModal();
+      }
+    }
+  });
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg || e.target.closest("[data-dlg-close]")) dlg.close();
+  });
+
   if (signedIn()) {
   const KEY = "nl.saved";
   const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };

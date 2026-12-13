@@ -130,6 +130,11 @@ const EV_CAT_RULES = [
   [/sinh thái|thiên nhiên|thác nước|rừng/i, "Nature & Eco"],
   [/văn hóa/i, "Local Culture"],
   [/ngoài trời|thể thao/i, "Outdoor Activities"],
+  [/homestay|nhà dân|trang trại/i, "Homestay"],
+  [/resort/i, "Resort"],
+  [/biệt thự|villa/i, "Villa"],
+  [/hostel/i, "Hostel"],
+  [/khách sạn|lưu trú|nghỉ dưỡng|căn hộ|giường/i, "Hotel"],
 ];
 
 export function eventCategoryLabel(raw, T = (s) => s) {
@@ -142,7 +147,7 @@ export function eventCategoryLabel(raw, T = (s) => s) {
   return T("Experience");
 }
 
-export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || "")) {
+function evLikeCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || ""), attr = "data-ev-idx") {
   const photo = item.photo_url || "";
   const hasRating = Number(item.rating) > 0;
   const rating = hasRating ? Number(item.rating).toFixed(1) : "";
@@ -152,7 +157,7 @@ export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s ||
   const loc = item.district || item.province || "";
 
   return `
-    <button class="ev-card" data-ev-idx="${idx}" data-place-id="${esc(item.place_id || "")}" aria-label="${esc(item.name)}">
+    <button class="ev-card" ${attr}="${idx}" data-place-id="${esc(item.place_id || "")}" aria-label="${esc(item.name)}">
       <span class="ev-art" aria-hidden="true">
         ${photo ? `<img src="${esc(photo)}" alt="${esc(item.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ""}
         <span class="ev-badge">${esc(sub)}</span>
@@ -166,6 +171,10 @@ export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s ||
       </div>
     </button>
   `;
+}
+
+export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || "")) {
+  return evLikeCardHTML(item, idx, T, esc, "data-ev-idx");
 }
 
 export function suKienRailHTML(items, T = (s) => s, esc = (s) => String(s || "")) {
@@ -849,6 +858,45 @@ export function gmapsReviewsHTML(matchOrList, { T = (s) => s, esc = (s) => Strin
         `).join("")}
       </div>
       ${matchOrList.maps_url ? `<a class="gm-rev-all" href="${esc(matchOrList.maps_url)}" target="_blank" rel="noopener noreferrer">${esc(T("View on Google Maps"))}${SVG_EXT}</a>` : ""}
+    </section>
+  `;
+}
+
+/* ── Khách sạn & Lưu trú (data/_crawl/khach_san_vietnam.json) ── */
+export function khachSanChoVung(zoneId, hotels = [], { limit = 10 } = {}) {
+  if (!Array.isArray(hotels) || !hotels.length) return [];
+  const nz = normZoneId(zoneId);
+  const filtered = nz && nz !== "all"
+    ? hotels.filter((x) => matchZone(x, nz))
+    : hotels.filter(Boolean);
+  const dedup = new Map();
+  for (const h of filtered) {
+    const key = normTt(h?.name);
+    if (!key || dedup.has(key)) continue;
+    dedup.set(key, h);
+  }
+  const sc = (x) => (x.photo_url ? 10 : 0) + Number(x.rating || 4.3) * Math.log10((Number(x.reviews || 5)) + 1);
+  const sorted = Array.from(dedup.values()).sort((a, b) => sc(b) - sc(a));
+  return limit > 0 ? sorted.slice(0, limit) : sorted;
+}
+
+export function khachSanCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || "")) {
+  return evLikeCardHTML(item, idx, T, esc, "data-stay-idx");
+}
+
+export function khachSanRailHTML(items, T = (s) => s, esc = (s) => String(s || "")) {
+  if (!Array.isArray(items) || !items.length) return "";
+  return `
+    <section class="ev-section" id="staysRail">
+      <div class="sect-row">
+        <h2>${esc(T("Stays & homestays"))}</h2>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="note">${esc(T("Curated stays"))}</span>
+      </div>
+      <p class="muted" style="margin:-2px 0 10px;font-size:13px">${esc(T("Hotels, homestays & resorts in this area"))}</p>
+      <div class="ev-rail">
+        ${items.map((it, idx) => khachSanCardHTML(it, idx, T, esc)).join("")}
+      </div>
     </section>
   `;
 }

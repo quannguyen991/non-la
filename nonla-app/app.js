@@ -246,6 +246,8 @@ const S = {
   fbTips: [],                        // mẹo & lịch trình từ các nhóm Facebook du lịch
   fbCat: "all",                      // bộ lọc danh mục Facebook tips ở Nearby
   gmapsTopReviews: [],               // đánh giá thực tế từ Google Maps
+  hotels: [],                        // khách sạn, homestay & resort tại các vùng
+  vnExpanded: [],                    // địa điểm mở rộng toàn quốc (15+ tỉnh thành)
   _rk: { eat: "", map: "", me: "" },
 };
 
@@ -2409,7 +2411,7 @@ function renderEat(filter = "") {
           const fd = dishById(fm.dish);
           if (fd && assessDishDiet(fd, eatDiets).status === "avoid") return false;
         }
-        const text = norm(`${fm.name} ${fm.street || ""} ${fm.note || ""} ${fm.source || ""}`);
+        const text = norm(`${fm.name} ${fm.street || ""} ${fm.province || ""} ${fm.category || ""} ${fm.note || ""} ${fm.source || ""}`);
         return text.includes(nq);
       }).sort((a, b) => Number(b.zone === S.zone) - Number(a.zone === S.zone))
     : [];
@@ -2535,14 +2537,15 @@ function renderEat(filter = "") {
     ${matchFamous.length ? `
       <div class="famous-hits" style="margin-bottom:16px">
         <p class="kicker" style="margin:4px 0 8px">${curLang() === "vi" ? "Quán nổi tiếng khớp từ khoá" : "Eateries matching your search"} (${matchFamous.length})</p>
-        ${matchFamous.slice(0, 6).map((fm) => {
+        ${matchFamous.slice(0, 10).map((fm) => {
           const d = dishById(fm.dish);
           const starBadge = fm.rating ? `⭐ ${fm.rating} (${Number(fm.reviews || 0).toLocaleString()} ${curLang() === "vi" ? "đánh giá" : "reviews"})` : "";
-          return `<button class="row" ${S.places.some(p => p.id === fm.id) ? `data-place="${esc(fm.id)}"` : fm.at ? `data-goto="${esc(fm.at.join(","))}" data-goname="${esc(fm.name)}"` : ""}>
+          const isTracked = S.places.some((p) => p.id === fm.id);
+          return `<button class="row" ${isTracked ? `data-place="${esc(fm.id)}"` : `data-famous-id="${esc(fm.id)}"`}>
             <span class="dot" data-l="unknown"></span>
             <span>
               <span class="nm">${esc(fm.name)}</span>
-              <span class="note">${esc(fm.street || "")}${fm.note ? ` · ${esc(fm.note)}` : ""}</span>
+              <span class="note">${esc(fm.street || fm.province || "")}${fm.province && fm.street && !fm.street.includes(fm.province) ? ` · ${esc(fm.province)}` : ""}${fm.note ? ` · ${esc(fm.note)}` : ""}</span>
               <span class="note" style="display:flex;gap:8px;align-items:center;margin-top:2px;flex-wrap:wrap">
                 ${starBadge ? `<span style="color:#d97706;font-weight:600">${starBadge}</span>` : ""}
                 ${d ? `<span style="color:var(--brand,#0B2A4A);font-weight:600">${curLang() === "vi" ? "Món" : "Dish"}: ${esc(d.vi)}</span>` : ""}
@@ -3127,6 +3130,12 @@ function fbTipsRailSectionHTML() {
   return SuKien.fbTipsRailHTML(zoneItems, { cat: S.fbCat || "all", T, esc });
 }
 
+function hotelsRailHTML() {
+  if (!S.hotels?.length) return "";
+  const items = SuKien.khachSanChoVung(S.zone, S.hotels, { limit: 10 });
+  return SuKien.khachSanRailHTML(items, T, esc);
+}
+
 function renderFbTipsExplorer({ cat = S.fbExpCat || "all", q = S.fbExpQ || "" } = {}) {
   S.fbExpCat = cat; S.fbExpQ = q;
   const zoneItems = SuKien.fbTipsChoVung(S.zone, S.fbTips || [], { category: "all", limit: 80 });
@@ -3351,6 +3360,8 @@ function renderMap() {
     ${tiktokRailSectionHTML()}
 
     ${fbTipsRailSectionHTML()}
+
+    ${hotelsRailHTML()}
 
     ${canhBaoTeaserHTML(alerts)}
 
@@ -7004,6 +7015,37 @@ document.addEventListener("click", async (ev) => {
     if (item) openSheet(SuKien.suKienDetailHTML(item, T, esc));
     return;
   }
+  const stayBtn = ev.target.closest?.("[data-stay-idx]");
+  if (stayBtn) {
+    const items = SuKien.khachSanChoVung(S.zone, S.hotels, { limit: 10 });
+    const pid = stayBtn.dataset.placeId;
+    const idx = parseInt(stayBtn.dataset.stayIdx, 10);
+    const item = (pid ? items.find((x) => x.place_id === pid) : null) || items[idx];
+    if (item) {
+      const gmRev = SuKien.gmapsReviewsForPlace(item, S.gmapsTopReviews || []);
+      openSheet(SuKien.suKienDetailHTML(item, T, esc) + (gmRev ? SuKien.gmapsReviewsHTML(gmRev, { T, esc }) : ""));
+    }
+    return;
+  }
+  const famBtn = ev.target.closest?.("[data-famous-id]");
+  if (famBtn) {
+    const id = famBtn.dataset.famousId;
+    const fm = (S.famous || []).find((x) => x.id === id);
+    if (fm) {
+      const item = {
+        ...fm,
+        address: fm.address || fm.street || fm.province || "",
+        photo_url: fm.photo_url || fm.photo || "",
+        maps_url: fm.mapsUrl || fm.maps_url || "",
+        sub_type: fm.sub_type || fm.category || fm.source || "Google Maps",
+        description: fm.note || fm.description || "",
+      };
+      const gmRev = SuKien.gmapsReviewsForPlace(fm, S.gmapsTopReviews || [])
+        || (Array.isArray(fm.top_reviews) && fm.top_reviews.length ? fm : null);
+      openSheet(SuKien.suKienDetailHTML(item, T, esc) + (gmRev ? SuKien.gmapsReviewsHTML(gmRev, { T, esc }) : ""));
+    }
+    return;
+  }
   const ttCatBtn = ev.target.closest?.("[data-tt-cat]");
   if (ttCatBtn) {
     S.ttCat = ttCatBtn.dataset.ttCat || "all";
@@ -7565,19 +7607,51 @@ async function napSuKienVaVuiChoi() {
   if (S.eventsLoaded) return;
   S.eventsLoaded = true;
   try {
-    const [sk, vc, tt, fb, gmRev] = await Promise.all([
+    const [sk, vc, tt, fb, gmRev, ks, vnExp] = await Promise.all([
       fetch("data/_crawl/su_kien_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/vui_choi_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/tiktok_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/fb_travel_tips.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/gmaps_top_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch("data/_crawl/khach_san_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch("data/_crawl/vietnam_places_expanded.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]);
     S.events = sk;
     S.entertainments = vc;
     S.tiktokReviews = Array.isArray(tt) ? tt : [];
     S.fbTips = Array.isArray(fb) ? fb : [];
     S.gmapsTopReviews = Array.isArray(gmRev) ? gmRev : [];
+    S.hotels = Array.isArray(ks) ? ks : [];
+    S.vnExpanded = Array.isArray(vnExp) ? vnExp : [];
+    if (S.vnExpanded.length) {
+      const seenIds = new Set((S.famous || []).map((x) => x.googlePlaceId || String(x.id || "").replace(/^gmaps-/, "")));
+      for (const x of S.vnExpanded) {
+        if (!x?.name) continue;
+        const pid = x.place_id || "";
+        if (pid && seenIds.has(pid)) continue;
+        if (pid) seenIds.add(pid);
+        S.famous.push({
+          id: pid ? `gmaps-${pid}` : `vn-${S.famous.length}`,
+          googlePlaceId: pid,
+          name: x.name,
+          at: Number.isFinite(x.latitude) && Number.isFinite(x.longitude) ? [x.latitude, x.longitude] : null,
+          street: x.address || x.province || "",
+          province: x.province || "",
+          zone: (x.zone && S.maps?.[x.zone]) ? x.zone : (x.zone || "vietnam-wide"),
+          category: x.sub_type || x.category || "",
+          source: "Google Maps",
+          rating: x.rating,
+          reviews: x.reviews,
+          phone: x.phone || "",
+          mapsUrl: x.maps_url || "",
+          opening_schedule: x.opening_schedule || "",
+          ...(x.photo_url ? { photo: x.photo_url } : {}),
+          ...(Array.isArray(x.top_reviews) && x.top_reviews.length ? { top_reviews: x.top_reviews } : {}),
+        });
+      }
+    }
     if (S.tab === "map") renderMap();
+    if (S.tab === "eat" && $("#eatQ")?.value?.trim()) { S._rk.eat = ""; renderEat(); }
   } catch {
     S.eventsLoaded = false;
   }

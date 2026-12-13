@@ -181,7 +181,8 @@
 // v209: thêm 168 video TikTok review quán ăn, du lịch, check-in 14 vùng kèm link xem trực tiếp.
 // v210: mở rộng 700 video TikTok chi tiết 4 nhóm + +462 địa điểm Google Maps mới, sheet chi tiết, tìm kiếm & sắp xếp.
 // v211: hợp nhất 969 điểm Google Maps (872 có top_reviews) & 343 bài kinh nghiệm nhóm Facebook 14 vùng + toàn quốc Việt Nam.
-const CACHE = "nonla-v211";
+// v212: đồng bộ 100% kho lưu trú (1.363 khách sạn/homestay), mở rộng 15+ tỉnh toàn quốc lên app di động, gắn TikTok & mẹo Facebook lên trang địa điểm web & nạp dữ liệu thực tế cho Trợ lý Nón Lá.
+const CACHE = "nonla-v212";
 
 /* Các cache SỐNG NGOÀI phiên bản vỏ app — activate KHÔNG được đụng vào.
    Nội dung của chúng bất biến và tốn kém để tải lại: ảnh cộng đồng tốn

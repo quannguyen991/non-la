@@ -418,7 +418,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "Tìm địa điểm khắp Việt Nam…",
     "Read tip": "Xem mẹo",
     "reactions": "tương tác",
-    "comments": "bình luận"
+    "comments": "bình luận",
+    "Homestay": "Homestay",
+    "Resort": "Resort",
+    "Villa": "Biệt thự",
+    "Hostel": "Hostel",
+    "Hotel": "Khách sạn",
+    "Stays & homestays": "Khách sạn & homestay",
+    "Curated stays": "Lưu trú chọn lọc",
+    "Hotels, homestays & resorts in this area": "Khách sạn, homestay & resort tại khu vực này",
+    "Top-rated stays & homestays here?": "Khách sạn, homestay đánh giá cao ở đây?",
+    "Local travel tips & itinerary ideas?": "Mẹo du lịch & gợi ý lịch trình quanh đây?"
   },
   "ko": {
     "Share my profile": "내 프로필 공유",
@@ -821,7 +831,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "베트남 전국 장소 검색…",
     "Read tip": "팁 보기",
     "reactions": "공감",
-    "comments": "댓글"
+    "comments": "댓글",
+    "Homestay": "홈스테이",
+    "Resort": "리조트",
+    "Villa": "빌라",
+    "Hostel": "호스텔",
+    "Hotel": "호텔",
+    "Stays & homestays": "숙소 및 홈스테이",
+    "Curated stays": "엄선된 숙소",
+    "Hotels, homestays & resorts in this area": "이 지역의 호텔, 홈스테이 및 리조트",
+    "Top-rated stays & homestays here?": "이곳의 평점 좋은 호텔·홈스테이는?",
+    "Local travel tips & itinerary ideas?": "현지 여행 팁과 일정 추천은?"
   },
   "zh": {
     "Share my profile": "分享我的资料",
@@ -1224,7 +1244,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "搜索越南全国地点…",
     "Read tip": "查看贴士",
     "reactions": "互动",
-    "comments": "评论"
+    "comments": "评论",
+    "Homestay": "民宿",
+    "Resort": "度假村",
+    "Villa": "别墅",
+    "Hostel": "青旅",
+    "Hotel": "酒店",
+    "Stays & homestays": "酒店与民宿",
+    "Curated stays": "精选住宿",
+    "Hotels, homestays & resorts in this area": "该地区的酒店、民宿与度假村",
+    "Top-rated stays & homestays here?": "这里评分高的酒店和民宿有哪些？",
+    "Local travel tips & itinerary ideas?": "有什么本地旅行贴士或行程建议？"
   },
   "ja": {
     "Share my profile": "プロフィールを共有",
@@ -1627,7 +1657,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "ベトナム全土のスポットを検索…",
     "Read tip": "ヒントを見る",
     "reactions": "リアクション",
-    "comments": "コメント"
+    "comments": "コメント",
+    "Homestay": "ホームステイ",
+    "Resort": "リゾート",
+    "Villa": "ヴィラ",
+    "Hostel": "ホステル",
+    "Hotel": "ホテル",
+    "Stays & homestays": "ホテル・ホームステイ",
+    "Curated stays": "厳選された宿泊先",
+    "Hotels, homestays & resorts in this area": "このエリアのホテル・ホームステイ・リゾート",
+    "Top-rated stays & homestays here?": "この周辺で評価の高いホテルやホームステイは？",
+    "Local travel tips & itinerary ideas?": "現地の旅のヒントやモデルコースは？"
   },
   "ru": {
     "Share my profile": "Поделиться профилем",
@@ -2030,7 +2070,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "Поиск мест по всему Вьетнаму…",
     "Read tip": "Читать",
     "reactions": "реакций",
-    "comments": "комментариев"
+    "comments": "комментариев",
+    "Homestay": "Гостевой дом",
+    "Resort": "Курорт",
+    "Villa": "Вилла",
+    "Hostel": "Хостел",
+    "Hotel": "Отель",
+    "Stays & homestays": "Отели и гостевые дома",
+    "Curated stays": "Подборка жилья",
+    "Hotels, homestays & resorts in this area": "Отели, гостевые дома и курорты в этом районе",
+    "Top-rated stays & homestays here?": "Какие отели и гостевые дома здесь с лучшими отзывами?",
+    "Local travel tips & itinerary ideas?": "Местные советы и идеи маршрутов здесь?"
   },
   "fr": {
     "Share my profile": "Partager mon profil",
@@ -2433,7 +2483,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "Rechercher des lieux dans tout le Vietnam…",
     "Read tip": "Lire",
     "reactions": "réactions",
-    "comments": "commentaires"
+    "comments": "commentaires",
+    "Homestay": "Chambre d'hôtes",
+    "Resort": "Complexe hôtelier",
+    "Villa": "Villa",
+    "Hostel": "Auberge",
+    "Hotel": "Hôtel",
+    "Stays & homestays": "Hôtels & hébergements",
+    "Curated stays": "Séjours sélectionnés",
+    "Hotels, homestays & resorts in this area": "Hôtels, chambres d'hôtes et resorts dans ce quartier",
+    "Top-rated stays & homestays here?": "Meilleurs hôtels et chambres d'hôtes ici ?",
+    "Local travel tips & itinerary ideas?": "Conseils locaux et idées d'itinéraires ?"
   },
   "th": {
     "Share my profile": "แชร์โปรไฟล์ของฉัน",
@@ -2836,7 +2896,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "ค้นหาสถานที่ทั่วเวียดนาม…",
     "Read tip": "อ่านเคล็ดลับ",
     "reactions": "ถูกใจ",
-    "comments": "ความคิดเห็น"
+    "comments": "ความคิดเห็น",
+    "Homestay": "โฮมสเตย์",
+    "Resort": "รีสอร์ท",
+    "Villa": "วิลล่า",
+    "Hostel": "โฮสเทล",
+    "Hotel": "โรงแรม",
+    "Stays & homestays": "ที่พักและโฮมสเตย์",
+    "Curated stays": "ที่พักคัดสรร",
+    "Hotels, homestays & resorts in this area": "โรงแรม โฮมสเตย์ และรีสอร์ทในย่านนี้",
+    "Top-rated stays & homestays here?": "โรงแรมและโฮมสเตย์ที่ได้คะแนนดีแถวนี้มีที่ไหนบ้าง?",
+    "Local travel tips & itinerary ideas?": "มีเคล็ดลับท้องถิ่นและไอเดียจัดทริปไหม?"
   },
   "ms": {
     "Share my profile": "Kongsi profil saya",
@@ -3239,7 +3309,17 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "Cari lokasi di seluruh Vietnam…",
     "Read tip": "Baca tip",
     "reactions": "reaksi",
-    "comments": "komen"
+    "comments": "komen",
+    "Homestay": "Inap desa",
+    "Resort": "Resort",
+    "Villa": "Vila",
+    "Hostel": "Hostel",
+    "Hotel": "Hotel",
+    "Stays & homestays": "Hotel & inap desa",
+    "Curated stays": "Penginapan pilihan",
+    "Hotels, homestays & resorts in this area": "Hotel, inap desa & resort di kawasan ini",
+    "Top-rated stays & homestays here?": "Hotel & inap desa bertaraf tinggi di sini?",
+    "Local travel tips & itinerary ideas?": "Tip perjalanan tempatan & idea jadual?"
   },
   "de": {
     "Share my profile": "Mein Profil teilen",
@@ -3642,6 +3722,16 @@ export const DICH_PHU = {
     "Search nationwide Vietnam spots…": "Orte in ganz Vietnam suchen…",
     "Read tip": "Tipp lesen",
     "reactions": "Reaktionen",
-    "comments": "Kommentare"
+    "comments": "Kommentare",
+    "Homestay": "Gastfamilie",
+    "Resort": "Resort",
+    "Villa": "Villa",
+    "Hostel": "Hostel",
+    "Hotel": "Hotel",
+    "Stays & homestays": "Hotels & Unterkünfte",
+    "Curated stays": "Ausgewählte Unterkünfte",
+    "Hotels, homestays & resorts in this area": "Hotels, Gastfamilien & Resorts in dieser Gegend",
+    "Top-rated stays & homestays here?": "Bestbewertete Hotels & Unterkünfte hier?",
+    "Local travel tips & itinerary ideas?": "Lokale Reisetipps & Routenideen?"
   }
 };

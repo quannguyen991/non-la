@@ -26,6 +26,35 @@ import crawlDoc from "../data/_crawl/quan-an-google-maps.json";
 import { mergeCrawled } from "../quan-data.js";
 const DATA = { prices: pricesDoc, places: { places: mergeCrawled(placesDoc.places, crawlDoc, mapsDoc.zones) }, dishes: dishesDoc, maps: mapsDoc };
 const NGU_CANH = new Map();                  // zid -> chuỗi ngữ cảnh, dựng một lần mỗi phiên chạy
+let EXTRA_CACHE = null;
+
+async function loadExtraData(req) {
+  if (EXTRA_CACHE) return EXTRA_CACHE;
+  const host = req?.headers?.host || "";
+  const proto = /localhost|127\.0\.0\.1/.test(host) ? "http" : "https";
+  const base = host ? `${proto}://${host}` : "https://nonla-etm.pages.dev";
+  const assets = globalThis.process?.env?.ASSETS;
+  const doFetch = assets && typeof assets.fetch === "function"
+    ? (u) => assets.fetch(new Request(u))
+    : (u) => fetch(u);
+  const getJson = (f) => doFetch(`${base}/data/_crawl/${f}`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const [fbTips, gmapsReviews, hotels, tiktoks] = await Promise.all([
+    getJson("fb_travel_tips.json"),
+    getJson("gmaps_top_reviews.json"),
+    getJson("khach_san_vietnam.json"),
+    getJson("tiktok_reviews.json"),
+  ]);
+  const res = {
+    fbTips: Array.isArray(fbTips) ? fbTips : [],
+    gmapsReviews: Array.isArray(gmapsReviews) ? gmapsReviews : [],
+    hotels: Array.isArray(hotels) ? hotels : [],
+    tiktoks: Array.isArray(tiktoks) ? tiktoks : [],
+  };
+  if (res.fbTips.length || res.gmapsReviews.length || res.hotels.length || res.tiktoks.length) {
+    EXTRA_CACHE = res;
+  }
+  return res;
+}
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -50,7 +79,10 @@ export default async function handler(req, res) {
   // Bắt đầu bằng lượt user: cắt mọi lượt assistant đứng đầu sau khi xén còn 10.
   while (sach.length && sach[0].role !== "user") sach.shift();
 
-  if (!NGU_CANH.has(zid)) NGU_CANH.set(zid, nguCanhTroLy(zid, DATA));
+  if (!NGU_CANH.has(zid)) {
+    const extra = await loadExtraData(req);
+    NGU_CANH.set(zid, nguCanhTroLy(zid, { ...DATA, ...extra }));
+  }
   const [dau, ...sau] = sach;
   const messages = [
     { role: "user", content: `${NGU_CANH.get(zid)}\n\n---\nTraveller's message:\n${dau.content}` },

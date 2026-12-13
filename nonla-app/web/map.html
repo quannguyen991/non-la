@@ -65,13 +65,14 @@ paintZoneName();
 zonePicker("zonePick");
 
 const zid = zoneId();
-const [places, maps, prices, dishData, famous, crawled, extCrawled, gmapsReviews, vnExpanded] = await Promise.all([
+const [places, maps, prices, dishData, famous, crawled, extCrawled, gmapsReviews, vnExpanded, khachSan] = await Promise.all([
   load("places"), load("maps"), load("prices"), load("dishes"),
   load("famous").catch(() => ({ places: [] })),
   fetch("../data/_crawl/quan-an-google-maps.json").then(r => r.ok ? r.json() : []).catch(() => []),
   fetch("../data/_crawl/quan_an_mo_rong.json").then(r => r.ok ? r.json() : []).catch(() => []),
   fetch("../data/_crawl/gmaps_top_reviews.json").then(r => r.ok ? r.json() : []).catch(() => []),
-  fetch("../data/_crawl/vietnam_places_expanded.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
+  fetch("../data/_crawl/vietnam_places_expanded.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("../data/_crawl/khach_san_vietnam.json").then(r => r.ok ? r.json() : []).catch(() => [])]);
 places.places = mergeCrawled(mergeCrawled(places.places, crawled, maps.zones), extCrawled, maps.zones);
 famous.places = (famous.places || []).filter(f => !String(f.id).startsWith("gmaps-"));
 dishName = (k) => dishData.dishes.find((d) => d.id === k)?.vi || k;
@@ -128,14 +129,36 @@ document.getElementById("lg3").innerHTML =
   `${I.pinSm || I.compass}<span><b>${T("Pin")}</b><i>${T("right block, not the exact doorway")}</i></span>`;
 
 /* ── bộ lọc ─────────────────────────────────────────────────── */
+const EXTRA_ICO = {
+  bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18V9.5M3.5 14h17v4M20.5 14v-3.5a2 2 0 0 0-2-2H9v5.5"/><circle cx="6.5" cy="11.2" r="1.5"/></svg>',
+};
 const FILTERS = [
   { k: "all", label: "All spots", ico: "grid", test: () => true },
 
   { k: "street", label: "Street food", ico: "bowl", test: (p) => p.tier === "street" },
   { k: "cafe", label: "Coffee", ico: "coffee", test: (p) => (p.known || []).some((k) => /^ca-phe/.test(k)) },
   { k: "sit", label: "Sit-down", ico: "bag", test: (p) => p.tier === "restaurant" },
+  { k: "stay", label: "Stays", ico: "bed", test: (p) => p.tier === "stay" },
   { k: "nationwide", label: "Nationwide Vietnam", ico: "globe", test: () => true },
 ];
+const staySpotsAll = (Array.isArray(khachSan) ? khachSan : [])
+  .filter((x) => x && x.name)
+  .map((x) => ({
+    id: String(x.place_id || "").startsWith("gmaps-") ? x.place_id : `gmaps-${x.place_id || encodeURIComponent(x.name)}`,
+    googlePlaceId: x.place_id || "",
+    name: x.name,
+    zone: x.zone === "danang-hanriver" ? "danang-han" : (x.zone || "vietnam-wide"),
+    province: x.province || "",
+    at: Number.isFinite(x.latitude) && Number.isFinite(x.longitude) ? [x.latitude, x.longitude] : null,
+    street: x.address || x.province || "",
+    tier: "stay",
+    known: [],
+    photo: x.photo_url || "",
+    rating: x.rating,
+    reviews: x.reviews,
+    famous: true,
+  }));
+const staySpotsInZone = staySpotsAll.filter((x) => x.zone === zid);
 const vnSpots = (Array.isArray(vnExpanded) ? vnExpanded : [])
   .filter((x) => x && x.name && (x.zone === "vietnam-wide" || !x.zone))
   .map((x) => ({
@@ -159,7 +182,7 @@ const wanted = new URLSearchParams(location.search).get("f");
 let active = FILTERS.some((f) => f.k === wanted) ? wanted : "all";
 const fbox = document.getElementById("filters");
 fbox.innerHTML = FILTERS.map((f) => `<button class="chip" data-f="${f.k}"
-  aria-pressed="${f.k === active}">${I[f.ico]}${T(f.label)}</button>`).join("");
+  aria-pressed="${f.k === active}">${I[f.ico] || EXTRA_ICO[f.ico] || ""}${T(f.label)}</button>`).join("");
 fbox.addEventListener("click", (e) => {
   const b = e.target.closest("[data-f]");
   if (!b) return;
@@ -207,7 +230,11 @@ function paint() {
     searchEl.setAttribute("aria-label", ph);
   }
   const nq = foldTxt(qStr);
-  const pool = active === "nationwide" ? [...vnSpots, ...mine] : mine;
+  const pool = active === "nationwide"
+    ? [...vnSpots, ...staySpotsAll, ...mine]
+    : active === "stay"
+      ? (nq ? staySpotsAll : staySpotsInZone)
+      : mine;
   const list = pool.filter((p) => {
     if (!f.test(p)) return false;
     if (!nq) return true;

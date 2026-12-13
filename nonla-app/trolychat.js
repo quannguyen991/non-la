@@ -155,7 +155,13 @@ function mo(on) {
 }
 
 function goiY() {
-  const ds = ["Is 45k for a bowl of noodles normal here?", "What should I pay for a coffee?", "Any vegetarian places nearby?"];
+  const ds = [
+    "Is 45k for a bowl of noodles normal here?",
+    "What should I pay for a coffee?",
+    "Any vegetarian places nearby?",
+    T("Top-rated stays & homestays here?"),
+    T("Local travel tips & itinerary ideas?"),
+  ];
   M.host.querySelector("#tlGoi").innerHTML = ds.map((q) => `<button class="tlchip" data-goi="${esc(q)}">${esc(q)}</button>`).join("");
 }
 
