@@ -156,10 +156,11 @@ function evLikeCardHTML(item, idx, T = (s) => s, esc = (s) => String(s || ""), a
   const sub = eventCategoryLabel(item.sub_type || item.group || item.category, T);
   const loc = item.district || item.province || "";
 
+  const fallbackSrc = "(location.pathname.indexOf('/web/')>-1?'../':'')+'assets/illus/quan-restaurant.jpg'";
   return `
     <button class="ev-card" ${attr}="${idx}" data-place-id="${esc(item.place_id || "")}" aria-label="${esc(item.name)}">
       <span class="ev-art" aria-hidden="true">
-        ${photo ? `<img src="${esc(photo)}" alt="${esc(item.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ""}
+        <img src="${esc(photo || "assets/illus/quan-restaurant.jpg")}" alt="${esc(item.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb=1;this.src=${fallbackSrc}}">
         <span class="ev-badge">${esc(sub)}</span>
       </span>
       <div class="ev-info">
@@ -179,10 +180,12 @@ export function suKienCardHTML(item, idx, T = (s) => s, esc = (s) => String(s ||
 
 export function suKienRailHTML(items, T = (s) => s, esc = (s) => String(s || "")) {
   if (!items || !items.length) return "";
+  const icon = `<img class="vui-sect-st" src="assets/vui/icon-lantern.webp" alt="" aria-hidden="true" width="28" height="28" loading="lazy" decoding="async" onerror="this.remove()">`;
 
   return `
     <section class="ev-section">
       <div class="sect-row">
+        ${icon}
         <h2>${esc(T("Events & activities"))}</h2>
         <span class="rule" aria-hidden="true"></span>
         <span class="note">${esc(T("Curated experiences"))}</span>
@@ -211,7 +214,7 @@ export function suKienDetailHTML(item, T = (s) => s, esc = (s) => String(s || ""
     <div class="ev-detail">
       ${photo ? `
         <figure class="ph" style="aspect-ratio:16/10;overflow:hidden;border-radius:24px;position:relative">
-          <img src="${esc(photo)}" alt="${esc(item.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+          <img src="${esc(photo)}" alt="${esc(item.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb=1;this.src=(location.pathname.indexOf('/web/')>-1?'../':'')+'assets/illus/quan-restaurant.jpg'}">
           <figcaption>${item.photo_ai ? "" : (item.source && !/google/i.test(item.source) ? esc(item.name) : `${esc(item.name)} · Google Maps`)}</figcaption>
         </figure>
       ` : ""}
@@ -818,7 +821,7 @@ export function gmapsReviewsHTML(matchOrList, { T = (s) => s, esc = (s) => Strin
           const revCount = Number(v.reviews || 0);
           return `
             <article class="gm-spot-card">
-              ${v.photo_url ? `<div class="gm-spot-ph"><img src="${esc(v.photo_url)}" alt="${esc(v.name)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>` : ""}
+              <div class="gm-spot-ph"><img src="${esc(v.photo_url || `${basePath}assets/illus/quan-restaurant.jpg`)}" alt="${esc(v.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.parentElement.style.display='none'}else{this.dataset.fb=1;this.src=(location.pathname.indexOf('/web/')>-1?'../':'')+'assets/illus/quan-restaurant.jpg'}"></div>
               <div class="gm-spot-body">
                 <div class="gm-spot-top">
                   ${v.sub_type ? `<span class="gm-spot-sub">${esc(v.sub_type)}</span>` : ""}
@@ -886,9 +889,11 @@ export function khachSanCardHTML(item, idx, T = (s) => s, esc = (s) => String(s 
 
 export function khachSanRailHTML(items, T = (s) => s, esc = (s) => String(s || "")) {
   if (!Array.isArray(items) || !items.length) return "";
+  const icon = `<img class="vui-sect-st" src="assets/vui/icon-map.webp" alt="" aria-hidden="true" width="28" height="28" loading="lazy" decoding="async" onerror="this.remove()">`;
   return `
     <section class="ev-section" id="staysRail">
       <div class="sect-row">
+        ${icon}
         <h2>${esc(T("Stays & homestays"))}</h2>
         <span class="rule" aria-hidden="true"></span>
         <span class="note">${esc(T("Curated stays"))}</span>

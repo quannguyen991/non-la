@@ -11,7 +11,7 @@
        đẹp trang.
    ═══════════════════════════════════════════════════════════════ */
 
-import { heroMascot } from "./vui.js";
+import { heroMascot, vuiImg } from "./vui.js";
 import { t as T } from "./i18n.js";
 import * as Social from "./social.js";
 import * as Local from "./localdb.js";
@@ -35,6 +35,7 @@ export function ago(iso, now = Date.now()) {
 
 const I = {
   ...RI,
+  friends: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.7-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><circle cx="17" cy="9.5" r="2.3"/><path d="M18.5 14.5c1.3.6 2 1.9 2.3 3.7"/></svg>',
   save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.8h11v16.4l-5.5-4-5.5 4z"/></svg>',
   more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>',
   photo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.8" fill="currentColor" stroke="none"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>',
@@ -50,7 +51,64 @@ export function topHtml() {
 export function chipsHtml(view) {
   const c = (v, ic, label) => `<button role="tab" class="fb-chip" data-cview="${v}" aria-selected="${view === v}">${ic}<span>${esc(T(label))}</span></button>`;
   return `<div class="fb-chips" role="tablist" aria-label="${esc(T("Community"))}">
-    ${c("feed", I.feed, "Feed")}${c("reels", I.reel, "Reels")}${c("map", I.map, "Photo map")}</div>`;
+    ${c("feed", I.feed, "Feed")}${c("reels", I.reel, "Reels")}${c("friends", I.friends, "Friends")}${c("map", I.map, "Photo map")}</div>`;
+}
+
+export function friendsPaneHtml({ friends = [], shared = [], activeFriend = "all", myCode = "NL-2026" } = {}) {
+  return `
+    <section class="fr-hero glass" aria-label="${esc(T("Friends & shared spots"))}">
+      <div class="fr-hero-top">
+        <div class="fr-hero-copy">
+          <span class="fr-kicker">${esc(T("Travel circle"))} · <b>${esc(myCode)}</b></span>
+          <h2>${esc(T("Friends & shared spots"))}</h2>
+          <p>${esc(T("Connect with friends and trade places worth visiting across Vietnam."))}</p>
+        </div>
+        ${vuiImg("sticker-friends", { cls: "fr-hero-st", size: 92 })}
+      </div>
+      <div class="fr-hero-acts">
+        <button type="button" class="btn pri" data-cact="copyinvite">${esc(T("Copy invite link"))}</button>
+        <button type="button" class="btn sec" data-cact="sharequick">${esc(T("Share a spot"))}</button>
+      </div>
+      <div class="fr-add">
+        <input id="frNameIn" type="text" maxlength="40" placeholder="${esc(T("Friend's name or code…"))}" aria-label="${esc(T("Friend's name or code…"))}">
+        <button type="button" class="btn pri" data-cact="addfriend">${esc(T("Add friend"))}</button>
+      </div>
+    </section>
+
+    <div class="fr-pills" role="group" aria-label="${esc(T("Filter by friend"))}">
+      <button type="button" class="fr-pill" data-frpick="all" aria-pressed="${String(activeFriend === "all")}">${esc(T("All"))}</button>
+      <button type="button" class="fr-pill" data-frpick="me" aria-pressed="${String(activeFriend === "me")}">${esc(T("Shared by me"))}</button>
+      ${friends.map((f) => `<button type="button" class="fr-pill" data-frpick="${esc(f.id)}" aria-pressed="${String(activeFriend === f.id)}">
+        <span class="fr-dot">${esc((f.name || "?")[0].toUpperCase())}</span>
+        <span>${esc(f.name)}${f.city ? ` · ${esc(f.city)}` : ""}</span>
+      </button>`).join("")}
+    </div>
+
+    <div class="fr-list">
+      ${shared.length ? shared.map((it) => `
+        <article class="fr-card">
+          <div class="fr-card-hd">
+            ${avHtml(it.by || "Friend")}
+            <div class="fr-card-who">
+              <b>${esc(it.by || T("Friend"))}</b>
+              <small>${esc(ago(it.createdAt))}${it.street ? ` · ${esc(it.street)}` : ""}</small>
+            </div>
+            ${it.sample ? `<span class="fb-tag">${esc(T("Sample"))}</span>` : ""}
+          </div>
+          ${it.photo ? `<img class="fr-card-ph" src="${esc(it.photo)}" alt="${esc(it.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fb){this.remove()}else{this.dataset.fb=1;this.src='assets/illus/quan-restaurant.jpg'}">` : ""}
+          <div class="fr-card-body">
+            <h3>${esc(it.name)}${it.rating ? ` <small class="fr-rate">★ ${Number(it.rating).toFixed(1)}</small>` : ""}</h3>
+            ${it.note ? `<p class="fr-card-note">“${esc(it.note)}”</p>` : ""}
+            <div class="fr-card-acts">
+              <button type="button" class="btn pri" data-frplace="${esc(it.id)}">${esc(T("Open spot"))}</button>
+              <button type="button" class="btn sec" data-frshare="${esc(it.id)}">${esc(T("Share"))}</button>
+              ${!it.sample ? `<button type="button" class="fr-del" data-frdel="${esc(it.id)}" aria-label="${esc(T("Delete"))}">×</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("") : `<p class="cempty">${esc(T("No shared spots yet — tap Share a spot on any place or add a friend above."))}</p>`}
+    </div>
+  `;
 }
 
 export function sectionHtml(title, actionHtml = "") {

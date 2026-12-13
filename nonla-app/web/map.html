@@ -290,10 +290,12 @@ function paint() {
 }
 paint();
 if (searchEl) {
+  let mapSearchTimer = null;
   searchEl.addEventListener("input", () => {
     qStr = searchEl.value || "";
     if (clearBtn) clearBtn.hidden = !qStr;
-    paint();
+    clearTimeout(mapSearchTimer);
+    mapSearchTimer = setTimeout(paint, 120);
   });
 }
 clearBtn?.addEventListener("click", () => {

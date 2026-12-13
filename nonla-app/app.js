@@ -18,6 +18,7 @@ import * as Auth from "./auth.js";
 import * as FoodMap from "./foodmap.js";
 import { SUPABASE_URL, SUPABASE_ANON } from "./config.js";
 import * as Community from "./community.js";
+import * as Social from "./social.js";
 import * as Cloud from "./cloud.js";
 import * as Outbox from "./outbox.js";
 import { validate as validatePost, farFrom, summarise, priceBand, quanGanToaDo, lamTronToaDo, icoDiaDiem } from "./posts.js";
@@ -3550,13 +3551,12 @@ function outsideHTML({ name, at = null, tags = [], web = null, kind = "place", a
    tảng. TikTok không có intent chia sẻ từ web nào cả — nên ở đó app chép
    chú thích vào clipboard và nói thẳng ra, thay vì trưng một nút dẫn về
    trang chủ TikTok rồi để người dùng tự đoán chuyện gì vừa xảy ra. */
-async function shareThing({ name, sub = "", tags = [] }) {
+async function shareThing({ id = "", name, sub = "", tags = [], zone = "", photo = "", rating = null }) {
   const text = shareText({ name, sub, tags });
-  if (navigator.share) {
-    try { await navigator.share({ title: name, text }); return; }
-    catch (e) { if (e?.name === "AbortError") return; }
-  }
-  const all = shareTargets(text);
+  const z = zone || S.zone || "";
+  const me = (Local.name() || "Traveller").trim();
+  const deepUrl = `${location.origin}/?shareplace=${encodeURIComponent(id || name)}&n=${encodeURIComponent(name)}&by=${encodeURIComponent(me)}&z=${encodeURIComponent(z)}`;
+  const all = shareTargets(`${text}\n${deepUrl}`);
   const nets = all.filter((t) => t.url);
   // Nền tảng nào KHÔNG mở được thì nói tên ra. Lặng lẽ bỏ nó khỏi lưới là
   // để người dùng đi tìm nút TikTok mà không hiểu vì sao nó không có ở đây.
@@ -3565,11 +3565,16 @@ async function shareThing({ name, sub = "", tags = [] }) {
     <h3>Share ${esc(name)}</h3>
     <p class="src">${esc(text)}</p>
     ${wave()}
-    <div class="netgrid">
+    <button class="btn pri" data-act="shareToFriends"
+      data-id="${esc(id || name)}" data-name="${esc(name)}" data-sub="${esc(sub)}"
+      data-zone="${esc(z)}" data-photo="${esc(photo || "")}" data-rating="${esc(rating ?? "")}">
+      ${I.share}<span>${esc(T("Share to Friends"))}</span>
+    </button>
+    <div class="netgrid" style="margin-top:12px">
       ${nets.map((t) => `<a class="netchip" href="${esc(t.url)}" target="_blank"
         rel="noopener noreferrer">${I.share}<span><b>${esc(t.label)}</b></span></a>`).join("")}
     </div>
-    <button class="btn sec" data-act="copyShare" data-text="${esc(text)}">${esc(T("Copy the caption"))}</button>
+    <button class="btn sec" data-act="copyShare" data-text="${esc(`${text}\n${deepUrl}`)}">${esc(T("Copy the caption"))}</button>
     <p class="seedwarn">${off.length ? `${esc(off.join(" and "))} can only share a link to a web
       page, and this is a place, not a page — ` : ""}copy the caption and paste it into the app
       when you post.</p>
@@ -3688,8 +3693,8 @@ function showPlace(id, metres = null) {
           video chứ gần như không ai gắn tên một hàng quán nhỏ. */""}
     ${outsideHTML({ name: p.name, at: p.at, kind: "place", addr: diaChi(p),
       tags: [...(p.known || []).map((k) => dishById(k)?.vi || k), p.name] })}
-    <button class="btn sec" data-act="shareThing" data-name="${esc(p.name)}"
-      data-sub="${esc(p.street || "")}"
+    <button class="btn sec" data-act="shareThing" data-id="${esc(p.id)}" data-name="${esc(p.name)}"
+      data-sub="${esc(p.street || "")}" data-zone="${esc(p.zone || "")}" data-photo="${esc(p.photo || "")}" data-rating="${esc(p.rating ?? "")}"
       data-tags="${esc((p.known || []).map((k) => dishById(k)?.vi || k).join("|"))}">
       ${I.share}${esc(T("Share this place"))}</button>
     <div id="placeCommunity"></div>
@@ -5781,6 +5786,46 @@ function renderTabs() {
     else sb.removeAttribute("aria-current");
   }
 }
+function openSharedSpotFromFriends(item) {
+  if (item === "pick") {
+    const picks = [
+      ...(S.famous || []).filter((x) => x.zone === S.zone).slice(0, 6),
+      ...(S.hotels || []).filter((x) => x.zone === S.zone).slice(0, 4).map((h) => ({ ...h, id: `gmaps-${h.place_id}`, photo: h.photo_url, street: h.address })),
+      ...S.places.filter((x) => x.zone === S.zone && x.known?.length).slice(0, 4),
+    ];
+    const seen = new Set();
+    const uniq = picks.filter((x) => { const k = x.name; if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 10);
+    openSheet(`
+      <h3>${esc(T("Share a spot with Friends"))}</h3>
+      <p class="src">${esc(zoneEn())}</p>
+      <input id="frNoteIn" type="text" maxlength="140" placeholder="${esc(T("Add a quick tip for friends (optional)…"))}" style="width:100%;margin:10px 0 12px;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:#F8FBFF">
+      <div class="fr-pick-list">
+        ${uniq.map((x) => `<button type="button" class="row" data-frsharepick="1" data-id="${esc(x.id || "")}" data-name="${esc(x.name)}" data-sub="${esc(x.street || x.address || "")}" data-zone="${esc(x.zone || S.zone)}" data-photo="${esc(x.photo || x.photo_url || "")}" data-rating="${esc(x.rating ?? "")}">
+          <span class="dot" data-l="ok"></span>
+          <span><span class="nm">${esc(x.name)}</span><span class="note">${esc(x.street || x.address || "")}</span></span>
+          <span class="amt">${I.share}</span>
+        </button>`).join("")}
+      </div>
+      <button class="btn sec" style="margin-top:12px" data-act="close">${esc(T("Close"))}</button>
+    `);
+    return;
+  }
+  if (item.placeId && S.places.some((p) => p.id === item.placeId)) {
+    return showPlace(item.placeId);
+  }
+  const detail = {
+    name: item.name,
+    address: item.street || item.zone || "",
+    photo_url: item.photo || "assets/illus/quan-restaurant.jpg",
+    rating: item.rating,
+    description: item.note || "",
+    sub_type: item.by ? `${T("Shared by")} ${item.by}` : T("Friend"),
+    maps_url: item.name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name)}` : "",
+  };
+  const gmRev = SuKien.gmapsReviewsForPlace({ id: item.placeId, name: item.name, zone: item.zone }, S.gmapsTopReviews || []);
+  openSheet(SuKien.suKienDetailHTML(detail, T, esc) + (gmRev ? SuKien.gmapsReviewsHTML(gmRev, { T, esc }) : ""));
+}
+
 function renderCommunity() {
   const alerts = S.socialInsights ? CanhBao.canhBaoChoVung(S.zone, S.socialInsights) : [];
   Community.open({
@@ -5788,6 +5833,7 @@ function renderCommunity() {
     zone: S.zone,
     zoneName: zoneEn(),
     alerts,
+    tiktoks: S.tiktokReviews || [],
     places: S.places,
     dishes: S.dishes,
     onOpenPlace: (id) => showPlace(id),
@@ -5799,6 +5845,7 @@ function renderCommunity() {
     /* Chấm quán mở thẻ quán sẵn có; chấm mốc chỉ có tên, nhóm và ghi chú. */
     onOpenDot: (d) => (d.kind === "place" ? showPlace(d.id) : openSheet(Community.sightSheet(d))),
     onOpenIsland: (q) => openSheet(Community.islandSheet(q)),
+    onOpenSharedSpot: openSharedSpotFromFriends,
     onToast: (m) => toast(m),
     onOpenSample: (p) => openSheet(Community.sampleSheet(p)),
     /* Đưa thẳng tới thẻ Account và cuộn tới nó, không chỉ đổi tab: tab You
@@ -6880,10 +6927,48 @@ document.addEventListener("click", async (ev) => {
   const sh = el("[data-act='shareThing']");
   if (sh) {
     return shareThing({
+      id: sh.dataset.id || "",
       name: sh.dataset.name || "",
       sub: sh.dataset.sub || "",
+      zone: sh.dataset.zone || "",
+      photo: sh.dataset.photo || "",
+      rating: sh.dataset.rating || null,
       tags: (sh.dataset.tags || "").split("|").filter(Boolean),
     });
+  }
+  const s2f = el("[data-act='shareToFriends']");
+  if (s2f) {
+    Social.sharePlace({
+      placeId: s2f.dataset.id || "",
+      name: s2f.dataset.name || "",
+      street: s2f.dataset.sub || "",
+      zone: s2f.dataset.zone || S.zone,
+      photo: s2f.dataset.photo || "",
+      rating: s2f.dataset.rating ? Number(s2f.dataset.rating) : null,
+      by: Local.name() || "You",
+      byMe: true,
+    });
+    closeSheet();
+    return toast(T("Shared spot to Friends"));
+  }
+  const frSp = el("[data-frsharepick]");
+  if (frSp) {
+    const note = ($("#frNoteIn")?.value || "").trim();
+    Social.sharePlace({
+      placeId: frSp.dataset.id || "",
+      name: frSp.dataset.name || "",
+      street: frSp.dataset.sub || "",
+      zone: frSp.dataset.zone || S.zone,
+      photo: frSp.dataset.photo || "",
+      rating: frSp.dataset.rating ? Number(frSp.dataset.rating) : null,
+      note,
+      by: Local.name() || "You",
+      byMe: true,
+    });
+    closeSheet();
+    toast(T("Shared spot to Friends"));
+    if (S.tab === "community") Community.refresh();
+    return;
   }
   const cp = el("[data-act='copyShare']");
   if (cp) {
@@ -6897,7 +6982,8 @@ document.addEventListener("click", async (ev) => {
     const f = featured();
     if (!f) return toast(T("Nothing badged here yet to share"));
     return shareThing({
-      name: f.place.name, sub: f.place.street,
+      id: f.place.id,
+      name: f.place.name, sub: f.place.street, zone: f.place.zone, photo: f.place.photo,
       tags: f.place.known.map((k) => dishById(k)?.vi || k),
     });
   }
@@ -7311,11 +7397,18 @@ document.addEventListener("click", (ev) => {
   }
 });
 
+let _eatSearchTimer = null;
 document.addEventListener("input", (ev) => {
   if (ev.target.id === "eatSearch") {
     const v = ev.target.value;
-    renderEat(v);
-    const i = $("#eatSearch"); i.focus(); i.setSelectionRange(v.length, v.length);
+    if (v.trim().length >= 2) ensureVnExpanded();
+    clearTimeout(_eatSearchTimer);
+    _eatSearchTimer = setTimeout(() => {
+      if ($("#eatSearch")?.value !== v) return;
+      renderEat(v);
+      const i = $("#eatSearch");
+      if (i) { i.focus(); i.setSelectionRange(v.length, v.length); }
+    }, 120);
   }
 });
 
@@ -7538,9 +7631,26 @@ async function boot() {
     go("scan");
   }
   window.addEventListener("offline", () => toast(T("Offline — everything still works")));
-  // Sau khi màn đầu đã vẽ: kéo danh sách quán Google và sự kiện về ở nền.
-  setTimeout(napQuanGoogle, 0);
-  setTimeout(napSuKienVaVuiChoi, 0);
+  // Xử lý liên kết chia sẻ từ bạn bè (?addfriend=... / ?shareplace=...)
+  try {
+    const sp = new URLSearchParams(location.search);
+    const addFr = sp.get("addfriend");
+    const shPlace = sp.get("shareplace");
+    if (addFr) {
+      Social.addFriend({ name: addFr, code: sp.get("code") || "" });
+      toast(`${T("Friend added")}: ${addFr}`);
+    }
+    if (shPlace) {
+      const shName = sp.get("n") || shPlace;
+      const shZone = sp.get("z") || S.zone;
+      const saved = Social.sharePlace({ placeId: shPlace, name: shName, zone: shZone, by: sp.get("by") || T("Friend"), byMe: false });
+      if (saved) openSharedSpotFromFriends(saved);
+    }
+    if (addFr || shPlace) history.replaceState(null, "", location.pathname + location.hash);
+  } catch { /* bỏ qua lỗi URL */ }
+  // Nạp dữ liệu theo tầng (Stage 1 nhẹ trước, Stage 2 nối tiếp, tệp toàn quốc 9 MB nạp theo nhu cầu).
+  setTimeout(napSuKienVaVuiChoi, 40);
+  setTimeout(napQuanGoogle, 120);
 }
 
 /* Vẽ lại đúng màn đang mở. Dùng khi dữ liệu nền vừa đến (danh sách quán
@@ -7601,57 +7711,77 @@ async function napQuanGoogle() {
   veLaiManHienTai();
 }
 
+async function ensureVnExpanded() {
+  if (S.vnPromise) return S.vnPromise;
+  S.vnPromise = fetch("data/_crawl/vietnam_places_expanded.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((vnExp) => {
+      S.vnExpanded = Array.isArray(vnExp) ? vnExp : [];
+      if (S.vnExpanded.length) {
+        const seenIds = new Set((S.famous || []).map((x) => x.googlePlaceId || String(x.id || "").replace(/^gmaps-/, "")));
+        for (const x of S.vnExpanded) {
+          if (!x?.name) continue;
+          const pid = x.place_id || "";
+          if (pid && seenIds.has(pid)) continue;
+          if (pid) seenIds.add(pid);
+          S.famous.push({
+            id: pid ? `gmaps-${pid}` : `vn-${S.famous.length}`,
+            googlePlaceId: pid,
+            name: x.name,
+            at: Number.isFinite(x.latitude) && Number.isFinite(x.longitude) ? [x.latitude, x.longitude] : null,
+            street: x.address || x.province || "",
+            province: x.province || "",
+            zone: (x.zone && S.maps?.[x.zone]) ? x.zone : (x.zone || "vietnam-wide"),
+            category: x.sub_type || x.category || "",
+            source: "Google Maps",
+            rating: x.rating,
+            reviews: x.reviews,
+            phone: x.phone || "",
+            mapsUrl: x.maps_url || "",
+            opening_schedule: x.opening_schedule || "",
+            ...(x.photo_url ? { photo: x.photo_url } : {}),
+            ...(Array.isArray(x.top_reviews) && x.top_reviews.length ? { top_reviews: x.top_reviews } : {}),
+          });
+        }
+      }
+      if (S.tab === "eat" && $("#eatSearch")?.value?.trim()) {
+        const v = $("#eatSearch").value;
+        S._rk.eat = "";
+        renderEat(v);
+      }
+      return S.vnExpanded;
+    })
+    .catch(() => { S.vnPromise = null; return []; });
+  return S.vnPromise;
+}
+
 /* Sự kiện văn hoá và vui chơi giải trí (su_kien_vietnam.json & vui_choi_vietnam.json).
-   Tải nền sau khi vẽ xong màn đầu, không chặn trải nghiệm khởi động. */
+   Nạp tách 2 tầng sau khi màn đầu vẽ xong để giữ khởi động tức thì. */
 async function napSuKienVaVuiChoi() {
   if (S.eventsLoaded) return;
   S.eventsLoaded = true;
   try {
-    const [sk, vc, tt, fb, gmRev, ks, vnExp] = await Promise.all([
+    const [sk, tt, fb, ks] = await Promise.all([
       fetch("data/_crawl/su_kien_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      fetch("data/_crawl/vui_choi_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/tiktok_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/fb_travel_tips.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      fetch("data/_crawl/gmaps_top_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       fetch("data/_crawl/khach_san_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      fetch("data/_crawl/vietnam_places_expanded.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]);
     S.events = sk;
-    S.entertainments = vc;
     S.tiktokReviews = Array.isArray(tt) ? tt : [];
     S.fbTips = Array.isArray(fb) ? fb : [];
-    S.gmapsTopReviews = Array.isArray(gmRev) ? gmRev : [];
     S.hotels = Array.isArray(ks) ? ks : [];
-    S.vnExpanded = Array.isArray(vnExp) ? vnExp : [];
-    if (S.vnExpanded.length) {
-      const seenIds = new Set((S.famous || []).map((x) => x.googlePlaceId || String(x.id || "").replace(/^gmaps-/, "")));
-      for (const x of S.vnExpanded) {
-        if (!x?.name) continue;
-        const pid = x.place_id || "";
-        if (pid && seenIds.has(pid)) continue;
-        if (pid) seenIds.add(pid);
-        S.famous.push({
-          id: pid ? `gmaps-${pid}` : `vn-${S.famous.length}`,
-          googlePlaceId: pid,
-          name: x.name,
-          at: Number.isFinite(x.latitude) && Number.isFinite(x.longitude) ? [x.latitude, x.longitude] : null,
-          street: x.address || x.province || "",
-          province: x.province || "",
-          zone: (x.zone && S.maps?.[x.zone]) ? x.zone : (x.zone || "vietnam-wide"),
-          category: x.sub_type || x.category || "",
-          source: "Google Maps",
-          rating: x.rating,
-          reviews: x.reviews,
-          phone: x.phone || "",
-          mapsUrl: x.maps_url || "",
-          opening_schedule: x.opening_schedule || "",
-          ...(x.photo_url ? { photo: x.photo_url } : {}),
-          ...(Array.isArray(x.top_reviews) && x.top_reviews.length ? { top_reviews: x.top_reviews } : {}),
-        });
-      }
-    }
     if (S.tab === "map") renderMap();
-    if (S.tab === "eat" && $("#eatQ")?.value?.trim()) { S._rk.eat = ""; renderEat(); }
+    if (S.tab === "community") Community.setTikToks(S.tiktokReviews);
+    setTimeout(async () => {
+      const [vc, gmRev] = await Promise.all([
+        fetch("data/_crawl/vui_choi_vietnam.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+        fetch("data/_crawl/gmaps_top_reviews.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      ]);
+      S.entertainments = vc;
+      S.gmapsTopReviews = Array.isArray(gmRev) ? gmRev : [];
+      if (S.tab === "map") renderMap();
+    }, 260);
   } catch {
     S.eventsLoaded = false;
   }

@@ -712,3 +712,8 @@ dialog.tt-modal::backdrop{background:rgba(11,42,74,.52);backdrop-filter:blur(3px
 .gm-rev-meta b{color:var(--ngoc-sau);font-size:13px}
 .gm-rev-txt{margin:0;font-size:13.5px;line-height:1.5;color:var(--muc)}
 .gm-rev-all{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:13px;font-weight:700;color:#1D6FD8;text-decoration:none}
+
+/* Chuyển động mượt & tối ưu tải danh sách dài */
+.panel,.spotrow,.tt-card,.fb-card,.gm-spot-card{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease}
+.spotlist,.tt-web-grid,.fb-web-grid,.gm-spot-grid{content-visibility:auto;contain-intrinsic-size:280px}
+@media (prefers-reduced-motion:reduce){.panel,.spotrow,.tt-card,.fb-card,.gm-spot-card{transition:none!important}}

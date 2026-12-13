@@ -428,7 +428,15 @@ export const DICH_PHU = {
     "Curated stays": "Lưu trú chọn lọc",
     "Hotels, homestays & resorts in this area": "Khách sạn, homestay & resort tại khu vực này",
     "Top-rated stays & homestays here?": "Khách sạn, homestay đánh giá cao ở đây?",
-    "Local travel tips & itinerary ideas?": "Mẹo du lịch & gợi ý lịch trình quanh đây?"
+    "Local travel tips & itinerary ideas?": "Mẹo du lịch & gợi ý lịch trình quanh đây?",
+    "Share to Friends": "Chia sẻ tới Bạn bè",
+    "Share a spot with Friends": "Chia sẻ địa điểm cho Bạn bè",
+    "Add a quick tip for friends (optional)…": "Ghi nhanh mẹo hay cho bạn bè (tuỳ chọn)…",
+    "Friend added": "Đã kết bạn",
+    "Enter a friend's name or code": "Nhập tên hoặc mã bạn bè",
+    "Connect with me on Nón Lá": "Kết bạn với mình trên Nón Lá",
+    "Invite link copied": "Đã sao chép link mời bạn",
+    "Share spot link": "Chia sẻ link địa điểm"
   },
   "ko": {
     "Share my profile": "내 프로필 공유",
@@ -841,7 +849,15 @@ export const DICH_PHU = {
     "Curated stays": "엄선된 숙소",
     "Hotels, homestays & resorts in this area": "이 지역의 호텔, 홈스테이 및 리조트",
     "Top-rated stays & homestays here?": "이곳의 평점 좋은 호텔·홈스테이는?",
-    "Local travel tips & itinerary ideas?": "현지 여행 팁과 일정 추천은?"
+    "Local travel tips & itinerary ideas?": "현지 여행 팁과 일정 추천은?",
+    "Share to Friends": "친구에게 공유",
+    "Share a spot with Friends": "친구에게 장소 공유하기",
+    "Add a quick tip for friends (optional)…": "친구를 위한 간단한 팁 추가 (선택)…",
+    "Friend added": "친구가 추가되었습니다",
+    "Enter a friend's name or code": "친구 이름 또는 코드를 입력하세요",
+    "Connect with me on Nón Lá": "Nón Lá에서 저와 친구를 맺어요",
+    "Invite link copied": "초대 링크를 복사했습니다",
+    "Share spot link": "장소 링크 공유"
   },
   "zh": {
     "Share my profile": "分享我的资料",
@@ -1254,7 +1270,15 @@ export const DICH_PHU = {
     "Curated stays": "精选住宿",
     "Hotels, homestays & resorts in this area": "该地区的酒店、民宿与度假村",
     "Top-rated stays & homestays here?": "这里评分高的酒店和民宿有哪些？",
-    "Local travel tips & itinerary ideas?": "有什么本地旅行贴士或行程建议？"
+    "Local travel tips & itinerary ideas?": "有什么本地旅行贴士或行程建议？",
+    "Share to Friends": "分享给好友",
+    "Share a spot with Friends": "与好友分享地点",
+    "Add a quick tip for friends (optional)…": "给好友留一句小贴士（可选）…",
+    "Friend added": "已添加好友",
+    "Enter a friend's name or code": "请输入好友昵称或代码",
+    "Connect with me on Nón Lá": "在 Nón Lá 上和我加为好友",
+    "Invite link copied": "已复制邀请链接",
+    "Share spot link": "分享地点链接"
   },
   "ja": {
     "Share my profile": "プロフィールを共有",
@@ -1667,7 +1691,15 @@ export const DICH_PHU = {
     "Curated stays": "厳選された宿泊先",
     "Hotels, homestays & resorts in this area": "このエリアのホテル・ホームステイ・リゾート",
     "Top-rated stays & homestays here?": "この周辺で評価の高いホテルやホームステイは？",
-    "Local travel tips & itinerary ideas?": "現地の旅のヒントやモデルコースは？"
+    "Local travel tips & itinerary ideas?": "現地の旅のヒントやモデルコースは？",
+    "Share to Friends": "友達にシェア",
+    "Share a spot with Friends": "友達にスポットをシェア",
+    "Add a quick tip for friends (optional)…": "友達へのメモを一言追加（任意）…",
+    "Friend added": "友達を追加しました",
+    "Enter a friend's name or code": "友達の名前かコードを入力してください",
+    "Connect with me on Nón Lá": "Nón Láでつながりましょう",
+    "Invite link copied": "招待リンクをコピーしました",
+    "Share spot link": "スポットのリンクを共有"
   },
   "ru": {
     "Share my profile": "Поделиться профилем",
@@ -2080,7 +2112,15 @@ export const DICH_PHU = {
     "Curated stays": "Подборка жилья",
     "Hotels, homestays & resorts in this area": "Отели, гостевые дома и курорты в этом районе",
     "Top-rated stays & homestays here?": "Какие отели и гостевые дома здесь с лучшими отзывами?",
-    "Local travel tips & itinerary ideas?": "Местные советы и идеи маршрутов здесь?"
+    "Local travel tips & itinerary ideas?": "Местные советы и идеи маршрутов здесь?",
+    "Share to Friends": "Поделиться с друзьями",
+    "Share a spot with Friends": "Поделиться местом с друзьями",
+    "Add a quick tip for friends (optional)…": "Короткий совет для друзей (необязательно)…",
+    "Friend added": "Друг добавлен",
+    "Enter a friend's name or code": "Введите имя или код друга",
+    "Connect with me on Nón Lá": "Добавьтесь ко мне в Nón Lá",
+    "Invite link copied": "Ссылка-приглашение скопирована",
+    "Share spot link": "Поделиться ссылкой на место"
   },
   "fr": {
     "Share my profile": "Partager mon profil",
@@ -2493,7 +2533,15 @@ export const DICH_PHU = {
     "Curated stays": "Séjours sélectionnés",
     "Hotels, homestays & resorts in this area": "Hôtels, chambres d'hôtes et resorts dans ce quartier",
     "Top-rated stays & homestays here?": "Meilleurs hôtels et chambres d'hôtes ici ?",
-    "Local travel tips & itinerary ideas?": "Conseils locaux et idées d'itinéraires ?"
+    "Local travel tips & itinerary ideas?": "Conseils locaux et idées d'itinéraires ?",
+    "Share to Friends": "Partager aux amis",
+    "Share a spot with Friends": "Partager un lieu avec vos amis",
+    "Add a quick tip for friends (optional)…": "Ajouter une petite astuce pour vos amis (facultatif)…",
+    "Friend added": "Ami ajouté",
+    "Enter a friend's name or code": "Entrez le nom ou le code d'un ami",
+    "Connect with me on Nón Lá": "Rejoignez-moi sur Nón Lá",
+    "Invite link copied": "Lien d'invitation copié",
+    "Share spot link": "Partager le lien du lieu"
   },
   "th": {
     "Share my profile": "แชร์โปรไฟล์ของฉัน",
@@ -2906,7 +2954,15 @@ export const DICH_PHU = {
     "Curated stays": "ที่พักคัดสรร",
     "Hotels, homestays & resorts in this area": "โรงแรม โฮมสเตย์ และรีสอร์ทในย่านนี้",
     "Top-rated stays & homestays here?": "โรงแรมและโฮมสเตย์ที่ได้คะแนนดีแถวนี้มีที่ไหนบ้าง?",
-    "Local travel tips & itinerary ideas?": "มีเคล็ดลับท้องถิ่นและไอเดียจัดทริปไหม?"
+    "Local travel tips & itinerary ideas?": "มีเคล็ดลับท้องถิ่นและไอเดียจัดทริปไหม?",
+    "Share to Friends": "แชร์ให้เพื่อน",
+    "Share a spot with Friends": "แชร์สถานที่ให้เพื่อน",
+    "Add a quick tip for friends (optional)…": "เพิ่มทิปสั้นๆ ให้เพื่อน (ไม่บังคับ)…",
+    "Friend added": "เพิ่มเพื่อนแล้ว",
+    "Enter a friend's name or code": "กรอกชื่อหรือรหัสเพื่อน",
+    "Connect with me on Nón Lá": "มาเป็นเพื่อนกันบน Nón Lá",
+    "Invite link copied": "คัดลอกลิงก์ชวนเพื่อนแล้ว",
+    "Share spot link": "แชร์ลิงก์สถานที่"
   },
   "ms": {
     "Share my profile": "Kongsi profil saya",
@@ -3319,7 +3375,15 @@ export const DICH_PHU = {
     "Curated stays": "Penginapan pilihan",
     "Hotels, homestays & resorts in this area": "Hotel, inap desa & resort di kawasan ini",
     "Top-rated stays & homestays here?": "Hotel & inap desa bertaraf tinggi di sini?",
-    "Local travel tips & itinerary ideas?": "Tip perjalanan tempatan & idea jadual?"
+    "Local travel tips & itinerary ideas?": "Tip perjalanan tempatan & idea jadual?",
+    "Share to Friends": "Kongsi ke Rakan",
+    "Share a spot with Friends": "Kongsi tempat dengan Rakan",
+    "Add a quick tip for friends (optional)…": "Tambah tip ringkas untuk rakan (pilihan)…",
+    "Friend added": "Rakan ditambah",
+    "Enter a friend's name or code": "Masukkan nama atau kod rakan",
+    "Connect with me on Nón Lá": "Berhubung dengan saya di Nón Lá",
+    "Invite link copied": "Pautan jemputan disalin",
+    "Share spot link": "Kongsi pautan tempat"
   },
   "de": {
     "Share my profile": "Mein Profil teilen",
@@ -3732,6 +3796,14 @@ export const DICH_PHU = {
     "Curated stays": "Ausgewählte Unterkünfte",
     "Hotels, homestays & resorts in this area": "Hotels, Gastfamilien & Resorts in dieser Gegend",
     "Top-rated stays & homestays here?": "Bestbewertete Hotels & Unterkünfte hier?",
-    "Local travel tips & itinerary ideas?": "Lokale Reisetipps & Routenideen?"
+    "Local travel tips & itinerary ideas?": "Lokale Reisetipps & Routenideen?",
+    "Share to Friends": "Mit Freunden teilen",
+    "Share a spot with Friends": "Einen Ort mit Freunden teilen",
+    "Add a quick tip for friends (optional)…": "Kurzen Tipp für Freunde hinzufügen (optional)…",
+    "Friend added": "Freund hinzugefügt",
+    "Enter a friend's name or code": "Name oder Code eines Freundes eingeben",
+    "Connect with me on Nón Lá": "Verbinde dich mit mir auf Nón Lá",
+    "Invite link copied": "Einladungslink kopiert",
+    "Share spot link": "Ortslink teilen"
   }
 };

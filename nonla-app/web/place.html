@@ -268,6 +268,7 @@ if (!p) {
           <button class="btn pri wide" id="saveBtn">${I.bookmark}${T("Save to my journal")}</button>`
           : `<p class="small muted" style="margin:8px 0 14px">${T("Saving a place writes it into your journal, so it needs an account to write into.")}</p>
           <a class="btn pri wide" href="login.html">${I.lock}${T("Log in to save")}</a>`}
+        <button class="btn sec wide" id="sharePlaceBtn" style="margin-top:10px">${I.arrow}${T("Share spot link")}</button>
       </div>
 
       <div class="panel pad">
@@ -320,6 +321,21 @@ if (!p) {
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg || e.target.closest("[data-dlg-close]")) dlg.close();
   });
+
+  const shBtn = document.getElementById("sharePlaceBtn");
+  if (shBtn) {
+    shBtn.onclick = async () => {
+      const shareUrl = `${location.origin}/?shareplace=${encodeURIComponent(p.id)}&n=${encodeURIComponent(p.name)}&z=${encodeURIComponent(p.zone || "")}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: p.name, text: `${p.name} — Nón Lá`, url: shareUrl }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        shBtn.innerHTML = `${I.arrow}${T("Copied")}`;
+        setTimeout(() => { shBtn.innerHTML = `${I.arrow}${T("Share spot link")}`; }, 1800);
+      } catch {}
+    };
+  }
 
   if (signedIn()) {
   const KEY = "nl.saved";

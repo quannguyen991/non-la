@@ -204,8 +204,8 @@ function accountHtml() {
     <div class="wc-page">
       ${brandHtml("bell")}
       <div class="wc-round">
-        <img src="assets/sights/cau-rong.jpg" alt="" decoding="async"
-             onerror="this.closest('.wc-round').hidden=true">
+        <img src="assets/web/hero-riverside.jpg" alt="" decoding="async"
+             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/sights/chua-cau.jpg'}else{this.closest('.wc-round').hidden=true}">
       </div>
       <div class="wc-form">
         <h1 class="wc-title">${esc(cloudOn && M.mode !== "signup" ? T("Welcome back") : T("Ready to explore?"))}</h1>

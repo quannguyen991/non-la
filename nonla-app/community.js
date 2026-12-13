@@ -22,13 +22,14 @@ import * as Reels from "./reels.js";
 import * as Fb from "./cong-dong-fb.js";
 import { shareOrDownloadCard } from "./sharecard.js";
 import { t as T } from "./i18n.js";
+import { tiktokChoVung } from "./sukien.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], zone: "", zoneName: "", alerts: [], cb: {},
+const M = { host: null, posts: [], seed: [], seedAll: null, seedComments: {}, places: [], dishes: [], zone: "", zoneName: "", alerts: [], tiktoks: [], cb: {},
   view: "feed", cat: "", pinPosts: [], allPins: [], maps: {}, dots: null, showDots: false,
-  stories: [], localReels: [], reelAt: 0 };
+  stories: [], localReels: [], reelAt: 0, activeFriend: "all" };
 
 /* ── bài mẫu ship kèm app ─────────────────────────────────────
    VÌ SAO CÓ CHÚNG
@@ -217,7 +218,12 @@ async function paint() {
         Connect a project in <em>${esc(T("You → Account"))}</em> and these notes start syncing.</span>
       <button class="btn sec" data-cact="connect">${esc(T("Set it up"))}</button></div>`}
     ${Fb.chipsHtml(M.view)}
-    ${M.view === "map" ? mapPane() : feedPane()}`;
+    ${M.view === "map" ? mapPane() : M.view === "friends" ? Fb.friendsPaneHtml({
+      friends: Social.listFriends(),
+      shared: Social.listSharedPlaces(M.activeFriend),
+      activeFriend: M.activeFriend,
+      myCode: Social.myInviteCode(),
+    }) : feedPane()}`;
   if (M.view === "map") await mountMap();
   if (M.view === "reels") mountReels();
 }
@@ -227,9 +233,11 @@ const imgOf = (p) => (p.seed ? p.photo : p.local ? Local.photoUrl(p) : (p.photoP
 
 /** Reel = video thật trên máy trước, rồi reel ảnh mẫu của vùng đang mở. */
 function reelItems() {
+  const zoneTt = tiktokChoVung(M.zone, M.tiktoks || [], { limit: 30 });
   return Reels.reelsFrom({
     locals: M.localReels,
     seed: M.seed.map((p) => ({ ...p, dishVi: M.dishes.find((d) => d.id === p.dishId)?.vi || "" })),
+    tiktoks: zoneTt,
     cover: Stories.coverFor(M.zone, M.maps),
     videoUrl: Local.videoUrl, photoUrl: Local.photoUrl,
   });
@@ -246,7 +254,7 @@ function mountReels() {
   if (!app || !M.host) return;
   if (!items.length) { M.view = "feed"; return void paint(); }
   Reels.show(app, {
-    items, start: M.reelAt || 0,
+    items, start: M.reelAt || 0, zone: M.zone,
     onView: (v) => { M.view = v === "map" ? "map" : "feed"; M.reelAt = 0; Reels.destroy(); paint(); },
     onThread: (id) => { M.lastThread = String(id); M.cb.onThread?.(id); },
     onToast: (m) => M.cb.onToast?.(m),
@@ -451,14 +459,20 @@ async function discardStuck() {
   await paint();
 }
 
-export async function open({ host, zone, zoneName = "", alerts = [], places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast }) {
+export async function open({ host, zone, zoneName = "", alerts = [], tiktoks = [], places = [], dishes = [], maps = {}, onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onOpenSharedSpot, onToast }) {
   M.host = host; M.zone = zone; M.zoneName = zoneName || zone; M.alerts = Array.isArray(alerts) ? alerts : [];
+  M.tiktoks = Array.isArray(tiktoks) ? tiktoks : [];
   M.places = places; M.dishes = dishes; M.maps = maps; M.dots = null;
   M.view = "feed";                  // quay lại tab Cộng đồng luôn bắt đầu ở bảng tin, không tự mở bản đồ
-  M.cb = { onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onToast };
-  M.posts = []; M.seed = []; M.pinPosts = []; M.stories = []; M.localReels = []; M.reelAt = 0;
+  M.cb = { onOpenPlace, onCompose, onNewPost, onReport, onConnect, onThread, onOpenPin, onOpenSample, onOpenDot, onOpenIsland, onOpenSharedSpot, onToast };
+  M.posts = []; M.seed = []; M.pinPosts = []; M.stories = []; M.localReels = []; M.reelAt = 0; M.activeFriend = "all";
   await paint();                       // vẽ khung ngay, đừng để màn hình trắng
   await refresh();
+}
+
+export function setTikToks(list = []) {
+  M.tiktoks = Array.isArray(list) ? list : [];
+  if (M.host && (M.view === "feed" || M.view === "reels")) paint();
 }
 
 export async function refresh() {
@@ -757,9 +771,57 @@ export function handleClick(target) {
   const vw = target.closest("[data-cview]");
   if (vw) {
     const v = vw.dataset.cview;
-    M.view = v === "map" ? "map" : v === "reels" ? "reels" : "feed";
+    M.view = v === "map" ? "map" : v === "reels" ? "reels" : v === "friends" ? "friends" : "feed";
     M.reelAt = 0;
     if (M.view !== "map") AnhUI.destroy();
+    paint();
+    return true;
+  }
+  const frPick = target.closest("[data-frpick]");
+  if (frPick) {
+    M.activeFriend = frPick.dataset.frpick || "all";
+    paint();
+    return true;
+  }
+  if (target.closest("[data-cact='addfriend']")) {
+    const nm = document.getElementById("frNameIn")?.value?.trim();
+    if (!nm) { M.cb.onToast?.(T("Enter a friend's name or code")); return true; }
+    Social.addFriend({ name: nm, code: /^NL-/i.test(nm) ? nm : "" });
+    M.cb.onToast?.(T("Friend added"));
+    paint();
+    return true;
+  }
+  if (target.closest("[data-cact='copyinvite']")) {
+    const me = (Local.name() || "Traveller").trim();
+    const url = `${location.origin}/?addfriend=${encodeURIComponent(me)}&code=${encodeURIComponent(Social.myInviteCode())}`;
+    const txt = `${T("Connect with me on Nón Lá")}: ${url}`;
+    if (navigator.share) navigator.share({ title: "Nón Lá", text: txt, url }).catch(() => {});
+    else navigator.clipboard?.writeText(url).then(() => M.cb.onToast?.(T("Invite link copied"))).catch(() => {});
+    return true;
+  }
+  if (target.closest("[data-cact='sharequick']")) {
+    M.cb.onOpenSharedSpot?.("pick");
+    return true;
+  }
+  const frPl = target.closest("[data-frplace]");
+  if (frPl) {
+    const item = Social.listSharedPlaces("all").find((x) => x.id === frPl.dataset.frplace);
+    if (item) M.cb.onOpenSharedSpot?.(item);
+    return true;
+  }
+  const frSh = target.closest("[data-frshare]");
+  if (frSh) {
+    const item = Social.listSharedPlaces("all").find((x) => x.id === frSh.dataset.frshare);
+    if (item) {
+      const url = `${location.origin}/?shareplace=${encodeURIComponent(item.placeId || item.name)}&by=${encodeURIComponent(item.by || "Friend")}&z=${encodeURIComponent(item.zone || M.zone)}`;
+      if (navigator.share) navigator.share({ title: item.name, text: item.note || item.name, url }).catch(() => {});
+      else navigator.clipboard?.writeText(`${item.name} — ${url}`).then(() => M.cb.onToast?.(T("Copied"))).catch(() => {});
+    }
+    return true;
+  }
+  const frDel = target.closest("[data-frdel]");
+  if (frDel) {
+    Social.removeSharedPlace(frDel.dataset.frdel);
     paint();
     return true;
   }

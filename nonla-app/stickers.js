@@ -225,6 +225,23 @@ export const ART = {
   sight: `<path d="M50 4l13 26 29 4-21 20 5 29-26-14-26 14 5-29L8 34l29-4Z" fill="#F6CB52" ${L}/>
     <path d="M50 20l7 14 15 2-11 11 3 15-14-8" fill="#FFE98A" opacity=".7"/>
     <circle cx="50" cy="52" r="10" fill="#fff" ${L}/><circle cx="50" cy="52" r="5" fill="#4C8FBF"/>`,
+  friends: `<circle cx="34" cy="40" r="14" fill="#F2C7A0" ${L}/><circle cx="66" cy="40" r="14" fill="#E9B98C" ${L}/>
+    <path d="M12 88c2-18 12-26 22-26s20 8 22 26Z" fill="#164A86" ${L}/>
+    <path d="M44 88c2-18 12-26 22-26s20 8 22 26Z" fill="#2F7DE1" ${L}/>
+    <path d="M34 10 54 24H14Z" fill="#F2D98F" stroke="#A9803A" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="29" cy="41" r="1.8" fill="#2A211B"/><circle cx="39" cy="41" r="1.8" fill="#2A211B"/>
+    <circle cx="61" cy="41" r="1.8" fill="#2A211B"/><circle cx="71" cy="41" r="1.8" fill="#2A211B"/>`,
+  reel: `<rect x="14" y="28" width="72" height="54" rx="14" fill="#0B2A4A" ${L}/>
+    <path d="M14 42H86" stroke="#2F7DE1" stroke-width="2.6"/><path d="m28 28 8 14M48 28l8 14M68 28l8 14" stroke="#F6CB52" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="43,52 63,63 43,74" fill="#F6CB52" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="78" cy="18" r="5" fill="#F6CB52"/>`,
+  hotel: `<rect x="16" y="30" width="68" height="58" rx="8" fill="#FBF7EC" ${L}/>
+    <path d="M10 34 50 10 90 34Z" fill="#164A86" ${L}/>
+    <g fill="#4C8FBF" ${L}><rect x="26" y="42" width="12" height="14" rx="2"/><rect x="62" y="42" width="12" height="14" rx="2"/></g>
+    <path d="M42 88V62a8 8 0 0 1 16 0v26Z" fill="#C9A227" ${L}/>
+    <circle cx="50" cy="22" r="4" fill="#F6CB52"/>`,
+  "heart-pin": `<path d="M50 92C50 92 14 58 14 34a36 36 0 0 1 72 0c0 24-36 58-36 58Z" fill="#2F7DE1" ${L}/>
+    <path d="M50 47s-14-9.5-14-19.5A8.5 8.5 0 0 1 50 22a8.5 8.5 0 0 1 14 5.5C64 37.5 50 47 50 47Z" fill="#FFFDF5"/>`,
 };
 
 /** SVG nhãn dán → chuỗi <svg> đầy đủ (dùng làm nguồn ảnh cho canvas). */

@@ -109,8 +109,8 @@ export const setZone = (z) => localStorage.setItem(ZONE_KEY, z);
 /* Ảnh thiếu thì KHÔNG để khung ảnh vỡ: thay bằng nền giấy dó, đúng cách
    app xử lý. Một icon ảnh hỏng giữa trang đọc ra là "trang này lỗi". */
 export function photo(src, alt, cls = "") {
-  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"
-    class="${cls}" onerror="this.style.display='none';this.parentElement.classList.add('noimg')">`;
+  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+    class="${cls}" onerror="if(!this.dataset.fb&&this.src.indexOf('illus/quan-')===-1){this.dataset.fb=1;this.src='../assets/illus/quan-restaurant.jpg'}else{this.style.display='none';this.parentElement.classList.add('noimg')}">`;
 }
 
 /* ── cổng đăng nhập ──────────────────────────────────────────

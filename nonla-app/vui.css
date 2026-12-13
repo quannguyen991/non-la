@@ -140,4 +140,11 @@
 /* nhãn "tim phở" cạnh tiêu đề tab Ăn gì */
 .vui-eat-st{position:absolute;right:96px;top:2px;width:40px;height:40px;z-index:2;transform:rotate(-12deg);
   filter:drop-shadow(0 6px 8px rgba(11,42,74,.15));animation:vui-sway 3.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.vui-eat-st{animation:none}}
+
+/* chuyển cảnh mượt & tối ưu cuộn */
+.view:not([hidden]){animation:vui-fadeSlide .26s cubic-bezier(.22,1,.36,1) both}
+@keyframes vui-fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ev-section,.tt-section,.fb-section,.dk-sights,.dk-trips,.fb-feed{content-visibility:auto;contain-intrinsic-size:260px}
+.ev-card,.tt-card,.fb-card,.mini-card,.ex-card,.fr-card{transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease}
+.ev-card:hover,.tt-card:hover,.fb-card:hover,.fr-card:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.vui-eat-st,.view:not([hidden]){animation:none!important}.ev-card,.tt-card,.fb-card,.mini-card,.ex-card,.fr-card{transition:none!important}}

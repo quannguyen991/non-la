@@ -25,9 +25,9 @@ export function vuiImg(name, { cls = "", alt = "", size = 96, eager = false } = 
 
 /* Bộ tư thế theo ngữ cảnh. Tư thế ĐẦU là tư thế chắc chắn có ảnh (lô đầu). */
 export const POSES = {
-  map:       ["mascot-explore", "mascot-backpack", "mascot-photo", "mascot-hello", "mascot-jump"],
-  eat:       ["mascot-hungry", "mascot-coffee", "mascot-love"],
-  community: ["mascot-hello", "mascot-peace", "mascot-photo", "mascot-bye"],
+  map:       ["mascot-explore", "mascot-backpack", "mascot-photo", "mascot-hello", "mascot-jump", "mascot-fair"],
+  eat:       ["mascot-hungry", "mascot-coffee", "mascot-love", "mascot-fair"],
+  community: ["mascot-hello", "mascot-peace", "mascot-photo", "mascot-bye", "mascot-love"],
   me:        ["mascot-hello", "mascot-peace", "mascot-jump", "mascot-love", "mascot-scan", "mascot-coffee"],
   plan:      ["mascot-thinking", "mascot-lantern", "mascot-explore", "mascot-photo", "mascot-jump", "mascot-backpack"],
 };
@@ -88,8 +88,12 @@ const PICKS = [
   { img: "icon-scan",       label: "Scan",      attr: 'data-gotab="scan"',      cls: "wide", tint: "#D8ECFF" },
   { img: "icon-money",      label: "Bargain",   attr: 'data-act="bargainOpen"', cls: "",     tint: "#FFF1C4" },
   { img: "sticker-xinchao", label: "Say it",    attr: 'data-act="show"',        cls: "",     tint: "#E7E3FF" },
-  { img: "icon-cyclo",      label: "Trips",     attr: 'data-act="cdOpen"',      cls: "bar",  tint: "#DAF3E5" },
+  { img: "icon-cyclo",      label: "Trips",     attr: 'data-act="cdOpen"',      cls: "bar",  tint: "#DDEEFF" },
 ];
+
+export function sectionBadge(name, size = 30) {
+  return vuiImg(name, { cls: "vui-sect-st", size });
+}
 
 export function quickPicksHTML(T) {
   return `
