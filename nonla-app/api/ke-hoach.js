@@ -19,9 +19,9 @@ import { SO_THICH, kiemAI, loiNhacKeHoach, monCuaVung, WHY_MAX_SAU } from "../kh
 
 export const config = { maxDuration: 60 };
 
-import pricesDoc from "../data/prices.json";
-import dishesDoc from "../data/dishes.json";
-import mapsDoc from "../data/maps.json";
+import pricesDoc from "../data/prices.json" with { type: "json" };
+import dishesDoc from "../data/dishes.json" with { type: "json" };
+import mapsDoc from "../data/maps.json" with { type: "json" };
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;

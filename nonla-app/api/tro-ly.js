@@ -18,11 +18,11 @@ import { nguonHopLe, cauHinh, cors, kiemTraThan, quaTai, goiModel } from "./_cha
 
 export const config = { maxDuration: 60 };
 
-import pricesDoc from "../data/prices.json";
-import placesDoc from "../data/places.json";
-import dishesDoc from "../data/dishes.json";
-import mapsDoc from "../data/maps.json";
-import crawlDoc from "../data/_crawl/quan-an-google-maps.json";
+import pricesDoc from "../data/prices.json" with { type: "json" };
+import placesDoc from "../data/places.json" with { type: "json" };
+import dishesDoc from "../data/dishes.json" with { type: "json" };
+import mapsDoc from "../data/maps.json" with { type: "json" };
+import crawlDoc from "../data/_crawl/quan-an-google-maps.json" with { type: "json" };
 import { mergeCrawled } from "../quan-data.js";
 const DATA = { prices: pricesDoc, places: { places: mergeCrawled(placesDoc.places, crawlDoc, mapsDoc.zones) }, dishes: dishesDoc, maps: mapsDoc };
 const NGU_CANH = new Map();                  // zid -> chuỗi ngữ cảnh, dựng một lần mỗi phiên chạy

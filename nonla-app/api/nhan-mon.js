@@ -27,7 +27,7 @@ import { nguonHopLe, cauHinh, cors, kiemTraThan, quaTai, goiModel } from "./_cha
    là người dùng nhận lỗi cho một ảnh đáng lẽ đọc được. 60 giây là trần của gói. */
 export const config = { maxDuration: 60 };
 
-import dishesDoc from "../data/dishes.json";
+import dishesDoc from "../data/dishes.json" with { type: "json" };
 const DISHES = dishesDoc.dishes;
 const LOI_NHAC = loiNhacNhanMon(DISHES);
 const TOI_DA_ANH = 700_000;
