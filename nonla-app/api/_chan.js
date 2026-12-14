@@ -155,7 +155,13 @@ async function mot(cfg, model, messages, henMs, maxTokens) {
         body: JSON.stringify({ model, max_tokens: maxTokens, ...(cfg.extra || {}), messages }),
       });
       if (!r.ok) {
-        lastErr = Object.assign(new Error("model"), { status: r.status });
+        let detail = "";
+        try {
+          const t = await r.text();
+          const j = JSON.parse(t);
+          detail = String(j?.error?.message || j?.[0]?.error?.message || t).slice(0, 160);
+        } catch {}
+        lastErr = Object.assign(new Error("model"), { status: r.status, detail });
         if ((r.status === 429 || r.status === 403 || r.status >= 500) && i + 1 < keys.length) continue;
         throw lastErr;
       }

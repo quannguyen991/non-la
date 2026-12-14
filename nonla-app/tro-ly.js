@@ -114,7 +114,7 @@ ${sightLines || "(none described)"}${stayLines ? `\n\nSTAYS & HOMESTAYS IN THIS 
 /** Địa chỉ hàm trợ lý: cùng tên miền trên Vercel/Pages, còn lại gọi sang bản Pages. */
 export function diemTroLy(loc = globalThis.location) {
   const host = loc?.hostname || "";
-  return /\.(vercel\.app|pages\.dev)$/.test(host) ? "/api/tro-ly" : "https://nonla-etm.pages.dev/api/tro-ly";
+  return /\.vercel\.app$/.test(host) ? "/api/tro-ly" : "https://nonla-app.vercel.app/api/tro-ly";
 }
 
 /** Địa chỉ hàm AI Research trực tuyến. */

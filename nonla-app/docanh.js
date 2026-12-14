@@ -184,7 +184,7 @@ export function sangVanBan(kq) {
    Cloudflare — hàm ấy tự kiểm Origin. */
 export function diemDocAnh(loc = globalThis.location) {
   const host = loc?.hostname || "";
-  return /\.(vercel\.app|pages\.dev)$/.test(host) ? "/api/doc-anh" : "https://nonla-etm.pages.dev/api/doc-anh";
+  return /\.vercel\.app$/.test(host) ? "/api/doc-anh" : "https://nonla-app.vercel.app/api/doc-anh";
 }
 
 let mayChu = null;
