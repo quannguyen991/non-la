@@ -280,7 +280,7 @@ function stopMicTl() {
 function toggleMicTl() {
   if (M.listening) { stopMicTl(); return; }
   if (!M.voiceOn) { M.voiceOn = true; VoiceLily.preload(); }
-  const langCode = (curLang?.() || "vi") === "en" ? "en-GB" : "vi-VN";
+  const langCode = (curLang?.() || "en") === "en" ? "en-GB" : "vi-VN";
   M.listening = true;
   syncVoiceTl();
   M.micCtrl = VoiceLily.listen({
@@ -302,7 +302,7 @@ function toggleMicTl() {
 
 function askNearMe() {
   if (M.busy) return;
-  const q = (curLang?.() || "vi") === "en"
+  const q = (curLang?.() || "en") === "en"
     ? "I'm here — where can I travel? Suggest places with Google Maps links, reviews, and TikTok videos."
     : "Tôi đang ở đây, có thể đi du lịch những đâu? Gợi ý địa điểm kèm link Google Maps, bài review và TikTok.";
   const finish = (coords) => gui(q, { useGps: true, coords });
@@ -474,7 +474,7 @@ async function gui(raw, opts = {}) {
 
   if (!navigator.onLine) {
     if (disc) {
-      const msg = (curLang?.() || "vi") === "en" ? disc.summaryEn : disc.summaryVi;
+      const msg = (curLang?.() || "en") === "en" ? disc.summaryEn : disc.summaryVi;
       const sid = `tl_${++M.seq}`;
       M.speakMap.set(sid, { text: msg, en: disc.summaryEn });
       const out = bong("bot", msg);
@@ -513,7 +513,7 @@ async function gui(raw, opts = {}) {
     if (M.voiceOn || opts.fromVoice) VoiceLily.speak(replyText, { enFallback: enFall });
   } catch (e) {
     if (disc) {
-      replyText = (curLang?.() || "vi") === "en" ? disc.summaryEn : disc.summaryVi;
+      replyText = (curLang?.() || "en") === "en" ? disc.summaryEn : disc.summaryVi;
       const sid = `tl_${++M.seq}`;
       M.speakMap.set(sid, { text: replyText, en: disc.summaryEn });
       out.innerHTML = `${render(replyText)}${renderBotCards(disc)}<button class="tl-speak" type="button" data-speak="${esc(sid)}">${ICON_VOL}<span>Kokoro Lily</span></button>`;

@@ -731,7 +731,7 @@ function stopMic() {
 function toggleMic() {
   if (micListening) { stopMic(); return; }
   if (!voiceCallOn) { voiceCallOn = true; VoiceLily.preload(); }
-  const langCode = (C.curLang?.() || "vi") === "en" ? "en-GB" : "vi-VN";
+  const langCode = (C.curLang?.() || "en") === "en" ? "en-GB" : "vi-VN";
   micListening = true;
   syncVoiceUi();
   micCtrl = VoiceLily.listen({
@@ -753,7 +753,7 @@ function toggleMic() {
 async function handleNearMe() {
   if (busy) return;
   const coords = await getGpsQuick();
-  const isVi = (C.curLang?.() || "vi") === "vi";
+  const isVi = (C.curLang?.() || "en") === "vi";
   const prompt = isVi
     ? "Tôi đang ở đây, có thể đi du lịch những đâu? Gợi ý địa điểm kèm link Google Maps, bài review và TikTok."
     : "I'm here right now — where can I travel? Suggest destinations, Google Maps links, reviews, and TikTok videos.";
@@ -777,11 +777,11 @@ async function handleDiscovery(t, { useGps = false, coords = null, fromVoice = f
     lng: gps?.lng,
     zone: pickedZone,
     query: t,
-    lang: C.curLang?.() || "vi",
+    lang: C.curLang?.() || "en",
   });
   MEM = { ...(MEM || {}), zone: disc.zone, days: MEM?.days || 2, soThich: MEM?.soThich || ["noodles", "coffee"], must: MEM?.must || { sights: [], dishes: [] } };
 
-  const isVi = (C.curLang?.() || "vi") === "vi";
+  const isVi = (C.curLang?.() || "en") === "vi";
   let aiText = isVi ? disc.summaryVi : disc.summaryEn;
   if (navigator.onLine) {
     try {
@@ -824,7 +824,7 @@ async function handleResearch(t, { fromVoice = false, forceZone = "" } = {}) {
   renderMsgs();
   sendOk();
 
-  const lang = C.curLang?.() || "vi";
+  const lang = C.curLang?.() || "en";
   const res = await runDeepResearch({ query: t, zone: forceZone || MEM?.zone || C.S.zone, lang, state: C.S });
   const aiText = lang === "vi" ? res.summaryVi : res.summaryEn;
   const sid = `r_${Date.now()}`;
@@ -1015,7 +1015,7 @@ function wire() {
       voiceCallOn = !voiceCallOn;
       if (voiceCallOn) {
         VoiceLily.preload();
-        const isVi = (C.curLang?.() || "vi") === "vi";
+        const isVi = (C.curLang?.() || "en") === "vi";
         const lastAi = [...MSG].reverse().find((m) => m.sid && SPEAK_BANK.has(m.sid));
         if (lastAi) {
           const sp = SPEAK_BANK.get(lastAi.sid);

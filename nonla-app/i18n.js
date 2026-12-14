@@ -597,18 +597,9 @@ const markLang = (code) => {
   try { document.documentElement.lang = code; } catch { /* không có DOM */ }
 };
 
-/* Đoán ngôn ngữ từ trình duyệt, một lần, khi người dùng chưa từng chọn.
-   Chỉ nhận nếu app THẬT SỰ có thứ tiếng đó — navigator.language trả về
-   "de-DE" thì rơi về tiếng Anh, chứ không phải một màn hình nửa Đức nửa
-   Anh. */
-function guess() {
-  const want = (navigator.languages || [navigator.language || "en"])
-    .map((s) => String(s).slice(0, 2).toLowerCase());
-  return want.find((c) => LANGS.some((l) => l.code === c)) || "en";
-}
-
+/* Tiếng Anh là ngôn ngữ mặc định khi người dùng chưa tự chọn ngôn ngữ khác. */
 try {
-  lang = localStorage.getItem(KEY) || guess();
+  lang = localStorage.getItem(KEY) || "en";
 } catch { lang = "en"; }
 if (!LANGS.some((l) => l.code === lang)) lang = "en";
 
