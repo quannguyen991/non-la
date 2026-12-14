@@ -32,14 +32,14 @@ const jsonEnv = (ten) => { try { return JSON.parse(process.env[ten] || "{}") || 
    chính chết hẳn (đã xảy ra: khoá codex bị 403 cả nhóm) thì lượt thử lại vẫn có
    chỗ để đi, thay vì gửi lại y hệt vào chỗ đã chết. */
 export const cauHinh = (model = "NHAN_MON_MODEL") => ({
-  key: process.env.NHAN_MON_KEY || "",
-  base: (process.env.NHAN_MON_BASE || "").replace(/\/+$/, ""),
-  model: process.env[model] || process.env.NHAN_MON_MODEL || "",
+  key: String(process.env.NHAN_MON_KEY || "").trim(),
+  base: String(process.env.NHAN_MON_BASE || "").trim().replace(/\/+$/, ""),
+  model: String(process.env[model] || process.env.NHAN_MON_MODEL || "").trim(),
   extra: jsonEnv("NHAN_MON_EXTRA"),
   duPhong: process.env.DU_PHONG_KEY && process.env.DU_PHONG_BASE && process.env.DU_PHONG_MODEL ? {
-    key: process.env.DU_PHONG_KEY,
-    base: process.env.DU_PHONG_BASE.replace(/\/+$/, ""),
-    model: process.env.DU_PHONG_MODEL,
+    key: String(process.env.DU_PHONG_KEY).trim(),
+    base: String(process.env.DU_PHONG_BASE).trim().replace(/\/+$/, ""),
+    model: String(process.env.DU_PHONG_MODEL).trim(),
     extra: jsonEnv("DU_PHONG_EXTRA"),
   } : null,
 });

@@ -46,7 +46,7 @@ export default async function handler(req, res) {
     const raw = await goiModel(cfg, [{ role: "user", content: [
       { type: "text", text: LOI_NHAC },
       { type: "image_url", image_url: { url: image } },
-    ] }], { maxTokens: 1500 });
+    ] }], { maxTokens: 2500 });
     return res.status(200).json(docKetQuaThucDon(raw));
   } catch (e) {
     if (e.name === "AbortError") return res.status(504).json({ error: "timeout" });

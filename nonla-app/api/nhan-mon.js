@@ -59,10 +59,10 @@ export default async function handler(req, res) {
     const raw = await goiModel(cfg, [{ role: "user", content: [
       { type: "text", text: LOI_NHAC },
       { type: "image_url", image_url: { url: image } },
-    ] }], { maxTokens: 300 });
+    ] }], { maxTokens: 900 });
     return res.status(200).json({ top: docKetQuaNhanMon(raw, DISHES) });
   } catch (e) {
     // Chỉ trả mã HTTP của cổng model (không có khoá, không có nội dung), để biết lỗi do đâu.
-    return res.status(e.name === "AbortError" ? 504 : 502).json({ error: "model", up: e.status ?? (e.name === "AbortError" ? "timeout" : "net"), detail: e.detail || undefined });
+    return res.status(e.name === "AbortError" ? 504 : 502).json({ error: "model", up: e.status ?? (e.name === "AbortError" ? "timeout" : "net"), detail: e.detail || e.message || undefined });
   }
 }
