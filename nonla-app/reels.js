@@ -52,39 +52,57 @@ export function kiemVideo({ bytes, ms }) {
  * Danh sách reel: video thật của người dùng trước, rồi reel ảnh mẫu.
  * `locals` là bài trên máy có `video`; `seed` là bài mẫu của vùng đang mở.
  */
+function cleanReelText(s) {
+  return String(s || "")
+    .replace(/#[\p{L}\p{N}_-]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function validPriceHint(h) {
+  const s = String(h || "").trim();
+  if (!s) return "";
+  const digits = s.replace(/[^\d]/g, "");
+  if (digits && Number(digits) < 1000) return "";
+  return s;
+}
+
 export function reelsFrom({ locals = [], seed = [], tiktoks = [], cover = "", videoUrl = () => "", photoUrl = () => "" } = {}) {
   const real = locals.filter((p) => p?.video || p?.tiktokId).map((p) => (p.video ? {
     id: `v:${p.id}`, postId: p.id, kind: "video", local: true,
     src: videoUrl(p), poster: photoUrl(p), filter: p.filter || "none",
     who: p.authorName || "", country: "",
-    paid: p.paidVnd ?? null, dish: p.placeName || "", body: p.body || "", ms: p.videoMs || 0,
+    paid: p.paidVnd ?? null, dish: cleanReelText(p.placeName || ""), body: cleanReelText(p.body || ""), ms: p.videoMs || 0,
   } : {
     id: `vtt:${p.id}`, postId: p.id, kind: "tiktok", local: true, sample: false,
     videoId: p.tiktokId, url: p.tiktokUrl || "", poster: cover,
     who: p.authorName || "You", country: "", category: "travel",
-    paid: p.paidVnd ?? null, dish: p.placeName || "", matchedPlace: p.placeName || "",
-    body: p.body || "", likes: 1,
+    paid: p.paidVnd ?? null, dish: cleanReelText(p.placeName || ""), matchedPlace: p.placeName || "",
+    body: cleanReelText(p.body || ""), likes: 1,
   }));
   if (Array.isArray(tiktoks) && tiktoks.length) {
-    const ttItems = tiktoks.filter((t) => t && t.url).map((t) => ({
-      id: `tt:${t.id || t.video_id}`,
-      postId: `tt-${t.id || t.video_id}`,
-      kind: "tiktok",
-      sample: false,
-      videoId: t.video_id || "",
-      url: t.url,
-      poster: t.thumb || cover,
-      who: t.author ? `@${t.author}` : (t.author_name || "TikTok"),
-      country: "",
-      category: t.category || "travel",
-      paid: null,
-      priceHint: t.price_hint || "",
-      dish: t.title || t.matched_place || "",
-      matchedPlace: t.matched_place || t.poi_name || "",
-      mapsUrl: t.maps_url || "",
-      body: t.caption || "",
-      likes: Number(t.likes || 0),
-    }));
+    const ttItems = tiktoks.filter((t) => t && t.url).map((t) => {
+      const placeLbl = t.matched_place || t.poi_name || "";
+      const titleClean = cleanReelText(t.title || "") || cleanReelText(placeLbl) || (t.author ? `@${t.author}` : "TikTok");
+      return {
+        id: `tt:${t.id || t.video_id}`,
+        postId: `tt-${t.id || t.video_id}`,
+        kind: "tiktok",
+        sample: false,
+        videoId: t.video_id || "",
+        url: t.url,
+        poster: t.thumb || cover,
+        who: t.author ? `@${t.author}` : (t.author_name || "TikTok"),
+        country: "",
+        category: t.category || "travel",
+        paid: null,
+        priceHint: validPriceHint(t.price_hint),
+        dish: titleClean,
+        matchedPlace: placeLbl,
+        mapsUrl: t.maps_url || "",
+        body: cleanReelText(t.caption || ""),
+        likes: Number(t.likes || 0),
+      };
+    });
     return [...real, ...ttItems];
   }
   const sample = seed.map((p) => ({
