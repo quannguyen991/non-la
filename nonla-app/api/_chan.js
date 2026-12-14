@@ -137,39 +137,53 @@ export function quaTai(req, loai, toiDa, cuaSoMs = 10 * 60 * 1000) {
    ───────────────────────────────────────────────────────────────────────── */
 
 async function mot(cfg, model, messages, henMs, maxTokens) {
-  if (!cfg?.base || !cfg?.key || !model) {
+  const keys = String(cfg?.key || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!cfg?.base || !keys.length || !model) {
     throw Object.assign(new Error("config"), { status: 503, noRetry: true });
   }
-  const ctl = new AbortController();
-  const hen = setTimeout(() => ctl.abort(), henMs);
-  try {
-    const r = await fetch(`${cfg.base}/chat/completions`, {
-      method: "POST",
-      signal: ctl.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.key}` },
-      body: JSON.stringify({ model, max_tokens: maxTokens, ...(cfg.extra || {}), messages }),
-    });
-    if (!r.ok) throw Object.assign(new Error("model"), { status: r.status });
-    const j = await r.json();
-    return j?.choices?.[0]?.message?.content || "";
-  } finally {
-    clearTimeout(hen);
+  const start = Math.floor(Math.random() * keys.length);
+  let lastErr;
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[(start + i) % keys.length];
+    const ctl = new AbortController();
+    const hen = setTimeout(() => ctl.abort(), henMs);
+    try {
+      const r = await fetch(`${cfg.base}/chat/completions`, {
+        method: "POST",
+        signal: ctl.signal,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${k}` },
+        body: JSON.stringify({ model, max_tokens: maxTokens, ...(cfg.extra || {}), messages }),
+      });
+      if (!r.ok) {
+        lastErr = Object.assign(new Error("model"), { status: r.status });
+        if ((r.status === 429 || r.status === 403 || r.status >= 500) && i + 1 < keys.length) continue;
+        throw lastErr;
+      }
+      const j = await r.json();
+      return j?.choices?.[0]?.message?.content || "";
+    } catch (e) {
+      lastErr = e;
+      if ((e.name === "AbortError" || e.status == null || e.status === 429 || e.status === 403 || e.status >= 500) && i + 1 < keys.length) continue;
+      throw e;
+    } finally {
+      clearTimeout(hen);
+    }
   }
+  throw lastErr || Object.assign(new Error("model"), { status: 502 });
 }
 
 /** Gọi model kiểu OpenAI, có hạn giờ và THỬ LẠI MỘT LẦN.
  *
  *  Cổng model có lúc treo: đo trên bản live, 5/5 lượt trả trong 5–11 giây,
  *  nhưng có lượt treo quá 50 giây rồi người dùng nhận "không trả lời". Nên lượt
- *  đầu chỉ chờ 22 giây; treo hoặc lỗi phía máy chủ (5xx) thì thử lại một lần
+ *  đầu chỉ chờ 22 giây; treo hoặc lỗi phía máy chủ (5xx / 429) thì thử lại một lần
  *  với model dự phòng (MODEL_DU_PHONG, mặc định chính model đó) trong phần thời
- *  gian còn lại dưới trần 60 giây của hàm. Lỗi 4xx thì KHÔNG thử lại — gửi lại
- *  y hệt sẽ hỏng y hệt, và mỗi lượt là tiền. */
+ *  gian còn lại dưới trần 60 giây của hàm. */
 export async function goiModel(cfg, messages, { maxTokens = 700, henMs = 22_000 } = {}) {
   try {
     return await mot(cfg, cfg.model, messages, henMs, maxTokens);
   } catch (e) {
-    const thuLai = !e.noRetry && (e.name === "AbortError" || (e.status >= 500) || e.status == null);
+    const thuLai = !e.noRetry && (e.name === "AbortError" || e.status === 429 || (e.status >= 500) || e.status == null);
     if (!thuLai) throw e;
     const hen2 = Math.max(30_000, Math.min(henMs, 40_000));
     if (cfg.duPhong) return mot(cfg.duPhong, cfg.duPhong.model, messages, hen2, maxTokens);
